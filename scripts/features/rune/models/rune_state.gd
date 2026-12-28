@@ -17,6 +17,19 @@ func _init(
 	mastery = initial_mastery if initial_mastery != null else BigNumber.new()
 
 
+static func initial(config: RuneConfig) -> RuneState:
+	var rune := RuneState.new(config.base_power)
+	rune.unlocked = config.id == "blood"
+	return rune
+
+
+func reset_progress(base_power: BigNumber, next_unlocked: bool, next_ascension: int) -> RuneState:
+	var rune := RuneState.new(base_power, 0.0, mastery)
+	rune.unlocked = next_unlocked
+	rune.ascension = next_ascension
+	return rune
+
+
 func snapshot() -> Dictionary:
 	return {
 		"unlocked": unlocked,

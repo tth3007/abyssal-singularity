@@ -22,7 +22,7 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 - [x] AS-005 Upgrade cost, unlock, bulk buy, 10 Rune.
 - [x] AS-006 Save/load, version, backup, migration.
 - [x] AS-007 Offline simulation, lifecycle, fake clock tests.
-- [ ] AS-008 Ascension, Rebirth, Soul shop, reset tests.
+- [x] AS-008 Ascension, Rebirth, Soul shop, reset tests.
 - [ ] AS-009 Main UI, Rune orbit, buy modes, reset preview.
 - [ ] AS-010 Resonance, mastery, tooltip, reduced motion.
 - [ ] AS-011 Android export, device QA, balance playtest.

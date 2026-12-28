@@ -283,6 +283,21 @@ func _pow_fraction(fraction: float) -> BigNumber:
 	return _normalize(10.0 ** (remainder + mantissa_log), whole)
 
 
+func ceil_approx() -> BigNumber:
+	if _m == 0.0:
+		return _value(0, 0)
+	if _e < 0:
+		return _value(1, 0)
+	if _e >= _SIGNIFICANT_DIGITS:
+		return _value(_m, _e)
+	# Use the same decimal precision as compare(), sub() and saved wallets.
+	var units := _wallet_units()
+	var places := int(10.0 ** (_SIGNIFICANT_DIGITS - _e))
+	@warning_ignore("integer_division")
+	var integer := units / places
+	return parse(str(integer + int(units % places != 0)))
+
+
 func floor_approx() -> BigNumber:
 	if _e < 0:
 		return _value(0, 0)

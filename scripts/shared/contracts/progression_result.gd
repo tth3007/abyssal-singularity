@@ -1,0 +1,17 @@
+class_name ProgressionResult
+extends RefCounted
+
+enum Code {
+	OK, UNAVAILABLE, UNKNOWN_RUNE, LOCKED, BELOW_CAP, BELOW_THRESHOLD,
+	UNKNOWN_UPGRADE, LEVEL_CAP, INSUFFICIENT_SHARDS, NUMERIC_LIMIT, SAVE_FAILED
+}
+
+var ok: bool:
+	get: return error_code == Code.OK
+var error_code: Code
+var message: String
+
+
+func _init(code: Code, detail: String = "") -> void:
+	error_code = code
+	message = detail
