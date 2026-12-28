@@ -1,5 +1,8 @@
 extends RefCounted
 
+const LEGACY_POWER := "1.276e3"
+const LEGACY_ESSENCE := "3.751e10"
+
 var _failures := PackedStringArray()
 var _now := 0
 var _tree: SceneTree
@@ -41,8 +44,8 @@ func _seed_fixture(catalog: ConfigCatalog, path: String) -> bool:
 		return false
 	var state := GameBootstrap.create_state(catalog)
 	state.runes.blood.level = 100
-	state.runes.blood.power = BigNumber.parse("1.276e3")
-	state.economy.essence = BigNumber.parse("3.751e10")
+	state.runes.blood.power = BigNumber.parse(LEGACY_POWER)
+	state.economy.essence = BigNumber.parse(LEGACY_ESSENCE)
 	var codec := SaveCodec.new(catalog, GameBootstrap.create_pricing(catalog))
 	var written := file.store_string(codec.encode(state, _now - 120, 0.0))
 	file.close()
@@ -50,7 +53,12 @@ func _seed_fixture(catalog: ConfigCatalog, path: String) -> bool:
 
 
 func _startup_report() -> void:
-	_check(_manager.snapshot().runes.blood.level == 100, "Cold start must preserve Blood level 100.")
+	var loaded := _manager.snapshot()
+	_check(loaded.runes.blood.level == 100 and loaded.runes.blood.ascension == 0,
+		"Cold start must preserve the original Blood progression.")
+	_check(loaded.runes.blood.power == BigNumber.parse(LEGACY_POWER).serialize()
+		and loaded.economy.essence == BigNumber.parse(LEGACY_ESSENCE).serialize(),
+		"Cold start must preserve Power and Essence earned with the original balance.")
 	_check(_manager.is_catching_up(), "Old save must trigger startup catch-up.")
 	_finish_catch_up()
 	await _settle()
