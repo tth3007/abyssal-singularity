@@ -48,6 +48,10 @@ Header and bottom navigation fixed; list scrolls; orbit collapsible on small scr
 ## Asset pipeline (MVP)
 Prefer procedural SVG/CanvasItem drawing for rings and glyphs, shared shaders and Theme for panels; avoid generated full-screen UI baked into textures. Generate only approved background or decorative icon concepts when needed. Keep original assets, source/license metadata, consistent silhouette and palette. Export icons as transparent PNG or SVG where supported; use 128/256 px as initial sizes, background 720×1600 candidate, compress after device review. One approved style reference before batch creation. No copyrighted game asset reuse. Do not generate multiple variants without approval.
 
+## Approved AS-009 artwork
+
+Use the existing ten Rune textures via RuneVisualRepository and the approved [MVP1 UI asset kit](assets/ui/README.md). The kit includes six standalone resource/action icons and five blank decorative frames (card, resource banner, buttons and dialog). Reuse these assets for AS-009 rather than commissioning new art or baking localized text into images. Implement all live labels, numbers, interaction and accessible states as responsive Godot Controls; preserve frame proportions/corners, use Theme/StyleBox for scalable layouts, and follow the kit's mapping and viewport checks. Cộng Hưởng artwork is available for AS-010, but does not expand AS-009 gameplay scope.
+
 ## UI acceptance checklist
 - 360×800, 412×915 and 320×568 reference layouts; real Android safe area and font scale check.
 - All actions accessible without clipping; scroll and touch targets work; disabled actions explain why.
