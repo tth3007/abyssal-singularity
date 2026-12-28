@@ -15,17 +15,35 @@ func run(tree: SceneTree) -> PackedStringArray:
 		return ["Could not open the configured main scene."]
 	await tree.scene_changed
 	if not manager.is_started():
-		failures.append("The main scene did not start GameManager.")
+		return ["The main scene did not start GameManager."]
+	var deadline := tree.create_timer(2.0)
+	var starting_essence := {"m": "0", "e": "0"}
+	while deadline.time_left > 0.0 and manager.snapshot().economy.essence == starting_essence:
+		await tree.process_frame
+	var earned_essence := _essence(manager)
+	if earned_essence == null or earned_essence.compare(BigNumber.new()) <= 0:
+		failures.append("The configured main scene did not produce Essence during processing.")
 	var capture_dir: String = _capture_directory()
 	for viewport: Vector2i in VIEWPORTS:
 		await _check_layout(tree, viewport, capture_dir, failures)
+	var before_reload := _essence(manager)
 	if tree.reload_current_scene() != OK:
 		failures.append("Could not reload the main scene.")
 	else:
 		await tree.scene_changed
 		if tree.root.get_node_or_null("GameManager") != manager or not manager.is_started():
 			failures.append("Reloading the main scene lost the started GameManager.")
+		else:
+			var reloaded_essence := _essence(manager)
+			if reloaded_essence == null or (
+				before_reload != null and reloaded_essence.compare(before_reload) < 0
+			):
+				failures.append("Reloading the main scene reset earned Essence.")
 	return failures
+
+
+func _essence(manager: GameManagerNode) -> BigNumber:
+	return BigNumber.deserialize(manager.snapshot().economy.essence)
 
 
 func _check_layout(

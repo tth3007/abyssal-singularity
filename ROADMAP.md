@@ -18,7 +18,7 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 - [x] AS-001 Bootstrap Godot project, portrait layout, modular skeleton, test runner and quality checker/CI foundation.
 - [x] AS-002 BigNumber API + unit tests.
 - [x] AS-003 Config loader + schema validation + typed JSON models + TRES visual mapping (DATA_DESIGN.md).
-- [ ] AS-004 Composed GameState, thin GameManager, GameRuntime fixed tick, Blood Rune.
+- [x] AS-004 Composed GameState, thin GameManager, GameRuntime fixed tick, Blood Rune.
 - [ ] AS-005 Upgrade cost, unlock, bulk buy, 10 Rune.
 - [ ] AS-006 Save/load, version, backup, migration.
 - [ ] AS-007 Offline simulation, lifecycle, fake clock tests.
@@ -56,7 +56,7 @@ No new phase; use existing task IDs and GitHub review gate.
 
 ## Modular/quality gates (V5; within existing tasks)
 - [x] MOD-001 (AS-001): canonical feature layout, thin main/bootstrap, naming/LOC/dependency checker fixtures and CI foundation.
-- [ ] MOD-002 (AS-004): feature handlers + explicit injection, snapshot isolation, deterministic tick order and post-commit events.
+- [x] MOD-002 (AS-004): feature handlers + explicit injection, snapshot isolation, deterministic tick order and post-commit events.
 - [ ] MOD-003 (AS-005–010): feature ownership, tests, reset/save contracts preserved; no God Object/cycles.
 - [ ] MOD-004 (AS-011): complete applicable CI/architecture checks, Android export and regression tests.
 No additional phase; no task marked complete by this document. Every PR includes check output, warnings/exceptions and owner approval per GIT_WORKFLOW.
