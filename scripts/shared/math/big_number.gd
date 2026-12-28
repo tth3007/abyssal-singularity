@@ -7,6 +7,7 @@ const MAX_EXP := 9223372036854775807
 const MIN_EXP := -MAX_EXP - 1
 const ALIGN_LIMIT := 16
 const EXACT_FLOAT_LIMIT := 9007199254740992.0
+const _SIGNIFICANT_DIGITS := 15
 
 var _m: float = 0.0
 var _e: int = 0
@@ -98,7 +99,12 @@ static func deserialize(data: Dictionary) -> BigNumber:
 func serialize() -> Dictionary:
 	if _m == 0:
 		return {"m": "0", "e": "0"}
-	return {"m": String.num(_m, 16), "e": str(_e)}
+	# One leading digit plus 14 decimals survives Godot's decimal parser.
+	var mantissa := String.num(_m, _SIGNIFICANT_DIGITS - 1)
+	if mantissa == "10.0":
+		# Keep the normalized exponent even at MAX_EXP.
+		mantissa = String.num(_m, _SIGNIFICANT_DIGITS)
+	return {"m": mantissa, "e": str(_e)}
 
 
 func format() -> String:
@@ -175,9 +181,10 @@ func log10() -> float:
 	return float(_e) + log(_m) / log(10.0) if _m > 0 else -INF
 
 
-## Real powers use logarithms. Reject exponents beyond binary64 unit resolution.
+## A float power must distinguish adjacent integers. Only fractional powers
+## also require unit resolution in the base and result decimal exponents.
 func pow(exponent: float) -> BigNumber:
-	if not is_finite(exponent):
+	if not is_finite(exponent) or absf(exponent) >= EXACT_FLOAT_LIMIT:
 		return null
 	if exponent == 0:
 		return _value(1, 0)
@@ -185,11 +192,56 @@ func pow(exponent: float) -> BigNumber:
 		return _value(_m, _e)
 	if _m == 0:
 		return _value(0, 0) if exponent > 0 else null
-	var magnitude := log10() * exponent
-	if absf(float(_e)) >= EXACT_FLOAT_LIMIT or absf(magnitude) >= EXACT_FLOAT_LIMIT:
+	var integer := int(exponent)
+	var fraction := exponent - integer
+	if fraction == 0.0:
+		return _pow_integer(integer)
+	# The combined logarithm is suitable only for the range check.
+	if absf(float(_e)) >= EXACT_FLOAT_LIMIT or absf(log10() * exponent) >= EXACT_FLOAT_LIMIT:
 		return null
-	var whole := floori(magnitude)
-	return _normalize(10.0 ** (magnitude - whole), whole)
+	var integral_power := _pow_integer(integer)
+	if integral_power == null:
+		return null
+	return integral_power.mul(_pow_fraction(fraction))
+
+
+func _pow_integer(exponent: int) -> BigNumber:
+	var result := _value(1, 0)
+	var factor := result.div(self) if exponent < 0 else self
+	var remaining := absi(exponent)
+	while remaining > 0:
+		if factor == null:
+			return null
+		if remaining & 1:
+			result = result.mul(factor)
+			if result == null:
+				return null
+		remaining >>= 1
+		if remaining > 0:
+			factor = factor.mul(factor)
+	return result
+
+
+# Dekker's binary64 split (2^27 + 1) recovers the rounding error in a*b.
+# At large decimal exponents that error can be most of the fractional part.
+static func _product_error(a: float, b: float, product: float) -> float:
+	const SPLITTER := 134217729.0
+	var scaled_a := a * SPLITTER
+	var scaled_b := b * SPLITTER
+	var high_a := scaled_a - (scaled_a - a)
+	var high_b := scaled_b - (scaled_b - b)
+	var low_a := a - high_a
+	var low_b := b - high_b
+	return ((high_a * high_b - product + low_a * high_b) + high_a * low_b) + low_a * low_b
+
+
+func _pow_fraction(fraction: float) -> BigNumber:
+	# Keep the small mantissa logarithm separate from the integer shift.
+	var shift := float(_e) * fraction
+	var whole := int(shift)
+	var remainder := (shift - whole) + _product_error(float(_e), fraction, shift)
+	var mantissa_log := log(_m) / log(10.0) * fraction
+	return _normalize(10.0 ** (remainder + mantissa_log), whole)
 
 
 func floor_approx() -> BigNumber:
@@ -198,4 +250,10 @@ func floor_approx() -> BigNumber:
 	if _e >= ALIGN_LIMIT:
 		return _value(_m, _e)
 	var scale := 10.0 ** _e
-	return _normalize(floorf(_m * scale) / scale, _e)
+	# Compare in the original units. Scaling an integer can round just below it.
+	var candidate := roundf(_m * scale)
+	if candidate >= EXACT_FLOAT_LIMIT:
+		return _value(_m, _e)
+	if candidate / scale > _m:
+		candidate -= 1.0
+	return _value(candidate / scale, _e)

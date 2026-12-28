@@ -7,6 +7,9 @@ func run() -> PackedStringArray:
 	_check_parsing()
 	_check_arithmetic()
 	_check_limits()
+	_check_floor_boundaries()
+	_check_round_trips()
+	_check_powers()
 	return failures
 
 
@@ -17,6 +20,78 @@ func _expect(condition: bool, message: String) -> void:
 
 func _equal(value: BigNumber, expected: String, operation: String) -> void:
 	_expect(value != null and value.compare(BigNumber.parse(expected)) == 0, operation)
+
+
+func _close(value: BigNumber, expected: BigNumber) -> bool:
+	if value == null:
+		return false
+	# For positive values, 3e-15 in log10 space bounds relative error below 7e-15.
+	var ratio := value.div(expected)
+	return ratio != null and absf(ratio.log10()) <= 3e-15
+
+
+func _check_floor_boundaries() -> void:
+	var cases := {
+		"115": "115", "230": "230", "230.000001": "230",
+		"229.999999": "229", "229.999999999999": "229",
+		"1000000000000000.5": "1000000000000000",
+	}
+	for source: String in cases:
+		_equal(BigNumber.parse(source).floor_approx(), cases[source], "Floor " + source)
+	var mismatches := 0
+	for integer: int in range(1, 10001):
+		var number := BigNumber.parse(str(integer))
+		if number.floor_approx().compare(number) != 0:
+			mismatches += 1
+	_expect(mismatches == 0, "Floor changed %d of 10000 integers" % mismatches)
+
+
+func _stable_save(number: BigNumber) -> bool:
+	var saved := number.serialize()
+	if not saved.m is String or not saved.e is String:
+		return false
+	var restored := BigNumber.deserialize(saved)
+	return _close(restored, number) and restored.serialize() == saved
+
+
+func _check_round_trips() -> void:
+	for source: String in ["9.999999999999998e9223372036854775807", "1.2345678901234567e-9223372036854775808"]:
+		_expect(_stable_save(BigNumber.parse(source)), "Boundary save " + source)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2002
+	var mismatches := 0
+	for index: int in 10000:
+		var source := "%d.%09d%07de%d" % [
+			rng.randi_range(1, 9), rng.randi_range(0, 999999999),
+			rng.randi_range(0, 9999999), rng.randi_range(-1000000, 1000000)
+		]
+		if not _stable_save(BigNumber.parse(source)):
+			mismatches += 1
+	_expect(mismatches == 0, "Unstable saves: %d of 10000 (seed 2002)" % mismatches)
+
+
+func _check_powers() -> void:
+	var large := BigNumber.parse("1.1e1000000000000000")
+	_expect(_close(large.pow(2), BigNumber.parse("1.21e2000000000000000")), "Large square")
+	var odd_power := BigNumber.parse("2").pow(13)
+	_expect(_close(odd_power, BigNumber.parse("8192")), "Odd integer power")
+	_expect(odd_power != null and odd_power.serialize() == {"m": "8.192", "e": "3"}, "Saved odd power")
+	_equal(BigNumber.parse("2").pow(-3), "0.125", "Negative integer power")
+	_equal(BigNumber.parse("1e9007199254740993").pow(2), "1e18014398509481986", "Exact int64 shift")
+	_equal(BigNumber.parse("1e-4611686018427387904").pow(2), "1e-9223372036854775808", "Minimum square")
+	_expect(BigNumber.parse("1e-4611686018427387905").pow(2) == null, "Square underflow")
+	_expect(BigNumber.parse("1e3074457345618258603").pow(3) == null, "Accumulator overflow")
+	_expect(BigNumber.parse("1e-9223372036854775808").pow(-1) == null, "Reciprocal overflow")
+	var odd := BigNumber.parse("1.1e1000000000000001")
+	_expect(_close(odd.pow(0.5), BigNumber.parse("3.3166247903554e500000000000000")), "Large root")
+	_expect(_close(odd.pow(-0.5), BigNumber.parse("3.01511344577764e-500000000000001")), "Inverse root")
+	var rounded_shift := BigNumber.parse("1e8000000000000001").pow(0.75)
+	_expect(_close(rounded_shift, BigNumber.parse("5.62341325190349e6000000000000000")), "Fractional shift")
+	_expect(_close(BigNumber.parse("4").pow(2.5), BigNumber.parse("32")), "Mixed power")
+	_expect(BigNumber.parse("1e9007199254740992").pow(0.5) == null, "Real base exponent range")
+	_expect(large.pow(9.5) == null, "Real result exponent range")
+	_expect(BigNumber.parse("1").pow(BigNumber.EXACT_FLOAT_LIMIT) == null, "Exponent unit resolution")
+	_expect(large.pow(NAN) == null and large.pow(1e30) == null, "Unsupported powers")
 
 
 func _check_parsing() -> void:
