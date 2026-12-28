@@ -2,6 +2,10 @@ class_name GameManagerNode
 extends Node
 
 signal state_changed
+signal save_failed(code: SaveResult.Code)
+
+var _saves: SaveService
+var _since_save := 0.0
 
 var _runtime: GameRuntime
 var _state: GameState
@@ -12,7 +16,7 @@ var _mutating: bool = false
 
 func start(
 		runtime: GameRuntime, state: GameState, catalog: ConfigCatalog,
-		purchases: RunePurchaseHandler
+		purchases: RunePurchaseHandler, saves: SaveService = null
 ) -> void:
 	if is_started() or runtime == null:
 		return
@@ -20,6 +24,7 @@ func start(
 	_state = state
 	_catalog = catalog
 	_purchases = purchases
+	_saves = saves
 	set_process(true)
 
 
@@ -84,6 +89,25 @@ func _unknown_rune() -> PurchaseResult:
 	return PurchaseResult.new(PurchaseResult.Code.UNKNOWN_RUNE, "Unknown Rune.")
 
 
+func save_game() -> SaveResult.Code:
+	if _saves == null or not _can_mutate():
+		return SaveResult.Code.UNAVAILABLE
+	_mutating = true
+	var now := int(Time.get_unix_time_from_system())
+	var status := _saves.save_game(_state, now, _runtime.simulation_remainder())
+	if status != SaveResult.Code.SAVED:
+		push_warning("Save failed: " + SaveResult.Code.keys()[status])
+		save_failed.emit(status)
+	_since_save = 0.0
+	_mutating = false
+	return status
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_game()
+
+
 func _ready() -> void:
 	set_process(is_started())
 
@@ -99,3 +123,7 @@ func _process(delta: float) -> void:
 		set_process(false)
 		push_error("Game simulation stopped after a tick could not be committed.")
 	_mutating = false
+	if _saves != null and is_finite(delta) and delta > 0.0:
+		_since_save += delta
+		if _since_save >= _catalog.game.autosave_seconds:
+			save_game()

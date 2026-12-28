@@ -1,0 +1,229 @@
+class_name SaveCodec
+extends RefCounted
+
+# Independent of ConfigService.VERSION and the application version.
+const SCHEMA_VERSION := 1
+const FIELDS := [
+	"schema_version", "saved_at_unix", "simulation_remainder", "essence", "soul_shards",
+	"runes", "soul_upgrades", "resonance_links", "lifetime", "settings",
+]
+const RUNE_FIELDS := ["unlocked", "level", "ascension", "power", "phase", "mastery"]
+
+# Godot accepts duplicate keys, trailing commas and rounded fractional counts.
+# Schema strings contain only stable IDs, modes and decimal strings.
+var _trailing_comma := RegEx.create_from_string(r",\s*[}\]]")
+var _numeric_field := RegEx.create_from_string(r'"(\w+)"\s*:\s*([-+.eE0-9]+)')
+var _count_literal := RegEx.create_from_string(r"^(0|[1-9][0-9]*)(\.0+)?$")
+var _catalog: ConfigCatalog
+var _pricing: RuneUpgradePricing
+
+
+func _init(catalog: ConfigCatalog, pricing: RuneUpgradePricing) -> void:
+	_catalog = catalog
+	_pricing = pricing
+
+
+func encode(state: GameState, saved_at_unix: int, remainder: float) -> String:
+	var runes := {}
+	for id: String in state.ordered_rune_ids():
+		runes[id] = state.runes[id].snapshot()
+	var data := {
+		"schema_version": SCHEMA_VERSION,
+		"saved_at_unix": saved_at_unix,
+		"simulation_remainder": remainder,
+		"essence": state.economy.essence.serialize(),
+		"soul_shards": state.economy.soul_shards.serialize(),
+		"runes": runes,
+		"soul_upgrades": state.soul_upgrades,
+		"resonance_links": state.resonance_links,
+		"lifetime": {"rebirth_count": state.rebirth_count},
+		"settings": {"buy_mode": state.buy_mode, "reduced_motion": state.reduced_motion},
+	}
+	return JSON.stringify(data, "", true, true)
+
+
+func decode(text: String) -> SaveResult:
+	var invalid := SaveResult.new(SaveResult.Code.CORRUPT)
+	var parser := JSON.new()
+	if parser.parse(text) != OK or not parser.data is Dictionary:
+		return invalid
+	var data: Dictionary = parser.data
+	var version: Variant = data.get("schema_version")
+	if not (version is float or version is int):
+		return invalid
+	if version > SCHEMA_VERSION:
+		return SaveResult.new(SaveResult.Code.FUTURE_VERSION)
+	var token_status := _check_tokens(text, data)
+	if token_status != SaveResult.Code.LOADED:
+		return SaveResult.new(token_status)
+	if not _count(version):
+		return invalid
+	var migrated: bool = version < SCHEMA_VERSION
+	if migrated and not _migrate(data):
+		return invalid
+	if not _shape(data, FIELDS) or not _count(data.saved_at_unix) \
+			or not _fraction(data.simulation_remainder, _catalog.game.tick_seconds):
+		return invalid
+	var candidate := _state(data)
+	if candidate == null:
+		return invalid
+	var result := SaveResult.new(SaveResult.Code.LOADED)
+	result.state = candidate
+	result.saved_at_unix = int(data.saved_at_unix)
+	result.remainder = data.simulation_remainder
+	result.migrated = migrated
+	return result
+
+
+func _check_tokens(text: String, data: Dictionary) -> SaveResult.Code:
+	for field: RegExMatch in _numeric_field.search_all(text):
+		var key := field.get_string(1)
+		var literal := field.get_string(2)
+		# A second version key must never mask a future version.
+		if key == "schema_version" and literal.to_float() > SCHEMA_VERSION:
+			return SaveResult.Code.FUTURE_VERSION
+		if key not in ["phase", "simulation_remainder"] and _count_literal.search(literal) == null:
+			return SaveResult.Code.CORRUPT
+	# Each property contributes one colon. A duplicate disappears in the parsed object.
+	if text.count(":") != JSON.stringify(data).count(":") or _trailing_comma.search(text) != null:
+		return SaveResult.Code.CORRUPT
+	return SaveResult.Code.LOADED
+
+
+func _migrate(data: Dictionary) -> bool:
+	while data.schema_version < SCHEMA_VERSION:
+		match int(data.schema_version):
+			0:
+				if not _migrate_v0(data):
+					return false
+			_:
+				return false
+	return true
+
+
+# Explicit pre-v1 fixture: no accumulator, only the original Rune roster.
+# Never apply these defaults to incomplete current saves.
+func _migrate_v0(data: Dictionary) -> bool:
+	if data.has("simulation_remainder") or not data.get("runes") is Dictionary \
+			or not data.runes.has("blood"):
+		return false
+	for id: String in _catalog.rune_ids():
+		if not data.runes.has(id):
+			var rune := RuneState.new(_catalog.rune(id).base_power)
+			rune.unlocked = false
+			data.runes[id] = rune.snapshot()
+	data.simulation_remainder = 0.0
+	data.schema_version = 1
+	return true
+
+
+func _state(data: Dictionary) -> GameState:
+	if not data.runes is Dictionary or data.runes.size() != _catalog.rune_ids().size():
+		return null
+	var economy := EconomyState.new()
+	economy.essence = _number(data.essence)
+	economy.soul_shards = _number(data.soul_shards)
+	if economy.essence == null or economy.soul_shards == null:
+		return null
+	var runes: Dictionary[String, RuneState] = {}
+	var ids := _catalog.rune_ids()
+	ids.sort()
+	for id: String in ids:
+		var rune := _rune(id, data.runes.get(id))
+		if rune == null:
+			return null
+		runes[id] = rune
+	var state := GameState.new(economy, runes)
+	if not _metadata(state, data) or not _progression(state, data):
+		return null
+	return state
+
+
+func _rune(id: String, row: Variant) -> RuneState:
+	if not _shape(row, RUNE_FIELDS) or not row.unlocked is bool \
+			or not _count(row.ascension) or not _count(row.level) \
+			or not _fraction(row.phase, 1.0):
+		return null
+	if row.level < 1 or row.level > _pricing.level_cap(int(row.ascension)):
+		return null
+	var power := _number(row.power)
+	var mastery := _number(row.mastery)
+	var base := _catalog.rune(id).base_power
+	if power == null or power.compare(base) < 0 or mastery == null \
+			or mastery.compare(mastery.floor_approx()) != 0:
+		return null
+	if not row.unlocked and (id == "blood" or row.level != 1 or row.ascension != 0 \
+			or row.phase != 0.0 or power.compare(base) != 0):
+		return null
+	var rune := RuneState.new(power, row.phase, mastery)
+	rune.unlocked = row.unlocked
+	rune.level = int(row.level)
+	rune.ascension = int(row.ascension)
+	return rune
+
+
+func _metadata(state: GameState, data: Dictionary) -> bool:
+	if not _shape(data.lifetime, ["rebirth_count"]) or not _count(data.lifetime.rebirth_count):
+		return false
+	if not _shape(data.settings, ["buy_mode", "reduced_motion"]) \
+			or not data.settings.reduced_motion is bool:
+		return false
+	var mode: Variant = data.settings.buy_mode
+	if not mode is String or (mode != "max" and not RunePurchaseHandler.FIXED_COUNTS.has(mode)):
+		return false
+	state.rebirth_count = int(data.lifetime.rebirth_count)
+	state.buy_mode = mode
+	state.reduced_motion = data.settings.reduced_motion
+	return true
+
+
+func _progression(state: GameState, data: Dictionary) -> bool:
+	if not data.soul_upgrades is Dictionary or not data.resonance_links is Array \
+			or data.resonance_links.size() > _catalog.max_resonance_links:
+		return false
+	var ids: Array = data.soul_upgrades.keys()
+	ids.sort()
+	for id: String in ids:
+		var upgrade := _catalog.upgrade(id)
+		var level: Variant = data.soul_upgrades[id]
+		if upgrade == null or not _count(level) or (upgrade.has_max_level and level > upgrade.max_level):
+			return false
+		state.soul_upgrades[id] = int(level)
+	var used := {}
+	for id: Variant in data.resonance_links:
+		if not id is String or state.rebirth_count == 0:
+			return false
+		var pair := _catalog.resonance_pair(id)
+		if pair == null:
+			return false
+		for rune_id: String in pair.rune_ids:
+			if used.has(rune_id):
+				return false
+			used[rune_id] = true
+		state.resonance_links.append(id)
+	return true
+
+
+func _shape(value: Variant, fields: Array) -> bool:
+	return value is Dictionary and value.size() == fields.size() and value.has_all(fields)
+
+
+func _count(value: Variant) -> bool:
+	return (value is float or value is int) and is_finite(value) and value >= 0 \
+			and value < BigNumber.EXACT_FLOAT_LIMIT and floorf(value) == value
+
+
+func _fraction(value: Variant, upper: float) -> bool:
+	return (value is float or value is int) and is_finite(value) and value >= 0 and value < upper
+
+
+func _number(value: Variant) -> BigNumber:
+	if not _shape(value, ["m", "e"]):
+		return null
+	var number := BigNumber.deserialize(value)
+	if number == null or number.serialize().e != value.e:
+		return null
+	# Accept both "1" (documented) and "1.0" (Godot), never a lossy underflow to zero.
+	if number.compare(BigNumber.new()) == 0 and value.m != "0":
+		return null
+	return number

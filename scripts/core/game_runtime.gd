@@ -32,6 +32,13 @@ func advance(elapsed: float) -> int:
 	return committed
 
 
+func simulation_remainder() -> float:
+	# The compensated clock can round an unconsumed fraction up to one step.
+	var step := _clock.step_seconds
+	const BELOW_ONE := 1.0 - 1.0 / BigNumber.EXACT_FLOAT_LIMIT
+	return minf(_clock.remainder_seconds, step * BELOW_ONE)
+
+
 func has_failed() -> bool:
 	return _failed
 

@@ -1,6 +1,13 @@
 class_name GameState
 extends RefCounted
 
+# Persist these schema-v1 fields even before the corresponding commands ship.
+var soul_upgrades: Dictionary[String, int] = {}
+var resonance_links: Array[String] = []
+var rebirth_count: int = 0
+var buy_mode := "x1"
+var reduced_motion := false
+
 var economy: EconomyState
 var runes: Dictionary[String, RuneState]
 
