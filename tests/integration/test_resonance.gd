@@ -100,6 +100,8 @@ func _economy() -> void:
 		"Boosted reward must retain the exact threshold result.")
 	_check(is_equal_approx(_game._runtime.display_stats().exponent, 1.03),
 		"Time–Void adds +0.03 Exponent.")
+	# Isolate new income from the large Rebirth eligibility balance.
+	_state.economy.essence = BigNumber.new()
 	var plain := _state.simulation_copy()
 	plain.resonance_links.clear()
 	GameBootstrap.create_runtime(_catalog, plain).advance(0.25)
@@ -114,8 +116,9 @@ func _economy() -> void:
 	_check(_game.set_resonance([]).ok and _state.economy.essence.compare(available) == 0,
 		"Disconnect is free and removes bonuses.")
 	var standard := _game.ui_snapshot("x10", "runes").rune_actions.blood as Dictionary
-	var price := BigNumber.deserialize(standard.cost).mul(BigNumber.parse("0.85"))
-	_check(BigNumber.deserialize(discounted.cost).compare(price) == 0,
+	# Independent decimal sums of the ten prices, with and without the 0.85 factor.
+	_check(BigNumber.deserialize(standard.cost).compare(BigNumber.parse("155.602906679857")) == 0
+		and BigNumber.deserialize(discounted.cost).compare(BigNumber.parse("132.262470677879")) == 0,
 		"Discount must apply to the entire bulk quote.")
 	_game.set_resonance(["light_nature"])
 	_state.economy.essence = BigNumber.deserialize(discounted.cost)
@@ -133,13 +136,18 @@ func _persistence(directory: String) -> void:
 	_check(DirAccess.make_dir_absolute(directory) == OK and saves.load_game().code == SaveResult.Code.EMPTY,
 		"Set up isolated Resonance storage.")
 	_check(saves.save_game(_state, 1000, remainder) == SaveResult.Code.SAVED, "Save active links and Mastery.")
+	# Compare both clocks from the identical serialized boundary. The live state
+	# still carries guard digits beyond the persisted BigNumber precision.
+	var saved := saves.load_game()
+	_check(saved.state.snapshot() == _game.snapshot(), "Storage must preserve the visible progression.")
+	var online := GameBootstrap.create_runtime(_catalog, saved.state, saved.remainder)
 	var offline := GameManagerNode.new()
 	GameBootstrap.start_from_storage(offline, _catalog, directory, func() -> int: return 1017)
 	_check(offline.is_catching_up(), "Loaded active links must run through offline catch-up.")
 	while offline.is_catching_up():
 		offline._process(0.0)
-	_game._runtime.advance(17.0)
-	_check(offline.snapshot() == _game.snapshot() and offline._runtime.simulation_remainder() == remainder,
+	online.advance(17.0)
+	_check(offline.snapshot() == online.snapshot() and offline._runtime.simulation_remainder() == remainder,
 		"Active effects, fractional remainder, currencies, cycles and Mastery match online/offline.")
 	offline.free()
 	saves.load_game()

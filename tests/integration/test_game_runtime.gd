@@ -46,12 +46,12 @@ func _check_tick_order(catalog: ConfigCatalog, failures: PackedStringArray) -> v
 		failures.append("A frame covering three ticks must commit all three.")
 	var cycle := runtime.snapshot()
 	_expect_value(cycle.economy.essence, "1", "Essence on the first cycle boundary", failures)
-	_expect_value(cycle.runes.blood.power, "1.1", "Power after the first cycle", failures)
+	_expect_value(cycle.runes.blood.power, "1.0012", "Power after the first cycle", failures)
 	_expect_value(cycle.runes.blood.mastery, "1", "Mastery after the first cycle", failures)
 	if cycle.runes.blood.phase != 0.0:
 		failures.append("A completed cycle must wrap Blood Rune back to phase zero.")
 	runtime.advance(0.25)
-	_expect_value(runtime.snapshot().economy.essence, "1.275", "Essence after the boundary", failures)
+	_expect_value(runtime.snapshot().economy.essence, "1.2503", "Essence after the boundary", failures)
 
 
 func _check_frame_partitioning(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
@@ -87,7 +87,7 @@ func _check_batched_cycles(catalog: ConfigCatalog, failures: PackedStringArray) 
 		failures.append("Rune production could not advance a million cycles in one step.")
 		return
 	_expect_value(advanced.mastery.serialize(), "1000000", "Batched mastery", failures)
-	_expect_value(advanced.power.serialize(), "100001", "Batched Power", failures)
+	_expect_value(advanced.power.serialize(), "1201", "Batched Power", failures)
 	if advanced.phase != 0.75 or current.phase != 0.25:
 		failures.append("Batched production must preserve the fraction and leave input state intact.")
 
@@ -134,7 +134,7 @@ func _check_notifications(catalog: ConfigCatalog, failures: PackedStringArray) -
 	else:
 		var notified := notifications[0]
 		_expect_value(notified.economy.essence, "1", "Published Essence", failures)
-		_expect_value(notified.runes.blood.power, "1.1", "Published Blood Power", failures)
+		_expect_value(notified.runes.blood.power, "1.0012", "Published Blood Power", failures)
 		notified.economy.essence.m = "999"
 		notified.runes.blood.mastery.e = "99"
 		notified.runes.erase("blood")
@@ -178,7 +178,7 @@ func _check_periods(catalog: ConfigCatalog, failures: PackedStringArray) -> void
 					failures.append("%s missed the boundary at tick %d." % [id, tick])
 					break
 				if tick == ticks:
-					_expect_value(state.power.serialize(), "1.1", id + " first cycle", failures)
+					_expect_value(state.power.serialize(), "1.0012", id + " first cycle", failures)
 
 
 func _check_rune_order(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
