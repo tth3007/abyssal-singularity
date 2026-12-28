@@ -1,0 +1,38 @@
+class_name ConfigCatalog
+extends RefCounted
+
+var _tables: Dictionary
+
+var game: GameConfig:
+	get: return _tables.game
+var offline: OfflineConfig:
+	get: return _tables.offline
+var economy: EconomyConfig:
+	get: return _tables.economy
+var ascension: AscensionConfig:
+	get: return _tables.ascension
+var rebirth: RebirthConfig:
+	get: return _tables.rebirth
+var max_resonance_links: int:
+	get: return _tables.max_resonance_links
+
+
+func _init(tables: Dictionary) -> void:
+	_tables = tables.duplicate()
+	_tables.make_read_only()
+
+
+func rune(id: String) -> RuneConfig:
+	return _tables.runes.get(id)
+
+
+func upgrade(id: String) -> UpgradeConfig:
+	return _tables.upgrades.get(id)
+
+
+func resonance_pair(id: String) -> ResonancePairConfig:
+	return _tables.pairs.get(id)
+
+
+func mastery_milestone(id: String) -> MasteryMilestoneConfig:
+	return _tables.milestones.get(id)

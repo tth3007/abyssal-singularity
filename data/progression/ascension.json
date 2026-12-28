@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "max_level": 100,
+  "ascension_level_bonus": 25,
+  "ascension_gain_factor": "15",
+  "ascension_cost_factor": "10"
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "milestones": [
+    {
+      "id": "cycles_100",
+      "threshold": "100"
+    },
+    {
+      "id": "cycles_10k",
+      "threshold": "1e4"
+    },
+    {
+      "id": "cycles_1m",
+      "threshold": "1e6"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "runes": [
+    {
+      "id": "blood",
+      "name": "Blood Rune",
+      "unlock_cost": "0",
+      "base_upgrade_cost": "10",
+      "base_period": 1,
+      "base_power": "1",
+      "visual_id": "blood_visual"
+    },
+    {
+      "id": "flame",
+      "name": "Flame Rune",
+      "unlock_cost": "100",
+      "base_upgrade_cost": "25",
+      "base_period": 2,
+      "base_power": "1",
+      "visual_id": "flame_visual"
+    },
+    {
+      "id": "light",
+      "name": "Light Rune",
+      "unlock_cost": "1e3",
+      "base_upgrade_cost": "250",
+      "base_period": 4,
+      "base_power": "1",
+      "visual_id": "light_visual"
+    },
+    {
+      "id": "nature",
+      "name": "Nature Rune",
+      "unlock_cost": "1e5",
+      "base_upgrade_cost": "2e4",
+      "base_period": 6,
+      "base_power": "1",
+      "visual_id": "nature_visual"
+    },
+    {
+      "id": "frost",
+      "name": "Frost Rune",
+      "unlock_cost": "1e8",
+      "base_upgrade_cost": "2e7",
+      "base_period": 8,
+      "base_power": "1",
+      "visual_id": "frost_visual"
+    },
+    {
+      "id": "storm",
+      "name": "Storm Rune",
+      "unlock_cost": "1e12",
+      "base_upgrade_cost": "2e11",
+      "base_period": 10,
+      "base_power": "1",
+      "visual_id": "storm_visual"
+    },
+    {
+      "id": "shadow",
+      "name": "Shadow Rune",
+      "unlock_cost": "1e18",
+      "base_upgrade_cost": "2e17",
+      "base_period": 15,
+      "base_power": "1",
+      "visual_id": "shadow_visual"
+    },
+    {
+      "id": "soul",
+      "name": "Soul Rune",
+      "unlock_cost": "1e25",
+      "base_upgrade_cost": "2e24",
+      "base_period": 20,
+      "base_power": "1",
+      "visual_id": "soul_visual"
+    },
+    {
+      "id": "time",
+      "name": "Time Rune",
+      "unlock_cost": "1e40",
+      "base_upgrade_cost": "2e39",
+      "base_period": 30,
+      "base_power": "1",
+      "visual_id": "time_visual"
+    },
+    {
+      "id": "void",
+      "name": "Void Rune",
+      "unlock_cost": "1e60",
+      "base_upgrade_cost": "2e59",
+      "base_period": 60,
+      "base_power": "1",
+      "visual_id": "void_visual"
+    }
+  ]
+}

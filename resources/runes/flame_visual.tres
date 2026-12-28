@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RuneVisual" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/infrastructure/resources/rune_visual.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+rune_id = "flame"
+primary_color = Color(0.92, 0.43, 0.16, 1)
+glow_color = Color(0.92, 0.43, 0.16, 0.55)
