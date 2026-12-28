@@ -73,6 +73,24 @@ func soul_bonuses() -> SoulUpgradeEffects.Bonuses:
 	return _soul_effects.bonuses(_state.soul_upgrades)
 
 
+func preview_soul_bonuses(id: String, level: int) -> SoulUpgradeEffects.Bonuses:
+	var levels := _state.soul_upgrades.duplicate()
+	levels[id] = level
+	return _soul_effects.bonuses(levels)
+
+
+func display_stats() -> Dictionary:
+	var bonuses := soul_bonuses()
+	var powers: Array[BigNumber] = []
+	var total_speed := 0.0
+	for id: String in _state.ordered_rune_ids():
+		var rune := _state.runes[id]
+		if rune.unlocked:
+			powers.append(rune.power)
+			total_speed += _production[id].speed(rune.level, bonuses.speed)
+	return _income.display_stats(powers, total_speed, bonuses.multiplier, bonuses.exponent)
+
+
 func _step() -> bool:
 	var bonuses := soul_bonuses()
 	var powers: Array[BigNumber] = []

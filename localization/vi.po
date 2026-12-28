@@ -1,0 +1,349 @@
+msgid ""
+msgstr ""
+"Language: vi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "action.ascend"
+msgstr "Thăng Hoa"
+
+msgid "action.buy"
+msgstr "Mua"
+
+msgid "action.buy_max"
+msgstr "Mua tối đa"
+
+msgid "action.cancel"
+msgstr "Hủy"
+
+msgid "action.close"
+msgstr "Đóng"
+
+msgid "action.confirm"
+msgstr "Xác nhận"
+
+msgid "action.connect"
+msgstr "Kết nối"
+
+msgid "action.disconnect"
+msgstr "Ngắt kết nối"
+
+msgid "action.load"
+msgstr "Tải"
+
+msgid "action.rebirth"
+msgstr "Tái Sinh"
+
+msgid "action.save"
+msgstr "Lưu"
+
+msgid "action.unlock"
+msgstr "Mở khóa"
+
+msgid "action.upgrade"
+msgstr "Nâng cấp"
+
+msgid "currency.dark_matter"
+msgstr "Vật Chất Tối"
+
+msgid "currency.essence"
+msgstr "Tinh Hoa"
+
+msgid "currency.soul_shards"
+msgstr "Mảnh Hồn"
+
+msgid "feature.resonance"
+msgstr "Cộng Hưởng"
+
+msgid "game.title"
+msgstr "Vực Thẳm Vô Tận"
+
+msgid "generator.name"
+msgstr "Lõi Vực Thẳm"
+
+msgid "header.income_format"
+msgstr "Thu nhập/giây  +%s"
+
+msgid "header.shards_format"
+msgstr "Mảnh Hồn  %s"
+
+msgid "layer.ascension"
+msgstr "Thăng Hoa"
+
+msgid "layer.awakening"
+msgstr "Thức Tỉnh"
+
+msgid "layer.eclipse"
+msgstr "Thiên Thực"
+
+msgid "layer.genesis"
+msgstr "Khai Nguyên"
+
+msgid "layer.rebirth"
+msgstr "Tái Sinh"
+
+msgid "layer.singularity"
+msgstr "Điểm Kỳ Dị"
+
+msgid "layer.transcendence"
+msgstr "Siêu Việt"
+
+msgid "nav.abyss"
+msgstr "Vực Thẳm"
+
+msgid "nav.automation"
+msgstr "Tự Động"
+
+msgid "nav.challenges"
+msgstr "Thử Thách"
+
+msgid "nav.generators"
+msgstr "Lõi Vực Thẳm"
+
+msgid "nav.more"
+msgstr "Thêm"
+
+msgid "nav.relics"
+msgstr "Di Vật"
+
+msgid "nav.resonance"
+msgstr "Cộng Hưởng"
+
+msgid "nav.runes"
+msgstr "Ấn"
+
+msgid "nav.settings"
+msgstr "Cài đặt"
+
+msgid "nav.soul_shop"
+msgstr "Tiệm Linh Hồn"
+
+msgid "nav.statistics"
+msgstr "Thống kê"
+
+msgid "nav.talent"
+msgstr "Thiên Phú"
+
+msgid "offline.catching_up"
+msgstr "Đang áp dụng tiến trình ngoại tuyến…"
+
+msgid "offline.claimed"
+msgstr "Đã nhận thưởng"
+
+msgid "offline.duration"
+msgstr "Thời gian vắng mặt"
+
+msgid "offline.duration_format"
+msgstr "Thời gian đã tính %s"
+
+msgid "offline.gain_format"
+msgstr "Tinh Hoa nhận được +%s"
+
+msgid "offline.progress_format"
+msgstr "Đang áp dụng tiến trình ngoại tuyến… %d%%"
+
+msgid "offline.time_format"
+msgstr "%d giờ %d phút %d giây"
+
+msgid "offline.title"
+msgstr "Thưởng ngoại tuyến"
+
+msgid "orbit.hide"
+msgstr "Ẩn quỹ đạo Ấn"
+
+msgid "orbit.show"
+msgstr "Hiện quỹ đạo Ấn"
+
+msgid "reset.ascend_format"
+msgstr "Thăng Hoa %d · Cấp tối đa mới %d\nTốc Độ %s → %s\nSức mạnh mỗi chu kỳ %s → %s"
+
+msgid "reset.ascend_info"
+msgstr "Ấn này về cấp 1 và đặt lại sức mạnh, chu kỳ. Bạn giữ Tinh Hoa, Tinh Thông và các Ấn đã mở."
+
+msgid "reset.below_cap"
+msgstr "Đạt cấp tối đa của Ấn này để Thăng Hoa."
+
+msgid "reset.committed_reward"
+msgstr "Đã nhận +%s Mảnh Hồn."
+
+msgid "reset.rebirth_info"
+msgstr "Tinh Hoa và tiến trình Ấn sẽ đặt lại, gồm mở khóa và Thăng Hoa. Bạn giữ Tinh Thông, Mảnh Hồn, nâng cấp vĩnh viễn và thiết lập Cộng Hưởng."
+
+msgid "reset.rebirth_preview"
+msgstr "Xem trước Tái Sinh"
+
+msgid "reset.rebirth_reward"
+msgstr "Thưởng +%s Mảnh Hồn\nSố dư sau Tái Sinh %s"
+
+msgid "reset.threshold_format"
+msgstr "Cần %s Tinh Hoa."
+
+msgid "resonance.planned"
+msgstr "Cộng Hưởng sẽ có trong bản cập nhật sau."
+
+msgid "rune.blood.name"
+msgstr "Huyết Ấn"
+
+msgid "rune.buy_format"
+msgstr "Mua +%d · %s"
+
+msgid "rune.cost_format"
+msgstr "Chi phí %s"
+
+msgid "rune.flame.name"
+msgstr "Viêm Ấn"
+
+msgid "rune.frost.name"
+msgstr "Băng Ấn"
+
+msgid "rune.level_format"
+msgstr "Cấp %d/%d · Thăng Hoa %d"
+
+msgid "rune.light.name"
+msgstr "Quang Ấn"
+
+msgid "rune.name"
+msgstr "Ấn"
+
+msgid "rune.nature.name"
+msgstr "Mộc Ấn"
+
+msgid "rune.power_format"
+msgstr "Sức Mạnh %s"
+
+msgid "rune.shadow.name"
+msgstr "Ảnh Ấn"
+
+msgid "rune.soul.name"
+msgstr "Hồn Ấn"
+
+msgid "rune.storm.name"
+msgstr "Lôi Ấn"
+
+msgid "rune.time.name"
+msgstr "Thời Ấn"
+
+msgid "rune.unlock_format"
+msgstr "Mở khóa · %s"
+
+msgid "rune.void.name"
+msgstr "Hư Không Ấn"
+
+msgid "settings.language"
+msgstr "Ngôn ngữ"
+
+msgid "settings.notation"
+msgstr "Định dạng số"
+
+msgid "settings.reduced_motion"
+msgstr "Giảm chuyển động"
+
+msgid "settings.sound"
+msgstr "Âm thanh"
+
+msgid "shop.buy_format"
+msgstr "Lên cấp %d · %s"
+
+msgid "shop.capped_level"
+msgstr "Cấp %d/%d"
+
+msgid "shop.effect_format"
+msgstr "%s · %s → %s"
+
+msgid "shop.level"
+msgstr "Cấp %d"
+
+msgid "shop.locked"
+msgstr "Tái Sinh lần đầu để mở Tiệm Linh Hồn."
+
+msgid "stat.bonus"
+msgstr "Thưởng thêm"
+
+msgid "stat.cost"
+msgstr "Chi phí"
+
+msgid "stat.cycle"
+msgstr "Chu kỳ"
+
+msgid "stat.exponent"
+msgstr "Số Mũ"
+
+msgid "stat.gain_per_cycle"
+msgstr "Sức mạnh mỗi chu kỳ"
+
+msgid "stat.income"
+msgstr "Thu nhập"
+
+msgid "stat.income_per_second"
+msgstr "Thu nhập/giây"
+
+msgid "stat.level"
+msgstr "Cấp"
+
+msgid "stat.mastery"
+msgstr "Tinh Thông"
+
+msgid "stat.max_level"
+msgstr "Cấp tối đa"
+
+msgid "stat.multiplier"
+msgstr "Hệ Số Nhân"
+
+msgid "stat.phase"
+msgstr "Tiến độ"
+
+msgid "stat.power"
+msgstr "Sức Mạnh"
+
+msgid "stat.reward"
+msgstr "Phần thưởng"
+
+msgid "stat.speed"
+msgstr "Tốc Độ"
+
+msgid "status.affordable"
+msgstr "Đủ chi phí"
+
+msgid "status.insufficient_essence"
+msgstr "Không đủ Tinh Hoa"
+
+msgid "status.insufficient_soul_shards"
+msgstr "Không đủ Mảnh Hồn"
+
+msgid "status.locked"
+msgstr "Đã khóa"
+
+msgid "status.maxed"
+msgstr "Đạt tối đa"
+
+msgid "status.save_failed"
+msgstr "Không thể lưu tiến trình."
+
+msgid "status.start_failed"
+msgstr "Không thể mở trò chơi. Hãy kiểm tra dữ liệu đã lưu."
+
+msgid "status.unavailable"
+msgstr "Chưa thể thực hiện"
+
+msgid "status.unlock_ready"
+msgstr "Đã khóa · Có thể mở"
+
+msgid "status.unlocked"
+msgstr "Đã mở"
+
+msgid "upgrade.ascension_gain"
+msgstr "Sức Mạnh Thăng Hoa"
+
+msgid "upgrade.exponent"
+msgstr "Số Mũ"
+
+msgid "upgrade.multiplier"
+msgstr "Hệ Số Nhân"
+
+msgid "upgrade.speed"
+msgstr "Tốc Độ"
+
+msgid "rune.unlocked_format"
+msgstr "Đã mở · %s"
+
+msgid "shop.current_effect_format"
+msgstr "%s · Hiệu ứng %s"

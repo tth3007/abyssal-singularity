@@ -1,0 +1,42 @@
+class_name ResetPreview
+extends RefCounted
+
+const ASCEND_ICON := preload("res://assets/ui/icons/ascension.png")
+const REBIRTH_ICON := preload("res://assets/ui/icons/rebirth.png")
+
+
+static func ascension(game: GameManagerNode, entry: Dictionary) -> Dictionary:
+	var quote = game.preview_ascension(entry.id)
+	var body := TranslationServer.translate("reset.ascend_info")
+	if quote.ok:
+		body += "\n\n" + (TranslationServer.translate("reset.ascend_format") % [
+			quote.next_ascension, quote.next_level_cap, String.num(quote.speed_before, 3),
+			String.num(quote.speed_after, 3), UiParts.amount(quote.gain_before), UiParts.amount(quote.gain_after),
+		])
+	else:
+		body += "\n\n" + error_text(quote)
+	return {"title": UiParts.rune_name(entry), "body": body, "icon": ASCEND_ICON, "ready": quote.ok}
+
+
+static func rebirth(game: GameManagerNode, threshold: Dictionary) -> Dictionary:
+	var quote = game.preview_rebirth()
+	var body := TranslationServer.translate("reset.rebirth_info")
+	if quote.ok:
+		body += "\n\n" + (TranslationServer.translate("reset.rebirth_reward") % [
+			UiParts.amount(quote.reward), UiParts.amount(quote.balance_after),
+		])
+	elif quote.error_code == ProgressionResult.Code.BELOW_THRESHOLD:
+		body += "\n\n" + (TranslationServer.translate("reset.threshold_format") % UiParts.number(threshold))
+	else:
+		body += "\n\n" + error_text(quote)
+	return {"title": TranslationServer.translate("layer.rebirth"), "body": body, "icon": REBIRTH_ICON, "ready": quote.ok}
+
+
+static func error_text(result: ProgressionResult) -> String:
+	match result.error_code:
+		ProgressionResult.Code.BELOW_CAP:
+			return TranslationServer.translate("reset.below_cap")
+		ProgressionResult.Code.SAVE_FAILED:
+			return TranslationServer.translate("status.save_failed")
+		_:
+			return TranslationServer.translate("status.unavailable")

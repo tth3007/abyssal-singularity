@@ -50,6 +50,25 @@ func snapshot() -> Dictionary:
 	return _runtime.snapshot() if is_started() else {}
 
 
+func ui_catalog() -> Dictionary:
+	return GameUiQueries.catalog(_catalog) if is_started() else {}
+
+
+func ui_snapshot(mode: String, section: String) -> Dictionary:
+	if not is_started():
+		return {}
+	var active := not _paused and not _blocked and _job == null and not _runtime.has_failed()
+	var view := snapshot()
+	view["active"] = active
+	view["stats"] = _runtime.display_stats()
+	match section:
+		"runes":
+			view["rune_actions"] = GameUiQueries.rune_actions(view.runes, _catalog, _state, _purchases, mode)
+		"soul_shop":
+			view["shop_actions"] = GameUiQueries.shop_actions(_catalog, _state, _progression, _runtime)
+	return view
+
+
 func buy_rune(id: String) -> PurchaseResult:
 	if not _can_mutate():
 		return _unavailable()

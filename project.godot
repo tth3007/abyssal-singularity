@@ -10,8 +10,8 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 GameManager="*res://scripts/core/game_manager.gd"
 
 [display]
-window/size/viewport_width=360
-window/size/viewport_height=800
+window/size/viewport_width=320
+window/size/viewport_height=568
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
@@ -19,3 +19,7 @@ window/handheld/orientation=1
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[internationalization]
+locale/fallback="en"
+locale/translations=PackedStringArray("res://localization/en.po", "res://localization/vi.po")

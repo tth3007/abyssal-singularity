@@ -86,3 +86,15 @@ static func create_runtime(
 		initial, GameClock.new(catalog.game.tick_seconds, remainder), EconomyIncomeSystem.new(economy),
 		production, SoulUpgradeEffects.new(catalog.upgrades())
 	)
+
+
+static func rune_visuals(catalog: Dictionary) -> Dictionary:
+	var repository := RuneVisualRepository.new()
+	var visuals := {}
+	for rune: Dictionary in catalog.get("runes", []):
+		var visual := repository.lookup(rune.id, rune.visual_id)
+		visuals[rune.id] = {
+			"icon": visual.icon if visual != null else null,
+			"color": visual.primary_color if visual != null else Color.WHITE,
+		}
+	return visuals

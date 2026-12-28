@@ -1,0 +1,349 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "action.ascend"
+msgstr "Ascend"
+
+msgid "action.buy"
+msgstr "Buy"
+
+msgid "action.buy_max"
+msgstr "Buy Max"
+
+msgid "action.cancel"
+msgstr "Cancel"
+
+msgid "action.close"
+msgstr "Close"
+
+msgid "action.confirm"
+msgstr "Confirm"
+
+msgid "action.connect"
+msgstr "Connect"
+
+msgid "action.disconnect"
+msgstr "Disconnect"
+
+msgid "action.load"
+msgstr "Load"
+
+msgid "action.rebirth"
+msgstr "Rebirth"
+
+msgid "action.save"
+msgstr "Save"
+
+msgid "action.unlock"
+msgstr "Unlock"
+
+msgid "action.upgrade"
+msgstr "Upgrade"
+
+msgid "currency.dark_matter"
+msgstr "Dark Matter"
+
+msgid "currency.essence"
+msgstr "Essence"
+
+msgid "currency.soul_shards"
+msgstr "Soul Shards"
+
+msgid "feature.resonance"
+msgstr "Resonance"
+
+msgid "game.title"
+msgstr "Abyssal Singularity"
+
+msgid "generator.name"
+msgstr "Generator"
+
+msgid "header.income_format"
+msgstr "Income/s  +%s"
+
+msgid "header.shards_format"
+msgstr "Soul Shards  %s"
+
+msgid "layer.ascension"
+msgstr "Ascension"
+
+msgid "layer.awakening"
+msgstr "Awakening"
+
+msgid "layer.eclipse"
+msgstr "Eclipse"
+
+msgid "layer.genesis"
+msgstr "Genesis"
+
+msgid "layer.rebirth"
+msgstr "Rebirth"
+
+msgid "layer.singularity"
+msgstr "Singularity"
+
+msgid "layer.transcendence"
+msgstr "Transcendence"
+
+msgid "nav.abyss"
+msgstr "Abyss"
+
+msgid "nav.automation"
+msgstr "Automation"
+
+msgid "nav.challenges"
+msgstr "Challenges"
+
+msgid "nav.generators"
+msgstr "Generators"
+
+msgid "nav.more"
+msgstr "More"
+
+msgid "nav.relics"
+msgstr "Relics"
+
+msgid "nav.resonance"
+msgstr "Resonance"
+
+msgid "nav.runes"
+msgstr "Runes"
+
+msgid "nav.settings"
+msgstr "Settings"
+
+msgid "nav.soul_shop"
+msgstr "Soul Shop"
+
+msgid "nav.statistics"
+msgstr "Statistics"
+
+msgid "nav.talent"
+msgstr "Talent"
+
+msgid "offline.catching_up"
+msgstr "Applying offline progress…"
+
+msgid "offline.claimed"
+msgstr "Reward received"
+
+msgid "offline.duration"
+msgstr "Time away"
+
+msgid "offline.duration_format"
+msgstr "Time applied %s"
+
+msgid "offline.gain_format"
+msgstr "Essence gained +%s"
+
+msgid "offline.progress_format"
+msgstr "Applying offline progress… %d%%"
+
+msgid "offline.time_format"
+msgstr "%dh %dm %ds"
+
+msgid "offline.title"
+msgstr "Offline Reward"
+
+msgid "orbit.hide"
+msgstr "Hide Rune orbit"
+
+msgid "orbit.show"
+msgstr "Show Rune orbit"
+
+msgid "reset.ascend_format"
+msgstr "Ascension %d · New cap %d\nSpeed %s → %s\nGain per cycle %s → %s"
+
+msgid "reset.ascend_info"
+msgstr "This Rune returns to level 1 and resets its power and cycle. You keep Essence, Mastery and unlocked Runes."
+
+msgid "reset.below_cap"
+msgstr "Reach this Rune’s level cap to Ascend."
+
+msgid "reset.committed_reward"
+msgstr "Received +%s Soul Shards."
+
+msgid "reset.rebirth_info"
+msgstr "Essence and Rune progress reset, including unlocks and Ascension. You keep Mastery, Soul Shards, permanent upgrades and Resonance settings."
+
+msgid "reset.rebirth_preview"
+msgstr "Preview Rebirth"
+
+msgid "reset.rebirth_reward"
+msgstr "Reward +%s Soul Shards\nBalance after Rebirth %s"
+
+msgid "reset.threshold_format"
+msgstr "Requires %s Essence."
+
+msgid "resonance.planned"
+msgstr "Resonance becomes available in a later update."
+
+msgid "rune.blood.name"
+msgstr "Blood Rune"
+
+msgid "rune.buy_format"
+msgstr "Buy +%d · %s"
+
+msgid "rune.cost_format"
+msgstr "Cost %s"
+
+msgid "rune.flame.name"
+msgstr "Flame Rune"
+
+msgid "rune.frost.name"
+msgstr "Frost Rune"
+
+msgid "rune.level_format"
+msgstr "Level %d/%d · Ascension %d"
+
+msgid "rune.light.name"
+msgstr "Light Rune"
+
+msgid "rune.name"
+msgstr "Rune"
+
+msgid "rune.nature.name"
+msgstr "Nature Rune"
+
+msgid "rune.power_format"
+msgstr "Power %s"
+
+msgid "rune.shadow.name"
+msgstr "Shadow Rune"
+
+msgid "rune.soul.name"
+msgstr "Soul Rune"
+
+msgid "rune.storm.name"
+msgstr "Storm Rune"
+
+msgid "rune.time.name"
+msgstr "Time Rune"
+
+msgid "rune.unlock_format"
+msgstr "Unlock · %s"
+
+msgid "rune.void.name"
+msgstr "Void Rune"
+
+msgid "settings.language"
+msgstr "Language"
+
+msgid "settings.notation"
+msgstr "Number format"
+
+msgid "settings.reduced_motion"
+msgstr "Reduced motion"
+
+msgid "settings.sound"
+msgstr "Sound"
+
+msgid "shop.buy_format"
+msgstr "Upgrade to %d · %s"
+
+msgid "shop.capped_level"
+msgstr "Level %d/%d"
+
+msgid "shop.effect_format"
+msgstr "%s · %s → %s"
+
+msgid "shop.level"
+msgstr "Level %d"
+
+msgid "shop.locked"
+msgstr "Complete your first Rebirth to open the Soul Shop."
+
+msgid "stat.bonus"
+msgstr "Bonus"
+
+msgid "stat.cost"
+msgstr "Cost"
+
+msgid "stat.cycle"
+msgstr "Cycle"
+
+msgid "stat.exponent"
+msgstr "Exponent"
+
+msgid "stat.gain_per_cycle"
+msgstr "Gain per cycle"
+
+msgid "stat.income"
+msgstr "Income"
+
+msgid "stat.income_per_second"
+msgstr "Income/s"
+
+msgid "stat.level"
+msgstr "Level"
+
+msgid "stat.mastery"
+msgstr "Mastery"
+
+msgid "stat.max_level"
+msgstr "Max level"
+
+msgid "stat.multiplier"
+msgstr "Multiplier"
+
+msgid "stat.phase"
+msgstr "Progress"
+
+msgid "stat.power"
+msgstr "Power"
+
+msgid "stat.reward"
+msgstr "Reward"
+
+msgid "stat.speed"
+msgstr "Speed"
+
+msgid "status.affordable"
+msgstr "Affordable"
+
+msgid "status.insufficient_essence"
+msgstr "Insufficient Essence"
+
+msgid "status.insufficient_soul_shards"
+msgstr "Insufficient Soul Shards"
+
+msgid "status.locked"
+msgstr "Locked"
+
+msgid "status.maxed"
+msgstr "Maxed"
+
+msgid "status.save_failed"
+msgstr "Could not save progress."
+
+msgid "status.start_failed"
+msgstr "Game could not start. Check the saved data."
+
+msgid "status.unavailable"
+msgstr "Action unavailable"
+
+msgid "status.unlock_ready"
+msgstr "Locked · Ready to unlock"
+
+msgid "status.unlocked"
+msgstr "Unlocked"
+
+msgid "upgrade.ascension_gain"
+msgstr "Ascension Gain"
+
+msgid "upgrade.exponent"
+msgstr "Exponent"
+
+msgid "upgrade.multiplier"
+msgstr "Multiplier"
+
+msgid "upgrade.speed"
+msgstr "Speed"
+
+msgid "rune.unlocked_format"
+msgstr "Unlocked · %s"
+
+msgid "shop.current_effect_format"
+msgstr "%s · Effect %s"

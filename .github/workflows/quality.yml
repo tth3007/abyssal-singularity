@@ -26,6 +26,8 @@ jobs:
         run: python tools/quality/check_architecture.py
       - name: Validate gameplay JSON envelopes
         run: python tools/validation/check_json.py
+      - name: Validate UI translations
+        run: python tools/validation/check_translations.py
 
   godot-tests:
     runs-on: ubuntu-24.04
