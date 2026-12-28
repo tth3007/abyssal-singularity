@@ -1,6 +1,6 @@
-# Abyssal Singularity — MVP2 art kit: Huyết Ngục
+# Abyssal Singularity — MVP2 art kit: three regions
 
-**Status:** Art concept for Huy's review; after approval, integrate these standalone visual assets in the future MVP2 work. No game mechanics, balance, save keys, code, or runtime feature is defined by this pack. Do not enable the Abyss tab in MVP1 by shipping art alone.
+**Status:** Reviewed and approved standalone art for future MVP2 work; staged only. No game mechanics, balance, save keys, code, or runtime feature is defined by this pack. Do not enable the Abyss tab in MVP1 by shipping art alone.
 
 ## Asset map
 
@@ -26,7 +26,7 @@ Scene images are 768×512 RGB PNG. Enemy sprites are 512×512 RGBA PNG with tran
 - For the vertical slice, use either approved precomposed scene artwork or independent enemy sprites over the region background. Reserve sprite animations, hit flashes and glow for runtime presentation; no spritesheet animation is implied.
 - Use icon-only Vực Thẳm footer and compact contextual Vàng chip. Display enemy HP, stage/farming flags, Vàng reward and manual retry as live Controls. Use actual safe area, readable touch targets and reduced motion.
 - Relic icon identifies the same object as the showcase image. Buy/upgrade/hiến tế are UI actions only; values in concept screens are illustrative, not approved balance. Do not hardcode.
-- Content names Huyết Vệ Tinh Anh, Huyết Kỵ Sĩ and sprite variant assignments are proposed; adapt localized labels during author review. Hàn Vực and Vực Hư Không remain future regions, no new region art or challenge content included.
+- Content names Huyết Vệ Tinh Anh, Huyết Kỵ Sĩ and sprite variant assignments are proposed; adapt localized labels during author review. Hàn Vực and Vực Hư Không have staged art, but remain future runtime regions.
 - Validate imports, transparency, responsive display and asset mapping before enabling. No audio, gameplay code or resource configuration is supplied.
 
 ## Stage icon kit (MVP2 prototype refinement)
@@ -36,5 +36,15 @@ All six PNGs under `assets/abyss/ui/stage_icons/` have transparent 256×256 canv
 ## Additional staged region and common relic art
 - Hàn Vực `regions/han_vuc/cover.png`, `regions/han_vuc/bang_de_encounter.png` (Băng Đế; revised display name).
 - Vực Hư Không `regions/vuc_hu_khong/cover.png`, `regions/vuc_hu_khong/hu_khong_chi_chu_encounter.png`.
-- Ordinary relic art `relics/common/{huyet_phu,linh_vu,kim_an,hac_tinh}.png` are four of the 15 planned ordinary shop relics. Huyết Tâm remains separate first-clear reward. Hắc Tinh effect proposed Tinh Hoa/second, not the old mockup text. The remaining eleven common icons are pending review.
+- Hàn Vực sprites: `enemies/han_vuc/bang_ve.png` (Băng Vệ), `enemies/han_vuc/bang_ve_tinh_anh.png` (Băng Vệ Tinh Anh).
+- Vực Hư Không sprites: `enemies/vuc_hu_khong/anh_ve_hu_khong.png` (Ảnh Vệ Hư Không), `enemies/vuc_hu_khong/hu_khong_ve_tinh_anh.png` (Hư Không Vệ Tinh Anh).
+- All 15 ordinary relic icons are grouped below. Huyết Tâm remains a separate first-clear reward. The ordinary relic names and effects below are proposed content; final IDs, pricing, effects and balancing require the AS-012/021 contract and simulator review.
+
+| Unlock gate | Ordinary relic icons (under `relics/common/`) |
+|---|---|
+| Huyết Ngục open | `huyet_phu.png` Huyết Phù (DPS), `linh_vu.png` Linh Vũ (speed), `kim_an.png` Kim Ấn (Gold), `hac_tinh.png` Hắc Tinh (Essence/sec), `huyet_chau.png` Huyết Châu (Essence/cycle) |
+| First-clear Huyết Vương | `bang_nha.png` Băng Nha (DPS), `han_vu.png` Hàn Vũ (speed), `ngan_chuong.png` Ngân Chương (Gold), `suong_ngoc.png` Sương Ngọc (Essence/sec), `bang_lien.png` Băng Liên (Essence/cycle) |
+| First-clear Băng Đế | `hu_khong_phu.png` Hư Không Phù (DPS), `tinh_vu.png` Tinh Vũ (speed), `thien_kim_an.png` Thiên Kim Ấn (Gold), `tu_tinh.png` Tử Tinh (Essence/sec), `hach_hu_vo.png` Hạch Hư Vô (Essence/cycle) |
+
+Opening a group does not grant the items; every ordinary relic is bought/upgraded using Vàng. No gameplay config or stats are supplied.
 - All existing paths in this README indicate intended runtime paths, while the staged deliverables live under `art/mvp2/assets`. Do not introduce gameplay config in this PR.
