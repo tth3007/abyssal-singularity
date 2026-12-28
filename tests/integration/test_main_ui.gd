@@ -19,72 +19,133 @@ func run(tree: SceneTree, game: GameManagerNode) -> PackedStringArray:
 
 func _purchases() -> void:
 	var runes := _shell._runes
-	var blood := runes.get_node("blood") as RuneCard
-	var flame := runes.get_node("flame") as RuneCard
-	_check(runes._cards.size() == 10 and runes.entries.all(
+	var card := runes._card
+	_check(runes._orbit._buttons.size() == 10 and runes.entries.all(
 		func(entry: Dictionary) -> bool: return entry.icon != null
-	), "All ten Rune cards must resolve their approved icons.")
-	_check(flame._action.disabled, "Fresh Flame must show an unavailable unlock.")
+	), "All ten orbit buttons must use the approved textures.")
+	await _drag_content()
+	for index: int in runes.entries.size():
+		await _click(runes._orbit._buttons[index])
+		var id: String = runes.entries[index].id
+		_check(card.entry.id == id, "Orbit tap did not select %s." % id)
+		if id != "blood":
+			_check(card._action.disabled and card._status.text.contains(
+				UiParts.number(_game.ui_snapshot("x1", "runes").rune_actions[id].cost)),
+				"Locked %s must show its actual unlock requirement." % id)
 	await _click(_shell._nav[1])
 	_check(_shell._shop._gate.visible and not _shell._shop._upgrades.visible, "Fresh Soul Shop must explain its gate.")
 	await _click(_shell._nav[0])
+	await _click(runes._orbit._buttons[0])
+	await _click(runes._orbit_toggle)
+	_check(not runes._orbit.visible and runes._orbit_toggle.text == "+", "Collapse should keep only the detail.")
 	_game._process(10.0)
-	runes._orbit.hide()
-	await _click(blood._action)
-	_check(_game.snapshot().runes.blood.level == 2, "Clicking Buy x1 must purchase the first Blood level.")
+	await _click(card._action)
+	_check(_game.snapshot().runes.blood.level == 2, "Buy x1 must buy the first Blood level.")
 	_fund("1e9")
-	await _click(runes._modes[1])
-	await _click(blood._action)
-	_check(_game.snapshot().runes.blood.level == 12, "Clicking Buy x10 must purchase ten levels.")
-	await _click(runes._modes[2])
-	await _click(blood._action)
-	_check(_game.snapshot().runes.blood.level == 100, "Buy x100 must stop at the Rune cap.")
-	await _click(blood._action)
-	_check(_shell._dialog._mode == "ascension", "A maxed Rune should open its Ascension preview.")
-	await _capture("ascension")
-	await _click(_shell._dialog._dialog._confirm)
-	_check(_game.snapshot().runes.blood.ascension == 1, "Confirm must commit Ascension exactly once.")
+	await _click(card._modes[1])
+	await _click(card._action)
+	_check(_game.snapshot().runes.blood.level == 12, "Buy x10 must buy ten levels.")
+	await _click(card._modes[2])
+	await _click(card._action)
+	_check(_game.snapshot().runes.blood.level == 100, "Buy x100 must stop at the cap.")
+	await _ascension(card)
 	_fund("1e12")
-	await _click(runes._modes[3])
-	await _click(blood._action)
-	_check(_game.snapshot().runes.blood.level == 125, "MAX must buy to the new affordable cap.")
-	_fund("1e9")
-	await _click(flame._action)
-	_check(_game.snapshot().runes.flame.unlocked, "The Rune card must unlock Flame through GameManager.")
+	await _click(card._modes[3])
+	await _click(card._action)
+	_check(_game.snapshot().runes.blood.level == 125, "MAX must buy to the next affordable cap.")
+	await _unlock_and_check_cycles()
+
+
+func _ascension(card: RuneCard) -> void:
+	var modal := _shell._dialog
+	var before := _game.snapshot()
+	await _click(card._action)
+	_check(modal._mode == "ascension", "A maxed Rune should open Ascension confirmation.")
+	_check_dialog()
+	await _capture("ascension")
+	_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _tree.process_frame
+	_check(not modal.is_open() and _game.snapshot() == before, "Android Back must dismiss without Ascending.")
+	await _click(card._action)
+	await _click(modal._dialog._cancel)
+	_check(not modal.is_open() and _game.snapshot() == before, "Cancel must leave the capped Rune as it was.")
+	await _click(card._action)
+	await _click(modal._dialog._confirm)
+	_check(_game.snapshot().runes.blood.ascension == 1 and not modal.is_open(),
+		"Confirm must commit Ascension exactly once.")
+
+
+func _unlock_and_check_cycles() -> void:
+	var runes := _shell._runes
+	await _click(runes._orbit_toggle)
+	_fund("1e100")
+	for index: int in runes.entries.size():
+		var id: String = runes.entries[index].id
+		await _click(runes._orbit._buttons[index])
+		if id != "blood":
+			_check(not runes._card._action.disabled and not _game.snapshot().runes[id].unlocked,
+				"%s must be available before purchase." % id)
+			await _click(runes._card._action)
+		_check(_game.snapshot().runes[id].unlocked, "%s must unlock via the selected action." % id)
+		_check(runes._card._phase.visible and runes._card._cycle.text.contains("s"),
+			"%s must show its phase and remaining seconds." % id)
+	_game._process(0.5)
+	_check_cycle_projection()
+
+
+func _check_cycle_projection() -> void:
+	var predictions := _game.ui_snapshot("x1", "runes").cycle_seconds as Dictionary
+	var states := _game.snapshot().runes as Dictionary
+	var step := _game._catalog.game.tick_seconds
+	for id: String in states:
+		var elapsed: float = predictions[id]
+		var state: RuneState = _game._state.runes[id]
+		var production := _game._runtime.production(id)
+		var advance := production.speed(state.level, _game._runtime.soul_bonuses().speed) * step
+		var mastery := state.mastery
+		var ticks := roundi((elapsed + _game._runtime.simulation_remainder()) / step)
+		for tick: int in ticks:
+			state = production.after_tick(state, advance)
+			if tick + 1 < ticks:
+				_check(state.mastery.compare(mastery) == 0, "%s estimate skipped an earlier cycle." % id)
+		_check(state.mastery.compare(mastery) > 0, "%s estimate ended before a cycle completed." % id)
 
 
 func _reset_and_shop() -> void:
 	await _click(_shell._nav[2])
 	_shell._settings._options.item_selected.emit(1)
-	_check(_shell._title.text == "Vực Thẳm Vô Tận", "The Settings signal must apply the Vietnamese game title.")
+	_check(_shell._title.text == "Vực Thẳm Vô Tận", "Settings must apply Vietnamese.")
 	TranslationServer.set_locale("fr")
-	_check(TranslationServer.translate("game.title") == "Abyssal Singularity", "Unknown locales must fall back to English.")
+	_check(TranslationServer.translate("game.title") == "Abyssal Singularity", "Unknown locales fall back to English.")
 	_shell._settings._options.item_selected.emit(1)
 	await _click(_shell._nav[0])
 	_fund("1e11")
-	await _click(_shell._runes._rebirth)
-	var dialog := _shell._dialog._dialog
-	_check(dialog._confirm.disabled, "Rebirth below the threshold must disable confirmation.")
+	var runes := _shell._runes
+	_check(not runes._rebirth.visible and not _game.preview_rebirth().ok, "Ineligible Rebirth must not offer an action.")
 	_fund("1e1000")
-	_check(not dialog._confirm.disabled and _shell._header._essence.text == "1e1000",
-		"An open preview and large resource values must update from state_changed.")
+	var dialog := _shell._dialog._dialog
+	await _click(runes._rebirth)
+	_check(not dialog._confirm.disabled and _shell._header._essence.text == "1e1000", "Show eligible Rebirth and long values.")
+	_check_dialog()
 	await _capture("rebirth")
 	var large_preview := dialog._body.text
 	_fund("1e16")
 	_check(dialog._body.text != large_preview, "The reward text must follow the current live quote.")
+	var before := _game.snapshot()
+	await _click(dialog._cancel)
+	_check(_game.snapshot() == before and not _shell._dialog.is_open(), "Rebirth Cancel must preserve all progress.")
+	await _click(runes._rebirth)
 	var quoted := _game.preview_rebirth().reward.serialize()
 	await _click(dialog._confirm)
 	_check(_shell._dialog._mode == "reward" and _shell._dialog._gain == quoted,
-		"The reward dialog must show the committed Rebirth signal value.")
-	var rebirth_count: int = _game.snapshot().rebirth_count
+		"The report must show the committed reward.")
 	dialog.confirmed.emit()
-	_check(_game.snapshot().rebirth_count == rebirth_count and rebirth_count == 1, "A duplicate confirmation must be ignored.")
+	_check(_game.snapshot().rebirth_count == 1, "A duplicate confirmation must be ignored.")
 	await _click(dialog._cancel)
 	await _click(_shell._nav[1])
-	_check(_shell._shop._upgrades.visible and _shell._shop._rows.size() == 4, "The first Rebirth opens four Soul upgrades.")
-	await _capture("soul-shop")
+	_check(_shell._shop._upgrades.visible and _shell._shop._rows.size() == 4, "First Rebirth opens four Soul upgrades.")
 	await _click(_shell._shop._rows.multiplier.action)
-	_check(_game.snapshot().soul_upgrades.get("multiplier") == 1, "The Soul Shop card must commit a permanent upgrade.")
+	_check(_game.snapshot().soul_upgrades.get("multiplier") == 1, "Soul Shop must commit a permanent upgrade.")
 
 
 func _offline() -> void:
@@ -95,12 +156,48 @@ func _offline() -> void:
 	_check(_game.is_catching_up() and _shell._shop._rows.multiplier.action.disabled, "Catch-up must disable game actions.")
 	while _game.is_catching_up():
 		_game._process(0.0)
-	_check(_shell._dialog._mode == "offline", "Committed catch-up must open the offline report.")
+	_check(_shell._dialog._mode == "offline", "Committed catch-up must open its report.")
+	await _tree.process_frame
+	await _tree.process_frame
+	_check_dialog()
 	var committed: Dictionary = _game.snapshot().economy.essence
 	await _capture("offline")
 	await _click(_shell._dialog._dialog._cancel)
 	_check(not _shell._dialog.is_open() and committed == _game.snapshot().economy.essence,
 		"Offline acknowledgement must leave the already-applied balance intact.")
+
+
+func _check_dialog() -> void:
+	var dialog := _shell._dialog._dialog
+	var panel := dialog._panel.get_global_rect()
+	_check(dialog.is_visible_in_tree() and _shell.get_global_rect().encloses(panel)
+		and dialog._scroll.size.y > 0.0 and panel.encloses(dialog._cancel.get_global_rect()),
+		"%s dialog geometry: panel %s, scroll %s, dismiss %s." % [
+			_shell._dialog._mode, panel, dialog._scroll.size, dialog._cancel.get_global_rect(),
+		])
+
+
+func _drag_content() -> void:
+	var scroll := _shell._scroll
+	scroll.scroll_vertical = 0
+	await _tree.process_frame
+	var point := scroll.get_global_rect().position + Vector2(scroll.size.x * 0.5, 100.0)
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	touch.position = point
+	_tree.root.push_input(touch, true)
+	for offset: float in [12.0, 36.0, 60.0, 84.0]:
+		var drag := InputEventScreenDrag.new()
+		drag.relative = Vector2(0, point.y - offset - touch.position.y)
+		drag.position = point - Vector2(0, offset)
+		touch.position = drag.position
+		_tree.root.push_input(drag, true)
+		await _tree.process_frame
+	touch.pressed = false
+	_tree.root.push_input(touch, true)
+	await _tree.process_frame
+	_check(scroll.scroll_vertical > 0, "Dragging inside the Rune content must scroll it.")
+	scroll.scroll_vertical = 0
 
 
 func _fund(value: String) -> void:

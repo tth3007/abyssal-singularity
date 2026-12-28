@@ -49,7 +49,7 @@ msgid "currency.essence"
 msgstr "Essence"
 
 msgid "currency.soul_shards"
-msgstr "Soul Shards"
+msgstr "Soul Stones"
 
 msgid "feature.resonance"
 msgstr "Resonance"
@@ -61,10 +61,10 @@ msgid "generator.name"
 msgstr "Generator"
 
 msgid "header.income_format"
-msgstr "Income/s  +%s"
+msgstr "+%s / s"
 
 msgid "header.shards_format"
-msgstr "Soul Shards  %s"
+msgstr "Soul Stones  %s"
 
 msgid "layer.ascension"
 msgstr "Ascension"
@@ -163,16 +163,16 @@ msgid "reset.below_cap"
 msgstr "Reach this Rune’s level cap to Ascend."
 
 msgid "reset.committed_reward"
-msgstr "Received +%s Soul Shards."
+msgstr "Received +%s Soul Stones."
 
 msgid "reset.rebirth_info"
-msgstr "Essence and Rune progress reset, including unlocks and Ascension. You keep Mastery, Soul Shards, permanent upgrades and Resonance settings."
+msgstr "Essence and Rune progress reset, including unlocks and Ascension. You keep Mastery, Soul Stones, permanent upgrades and Resonance settings."
 
 msgid "reset.rebirth_preview"
-msgstr "Preview Rebirth"
+msgstr "Confirm Rebirth"
 
 msgid "reset.rebirth_reward"
-msgstr "Reward +%s Soul Shards\nBalance after Rebirth %s"
+msgstr "Reward +%s Soul Stones\nBalance after Rebirth %s"
 
 msgid "reset.threshold_format"
 msgstr "Requires %s Essence."
@@ -307,7 +307,7 @@ msgid "status.insufficient_essence"
 msgstr "Insufficient Essence"
 
 msgid "status.insufficient_soul_shards"
-msgstr "Insufficient Soul Shards"
+msgstr "Insufficient Soul Stones"
 
 msgid "status.locked"
 msgstr "Locked"
@@ -347,3 +347,18 @@ msgstr "Unlocked · %s"
 
 msgid "shop.current_effect_format"
 msgstr "%s · Effect %s"
+
+msgid "orbit.title"
+msgstr "Rune Orbit"
+
+msgid "orbit.selected"
+msgstr "Selected"
+
+msgid "rune.requires_format"
+msgstr "Locked · Requires %s Essence"
+
+msgid "rune.cycle_seconds"
+msgstr "%ss remaining"
+
+msgid "status.not_producing"
+msgstr "Inactive"

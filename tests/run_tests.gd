@@ -5,6 +5,7 @@ const PROGRESSION_TEST = preload("res://tests/integration/test_progression.gd")
 const OFFLINE_TEST = preload("res://tests/integration/test_offline.gd")
 const SAVE_CODEC_TEST = preload("res://tests/unit/test_save_codec.gd")
 const SAVE_SERVICE_TEST = preload("res://tests/integration/test_save_service.gd")
+const PLAYTEST_SAVE_TEST = preload("res://tests/integration/test_playtest_save.gd")
 const STARTUP_TEST = preload("res://tests/integration/test_startup.gd")
 const BIG_NUMBER_TEST = preload("res://tests/unit/test_big_number.gd")
 const CONFIG_TEST = preload("res://tests/integration/test_config.gd")
@@ -24,10 +25,25 @@ func _run() -> void:
 		quit(1)
 		return
 	GameBootstrap.save_directory = directory
-	var failures := PROGRESSION_TEST.new().run(directory)
-	failures.append_array(BOUNDARY_TEST.new().run())
-	if not "--progression" in OS.get_cmdline_user_args():
-		failures.append_array(await _run_regressions(directory))
+	var flags := OS.get_cmdline_user_args()
+	var failures := PackedStringArray()
+	if "--playtest-save" in flags:
+		failures = await PLAYTEST_SAVE_TEST.new().run(self, directory)
+		for name: String in [SaveService.MAIN, SaveService.BACKUP, SaveService.TEMP]:
+			var path := directory.path_join(name)
+			if FileAccess.file_exists(path):
+				DirAccess.remove_absolute(path)
+	elif "--ui-only" in flags:
+		failures = await STARTUP_TEST.new().run(self)
+		for name: String in [SaveService.MAIN, SaveService.BACKUP]:
+			var path := directory.path_join(name)
+			if FileAccess.file_exists(path):
+				DirAccess.remove_absolute(path)
+	else:
+		failures = PROGRESSION_TEST.new().run(directory)
+		failures.append_array(BOUNDARY_TEST.new().run())
+		if not "--progression" in flags:
+			failures.append_array(await _run_regressions(directory))
 	if DirAccess.remove_absolute(directory) != OK:
 		failures.append("Could not remove the temporary save directory.")
 	for failure: String in failures:

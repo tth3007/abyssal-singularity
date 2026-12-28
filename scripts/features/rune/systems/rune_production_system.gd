@@ -70,6 +70,16 @@ func _stored_phase(fraction: float) -> float:
 	return roundf(fraction * PHASE_SCALE) / PHASE_SCALE
 
 
+# Read-only projection for the UI. Use the same cycle-unit rules as after_tick.
+func steps_to_cycle(current: RuneState, advance: float, speed_bonus: float) -> float:
+	if _uses_cycle_units(current, advance, speed_bonus):
+		var remaining := _cycle_units - roundf(current.phase * _cycle_units)
+		var per_step := roundf(advance * _cycle_units)
+		if per_step > 0.0:
+			return maxf(1.0, ceilf(remaining / per_step))
+	return maxf(1.0, ceilf((1.0 - current.phase) / advance))
+
+
 func after_tick(
 		current: RuneState, phase_advance: float, speed_bonus: float = 1.0, gain_bonus: float = 1.0
 ) -> RuneState:

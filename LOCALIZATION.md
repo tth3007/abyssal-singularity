@@ -20,7 +20,7 @@ Tone: Hán Việt for lore, celestial artifacts, abilities and progression; clea
 | rune.name | Rune | Ấn |
 | currency.essence | Essence | Tinh Hoa |
 | stat.power | Power | Sức Mạnh |
-| currency.soul_shards | Soul Shards | Mảnh Hồn |
+| currency.soul_shards | Soul Stones | Hồn Thạch |
 | currency.dark_matter | Dark Matter | Vật Chất Tối |
 | stat.mastery | Mastery | Tinh Thông |
 | feature.resonance | Resonance | Cộng Hưởng |
@@ -32,6 +32,8 @@ Tone: Hán Việt for lore, celestial artifacts, abilities and progression; clea
 | stat.level | Level | Cấp |
 | stat.max_level | Max level | Cấp tối đa |
 | stat.cycle | Cycle | Chu kỳ |
+| rune.cycle_seconds | %ss remaining (1.2s) | Còn %ss (1,2s) |
+| status.not_producing | Inactive | Chưa tạo Sức Mạnh |
 | stat.gain_per_cycle | Gain per cycle | Sức mạnh mỗi chu kỳ |
 | stat.phase | Progress | Tiến độ |
 | stat.cost | Cost | Chi phí |
@@ -102,7 +104,7 @@ The IDs below are immutable gameplay/config/save IDs. Translate the display name
 | status.unlocked | Unlocked | Đã mở |
 | status.maxed | Maxed | Đạt tối đa |
 | status.insufficient_essence | Insufficient Essence | Không đủ Tinh Hoa |
-| status.insufficient_soul_shards | Insufficient Soul Shards | Không đủ Mảnh Hồn |
+| status.insufficient_soul_shards | Insufficient Soul Stones | Không đủ Hồn Thạch |
 | offline.title | Offline Reward | Thưởng ngoại tuyến |
 | offline.duration | Time away | Thời gian vắng mặt |
 | offline.claimed | Reward received | Đã nhận thưởng |
@@ -121,9 +123,9 @@ The glossary is the baseline for MVP labels and reserved future names only. Addi
 - Keep source code identifiers, filenames, Git commits, config IDs, JSON field names, save keys, currency IDs, and user:// save path in English/unchanged. Do not translate BigNumber `m/e`, alter formulas, add a gameplay schema field or bump save version simply to translate UI.
 - Use stable keys in a dedicated localization resource, e.g. a UTF-8 Godot-compatible translation table at `localization/strings.csv` with English and Vietnamese columns; use Godot's translation APIs for display rather than hardcoded localized text. Resolve a Rune display key from its stable ID; preserve the current gameplay JSON `name` as an English fallback. Keep TRES presentation and JSON gameplay separate. Any later localization preference stored in settings must follow the already-approved persistence contract; no save schema change without approval.
 - Use formatted translatable templates for text with runtime values (cost, level, time, reward, error); keep placeholders identical in both languages. Never concatenate translated sentence fragments to construct grammar. Avoid locale-dependent number parsing in domain, save, or config.
-- Offer English / Tiếng Việt in Settings at the appropriate UI task. Use the selected application locale consistently, and English fallback for missing keys. Switching language must never mutate gameplay progress, purchase results or balances.
+- Offer English / Tiếng Việt in Settings at the appropriate UI task. Apply nav labels as accessible names and tooltips on icon-only tabs. Use the selected application locale consistently, and English fallback for missing keys. Switching language must never mutate gameplay progress, purchase results or balances.
 - Maintain a shared glossary rather than scattered labels. A new key must have both en and vi text (or clearly documented fallback), a missing-key check, and appropriate context. Use one documented key naming convention; do not duplicate translation IDs.
-- Use licensed Vietnamese-capable fonts, readable diacritics and accessible touch targets. Check 320×568, 360×800 and 412×915 viewports, long labels (especially Lõi Vực Thẳm / Hư Không Ấn), large scientific numbers, and settings language changes without cropping. Test startup, language fallback, placeholder parity, all 10 Rune names and UI reset previews. Verify translation assets are included in Android export later. Report screenshots/device limitations honestly.
+- Use licensed Vietnamese-capable fonts, readable diacritics and accessible touch targets. Check 320×568, 360×800 and 412×915 viewports, long labels (especially Lõi Vực Thẳm / Hư Không Ấn), large scientific numbers, and settings language changes without cropping. Test startup, language fallback, placeholder parity, all 10 Rune names and UI reset confirmations. Verify translation assets are included in Android export later. Report screenshots/device limitations honestly.
 - Preserve Git approval gates. Treat implementation as a focused UI/localization task; run relevant tests and CI, create a task-scoped PR, wait for owner approval before merge.
 
 ### Suggested implementation prompt (at AS-009)

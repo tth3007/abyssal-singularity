@@ -1,6 +1,8 @@
 class_name SessionDialogs
 extends Control
 
+signal modal_changed(open: bool)
+
 var _game: GameManagerNode
 var _dialog: PresentationDialog
 var _threshold: Dictionary
@@ -10,6 +12,7 @@ var _busy := false
 var _seconds := 0
 var _gain: Dictionary
 var _error := ""
+var _quit_on_back := true
 
 
 func bind(game: GameManagerNode, threshold: Dictionary) -> void:
@@ -33,14 +36,14 @@ func preview_ascension(entry: Dictionary) -> void:
 	if is_open():
 		return
 	_entry = entry
-	_mode = "ascension"
+	_open("ascension")
 	refresh()
 
 
 func preview_rebirth() -> void:
-	if is_open():
+	if is_open() or not _game.preview_rebirth().ok:
 		return
-	_mode = "rebirth"
+	_open("rebirth")
 	refresh()
 
 
@@ -82,18 +85,59 @@ func _confirm() -> void:
 
 func _received_rebirth(reward: Dictionary) -> void:
 	_gain = reward
-	_mode = "reward"
+	_open("reward")
 	refresh()
 
 
 func _received_offline(seconds: int, gain: Dictionary) -> void:
 	_seconds = seconds
 	_gain = gain
-	_mode = "offline"
+	_open("offline")
 	refresh()
 
 
-func _close() -> void:
+func set_insets(insets: Vector4) -> void:
+	_dialog.set_insets(insets)
+
+
+func _open(mode: String) -> void:
+	var was_open := is_open()
+	_mode = mode
+	_error = ""
+	if not was_open:
+		_quit_on_back = get_tree().is_quit_on_go_back()
+		get_tree().set_quit_on_go_back(false)
+		modal_changed.emit(true)
+
+
+func _close(restore_back: bool = true) -> void:
+	if not is_open() or _busy:
+		return
 	_mode = ""
 	_error = ""
 	_dialog.hide()
+	if restore_back:
+		_restore_back_behavior()
+	modal_changed.emit(false)
+
+
+func _input(event: InputEvent) -> void:
+	if is_open() and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_close()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_open():
+		_close(false)
+		_restore_back_behavior.call_deferred()
+
+
+func _restore_back_behavior() -> void:
+	if not is_open():
+		get_tree().set_quit_on_go_back(_quit_on_back)
+
+
+func _exit_tree() -> void:
+	if is_open():
+		get_tree().set_quit_on_go_back(_quit_on_back)

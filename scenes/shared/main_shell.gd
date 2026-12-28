@@ -2,6 +2,12 @@ class_name MainShell
 extends Control
 
 var _game: GameManagerNode
+const NAV_ICONS: Array[Texture2D] = [
+	preload("res://assets/ui/icons/nav_runes.svg"),
+	preload("res://assets/ui/icons/soul_shop.png"),
+	preload("res://assets/ui/icons/nav_settings.svg"),
+]
+
 var _catalog: Dictionary
 var _section := "runes"
 var _mode := "x1"
@@ -17,6 +23,7 @@ var _settings: LanguageSettings
 var _nav: Array[Button] = []
 var _dialog: SessionDialogs
 var _stack: VBoxContainer
+var _prior_focus: Control
 @onready var _content: MarginContainer = %SafeContent
 
 
@@ -29,8 +36,8 @@ func _ready() -> void:
 func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary) -> void:
 	_game = game
 	_catalog = catalog
-	_stack = UiParts.stack(_content, 8)
-	_title = UiParts.label(tr("game.title"), 22)
+	_stack = UiParts.stack(_content, 4)
+	_title = UiParts.label(tr("game.title"), 17)
 	_title.theme_type_variation = &"ScreenTitle"
 	_title.name = "Title"
 	_stack.add_child(_title)
@@ -43,6 +50,8 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary) -> vo
 	_dialog = SessionDialogs.new()
 	add_child(_dialog)
 	_dialog.bind(game, _catalog.rebirth_threshold)
+	_dialog.modal_changed.connect(_modal_changed)
+	_refresh_safe_area()
 	_game.state_changed.connect(_refresh)
 	_game.offline_progress.connect(_offline_progress)
 	_game.save_failed.connect(_save_failed)
@@ -54,6 +63,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	_stack.add_child(_header)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.scroll_deadzone = 8
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_scroll.name = "PageScroll"
 	_stack.add_child(_scroll)
@@ -80,8 +90,9 @@ func _build_pages(visuals: Dictionary) -> void:
 		button.toggle_mode = true
 		button.button_group = group
 		button.pressed.connect(_open.bind(section))
-		if section == "soul_shop":
-			button.icon = preload("res://assets/ui/icons/soul_shop.png")
+		button.icon = NAV_ICONS[_nav.size()]
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.add_theme_constant_override(&"icon_max_width", 28)
 		nav.add_child(button)
 		_nav.append(button)
 
@@ -111,8 +122,17 @@ func _refresh() -> void:
 func _refresh_navigation() -> void:
 	var sections := ["runes", "soul_shop", "settings"]
 	for index: int in sections.size():
-		_nav[index].text = tr("nav." + sections[index])
+		_nav[index].tooltip_text = tr("nav." + sections[index])
+		_nav[index].accessibility_name = _nav[index].tooltip_text
 		_nav[index].set_pressed_no_signal(sections[index] == _section)
+
+
+func _modal_changed(open: bool) -> void:
+	if open:
+		_prior_focus = get_viewport().gui_get_focus_owner()
+	_stack.focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if open else FOCUS_BEHAVIOR_INHERITED
+	if not open and is_instance_valid(_prior_focus) and _prior_focus.is_visible_in_tree():
+		_prior_focus.grab_focus()
 
 
 func _rune_action(id: String, kind: String) -> void:
@@ -183,7 +203,7 @@ func _notification(what: int) -> void:
 
 
 func _refresh_safe_area() -> void:
-	var padding: int = get_theme_constant(&"spacing_12", &"ShellTokens")
+	var padding: int = get_theme_constant(&"spacing_8", &"ShellTokens")
 	var insets := Vector4.ZERO
 	if OS.has_feature("android") and get_window().size.x > 0 and get_window().size.y > 0:
 		var window_pixels := Rect2i(get_window().position, get_window().size)
@@ -194,6 +214,8 @@ func _refresh_safe_area() -> void:
 			var end := Vector2(window_pixels.end - safe_pixels.end) * scale_to_ui
 			insets = Vector4(start.x, start.y, end.x, end.y)
 	_content.add_theme_constant_override(&"margin_left", padding + ceili(insets.x))
-	_content.add_theme_constant_override(&"margin_top", padding + ceili(insets.y))
+	_content.add_theme_constant_override(&"margin_top", 4 + ceili(insets.y))
 	_content.add_theme_constant_override(&"margin_right", padding + ceili(insets.z))
 	_content.add_theme_constant_override(&"margin_bottom", padding + ceili(insets.w))
+	if _dialog != null:
+		_dialog.set_insets(insets)

@@ -49,7 +49,7 @@ msgid "currency.essence"
 msgstr "Tinh Hoa"
 
 msgid "currency.soul_shards"
-msgstr "Mảnh Hồn"
+msgstr "Hồn Thạch"
 
 msgid "feature.resonance"
 msgstr "Cộng Hưởng"
@@ -61,10 +61,10 @@ msgid "generator.name"
 msgstr "Lõi Vực Thẳm"
 
 msgid "header.income_format"
-msgstr "Thu nhập/giây  +%s"
+msgstr "+%s / giây"
 
 msgid "header.shards_format"
-msgstr "Mảnh Hồn  %s"
+msgstr "Hồn Thạch  %s"
 
 msgid "layer.ascension"
 msgstr "Thăng Hoa"
@@ -163,16 +163,16 @@ msgid "reset.below_cap"
 msgstr "Đạt cấp tối đa của Ấn này để Thăng Hoa."
 
 msgid "reset.committed_reward"
-msgstr "Đã nhận +%s Mảnh Hồn."
+msgstr "Đã nhận +%s Hồn Thạch."
 
 msgid "reset.rebirth_info"
-msgstr "Tinh Hoa và tiến trình Ấn sẽ đặt lại, gồm mở khóa và Thăng Hoa. Bạn giữ Tinh Thông, Mảnh Hồn, nâng cấp vĩnh viễn và thiết lập Cộng Hưởng."
+msgstr "Tinh Hoa và tiến trình Ấn sẽ đặt lại, gồm mở khóa và Thăng Hoa. Bạn giữ Tinh Thông, Hồn Thạch, nâng cấp vĩnh viễn và thiết lập Cộng Hưởng."
 
 msgid "reset.rebirth_preview"
-msgstr "Xem trước Tái Sinh"
+msgstr "Xác nhận Tái Sinh"
 
 msgid "reset.rebirth_reward"
-msgstr "Thưởng +%s Mảnh Hồn\nSố dư sau Tái Sinh %s"
+msgstr "Thưởng +%s Hồn Thạch\nSố dư sau Tái Sinh %s"
 
 msgid "reset.threshold_format"
 msgstr "Cần %s Tinh Hoa."
@@ -307,7 +307,7 @@ msgid "status.insufficient_essence"
 msgstr "Không đủ Tinh Hoa"
 
 msgid "status.insufficient_soul_shards"
-msgstr "Không đủ Mảnh Hồn"
+msgstr "Không đủ Hồn Thạch"
 
 msgid "status.locked"
 msgstr "Đã khóa"
@@ -347,3 +347,18 @@ msgstr "Đã mở · %s"
 
 msgid "shop.current_effect_format"
 msgstr "%s · Hiệu ứng %s"
+
+msgid "orbit.title"
+msgstr "Quỹ đạo Ấn"
+
+msgid "orbit.selected"
+msgstr "Đang chọn"
+
+msgid "rune.requires_format"
+msgstr "Chưa mở · Cần %s Tinh Hoa"
+
+msgid "rune.cycle_seconds"
+msgstr "Còn %ss"
+
+msgid "status.not_producing"
+msgstr "Chưa tạo Sức Mạnh"

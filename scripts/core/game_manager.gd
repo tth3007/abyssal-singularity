@@ -63,6 +63,7 @@ func ui_snapshot(mode: String, section: String) -> Dictionary:
 	view["stats"] = _runtime.display_stats()
 	match section:
 		"runes":
+			view["cycle_seconds"] = _runtime.cycle_seconds() if active else {}
 			view["rune_actions"] = GameUiQueries.rune_actions(view.runes, _catalog, _state, _purchases, mode)
 		"soul_shop":
 			view["shop_actions"] = GameUiQueries.shop_actions(_catalog, _state, _progression, _runtime)

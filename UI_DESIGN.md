@@ -6,29 +6,17 @@ Draft v0.2. Android portrait first; Dark Cosmic Fantasy, compact, readable, orig
 Reference viewport 360×800 logical units; responsive containers and device safe areas. Minimum touch target 48×48 logical units; spacing 4/8/12/16/24; radius 6/10/14. Background #0B0B12, panel #15131C, border #39303F, primary #B68AE8, gold #E2CA96, text #F1EAF8, muted #B1A6BF, success #79BB9D, danger #EF777F. Verify contrast on device; never encode state by color alone. Body 14–16, labels 12–14, currency 28–32; tabular numerals. Use licensed fonts with Vietnamese glyphs; fallback system font.
 
 ## Main screen
-```text
-+--------------------------------+
-| ABYSSAL SINGULARITY   Settings |
-| ESSENCE          1.482e126     |
-|                 +3.84e119/s    |
-|      concentric Rune orbit     |
-|         [ VOID CORE ]          |
-| Multiplier | Exponent | Speed  |
-| Runes        x1 x10 x100 MAX   |
-| Blood Lv 84/100     [ Buy ]    |
-| Flame Lv 62/100     [ Buy ]    |
-| Light Lv 100/100    [Ascend]   |
-| ... scrollable Rune list ...   |
-| Rebirth preview + Soul Shards  |
-| Runes | Soul | Resonance | More|
-+--------------------------------+
-```
-Header and bottom navigation fixed; list scrolls; orbit collapsible on small screens. On MVP, tabs: Runes, Soul Shop, Resonance, More (settings/statistics/mastery). Locked tabs show unlock condition or remain hidden until unlocked; no dead buttons. Later add Talent, Abyss, Relics, Automation as unlocked destinations under More or contextual navigation.
+
+- Fixed header about 111 logical pixels at 360px wide. Essence and Soul Stones use side-by-side icon and number chips. Income per second is under Essence. Multiplier, Exponent and Speed share a row. Use scalable borders and live text.
+- The scrollable Rune page contains an enlarged, collapsible orbit of ten tappable runes. A check marks the selected rune, a gold plus marks an available unlock, and a padlock marks a locked rune. The selected detail shows the unlock requirement or level/cap, Ascension, Power, Cycle and the relevant action.
+- Cycle shows the actual phase bar and localized seconds until the next fixed simulation tick that completes a cycle, using the effective production rate. Inactive runes display an inactive state. Align x1, x10, x100 and MAX at the right of the detail when buying levels.
+- Eligible Rebirth opens a confirmation with the reward and the reset/retain summary. Ascension confirmation and the offline report share the safe-area dialog. Cancel, Back and Close return focus and input to the page.
+- The fixed, safe-area footer is icon-only with localized accessible names and active states. MVP1 AS-009 has Runes, Soul Shop and Settings. AS-010 inserts Resonance after Runes once unlocked. MVP2 adds Abyss between Resonance and Soul Shop for at most five destinations. Rebirth and Ascension are contextual actions and Mastery belongs in Rune detail.
 
 ## Screen contracts
 | Screen | Content | States / actions |
 |---|---|---|
-| Runes | Essence, rate, orbit, global stats, Rune cards | locked/unlocked, affordable/unaffordable, max level, ascend; bulk purchase |
+| Runes | Essence, rate, orbit, global stats, selected Rune detail | locked/unlocked, affordable/unaffordable, max level, ascend; bulk purchase |
 | Rebirth dialog | Reward, reset/retain summary from GDD | confirm/cancel; disable invalid action; prevent duplicate taps |
 | Soul Shop | Balance, upgrades, next effect, cost | buy, maxed, insufficient balance |
 | Resonance | Rune graph and active links, bonus preview | connect/disconnect, capacity reached, invalid link; list alternative to graph |
@@ -50,12 +38,12 @@ Prefer procedural SVG/CanvasItem drawing for rings and glyphs, shared shaders an
 
 ## Approved AS-009 artwork
 
-Use the existing ten Rune textures via RuneVisualRepository and the approved [MVP1 UI asset kit](assets/ui/README.md). The kit includes six standalone resource/action icons and five blank decorative frames (card, resource banner, buttons and dialog). Reuse these assets for AS-009 rather than commissioning new art or baking localized text into images. Implement all live labels, numbers, interaction and accessible states as responsive Godot Controls; preserve frame proportions/corners, use Theme/StyleBox for scalable layouts, and follow the kit's mapping and viewport checks. Cộng Hưởng artwork is available for AS-010, but does not expand AS-009 gameplay scope.
+Use the existing ten Rune textures via RuneVisualRepository and the approved [MVP1 UI asset kit](assets/ui/README.md). The kit includes six standalone resource/action icons and five blank decorative frames (card, resource banner, buttons and dialog). The resource chips use theme borders without the decorative resource banner. Reuse these assets for AS-009 rather than commissioning new art or baking localized text into images. Implement all live labels, numbers, interaction and accessible states as responsive Godot Controls; preserve frame proportions/corners, use Theme/StyleBox for scalable layouts, and follow the kit's mapping and viewport checks. Cộng Hưởng artwork is available for AS-010, but does not expand AS-009 gameplay scope.
 
 ## UI acceptance checklist
 - 360×800, 412×915 and 320×568 reference layouts; real Android safe area and font scale check.
 - All actions accessible without clipping; scroll and touch targets work; disabled actions explain why.
-- Rebirth preview matches domain; offline reward not granted twice; locked content cannot be accessed prematurely.
+- Rebirth confirmation matches the domain quote; offline reward not granted twice; locked content cannot be accessed prematurely.
 - Long numbers, Vietnamese labels, reduced motion and low-end device performance checked. Target 60 FPS where feasible, measure rather than claim; fallback 30 FPS acceptable if simulation unaffected.
 - Screenshot review before/after visual changes; report untested device cases. No asset generation required for initial wireframe.
 

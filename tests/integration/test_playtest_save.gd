@@ -1,0 +1,143 @@
+extends RefCounted
+
+var _failures := PackedStringArray()
+var _now := 0
+var _tree: SceneTree
+var _manager: GameManagerNode
+var _shell: MainShell
+
+
+func run(tree: SceneTree, directory: String) -> PackedStringArray:
+	_tree = tree
+	_now = int(Time.get_unix_time_from_system())
+	var catalog := ConfigService.new().load_catalog()
+	var save_path := directory.path_join(SaveService.MAIN)
+	if not _seed_fixture(catalog, save_path):
+		return ["Could not create the isolated 0.1.0 playtest save."]
+	_tree.root.size = Vector2i(360, 800)
+	_tree.root.content_scale_size = Vector2i(360, 800)
+	TranslationServer.set_locale("vi")
+	if _tree.change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
+		return ["Could not cold-start the main scene with the playtest save."]
+	await _tree.scene_changed
+	_manager = _tree.root.get_node("GameManager") as GameManagerNode
+	_shell = _tree.current_scene.get_node("MainShell") as MainShell
+	if not _manager.is_started():
+		return ["The valid 0.1.0 save failed to start."]
+	_manager.set_process(false)
+	_now = _manager._clock.now()
+	_manager._clock._utc_now = func() -> int: return _now
+	await _startup_report()
+	await _resume_and_ascend()
+	await _capture("playtest-ascended-360x800-vi")
+	return _failures
+
+
+func _seed_fixture(catalog: ConfigCatalog, path: String) -> bool:
+	if catalog == null:
+		return false
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return false
+	var state := GameBootstrap.create_state(catalog)
+	state.runes.blood.level = 100
+	state.runes.blood.power = BigNumber.parse("1.276e3")
+	state.economy.essence = BigNumber.parse("3.751e10")
+	var codec := SaveCodec.new(catalog, GameBootstrap.create_pricing(catalog))
+	var written := file.store_string(codec.encode(state, _now - 120, 0.0))
+	file.close()
+	return written
+
+
+func _startup_report() -> void:
+	_check(_manager.snapshot().runes.blood.level == 100, "Cold start must preserve Blood level 100.")
+	_check(_manager.is_catching_up(), "Old save must trigger startup catch-up.")
+	_finish_catch_up()
+	await _settle()
+	_check(_shell._dialog._mode == "offline", "Old save must show its offline report before any resize.")
+	_check_dialog()
+	await _capture("playtest-offline-360x800-vi")
+	var after := _manager.snapshot()
+	var checkpoint := _manager._clock.checkpoint
+	_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _settle()
+	_check(not _shell._dialog.is_open(), "Back must dismiss the startup report.")
+	_now = checkpoint
+	var restored := GameManagerNode.new()
+	var code := GameBootstrap.start_from_storage(restored, _manager._catalog,
+		GameBootstrap.save_directory, func() -> int: return _now)
+	_check(code == SaveResult.Code.LOADED and restored.snapshot() == after and not restored.is_catching_up(),
+		"Restart at the committed timestamp must reload the same progress without a duplicate offline grant.")
+	restored.free()
+
+
+func _resume_and_ascend() -> void:
+	var dialog := _shell._dialog._dialog
+	var action := _shell._runes._card._action
+	_now = _manager._clock.checkpoint
+	await _click(action)
+	_check(_shell._dialog._mode == "ascension", "Saved cap must show its real Ascension action.")
+	_check_dialog()
+	await _capture("playtest-ascension-360x800-vi")
+	_manager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	_now += 5
+	_manager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	_finish_catch_up()
+	await _settle()
+	_check(_shell._dialog._mode == "offline", "Resume must replace the stale confirmation with the committed report.")
+	_check_dialog()
+	await _click(dialog._cancel)
+	_check(_manager.snapshot().runes.blood.level == 100, "Closing the report must not reset Blood.")
+	await _click(action)
+	await _click(dialog._cancel)
+	_check(_manager.snapshot().runes.blood.level == 100, "Cancel must leave the saved cap intact.")
+	await _click(action)
+	await _click(dialog._confirm)
+	_check(_manager.snapshot().runes.blood.ascension == 1 and _manager.snapshot().runes.blood.level == 1,
+		"Confirm must Ascend the restored Rune once.")
+
+
+func _finish_catch_up() -> void:
+	var deadline := Time.get_ticks_msec() + 5000
+	while _manager.is_catching_up() and Time.get_ticks_msec() < deadline:
+		_manager._process(0.0)
+	_check(not _manager.is_catching_up(), "Catch-up timed out.")
+
+
+func _check_dialog() -> void:
+	var dialog := _shell._dialog._dialog
+	var bounds := dialog._panel.get_global_rect()
+	_check(dialog.is_visible_in_tree() and _shell.get_global_rect().encloses(bounds)
+		and dialog._scroll.size.y > 0.0 and bounds.encloses(dialog._cancel.get_global_rect()),
+		"Cold startup and resume dialogs must fit and show a dismiss action.")
+
+
+func _click(button: Button) -> void:
+	if _shell._scroll.is_ancestor_of(button):
+		_shell._scroll.ensure_control_visible(button)
+	await _settle()
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = button.get_global_rect().get_center()
+		_tree.root.push_input(event, true)
+	await _settle()
+
+
+func _settle() -> void:
+	await _tree.process_frame
+	await _tree.process_frame
+
+
+func _capture(name: String) -> void:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--capture-dir="):
+			await RenderingServer.frame_post_draw
+			var file := argument.trim_prefix("--capture-dir=").path_join(name + ".png")
+			_check(_tree.root.get_texture().get_image().save_png(file) == OK, "Could not save " + file)
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append(message)
