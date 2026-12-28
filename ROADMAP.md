@@ -27,7 +27,31 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 - [x] AS-009 Android playtest hotfix (merged in #16): visible, dismissible dialogs with old-save/offline recovery, compact header, selectable orbit and single detail, and icon-only footer.
 - [x] AS-010 Resonance, mastery, tooltip, reduced motion (implementation verified in PR #17).
 - [ ] AS-011 Android export, device QA, balance playtest. Xem [báo cáo và checklist QA](MVP1_QA.md).
-- [ ] AS-012+ Post-MVP design review trước khi code.
+
+
+## MVP2 — backlog chốt thứ tự ưu tiên (chưa triển khai)
+
+Chỉ bắt đầu AS-012 sau khi MVP1 hoàn tất AS-011 + UI-003 (QA Android thật, balance được Huy duyệt). Art tham khảo đã chuẩn bị trong [art/mvp2](art/mvp2/README.md) nhưng chưa phải tính năng gameplay. Mỗi dòng = một task/nhánh/PR theo GIT_WORKFLOW; các phụ thuộc là gate **đã duyệt và merge**, không chạy song song nếu chồng contract hoặc file. Các mốc/giá chưa chốt phải được mô phỏng, không hardcode từ ảnh mockup.
+
+| ID | Ưu tiên / task | Phụ thuộc | Acceptance gate trước PR | Model |
+|---|---|---|---|---|
+| AS-012 | P0 · Design contract MVP2 + simulator | AS-011, UI-003 và balance MVP1 | Chốt GDD + reset matrix, damage/HP/element, Thiên Phú, Singularity/Lõi, kill/Gold, Di Vật, offline, save version/migration; review mốc 50/100–10–5–1, curve giá, reward và 3 vùng; fixture/simulator và tiêu chí QA; không code mechanics chưa duyệt. | Sol Medium cho docs/sim; Astra High review invariant |
+| AS-013 | P0 · Siêu Việt + Thiên Phú | AS-012 | Gate 10 Tái Sinh; talent points/build/respec theo contract, hiệu ứng đúng, không reset ngoài thiết kế; lưu/khôi phục, test unlock và UI tối thiểu. | Sol Medium; Astra nếu ảnh hưởng reset/save |
+| AS-014 | P0 · Điểm Kỳ Dị + Vật Chất Tối | AS-013 | Gate/reward/reset atomic, số lớn, không thưởng trùng, keep/reset matrix đúng; migration/backups và online/offline parity có bằng chứng; UI xác nhận. | Astra High |
+| AS-015 | P0 · Lõi Vực Thẳm IV→III→II→I | AS-014 | Chuỗi sản xuất theo tick đúng thứ tự, năng lượng/buff/cost chuẩn config, save/load và parity, không đếm đôi; UI tối thiểu. | Sol Medium; Astra High nếu numerical/parity |
+| AS-016 | P0 · Tự Động hóa | AS-015 | Rule có priority/condition/cooldown, giới hạn reset/tick, không vòng reset vô hạn, no arbitrary script; validate/reset/lifecycle, UI điều khiển. | Sol Medium; Astra High review reset invariant |
+| AS-017 | P1 · Thiên Thực & Thám Hiểm + Vàng | AS-016 | Gate Thiên Thực; vertical slice Huyết Ngục: thường 50 lần, tinh anh 10, tiểu thủ lĩnh 5, thủ lĩnh 1; battle/HP/DPS theo contract, win ledger theo cảnh, Vàng atomic chỉ kill hợp lệ; thua → farm hợp lệ, retry thủ công; first-clear vùng/Di Vật đúng một lần; save/load, parity nếu cho phép offline. | Astra High cho state/reward/save invariant; Sol Medium cho UI-adapter |
+| AS-018 | P1 · Cửa hàng + cấp Di Vật | AS-017 | 5 Di Vật thường đầu (Huyết Ngục), mua bằng Vàng, sở hữu/cấp/cap/chi phí/effect, thiếu tiền và chưa unlock; không duplicate, giao dịch atomic, migration/default an toàn. | Sol Medium; Astra High nếu phát sinh currency/save invariant |
+| AS-019 | P1 · Hiến Tế Di Vật + % vĩnh viễn | AS-018 | Chỉ ở cap, xác nhận, reset cấp về 1 và cộng bonus đúng một lần, giữ ownership/tiến trình, không đếm đôi modifier, save/reset/rollback/BigNumber boundary. | Astra High |
+| AS-020 | P1 · UI Vực Thẳm vertical slice | AS-019 | Footer icon-only 5 tab, Thám Hiểm (map/tier/progress/DPS/Vàng), đội hình Ấn, Thủ Lĩnh, shop/nâng cấp/hiến tế, Lõi; badge 4 tier + cleared/battling, art đã duyệt; EN/VI tooltip/reduced motion, portrait 320/360/412, responsive/touch/safe-area. | Sol Medium; Terra Low kiểm screenshot |
+| AS-021 | P1 · Balance + QA Huyết Ngục | AS-020 | Đo thời gian 50–10–5–1, Gold/phút, DPS, tỷ lệ thắng/thua, giá mua/cap/hiến tế, progression với MVP1 và reset; parity & Android thật; duyệt tuning trước code; một vùng hoàn chỉnh chơi được. | Sol Medium; Astra High nếu phân tích economy khó |
+| AS-022 | P2 · Hàn Vực | AS-021 | Hạ Huyết Vương mở vùng II, Băng Đế, 5 Di Vật thường tiếp theo + Băng Tinh lần đầu; cấu hình validated, reuse gameplay; thường có thể 100 thắng theo balance; asset/QA. | Luna/Terra Low cho data/art mapping; Sol Medium cho logic mới |
+| AS-023 | P2 · Vực Hư Không | AS-022 | Hạ Băng Đế mở vùng III, Hư Không Chi Chủ, 5 Di Vật thường cuối + Hư Vô Chi Nhãn lần đầu; 3 vùng/15 Di Vật thường, không lặp thưởng; balance và QA. | Luna/Terra Low cho data/art mapping; Sol Medium nếu logic mới |
+| AS-024 | P2 · MVP2 end-to-end QA + Android | AS-023 | Regression MVP1 + MVP2, save cũ/migration/backup, reset/offline/determinism, 3 vùng và 15 Di Vật, export JSON/TRES, Android thật + review balance, APK chờ Huy duyệt publish riêng. | Sol Medium; Astra High khi critical defect |
+
+**Sau MVP2 (backlog riêng, chưa gán task code):** Thử Thách, Chiều Không Gian, Khai Nguyên, thêm vùng/content. Không triển khai khi chưa duyệt thiết kế.
+
+**Chốt model:** dùng MODEL_ROUTING.md và model catalog thực tế; task routine dùng model rẻ hơn, không tách nhiều worker chỉ để phân loại. Việc tạo art dùng Image Generation, không mở Codex cho phần vẽ art.
 
 ## Definition of Done
 Mỗi task có acceptance criteria, code chạy được, test phù hợp, không regression đã biết, tài liệu cập nhật nếu thay đổi contract. Commit nhỏ theo task. Không đánh dấu done nếu chưa chạy test; ghi rõ test chưa chạy và lý do. MVP gate: chơi được toàn loop, offline không mất tiến trình, không crash khi reset, số lớn hiển thị đúng, UI dùng được trên Android. Chưa cần asset cuối cùng hoặc monetization.
