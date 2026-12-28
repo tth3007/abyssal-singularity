@@ -1,6 +1,7 @@
 class_name RuneState
 extends RefCounted
 
+var unlocked: bool = true
 var level: int = 1
 var ascension: int = 0
 var power: BigNumber
@@ -18,7 +19,7 @@ func _init(
 
 func snapshot() -> Dictionary:
 	return {
-		"unlocked": true,
+		"unlocked": unlocked,
 		"level": level,
 		"ascension": ascension,
 		"power": power.serialize(),

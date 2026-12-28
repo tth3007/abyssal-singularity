@@ -2,18 +2,16 @@ class_name GameState
 extends RefCounted
 
 var economy: EconomyState
-var rune: RuneState
-var _rune_id: String
+var runes: Dictionary[String, RuneState]
 
 
-func _init(economy_state: EconomyState, starting_rune_id: String, rune_state: RuneState) -> void:
+func _init(economy_state: EconomyState, rune_states: Dictionary[String, RuneState]) -> void:
 	economy = economy_state
-	_rune_id = starting_rune_id
-	rune = rune_state
+	runes = rune_states
 
 
 func snapshot() -> Dictionary:
-	return {
-		"economy": economy.snapshot(),
-		"runes": {_rune_id: rune.snapshot()},
-	}
+	var rune_snapshots := {}
+	for id: String in runes:
+		rune_snapshots[id] = runes[id].snapshot()
+	return {"economy": economy.snapshot(), "runes": rune_snapshots}

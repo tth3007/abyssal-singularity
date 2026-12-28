@@ -23,9 +23,15 @@ func run(tree: SceneTree) -> PackedStringArray:
 	var earned_essence := _essence(manager)
 	if earned_essence == null or earned_essence.compare(BigNumber.new()) <= 0:
 		failures.append("The configured main scene did not produce Essence during processing.")
+	# Exercise an actual Autoload command through the same boot path as players.
+	if manager.buy_rune("flame").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE:
+		failures.append("The scene-started GameManager must reject an unaffordable unlock.")
 	var capture_dir: String = _capture_directory()
 	for viewport: Vector2i in VIEWPORTS:
 		await _check_layout(tree, viewport, capture_dir, failures)
+	manager._process(10.0)
+	if not manager.buy_levels("blood", "x1").ok or manager.snapshot().runes.blood.level != 2:
+		failures.append("The scene-started GameManager could not buy a Blood Rune level.")
 	var before_reload := _essence(manager)
 	if tree.reload_current_scene() != OK:
 		failures.append("Could not reload the main scene.")

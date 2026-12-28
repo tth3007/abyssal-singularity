@@ -18,7 +18,12 @@ func _check_tick_order(catalog: ConfigCatalog, failures: PackedStringArray) -> v
 	var runtime := GameBootstrap.create_runtime(catalog)
 	var initial := runtime.snapshot()
 	var blood: Dictionary = initial.runes.blood
-	if initial.runes.size() != 1 or not blood.unlocked or blood.level != 1 or blood.ascension != 0:
+	var unlocked := 0
+	for rune: Dictionary in initial.runes.values():
+		if rune.unlocked:
+			unlocked += 1
+	if initial.runes.size() != 10 or unlocked != 1 or not blood.unlocked \
+			or blood.level != 1 or blood.ascension != 0:
 		failures.append("A new game must start with only Blood Rune unlocked at level 1.")
 	_expect_value(initial.economy.essence, "0", "Starting Essence", failures)
 	_expect_value(blood.power, "1", "Starting Blood Power", failures)
@@ -68,7 +73,9 @@ func _check_frame_partitioning(catalog: ConfigCatalog, failures: PackedStringArr
 func _check_batched_cycles(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
 	var blood := catalog.rune("blood")
 	var config := catalog.economy
-	var production := RuneProductionSystem.new(blood, config.speed_per_level, config.base_power_gain)
+	var production := RuneProductionSystem.new(
+		blood, config.speed_per_level, config.base_power_gain, catalog.ascension.ascension_gain_factor
+	)
 	var current := RuneState.new(blood.base_power, 0.25)
 	var near_boundary := production.after_tick(current, 0.7499999999999998)
 	if near_boundary == null or near_boundary.mastery.compare(BigNumber.new()) != 0:
@@ -84,24 +91,31 @@ func _check_batched_cycles(catalog: ConfigCatalog, failures: PackedStringArray) 
 
 
 func _check_failed_tick(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
-	var blood := catalog.rune("blood")
 	var economy := catalog.economy
-	var state := GameState.new(EconomyState.new(), blood.id, RuneState.new(blood.base_power))
-	var production := RuneProductionSystem.new(
-		blood, economy.speed_per_level, BigNumber.parse("9e9223372036854775807")
-	)
-	var clock := GameClock.new(2.0)
+	var state := GameBootstrap.create_state(catalog)
+	state.runes.flame.unlocked = true
+	var gain_factor := catalog.ascension.ascension_gain_factor
+	var production: Dictionary[String, RuneProductionSystem] = {
+		"blood": RuneProductionSystem.new(
+			catalog.rune("blood"), economy.speed_per_level, economy.base_power_gain, gain_factor
+		),
+		"flame": RuneProductionSystem.new(
+			catalog.rune("flame"), economy.speed_per_level,
+			BigNumber.parse("9e9223372036854775807"), gain_factor
+		),
+	}
+	var clock := GameClock.new(4.0)
 	var runtime := GameRuntime.new(state, clock, EconomyIncomeSystem.new(economy), production)
 	var initial := runtime.snapshot()
-	if runtime.advance(2.0) != 0 or not runtime.has_failed():
+	if runtime.advance(4.0) != 0 or not runtime.has_failed():
 		failures.append("An overflowing Power update must fail the complete tick.")
-	if runtime.snapshot() != initial or clock.remainder_seconds != 2.0:
+	if runtime.snapshot() != initial or clock.remainder_seconds != 4.0:
 		failures.append("A failed Rune update must preserve Essence, Rune state and elapsed time.")
 
 
 func _check_notifications(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
 	var manager := GameManagerNode.new()
-	manager.start(GameBootstrap.create_runtime(catalog))
+	GameBootstrap.start_with_catalog(manager, catalog, GameBootstrap.create_state(catalog))
 	var notifications: Array[Dictionary] = []
 	manager.state_changed.connect(func() -> void:
 		notifications.append(manager.snapshot())

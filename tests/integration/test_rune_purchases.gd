@@ -1,0 +1,156 @@
+extends RefCounted
+
+
+func run() -> PackedStringArray:
+	var failures := PackedStringArray()
+	var catalog := ConfigService.new().load_catalog()
+	if catalog == null:
+		return ["Purchase tests could not load the project config."]
+	_check_rejected_and_exact_purchases(catalog, failures)
+	_check_bulk_and_cap(catalog, failures)
+	_check_large_balance(catalog, failures)
+	_check_multiple_production(catalog, failures)
+	_check_all_runes(catalog, failures)
+	return failures
+
+
+func _check_rejected_and_exact_purchases(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
+	var state := GameBootstrap.create_state(catalog)
+	var manager := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(manager, catalog, state)
+	var notices: Array[Dictionary] = []
+	var reentrant: Array[PurchaseResult] = []
+	manager.state_changed.connect(func() -> void:
+		notices.append(manager.snapshot())
+		reentrant.append(manager.buy_levels("blood", "x1"))
+		manager._process(1.0)
+	)
+	state.economy.essence = BigNumber.parse("99.9999")
+	var before := manager.snapshot()
+	if manager.buy_rune("flame").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE \
+			or manager.buy_rune("absent").error_code != PurchaseResult.Code.UNKNOWN_RUNE \
+			or manager.buy_rune("blood").error_code != PurchaseResult.Code.ALREADY_UNLOCKED \
+			or manager.buy_levels("flame", "x1").error_code != PurchaseResult.Code.LOCKED \
+			or manager.buy_levels("blood", "x2").error_code != PurchaseResult.Code.INVALID_MODE \
+			or manager.snapshot() != before or not notices.is_empty():
+		failures.append("Rejected purchase commands must preserve the snapshot and emit no signal.")
+
+	state.economy.essence = BigNumber.parse("100")
+	if not manager.buy_rune("flame").ok or notices.size() != 1:
+		failures.append("An exact unlock should commit and publish once.")
+	else:
+		var flame: Dictionary = notices[0].runes.flame
+		if not flame.unlocked or flame.level != 1 or flame.phase != 0.0:
+			failures.append("Unlocked Flame did not start at level one and phase zero.")
+		_expect_value(flame.power, "1", "Power at unlock", failures)
+		_expect_value(flame.mastery, "0", "Mastery at unlock", failures)
+		_expect_value(notices[0].economy.essence, "0", "Exact unlock debit", failures)
+		if reentrant[0].error_code != PurchaseResult.Code.UNAVAILABLE:
+			failures.append("A purchase observer must not reenter GameManager mutations.")
+
+	state.economy.essence = BigNumber.parse("9.9999")
+	before = manager.snapshot()
+	if manager.buy_levels("blood", "x1").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE \
+			or manager.snapshot() != before or notices.size() != 1:
+		failures.append("A purchase just below the single-level price must have no effects.")
+	state.economy.essence = BigNumber.parse("10")
+	var bought := manager.buy_levels("blood", "x1")
+	if not bought.ok or bought.levels_bought != 1 or notices.size() != 2:
+		failures.append("A single-level purchase at exact price should commit and publish once.")
+	else:
+		_expect_value(notices[1].economy.essence, "0", "Exact single-level debit", failures)
+		if notices[1].runes.blood.level != 2 or manager.snapshot() != notices[1]:
+			failures.append("Observers must see the new level and debit in the same snapshot.")
+	manager.free()
+
+
+func _check_bulk_and_cap(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
+	var state := GameBootstrap.create_state(catalog)
+	var manager := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(manager, catalog, state)
+	state.economy.essence = BigNumber.parse("21.5")
+	if manager.buy_levels("blood", "x10").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE:
+		failures.append("An unaffordable fixed bulk must reject the whole purchase.")
+	var bought := manager.buy_levels("blood", "max")
+	if not bought.ok or bought.levels_bought != 2 or manager.snapshot().runes.blood.level != 3:
+		failures.append("Buy Max must buy exactly the affordable two levels.")
+	_expect_value(manager.snapshot().economy.essence, "0", "Exact bulk debit", failures)
+	state.economy.essence = BigNumber.parse("1000")
+	if manager.buy_levels("blood", "x10").levels_bought != 10:
+		failures.append("x10 should buy ten levels when the full batch is affordable.")
+	state.economy.essence = BigNumber.parse("1e8")
+	if manager.buy_levels("blood", "x100").levels_bought != 87:
+		failures.append("x100 should clamp to the remaining levels at the cap.")
+	var before := manager.snapshot()
+	if before.runes.blood.level != 100 \
+			or manager.buy_levels("blood", "max").error_code != PurchaseResult.Code.LEVEL_CAP \
+			or manager.snapshot() != before:
+		failures.append("A capped Rune must reject further purchases without mutation.")
+	manager.free()
+
+
+func _check_large_balance(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
+	var state := GameBootstrap.create_state(catalog)
+	state.runes.blood.ascension = 500
+	state.economy.essence = BigNumber.parse("3e501")
+	var manager := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(manager, catalog, state)
+	var bought := manager.buy_levels("blood", "max")
+	if bought.levels_bought != 2 or manager.snapshot().runes.blood.level != 3:
+		failures.append("Buy Max must remain affordable and bounded above 1e308.")
+	_expect_value(manager.snapshot().economy.essence, "8.5e500", "Large balance after debit", failures)
+	manager.free()
+
+
+func _check_multiple_production(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
+	var state := GameBootstrap.create_state(catalog)
+	state.economy.essence = BigNumber.parse("100")
+	var manager := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(manager, catalog, state)
+	manager._process(0.125)
+	if not manager.buy_rune("flame").ok:
+		failures.append("Unable to unlock the second Rune for the production fixture.")
+	manager._process(0.125)
+	_expect_value(manager.snapshot().economy.essence, "0.375", "First two-Rune tick", failures)
+	manager._process(1.75)
+	var boundary := manager.snapshot()
+	_expect_value(boundary.economy.essence, "3.15", "Two-Rune income at cycle boundary", failures)
+	_expect_value(boundary.runes.blood.power, "1.2", "Blood Power at second cycle", failures)
+	_expect_value(boundary.runes.flame.power, "1.1", "Flame Power at first cycle", failures)
+	_expect_value(boundary.runes.flame.mastery, "1", "Flame mastery at first cycle", failures)
+	_expect_value(boundary.runes.light.mastery, "0", "Locked Rune mastery", failures)
+	manager._process(0.25)
+	_expect_value(manager.snapshot().economy.essence, "3.645", "Income after both cycle gains", failures)
+	manager.free()
+
+
+func _check_all_runes(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
+	var state := GameBootstrap.create_state(catalog)
+	var manager := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(manager, catalog, state)
+	for id: String in catalog.rune_ids():
+		if id == "blood":
+			continue
+		state.economy.essence = catalog.rune(id).unlock_cost
+		if not manager.buy_rune(id).ok:
+			failures.append("Unable to unlock %s at its exact configured cost." % id)
+		_expect_value(manager.snapshot().economy.essence, "0", "%s unlock debit" % id, failures)
+	manager._process(60.25)
+	var snapshot := manager.snapshot()
+	for id: String in snapshot.runes:
+		var cycles := floori(60.25 / catalog.rune(id).base_period)
+		var rune: Dictionary = snapshot.runes[id]
+		_expect_value(rune.mastery, str(cycles), "%s mastery after 60.25s" % id, failures)
+		var expected_power := 1.0 + 0.1 * cycles
+		var power := BigNumber.deserialize(rune.power)
+		if power == null or absf(power.log10() - log(expected_power) / log(10.0)) > 1e-12:
+			failures.append("%s Power differs from expected %s after 60.25s." % [id, expected_power])
+	manager.free()
+
+
+func _expect_value(
+		actual: Dictionary, expected: String, label: String, failures: PackedStringArray
+) -> void:
+	var number := BigNumber.deserialize(actual)
+	if number == null or number.compare(BigNumber.parse(expected)) != 0:
+		failures.append("%s: expected %s, got %s." % [label, expected, actual])
