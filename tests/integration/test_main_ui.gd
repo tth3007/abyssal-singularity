@@ -179,25 +179,42 @@ func _check_dialog() -> void:
 
 func _drag_content() -> void:
 	var scroll := _shell._scroll
+	var runes := _shell._runes
 	scroll.scroll_vertical = 0
 	await _tree.process_frame
-	var point := scroll.get_global_rect().position + Vector2(scroll.size.x * 0.5, 100.0)
+	var point := runes._orbit._buttons[1].get_global_rect().get_center()
+	var emulated_touch := Input.emulate_touch_from_mouse
+	var emulated_mouse := Input.emulate_mouse_from_touch
+	# Supply a touchscreen hint on desktop. Input then forwards both the
+	# finger events and the mouse events used by Godot 4.7's ScrollContainer.
+	Input.emulate_touch_from_mouse = true
+	Input.emulate_mouse_from_touch = true
 	var touch := InputEventScreenTouch.new()
 	touch.pressed = true
 	touch.position = point
-	_tree.root.push_input(touch, true)
+	_input_touch(touch)
+	var previous := point
 	for offset: float in [12.0, 36.0, 60.0, 84.0]:
 		var drag := InputEventScreenDrag.new()
-		drag.relative = Vector2(0, point.y - offset - touch.position.y)
 		drag.position = point - Vector2(0, offset)
-		touch.position = drag.position
-		_tree.root.push_input(drag, true)
+		drag.relative = drag.position - previous
+		previous = drag.position
+		_input_touch(drag)
 		await _tree.process_frame
-	touch.pressed = false
-	_tree.root.push_input(touch, true)
+	var release := InputEventScreenTouch.new()
+	release.position = previous
+	_input_touch(release)
 	await _tree.process_frame
-	_check(scroll.scroll_vertical > 0, "Dragging inside the Rune content must scroll it.")
+	Input.emulate_touch_from_mouse = emulated_touch
+	Input.emulate_mouse_from_touch = emulated_mouse
+	_check(scroll.scroll_vertical > 0, "Dragging from a Rune button must scroll the content.")
+	_check(runes._card.entry.id == "blood", "A drag must not select the Rune where it started.")
 	scroll.scroll_vertical = 0
+
+
+func _input_touch(event: InputEvent) -> void:
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 func _fund(value: String) -> void:
