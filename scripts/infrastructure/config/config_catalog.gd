@@ -22,6 +22,10 @@ func _init(tables: Dictionary) -> void:
 	_tables.make_read_only()
 
 
+func rune_ids() -> PackedStringArray:
+	return PackedStringArray(_tables.runes.keys())
+
+
 func rune(id: String) -> RuneConfig:
 	return _tables.runes.get(id)
 

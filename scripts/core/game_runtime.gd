@@ -4,18 +4,18 @@ extends RefCounted
 var _state: GameState
 var _clock: GameClock
 var _income: EconomyIncomeSystem
-var _rune_production: RuneProductionSystem
+var _production: Dictionary[String, RuneProductionSystem]
 var _failed: bool = false
 
 
 func _init(
 		state: GameState, clock: GameClock, income: EconomyIncomeSystem,
-		rune_production: RuneProductionSystem
+		production: Dictionary[String, RuneProductionSystem]
 ) -> void:
 	_state = state
 	_clock = clock
 	_income = income
-	_rune_production = rune_production
+	_production = production
 
 
 func advance(elapsed: float) -> int:
@@ -41,15 +41,28 @@ func snapshot() -> Dictionary:
 
 
 func _step() -> bool:
+	var powers: Array[BigNumber] = []
+	var speeds: Dictionary[String, float] = {}
+	var total_speed := 0.0
+	for id: String in _state.runes:
+		var rune := _state.runes[id]
+		if rune.unlocked:
+			var speed := _production[id].speed(rune.level)
+			powers.append(rune.power)
+			speeds[id] = speed
+			total_speed += speed
+
 	var step_seconds := _clock.step_seconds
-	var speed := _rune_production.speed(_state.rune.level)
-	var essence := _income.essence_after_tick(_state.economy, _state.rune.power, speed, step_seconds)
+	var essence := _income.essence_after_tick(_state.economy, powers, total_speed, step_seconds)
 	if essence == null:
 		return false
-	var rune := _rune_production.after_tick(_state.rune, speed * step_seconds)
-	if rune == null:
-		return false
+	var next_runes := _state.runes.duplicate()
+	for id: String in speeds:
+		var rune := _production[id].after_tick(_state.runes[id], speeds[id] * step_seconds)
+		if rune == null:
+			return false
+		next_runes[id] = rune
 
 	_state.economy.essence = essence
-	_state.rune = rune
+	_state.runes = next_runes
 	return true

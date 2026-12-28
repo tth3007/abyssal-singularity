@@ -19,7 +19,7 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 - [x] AS-002 BigNumber API + unit tests.
 - [x] AS-003 Config loader + schema validation + typed JSON models + TRES visual mapping (DATA_DESIGN.md).
 - [x] AS-004 Composed GameState, thin GameManager, GameRuntime fixed tick, Blood Rune.
-- [ ] AS-005 Upgrade cost, unlock, bulk buy, 10 Rune.
+- [x] AS-005 Upgrade cost, unlock, bulk buy, 10 Rune.
 - [ ] AS-006 Save/load, version, backup, migration.
 - [ ] AS-007 Offline simulation, lifecycle, fake clock tests.
 - [ ] AS-008 Ascension, Rebirth, Soul shop, reset tests.

@@ -1,0 +1,35 @@
+extends RefCounted
+
+
+func run() -> PackedStringArray:
+	var failures := PackedStringArray()
+	var pricing := RuneUpgradePricing.new(1.15, 100, 25, BigNumber.parse("10"))
+	var base := BigNumber.parse("10")
+	_expect(pricing.first_cost(base, 2, 1), "115", "Ascended level 2 cost", failures)
+	_expect(pricing.bulk_cost(base, 2), "21.5", "Two-level cost", failures)
+	_expect(pricing.bulk_cost(base, 10), "203.037182380527", "Ten-level cost", failures)
+	_expect(pricing.bulk_cost(base, 100), "78287496.7133526", "Hundred-level cost", failures)
+	_expect(pricing.first_cost(base, 1, 500), "1e501", "Cost above binary64 range", failures)
+	if pricing.level_cap(0) != 100 or pricing.level_cap(2) != 150:
+		failures.append("The level cap must include the configured ascension bonus.")
+	if pricing.level_cap(BigNumber.MAX_EXP) != 0:
+		failures.append("An unrepresentable level cap must be rejected before multiplying.")
+	if pricing.affordable_levels(base, BigNumber.parse("21.4999"), 4) != 1 \
+			or pricing.affordable_levels(base, BigNumber.parse("21.5"), 4) != 2:
+		failures.append("Buy Max must resolve both sides of an exact two-level cost.")
+	var zero := BigNumber.new()
+	if pricing.affordable_levels(zero, zero, 4) != 4:
+		failures.append("A zero-cost Rune upgrade should still stop at the available level cap.")
+	var smallest_growth := RuneUpgradePricing.new(1.000000000000001, 100, 25, base)
+	_expect(smallest_growth.bulk_cost(base, 10), "100", "Near-one growth", failures)
+	return failures
+
+
+func _expect(
+		actual: BigNumber, expected: String, label: String, failures: PackedStringArray
+) -> void:
+	var target := BigNumber.parse(expected)
+	var tolerance := target.mul(BigNumber.parse("1e-12"))
+	if actual == null or actual.compare(target.sub(tolerance)) < 0 \
+			or actual.compare(target.add(tolerance)) > 0:
+		failures.append("%s must equal %s within relative tolerance." % [label, expected])
