@@ -2,8 +2,10 @@ class_name MainShell
 extends Control
 
 var _game: GameManagerNode
+const NAV_SECTIONS := ["runes", "resonance", "soul_shop", "settings"]
 const NAV_ICONS: Array[Texture2D] = [
 	preload("res://assets/ui/icons/nav_runes.svg"),
+	preload("res://assets/ui/icons/resonance.png"),
 	preload("res://assets/ui/icons/soul_shop.png"),
 	preload("res://assets/ui/icons/nav_settings.svg"),
 ]
@@ -18,6 +20,7 @@ var _banner: Label
 var _header: ResourceHeader
 var _scroll: ScrollContainer
 var _runes: RuneScreen
+var _resonance: ResonanceScreen
 var _shop: SoulShopScreen
 var _settings: LanguageSettings
 var _nav: Array[Button] = []
@@ -64,27 +67,34 @@ func _build_pages(visuals: Dictionary) -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.scroll_deadzone = 8
+	_scroll.follow_focus = true
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_scroll.name = "PageScroll"
 	_stack.add_child(_scroll)
 	var pages := UiParts.stack(_scroll)
 	pages.size_flags_horizontal = SIZE_EXPAND_FILL
 	_runes = RuneScreen.new()
+	_runes.mastery_milestones = _catalog.mastery_milestones
 	for rune: Dictionary in _catalog.runes:
 		_runes.entries.append(rune.merged(visuals[rune.id]))
 	_runes.action_requested.connect(_rune_action)
 	_runes.mode_changed.connect(_set_mode)
 	_runes.rebirth_requested.connect(func() -> void: _dialog.preview_rebirth())
 	pages.add_child(_runes)
+	_resonance = ResonanceScreen.new()
+	_resonance.configure(_catalog, _runes.entries)
+	_resonance.links_requested.connect(_set_resonance)
+	pages.add_child(_resonance)
 	_shop = SoulShopScreen.new()
 	_shop.purchase_requested.connect(_buy_soul)
 	pages.add_child(_shop)
 	_settings = LanguageSettings.new()
 	_settings.language_selected.connect(_set_language)
+	_settings.motion_selected.connect(_set_reduced_motion)
 	pages.add_child(_settings)
 	var nav := UiParts.row(_stack, 4)
 	var group := ButtonGroup.new()
-	for section: String in ["runes", "soul_shop", "settings"]:
+	for section: String in NAV_SECTIONS:
 		var button := UiParts.button("")
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.toggle_mode = true
@@ -99,6 +109,7 @@ func _build_pages(visuals: Dictionary) -> void:
 
 func _refresh() -> void:
 	var view := _game.ui_snapshot(_mode, _section)
+	_nav[1].visible = view.rebirth_count > 0
 	_title.text = tr("game.title")
 	_header.refresh(view)
 	_banner.visible = _game.is_catching_up() or not _notice.is_empty() or not view.active
@@ -106,25 +117,27 @@ func _refresh() -> void:
 		_notice if not _notice.is_empty() else "status.unavailable"
 	))
 	_runes.visible = _section == "runes"
+	_resonance.visible = _section == "resonance"
 	_shop.visible = _section == "soul_shop"
 	_settings.visible = _section == "settings"
 	if _runes.visible:
 		_runes.refresh(view, _mode, _game.preview_rebirth().ok)
+	if _resonance.visible:
+		_resonance.refresh(view)
 	if _shop.visible:
 		_shop.refresh(view)
 	if _settings.visible:
-		_settings.refresh()
+		_settings.refresh(view.reduced_motion, view.active)
 	if _navigation_dirty:
 		_refresh_navigation()
 		_navigation_dirty = false
 	_dialog.refresh()
 
 func _refresh_navigation() -> void:
-	var sections := ["runes", "soul_shop", "settings"]
-	for index: int in sections.size():
-		_nav[index].tooltip_text = tr("nav." + sections[index])
+	for index: int in NAV_SECTIONS.size():
+		_nav[index].tooltip_text = tr("nav." + NAV_SECTIONS[index])
 		_nav[index].accessibility_name = _nav[index].tooltip_text
-		_nav[index].set_pressed_no_signal(sections[index] == _section)
+		_nav[index].set_pressed_no_signal(NAV_SECTIONS[index] == _section)
 
 
 func _modal_changed(open: bool) -> void:
@@ -166,7 +179,7 @@ func _set_mode(mode: String) -> void:
 
 
 func _open(section: String) -> void:
-	if _dialog.is_open():
+	if _dialog.is_open() or (section == "resonance" and not _nav[1].visible):
 		_refresh_navigation()
 		return
 	_section = section
@@ -174,6 +187,22 @@ func _open(section: String) -> void:
 	_navigation_dirty = true
 	_refresh()
 	_scroll.set_deferred("scroll_vertical", 0)
+
+
+func _set_resonance(links: Array[String]) -> void:
+	if not _dialog.is_open():
+		_show_action_failure(_game.set_resonance(links))
+
+
+func _set_reduced_motion(enabled: bool) -> void:
+	if not _dialog.is_open():
+		_show_action_failure(_game.set_reduced_motion(enabled))
+
+
+func _show_action_failure(result: ProgressionResult) -> void:
+	if not result.ok:
+		_show_notice("status.save_failed" if result.error_code == ProgressionResult.Code.SAVE_FAILED
+			else "status.unavailable")
 
 
 func _set_language(locale: String) -> void:

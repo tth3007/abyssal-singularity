@@ -24,7 +24,7 @@ func level_cap(ascension: int) -> int:
 
 
 func quote_levels(
-		mode: String, level: int, ascension: int, base_cost: BigNumber, balance: BigNumber
+		mode: String, level: int, ascension: int, base_cost: BigNumber, balance: BigNumber, cost_factor: float = 1.0
 ) -> Quote:
 	if mode != "max" and not FIXED_COUNTS.has(mode):
 		return Quote.new(PurchaseResult.new(PurchaseResult.Code.INVALID_MODE, "Unknown buy mode."))
@@ -35,6 +35,8 @@ func quote_levels(
 	if remaining <= 0:
 		return Quote.new(PurchaseResult.new(PurchaseResult.Code.LEVEL_CAP, "Rune is at its level cap."))
 	var first := _pricing.first_cost(base_cost, level, ascension)
+	if first != null and cost_factor != 1.0:
+		first = first.mul(BigNumber.parse(str(cost_factor)))
 	if first == null:
 		return _numeric_limit()
 	var count: int

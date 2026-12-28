@@ -23,6 +23,14 @@ func ordered_rune_ids() -> Array[String]:
 	return ids
 
 
+func unlocked_rune_ids() -> Dictionary[String, bool]:
+	var unlocked: Dictionary[String, bool] = {}
+	for id: String in runes:
+		if runes[id].unlocked:
+			unlocked[id] = true
+	return unlocked
+
+
 func snapshot() -> Dictionary:
 	var rune_snapshots := {}
 	for id: String in ordered_rune_ids():
@@ -30,6 +38,7 @@ func snapshot() -> Dictionary:
 	return {
 		"economy": economy.snapshot(), "runes": rune_snapshots,
 		"soul_upgrades": soul_upgrades.duplicate(), "rebirth_count": rebirth_count,
+		"resonance_links": resonance_links.duplicate(), "reduced_motion": reduced_motion,
 	}
 
 

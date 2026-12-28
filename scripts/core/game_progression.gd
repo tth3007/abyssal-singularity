@@ -19,9 +19,11 @@ func preview_ascension(state: GameState, runtime: GameRuntime, id: String) -> As
 		return AscensionHandler.Preview.new(ProgressionResult.Code.UNKNOWN_RUNE, "Unknown Rune.")
 	var production := runtime.production(id)
 	var effects := runtime.soul_bonuses()
+	var links := runtime.resonance_bonuses()
 	return ascension.preview(
 		rune.unlocked, rune.level, rune.ascension,
-		production.speed.bind(effects.speed), production.gain_per_cycle.bind(effects.ascension_gain)
+		production.speed.bind(effects.speed * links.speed_by_rune.get(id, 1.0)),
+		production.gain_per_cycle.bind(effects.ascension_gain * links.gain_by_rune.get(id, 1.0))
 	)
 
 

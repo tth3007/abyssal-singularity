@@ -1,5 +1,7 @@
 extends RefCounted
 
+const RESONANCE_UI_TEST = preload("res://tests/integration/test_resonance_ui.gd")
+
 var _failures := PackedStringArray()
 var _shell: MainShell
 var _game: GameManagerNode
@@ -14,6 +16,7 @@ func run(tree: SceneTree, game: GameManagerNode) -> PackedStringArray:
 	await _purchases()
 	await _reset_and_shop()
 	await _offline()
+	_failures.append_array(await RESONANCE_UI_TEST.new().run(self, _tree, _shell, _game))
 	return _failures
 
 
@@ -32,7 +35,7 @@ func _purchases() -> void:
 			_check(card._action.disabled and card._status.text.contains(
 				UiParts.number(_game.ui_snapshot("x1", "runes").rune_actions[id].cost)),
 				"Locked %s must show its actual unlock requirement." % id)
-	await _click(_shell._nav[1])
+	await _click(_shell._nav[2])
 	_check(_shell._shop._gate.visible and not _shell._shop._upgrades.visible, "Fresh Soul Shop must explain its gate.")
 	await _click(_shell._nav[0])
 	await _click(runes._orbit._buttons[0])
@@ -112,7 +115,7 @@ func _check_cycle_projection() -> void:
 
 
 func _reset_and_shop() -> void:
-	await _click(_shell._nav[2])
+	await _click(_shell._nav[3])
 	_shell._settings._options.item_selected.emit(1)
 	_check(_shell._title.text == "Vực Thẳm Vô Tận", "Settings must apply Vietnamese.")
 	TranslationServer.set_locale("fr")
@@ -142,7 +145,7 @@ func _reset_and_shop() -> void:
 	dialog.confirmed.emit()
 	_check(_game.snapshot().rebirth_count == 1, "A duplicate confirmation must be ignored.")
 	await _click(dialog._cancel)
-	await _click(_shell._nav[1])
+	await _click(_shell._nav[2])
 	_check(_shell._shop._upgrades.visible and _shell._shop._rows.size() == 4, "First Rebirth opens four Soul upgrades.")
 	await _click(_shell._shop._rows.multiplier.action)
 	_check(_game.snapshot().soul_upgrades.get("multiplier") == 1, "Soul Shop must commit a permanent upgrade.")

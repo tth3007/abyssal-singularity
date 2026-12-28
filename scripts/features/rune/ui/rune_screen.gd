@@ -5,6 +5,7 @@ signal mode_changed(mode: String)
 signal action_requested(id: String, kind: String)
 signal rebirth_requested
 
+var mastery_milestones: Array[Dictionary] = []
 var entries: Array[Dictionary] = []
 var _orbit: RuneOrbit
 var _orbit_toggle: Button
@@ -34,6 +35,7 @@ func _ready() -> void:
 	add_child(_orbit)
 
 	_card = RuneCard.new()
+	_card.mastery_milestones = mastery_milestones
 	_card.action_requested.connect(func(id: String, kind: String) -> void: action_requested.emit(id, kind))
 	_card.mode_changed.connect(func(mode: String) -> void: mode_changed.emit(mode))
 	add_child(_card)

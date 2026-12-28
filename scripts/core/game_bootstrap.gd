@@ -84,7 +84,8 @@ static func create_runtime(
 	var initial := state if state != null else create_state(catalog)
 	return GameRuntime.new(
 		initial, GameClock.new(catalog.game.tick_seconds, remainder), EconomyIncomeSystem.new(economy),
-		production, SoulUpgradeEffects.new(catalog.upgrades())
+		production, SoulUpgradeEffects.new(catalog.upgrades()),
+		ResonanceHandler.new(catalog.resonance_pairs(), catalog.max_resonance_links)
 	)
 
 
