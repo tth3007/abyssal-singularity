@@ -1,0 +1,78 @@
+class_name UiParts
+extends RefCounted
+
+
+static func label(value: String = "", font_size: int = 14, muted: bool = false) -> Label:
+	var node := Label.new()
+	node.text = value
+	node.add_theme_font_size_override(&"font_size", font_size)
+	if muted:
+		node.theme_type_variation = &"MutedLabel"
+	return node
+
+
+static func wrapped(value: String = "", font_size: int = 14, muted: bool = false) -> Label:
+	var node := label(value, font_size, muted)
+	node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return node
+
+
+static func button(value: String) -> Button:
+	var node := Button.new()
+	node.text = value
+	node.custom_minimum_size = Vector2(48, 48)
+	node.add_theme_font_size_override(&"font_size", 14)
+	return node
+
+
+static func icon(texture: Texture2D, side: float) -> TextureRect:
+	var node := TextureRect.new()
+	node.texture = texture
+	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	node.custom_minimum_size = Vector2(side, side)
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return node
+
+
+static func art(parent: Control, texture: Texture2D, opacity: float) -> TextureRect:
+	var node := icon(texture, 0)
+	parent.add_child(node, false, Node.INTERNAL_MODE_FRONT)
+	node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	node.modulate.a = opacity
+	return node
+
+
+static func stack(parent: Node, gap: int = 8) -> VBoxContainer:
+	var node := VBoxContainer.new()
+	node.add_theme_constant_override(&"separation", gap)
+	parent.add_child(node)
+	return node
+
+
+static func row(parent: Node, gap: int = 6) -> HBoxContainer:
+	var node := HBoxContainer.new()
+	node.add_theme_constant_override(&"separation", gap)
+	parent.add_child(node)
+	return node
+
+
+static func number(value: Dictionary) -> String:
+	var amount := BigNumber.deserialize(value)
+	if amount == null:
+		return "—"
+	var exponent := int(value.e)
+	if exponent >= -2 and exponent < 6:
+		return String.num(String(value.m).to_float() * pow(10.0, exponent), 2).trim_suffix(".0")
+	return "%se%s" % [String.num(String(value.m).to_float(), 3).trim_suffix(".0"), value.e]
+
+
+static func amount(amount_value: BigNumber) -> String:
+	return number(amount_value.serialize()) if amount_value != null else "—"
+
+
+static func rune_name(entry: Dictionary) -> String:
+	var key := "rune.%s.name" % entry.id
+	var translated := TranslationServer.translate(key)
+	return entry.name if translated == key else String(translated)

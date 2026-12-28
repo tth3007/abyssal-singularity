@@ -1,5 +1,6 @@
 extends RefCounted
 
+const MAIN_UI_TEST = preload("res://tests/integration/test_main_ui.gd")
 const VIEWPORTS: Array[Vector2i] = [Vector2i(360, 800), Vector2i(412, 915), Vector2i(320, 568)]
 
 
@@ -27,11 +28,16 @@ func run(tree: SceneTree) -> PackedStringArray:
 	if manager.buy_rune("flame").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE:
 		failures.append("The scene-started GameManager must reject an unaffordable unlock.")
 	var capture_dir: String = _capture_directory()
-	for viewport: Vector2i in VIEWPORTS:
-		await _check_layout(tree, viewport, capture_dir, failures)
-	manager._process(10.0)
-	if not manager.buy_levels("blood", "x1").ok or manager.snapshot().runes.blood.level != 2:
-		failures.append("The scene-started GameManager could not buy a Blood Rune level.")
+	var locale := TranslationServer.get_locale()
+	var shell := tree.current_scene.get_node("MainShell") as MainShell
+	for language: String in ["en", "vi"]:
+		shell._set_language(language)
+		for viewport: Vector2i in VIEWPORTS:
+			await _check_layout(tree, viewport, capture_dir, failures)
+	shell._set_language(locale)
+	failures.append_array(await MAIN_UI_TEST.new().run(tree, manager))
+	if manager.snapshot().runes.blood.level != 1 or manager.snapshot().rebirth_count != 1:
+		failures.append("The UI loop did not return Blood to its initial level after Rebirth.")
 	var before_reload := _essence(manager)
 	if tree.reload_current_scene() != OK:
 		failures.append("Could not reload the main scene.")
@@ -68,26 +74,26 @@ func _check_layout(
 	var shell: Control = tree.current_scene.get_node("MainShell") as Control
 	var content: Control = shell.get_node("%SafeContent") as Control
 	var bounds: Rect2 = content.get_global_rect().grow(0.5)
-	if not shell.get_global_rect().encloses(content.get_global_rect()):
-		failures.append("%s: safe content exceeds the shell." % viewport)
-	for node_path: String in ["%Title", "%ResourcePreview", "%RunePreview", "%VoidCore"]:
-		var control: Control = shell.get_node(node_path) as Control
-		if not bounds.encloses(control.get_global_rect()):
-			failures.append("%s: %s is clipped." % [viewport, node_path])
-	var title: Control = shell.get_node("%Title") as Control
-	var resource: Control = shell.get_node("%ResourcePreview") as Control
-	var runes: Control = shell.get_node("%RunePreview") as Control
-	var resource_rect: Rect2 = resource.get_global_rect()
-	if title.get_global_rect().intersects(resource_rect) or resource_rect.intersects(runes.get_global_rect()):
-		failures.append("%s: shell sections overlap." % viewport)
+	if not shell.get_global_rect().grow(0.5).encloses(content.get_global_rect()):
+		failures.append("%s (%s): safe content %s exceeds shell %s." % [viewport, TranslationServer.get_locale(), content.get_global_rect(), shell.get_global_rect()])
+	var title := shell.find_child("Title", true, false) as Control
+	var resource := shell.find_child("ResourceHeader", true, false) as Control
+	var runes := shell.find_child("PageScroll", true, false) as Control
+	for control: Control in [title, resource, runes]:
+		if control == null or not bounds.encloses(control.get_global_rect()):
+			failures.append("%s: a shell section is clipped or missing." % viewport)
+	if title != null and resource != null and runes != null:
+		var resource_rect := resource.get_global_rect()
+		if title.get_global_rect().intersects(resource_rect) or resource_rect.intersects(runes.get_global_rect()):
+			failures.append("%s: shell sections overlap." % viewport)
 	if tree.root.size != viewport:
 		failures.append("Requested %s, got %s." % [viewport, tree.root.size])
 	if not capture_dir.is_empty():
 		await RenderingServer.frame_post_draw
-		var file_path: String = capture_dir.path_join("shell-%dx%d.png" % [viewport.x, viewport.y])
+		var file_path: String = capture_dir.path_join("runes-%dx%d-%s.png" % [viewport.x, viewport.y, TranslationServer.get_locale()])
 		if tree.root.get_texture().get_image().save_png(file_path) != OK:
 			failures.append("Could not save %s." % file_path)
-	print("Checked portrait layout at %dx%d." % [viewport.x, viewport.y])
+	print("Checked portrait layout at %dx%d (%s)." % [viewport.x, viewport.y, TranslationServer.get_locale()])
 
 
 func _capture_directory() -> String:

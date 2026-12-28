@@ -19,6 +19,10 @@ func _init(pricing: RuneUpgradePricing) -> void:
 	_pricing = pricing
 
 
+func level_cap(ascension: int) -> int:
+	return _pricing.level_cap(ascension)
+
+
 func quote_levels(
 		mode: String, level: int, ascension: int, base_cost: BigNumber, balance: BigNumber
 ) -> Quote:
@@ -44,7 +48,7 @@ func quote_levels(
 	if count == 0 or cost.compare(balance) > 0:
 		return Quote.new(PurchaseResult.new(
 			PurchaseResult.Code.INSUFFICIENT_ESSENCE, "Insufficient Essence."
-		))
+		), first if count == 0 else cost)
 	return Quote.new(PurchaseResult.new(PurchaseResult.Code.OK, "", count), cost)
 
 

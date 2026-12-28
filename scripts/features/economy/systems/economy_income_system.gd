@@ -14,6 +14,27 @@ func essence_after_tick(
 		current: EconomyState, powers: Array[BigNumber], speed: float, step_seconds: float,
 		multiplier_bonus: float, exponent_bonus: float
 ) -> BigNumber:
+	var income := _income_at_speed(powers, speed * step_seconds, multiplier_bonus, exponent_bonus)
+	return current.essence.add(income)
+
+
+func display_stats(powers: Array[BigNumber], speed: float, multiplier_bonus: float, exponent_bonus: float) -> Dictionary:
+	var multiplier := _effective_multiplier(multiplier_bonus)
+	var income := _income_at_speed(powers, speed, multiplier_bonus, exponent_bonus)
+	return {
+		"income": income.serialize() if income != null else {},
+		"multiplier": multiplier.serialize() if multiplier != null else {},
+		"exponent": _exponent + exponent_bonus, "speed": speed,
+	}
+
+
+func _effective_multiplier(bonus: float) -> BigNumber:
+	return _multiplier if bonus == 1.0 else _multiplier.mul(BigNumber.parse(str(bonus)))
+
+
+func _income_at_speed(
+		powers: Array[BigNumber], speed: float, multiplier_bonus: float, exponent_bonus: float
+) -> BigNumber:
 	var power_product := BigNumber.parse("1")
 	for power: BigNumber in powers:
 		power_product = power_product.mul(power)
@@ -27,5 +48,4 @@ func essence_after_tick(
 	var income_power := scaled_power.pow(_exponent + exponent_bonus)
 	if income_power == null:
 		return null
-	var income := income_power.mul(BigNumber.parse(str(speed * step_seconds)))
-	return current.essence.add(income)
+	return income_power.mul(BigNumber.parse(str(speed)))
