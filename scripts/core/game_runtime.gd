@@ -22,13 +22,29 @@ func advance(elapsed: float) -> int:
 	if _failed or not is_finite(elapsed) or elapsed <= 0.0:
 		return 0
 	_clock.accumulate(elapsed)
+	return drain()
+
+
+func fork_for_elapsed(staged: GameState, seconds: int) -> GameRuntime:
+	var clock := GameClock.new(_clock.step_seconds, simulation_remainder())
+	clock.accumulate(seconds)
+	return GameRuntime.new(staged, clock, _income, _production)
+
+
+func has_pending_step() -> bool:
+	return _clock.has_step()
+
+
+func drain(limit: int = -1, deadline_usec: int = 0) -> int:
 	var committed := 0
-	while _clock.has_step():
+	while not _failed and _clock.has_step() and committed != limit:
 		if not _step():
 			_failed = true
 			break
 		_clock.consume_step()
 		committed += 1
+		if deadline_usec > 0 and Time.get_ticks_usec() >= deadline_usec:
+			break
 	return committed
 
 

@@ -1,5 +1,6 @@
 extends SceneTree
 
+const OFFLINE_TEST = preload("res://tests/integration/test_offline.gd")
 const SAVE_CODEC_TEST = preload("res://tests/unit/test_save_codec.gd")
 const SAVE_SERVICE_TEST = preload("res://tests/integration/test_save_service.gd")
 const STARTUP_TEST = preload("res://tests/integration/test_startup.gd")
@@ -29,9 +30,10 @@ func _run() -> void:
 	failures.append_array(PURCHASE_TEST.new().run())
 	failures.append_array(SAVE_CODEC_TEST.new().run())
 	failures.append_array(SAVE_SERVICE_TEST.new().run(directory))
+	failures.append_array(OFFLINE_TEST.new().run(directory))
 	if DirAccess.remove_absolute(directory) != OK:
 		failures.append("Could not remove the temporary save directory.")
 	for failure: String in failures:
 		push_error(failure)
-	print("Startup, BigNumber, config, runtime, pricing, purchases, save codec and storage suites: %d failure(s)." % failures.size())
+	print("Startup, BigNumber, config, runtime, pricing, purchases, save codec, storage and offline suites: %d failure(s)." % failures.size())
 	quit(0 if failures.is_empty() else 1)

@@ -35,12 +35,15 @@ func run(directory: String) -> PackedStringArray:
 	_clear()
 	_failed_writes()
 	_clear()
+	_offline_replace_failure()
+	_clear()
 	return _failures
 
 
 func _lifecycle() -> void:
 	var manager := GameManagerNode.new()
-	var status := GameBootstrap.start_from_storage(manager, _catalog, _directory)
+	var utc_now := func() -> int: return 100
+	var status := GameBootstrap.start_from_storage(manager, _catalog, _directory, utc_now)
 	if status != SaveResult.Code.EMPTY or not manager.is_started():
 		_failures.append("A genuinely empty directory should start a new game.")
 		manager.free()
@@ -55,10 +58,11 @@ func _lifecycle() -> void:
 	var expected := manager.snapshot()
 	if _read(BACKUP) != first or _codec.decode(paused).remainder != 0.125:
 		_failures.append("Pause save did not retain the prior save and remainder.")
+	manager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	manager._process(0.125)
 	for attempt: int in 2:
 		var resumed := GameManagerNode.new()
-		var code := GameBootstrap.start_from_storage(resumed, _catalog, _directory)
+		var code := GameBootstrap.start_from_storage(resumed, _catalog, _directory, utc_now)
 		if code != SaveResult.Code.LOADED or resumed.snapshot() != expected or _read(MAIN) != paused:
 			_failures.append("Repeated load changed progress, file or timestamp.")
 		resumed._process(0.125)
@@ -141,6 +145,35 @@ func _failed_writes() -> void:
 	initial.runes.blood.level = 0
 	if saves.save_game(initial, 3, 0.0) != SaveResult.Code.INVALID_STATE or _read(MAIN) != original:
 		_failures.append("Invalid candidate changed the committed save.")
+
+
+func _offline_replace_failure() -> void:
+	var original := _codec.encode(GameBootstrap.create_state(_catalog), 10, 0.125)
+	_write(MAIN, original)
+	var saves := FailedReplace.new(_codec, _directory)
+	var loaded := saves.load_game()
+	var manager := GameManagerNode.new()
+	var now := func() -> int: return 11
+	var clock := OfflineClock.new(_catalog.offline, loaded.saved_at_unix, now)
+	var runtime := GameBootstrap.create_runtime(_catalog, loaded.state, loaded.remainder)
+	var purchases := RunePurchaseHandler.new(GameBootstrap.create_pricing(_catalog))
+	manager.start(runtime, loaded.state, _catalog, purchases, saves, clock)
+	var errors: Array[int] = []
+	manager.save_failed.connect(func(code: SaveResult.Code) -> void: errors.append(code))
+	while manager.is_catching_up():
+		manager._process(1.0)
+	if errors != [SaveResult.Code.IO_ERROR] or _read(MAIN) != original \
+			or manager.snapshot() != loaded.state.snapshot() or manager.save_game() != SaveResult.Code.UNAVAILABLE:
+		_failures.append("Failed offline replacement lost or published a reward.")
+	manager.free()
+	manager = GameManagerNode.new()
+	GameBootstrap.start_from_storage(manager, _catalog, _directory, now)
+	while manager.is_catching_up():
+		manager._process(1.0)
+	runtime.advance(1.0)
+	if _read(MAIN) != _codec.encode(loaded.state, 11, 0.125) or manager.snapshot() != runtime.snapshot():
+		_failures.append("Restart after failed replacement did not claim exactly once.")
+	manager.free()
 
 
 func _read(name: String) -> String:
