@@ -3,6 +3,7 @@ config_version=5
 [application]
 config/name="Abyssal Singularity"
 config/version="0.1.0"
+config/icon="res://assets/runes/icons/void.png"
 run/main_scene="res://scenes/main/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
@@ -17,6 +18,7 @@ window/stretch/aspect="expand"
 window/handheld/orientation=1
 
 [rendering]
+textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 

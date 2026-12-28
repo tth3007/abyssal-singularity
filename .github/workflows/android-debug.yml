@@ -1,0 +1,132 @@
+name: Android debug export
+
+on:
+  pull_request:
+    branches: [release]
+  push:
+    branches: [release]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GODOT_VERSION: "4.7.2"
+      ANDROID_BUILD_TOOLS: "35.0.1"
+      APK_NAME: Abyssal-Singularity-debug-0.1.0.apk
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Android build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner_sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager="$runner_sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then manager="$(command -v sdkmanager)"; fi
+          sdk="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$sdk"
+          set +o pipefail
+          yes | "$manager" --sdk_root="$sdk" --licenses >/dev/null
+          set -o pipefail
+          "$manager" --sdk_root="$sdk" "platform-tools" "build-tools;$ANDROID_BUILD_TOOLS" "platforms;android-35"
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk" "$sdk" >> "$GITHUB_ENV"
+      - name: Install matching Godot and Android templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl --fail --location --retry 3 "$base/$archive.zip" --output "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          mv "$RUNNER_TEMP/godot/$archive" "$RUNNER_TEMP/godot/godot"
+          chmod +x "$RUNNER_TEMP/godot/godot"
+          "$RUNNER_TEMP/godot/godot" --version
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" --output "$RUNNER_TEMP/templates.tpz"
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dest"
+          unzip -q "$RUNNER_TEMP/templates.tpz" templates/android_debug.apk templates/android_release.apk -d "$RUNNER_TEMP/android_templates"
+          cp "$RUNNER_TEMP/android_templates/templates/"*.apk "$dest/"
+          test -s "$dest/android_debug.apk"
+      - name: Build with a disposable debug key
+        shell: bash
+        run: |
+          grep -Fx 'config/version="0.1.0"' project.godot
+          grep -Fx 'version/name="0.1.0"' export_presets.cfg
+          mkdir -p "$HOME/.config/godot" "$RUNNER_TEMP/apk"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF_CONFIG
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
+          EOF_CONFIG
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$RUNNER_TEMP/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          keytool -genkeypair -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias "$GODOT_ANDROID_KEYSTORE_DEBUG_USER" -keypass android \
+            -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" -storepass android \
+            -dname "CN=Android Debug,O=Android,C=US"
+          godot --headless --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          godot --headless --export-debug Android "$RUNNER_TEMP/apk/$APK_NAME" 2>&1 | tee "$RUNNER_TEMP/export.log"
+          if grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$RUNNER_TEMP/"{import,export}.log; then exit 1; fi
+          git diff --exit-code -- project.godot export_presets.cfg
+      - name: Check Android metadata, signing, and update compatibility
+        shell: bash
+        run: |
+          apk_dir="$RUNNER_TEMP/apk"
+          apk="$apk_dir/$APK_NAME"
+          tools="$ANDROID_SDK_ROOT/build-tools/$ANDROID_BUILD_TOOLS"
+          "$tools/zipalign" -c -v 4 "$apk" > "$RUNNER_TEMP/zipalign.txt"
+          "$tools/aapt" dump badging "$apk" | tee "$apk_dir/metadata.txt"
+          grep -Eq "^package: name='org\.abyssalsingularity\.game' versionCode='1' versionName='0\.1\.0'" "$apk_dir/metadata.txt"
+          grep -Fx "native-code: 'arm64-v8a'" "$apk_dir/metadata.txt"
+          grep -Eq "^application-icon-[0-9]+:'res/mipmap-anydpi-v26/icon\.xml'$" "$apk_dir/metadata.txt"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee "$apk_dir/signature.txt"
+          curl --fail --location --retry 3 \
+            "https://github.com/tth3007/abyssal-singularity/releases/download/v0.1.0-as009-playtest/$APK_NAME" \
+            --output "$RUNNER_TEMP/as009.apk"
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/as009.apk" > "$RUNNER_TEMP/as009-signature.txt"
+          "$tools/aapt" dump badging "$RUNNER_TEMP/as009.apk" | sed -n '1p' | tee "$apk_dir/as009-package.txt"
+          cert_pattern='^Signer #1 certificate SHA-256 digest: '
+          current="$(grep "$cert_pattern" "$apk_dir/signature.txt")"
+          prior="$(grep "$cert_pattern" "$RUNNER_TEMP/as009-signature.txt")"
+          printf 'AS-009 %s\nAS-011 %s\n' "$prior" "$current" | tee "$apk_dir/update-compatibility.txt"
+          if [[ "$prior" == "$current" ]]; then
+            echo "Signing certificates match. Physical update and save retention still require a device check."
+          else
+            echo "Different debug certificates. Android will reject an in-place update. Back up and verify the game save before any uninstall."
+          fi | tee -a "$apk_dir/update-compatibility.txt"
+      - name: Load APK assets with the matching desktop Godot
+        shell: bash
+        run: |
+          python3 tools/validation/verify_android_assets.py "$RUNNER_TEMP/apk/$APK_NAME" "$RUNNER_TEMP/assets.zip" \
+            --playtest-apk "$RUNNER_TEMP/as009.apk" | tee "$RUNNER_TEMP/apk/asset-inventory.txt"
+          cd "$RUNNER_TEMP"
+          XDG_DATA_HOME="$RUNNER_TEMP/smoke-data" timeout 45 godot --headless --main-pack assets.zip \
+            --script res://__android_pack_smoke.gd 2>&1 | tee "$RUNNER_TEMP/apk/resource-smoke.txt"
+          grep -F 'APK assets: JSON catalog, 10 typed Rune visuals/icons, theme, localization and main scene passed.' "$RUNNER_TEMP/apk/resource-smoke.txt"
+          if grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$RUNNER_TEMP/apk/resource-smoke.txt"; then exit 1; fi
+      - name: Record APK size and SHA-256
+        shell: bash
+        working-directory: ${{ runner.temp }}/apk
+        run: |
+          stat --printf '%n %s bytes\n' "$APK_NAME" | tee size.txt
+          sha256sum "$APK_NAME" | tee "$APK_NAME.sha256"
+      - name: Upload verified APK and evidence
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: Abyssal-Singularity-debug-0.1.0
+          path: ${{ runner.temp }}/apk/
+          retention-days: 30
+          if-no-files-found: error

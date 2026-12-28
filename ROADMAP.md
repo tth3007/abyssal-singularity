@@ -26,7 +26,7 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 - [x] AS-009 Main UI, Rune orbit, buy modes, reset preview (implementation merged in PR #15).
 - [x] AS-009 Android playtest hotfix (merged in #16): visible, dismissible dialogs with old-save/offline recovery, compact header, selectable orbit and single detail, and icon-only footer.
 - [x] AS-010 Resonance, mastery, tooltip, reduced motion (implementation verified in PR #17).
-- [ ] AS-011 Android export, device QA, balance playtest.
+- [ ] AS-011 Android export, device QA, balance playtest. Xem [báo cáo và checklist QA](MVP1_QA.md).
 - [ ] AS-012+ Post-MVP design review trước khi code.
 
 ## Definition of Done
@@ -52,12 +52,12 @@ Use MODEL_ROUTING.md for model/effort selection and UI_DESIGN.md for acceptance.
 - [x] DATA-001 (AS-003): JSON schemas, stable IDs, typed loader/cache, invalid config tests.
 - [x] DATA-002 (AS-006): BigNumber save roundtrip, versioned migration, backup and recovery fixtures.
 - [x] DATA-003 (AS-009): TRES theme/visual resources; gameplay remains independent.
-- [ ] DATA-004 (AS-011): exported JSON/TRES smoke test, Python/Godot simulation parity and balance report.
+- [x] DATA-004 (AS-011): CI verified JSON/TRES from the Android export and Python/Godot parity. Balance measurements are in [MVP1_QA.md](MVP1_QA.md).
 No new phase; use existing task IDs and GitHub review gate.
 
 ## Modular/quality gates (V5; within existing tasks)
 - [x] MOD-001 (AS-001): canonical feature layout, thin main/bootstrap, naming/LOC/dependency checker fixtures and CI foundation.
 - [x] MOD-002 (AS-004): feature handlers + explicit injection, snapshot isolation, deterministic tick order and post-commit events.
 - [ ] MOD-003 (AS-005–010): feature ownership, tests, reset/save contracts preserved; no God Object/cycles.
-- [ ] MOD-004 (AS-011): complete applicable CI/architecture checks, Android export and regression tests.
+- [x] MOD-004 (AS-011): CI/architecture checks, Android export verification and MVP1 regressions passed.
 No additional phase; no task marked complete by this document. Every PR includes check output, warnings/exceptions and owner approval per GIT_WORKFLOW.
