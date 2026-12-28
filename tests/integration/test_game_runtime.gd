@@ -107,7 +107,9 @@ func _check_failed_tick(catalog: ConfigCatalog, failures: PackedStringArray) -> 
 		),
 	}
 	var clock := GameClock.new(4.0)
-	var runtime := GameRuntime.new(state, clock, EconomyIncomeSystem.new(economy), production)
+	var runtime := GameRuntime.new(
+		state, clock, EconomyIncomeSystem.new(economy), production, SoulUpgradeEffects.new([])
+	)
 	var initial := runtime.snapshot()
 	if runtime.advance(4.0) != 0 or not runtime.has_failed():
 		failures.append("An overflowing Power update must fail the complete tick.")

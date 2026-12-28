@@ -34,6 +34,12 @@ func upgrade(id: String) -> UpgradeConfig:
 	return _tables.upgrades.get(id)
 
 
+func upgrades() -> Array[UpgradeConfig]:
+	var result: Array[UpgradeConfig] = []
+	result.assign(_tables.upgrades.values())
+	return result
+
+
 func resonance_pair(id: String) -> ResonancePairConfig:
 	return _tables.pairs.get(id)
 

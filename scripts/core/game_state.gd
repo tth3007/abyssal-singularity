@@ -1,7 +1,7 @@
 class_name GameState
 extends RefCounted
 
-# Persist these schema-v1 fields even before the corresponding commands ship.
+# Progression and settings retain their schema-v1 representation.
 var soul_upgrades: Dictionary[String, int] = {}
 var resonance_links: Array[String] = []
 var rebirth_count: int = 0
@@ -27,7 +27,10 @@ func snapshot() -> Dictionary:
 	var rune_snapshots := {}
 	for id: String in ordered_rune_ids():
 		rune_snapshots[id] = runes[id].snapshot()
-	return {"economy": economy.snapshot(), "runes": rune_snapshots}
+	return {
+		"economy": economy.snapshot(), "runes": rune_snapshots,
+		"soul_upgrades": soul_upgrades.duplicate(), "rebirth_count": rebirth_count,
+	}
 
 
 func simulation_copy() -> GameState:

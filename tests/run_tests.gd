@@ -1,5 +1,6 @@
 extends SceneTree
 
+const PROGRESSION_TEST = preload("res://tests/integration/test_progression.gd")
 const OFFLINE_TEST = preload("res://tests/integration/test_offline.gd")
 const SAVE_CODEC_TEST = preload("res://tests/unit/test_save_codec.gd")
 const SAVE_SERVICE_TEST = preload("res://tests/integration/test_save_service.gd")
@@ -22,6 +23,18 @@ func _run() -> void:
 		quit(1)
 		return
 	GameBootstrap.save_directory = directory
+	var failures := PROGRESSION_TEST.new().run(directory)
+	if not "--progression" in OS.get_cmdline_user_args():
+		failures.append_array(await _run_regressions(directory))
+	if DirAccess.remove_absolute(directory) != OK:
+		failures.append("Could not remove the temporary save directory.")
+	for failure: String in failures:
+		push_error(failure)
+	print("Godot test runner: %d failure(s)." % failures.size())
+	quit(0 if failures.is_empty() else 1)
+
+
+func _run_regressions(directory: String) -> PackedStringArray:
 	var failures: PackedStringArray = await STARTUP_TEST.new().run(self)
 	failures.append_array(BIG_NUMBER_TEST.new().run())
 	failures.append_array(CONFIG_TEST.new().run())
@@ -31,9 +44,4 @@ func _run() -> void:
 	failures.append_array(SAVE_CODEC_TEST.new().run())
 	failures.append_array(SAVE_SERVICE_TEST.new().run(directory))
 	failures.append_array(OFFLINE_TEST.new().run(directory))
-	if DirAccess.remove_absolute(directory) != OK:
-		failures.append("Could not remove the temporary save directory.")
-	for failure: String in failures:
-		push_error(failure)
-	print("Startup, BigNumber, config, runtime, pricing, purchases, save codec, storage and offline suites: %d failure(s)." % failures.size())
-	quit(0 if failures.is_empty() else 1)
+	return failures

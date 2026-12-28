@@ -37,15 +37,21 @@ static func start_from_storage(
 	# A genuine timestamp of zero is valid. Only EMPTY skips catch-up.
 	var saved_at := -1 if loaded.code == SaveResult.Code.EMPTY else loaded.saved_at_unix
 	var clock := OfflineClock.new(catalog.offline, saved_at, utc_now)
-	manager.start(runtime, loaded.state, catalog, RunePurchaseHandler.new(pricing), saves, clock)
+	manager.start(
+		runtime, loaded.state, catalog, RunePurchaseHandler.new(pricing), saves, clock,
+		GameProgression.new(catalog, pricing)
+	)
 	return loaded.code
 
 
 static func start_with_catalog(
 		manager: GameManagerNode, catalog: ConfigCatalog, state: GameState
 ) -> void:
-	var purchases := RunePurchaseHandler.new(create_pricing(catalog))
-	manager.start(create_runtime(catalog, state), state, catalog, purchases)
+	var pricing := create_pricing(catalog)
+	manager.start(
+		create_runtime(catalog, state), state, catalog, RunePurchaseHandler.new(pricing), null, null,
+		GameProgression.new(catalog, pricing)
+	)
 
 
 static func create_pricing(catalog: ConfigCatalog) -> RuneUpgradePricing:
@@ -61,9 +67,7 @@ static func create_state(catalog: ConfigCatalog) -> GameState:
 	var ids := catalog.rune_ids()
 	ids.sort()
 	for id: String in ids:
-		var rune := RuneState.new(catalog.rune(id).base_power)
-		rune.unlocked = id == "blood"
-		runes[id] = rune
+		runes[id] = RuneState.initial(catalog.rune(id))
 	return GameState.new(EconomyState.new(), runes)
 
 
@@ -80,5 +84,5 @@ static func create_runtime(
 	var initial := state if state != null else create_state(catalog)
 	return GameRuntime.new(
 		initial, GameClock.new(catalog.game.tick_seconds, remainder), EconomyIncomeSystem.new(economy),
-		production
+		production, SoulUpgradeEffects.new(catalog.upgrades())
 	)

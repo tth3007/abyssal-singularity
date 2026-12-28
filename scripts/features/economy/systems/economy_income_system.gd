@@ -11,7 +11,8 @@ func _init(config: EconomyConfig) -> void:
 
 
 func essence_after_tick(
-		current: EconomyState, powers: Array[BigNumber], speed: float, step_seconds: float
+		current: EconomyState, powers: Array[BigNumber], speed: float, step_seconds: float,
+		multiplier_bonus: float, exponent_bonus: float
 ) -> BigNumber:
 	var power_product := BigNumber.parse("1")
 	for power: BigNumber in powers:
@@ -19,9 +20,11 @@ func essence_after_tick(
 		if power_product == null:
 			return null
 	var scaled_power := power_product.mul(_multiplier)
+	if scaled_power != null and multiplier_bonus != 1.0:
+		scaled_power = scaled_power.mul(BigNumber.parse(str(multiplier_bonus)))
 	if scaled_power == null:
 		return null
-	var income_power := scaled_power.pow(_exponent)
+	var income_power := scaled_power.pow(_exponent + exponent_bonus)
 	if income_power == null:
 		return null
 	var income := income_power.mul(BigNumber.parse(str(speed * step_seconds)))

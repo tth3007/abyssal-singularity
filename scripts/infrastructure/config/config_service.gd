@@ -83,6 +83,11 @@ func _decode_records(raw: Array, kind: String, path: String) -> Dictionary:
 func _check_references(records: Dictionary) -> void:
 	if not records.runes.has("blood"):
 		_errors.append("runes: missing starting rune blood")
+	var seen_effects := {}
+	for row: Dictionary in records.upgrades.values():
+		if seen_effects.has(row.effect_type):
+			_errors.append("upgrades.%s: duplicate upgrade effect %s" % [row.id, row.effect_type])
+		seen_effects[row.effect_type] = true
 	var seen_pairs := {}
 	for row: Dictionary in records.pairs.values():
 		var ids: Array = row.rune_ids.duplicate()

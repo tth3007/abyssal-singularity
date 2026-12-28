@@ -14,4 +14,4 @@ func spend_essence(cost: BigNumber) -> bool:
 
 
 func snapshot() -> Dictionary:
-	return {"essence": essence.serialize()}
+	return {"essence": essence.serialize(), "soul_shards": soul_shards.serialize()}

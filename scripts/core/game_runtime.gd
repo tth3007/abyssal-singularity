@@ -5,17 +5,19 @@ var _state: GameState
 var _clock: GameClock
 var _income: EconomyIncomeSystem
 var _production: Dictionary[String, RuneProductionSystem]
+var _soul_effects: SoulUpgradeEffects
 var _failed: bool = false
 
 
 func _init(
 		state: GameState, clock: GameClock, income: EconomyIncomeSystem,
-		production: Dictionary[String, RuneProductionSystem]
+		production: Dictionary[String, RuneProductionSystem], soul_effects: SoulUpgradeEffects
 ) -> void:
 	_state = state
 	_clock = clock
 	_income = income
 	_production = production
+	_soul_effects = soul_effects
 
 
 func advance(elapsed: float) -> int:
@@ -28,7 +30,7 @@ func advance(elapsed: float) -> int:
 func fork_for_elapsed(staged: GameState, seconds: int) -> GameRuntime:
 	var clock := GameClock.new(_clock.step_seconds, simulation_remainder())
 	clock.accumulate(seconds)
-	return GameRuntime.new(staged, clock, _income, _production)
+	return GameRuntime.new(staged, clock, _income, _production, _soul_effects)
 
 
 func has_pending_step() -> bool:
@@ -63,7 +65,16 @@ func snapshot() -> Dictionary:
 	return _state.snapshot()
 
 
+func production(id: String) -> RuneProductionSystem:
+	return _production.get(id)
+
+
+func soul_bonuses() -> SoulUpgradeEffects.Bonuses:
+	return _soul_effects.bonuses(_state.soul_upgrades)
+
+
 func _step() -> bool:
+	var bonuses := soul_bonuses()
 	var powers: Array[BigNumber] = []
 	var speeds: Dictionary[String, float] = {}
 	var total_speed := 0.0
@@ -71,13 +82,15 @@ func _step() -> bool:
 	for id: String in ids:
 		var rune := _state.runes[id]
 		if rune.unlocked:
-			var speed := _production[id].speed(rune.level)
+			var speed := _production[id].speed(rune.level, bonuses.speed)
 			powers.append(rune.power)
 			speeds[id] = speed
 			total_speed += speed
 
 	var step_seconds := _clock.step_seconds
-	var essence := _income.essence_after_tick(_state.economy, powers, total_speed, step_seconds)
+	var essence := _income.essence_after_tick(
+		_state.economy, powers, total_speed, step_seconds, bonuses.multiplier, bonuses.exponent
+	)
 	if essence == null:
 		return false
 	var next_runes: Dictionary[String, RuneState] = {}
@@ -85,7 +98,9 @@ func _step() -> bool:
 		if not _state.runes[id].unlocked:
 			next_runes[id] = _state.runes[id]
 			continue
-		var rune := _production[id].after_tick(_state.runes[id], speeds[id] * step_seconds)
+		var rune := _production[id].after_tick(
+			_state.runes[id], speeds[id] * step_seconds, bonuses.speed, bonuses.ascension_gain
+		)
 		if rune == null:
 			return false
 		next_runes[id] = rune

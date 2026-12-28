@@ -1,0 +1,45 @@
+class_name AscensionHandler
+extends RefCounted
+
+var _level_cap: Callable
+
+
+class Preview extends ProgressionResult:
+	var next_ascension: int
+	var next_level_cap: int
+	var speed_before: float
+	var speed_after: float
+	var gain_before: BigNumber
+	var gain_after: BigNumber
+
+
+func _init(level_cap: Callable) -> void:
+	_level_cap = level_cap
+
+
+func preview(unlocked: bool, level: int, ascension: int, speed: Callable, gain_per_cycle: Callable) -> Preview:
+	if not unlocked:
+		return Preview.new(ProgressionResult.Code.LOCKED, "Rune is locked.")
+	var cap: int = _level_cap.call(ascension)
+	if cap == 0 or level > cap:
+		return _numeric_limit()
+	if level < cap:
+		return Preview.new(ProgressionResult.Code.BELOW_CAP, "Rune must reach its level cap.")
+	var next_cap: int = _level_cap.call(ascension + 1)
+	if next_cap == 0:
+		return _numeric_limit()
+	var quote := Preview.new(ProgressionResult.Code.OK)
+	quote.next_ascension = ascension + 1
+	quote.next_level_cap = next_cap
+	quote.speed_before = speed.call(level)
+	quote.speed_after = speed.call(1)
+	quote.gain_before = gain_per_cycle.call(level, ascension)
+	quote.gain_after = gain_per_cycle.call(1, quote.next_ascension)
+	if quote.gain_before == null or quote.gain_after == null \
+			or not is_finite(quote.speed_before) or not is_finite(quote.speed_after):
+		return _numeric_limit()
+	return quote
+
+
+func _numeric_limit() -> Preview:
+	return Preview.new(ProgressionResult.Code.NUMERIC_LIMIT, "Ascension exceeds numeric limits.")

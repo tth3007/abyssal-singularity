@@ -2,6 +2,8 @@ class_name GameManagerNode
 extends Node
 
 signal state_changed
+signal rune_ascended(id: String, ascension: int)
+signal rebirth_completed(reward: Dictionary)
 signal offline_progress(fraction: float)
 signal offline_completed(seconds: int, essence_gained: Dictionary)
 signal save_failed(code: SaveResult.Code)
@@ -17,12 +19,14 @@ var _runtime: GameRuntime
 var _state: GameState
 var _catalog: ConfigCatalog
 var _purchases: RunePurchaseHandler
+var _progression: GameProgression
 var _mutating: bool = false
 
 
 func start(
 		runtime: GameRuntime, state: GameState, catalog: ConfigCatalog,
-		purchases: RunePurchaseHandler, saves: SaveService = null, clock: OfflineClock = null
+		purchases: RunePurchaseHandler, saves: SaveService = null, clock: OfflineClock = null,
+		progression: GameProgression = null
 ) -> void:
 	if is_started() or runtime == null:
 		return
@@ -30,6 +34,7 @@ func start(
 	_state = state
 	_catalog = catalog
 	_purchases = purchases
+	_progression = progression
 	_saves = saves
 	_clock = clock if clock != null else OfflineClock.new(catalog.offline, 0)
 	if saves != null and clock != null and clock.checkpoint >= 0:
@@ -78,6 +83,85 @@ func buy_levels(id: String, mode: String) -> PurchaseResult:
 	rune.level += quote.result.levels_bought
 	_publish_purchase()
 	return quote.result
+
+
+func preview_ascension(id: String) -> AscensionHandler.Preview:
+	if not _can_preview_progression():
+		return AscensionHandler.Preview.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")
+	return _progression.preview_ascension(_state, _runtime, id)
+
+
+func ascend(id: String) -> ProgressionResult:
+	if not _can_mutate():
+		return _progression_unavailable()
+	var quote := preview_ascension(id)
+	if not quote.ok:
+		return quote
+	return _commit_progression(
+		_progression.stage_ascension(_state, id, quote), quote, rune_ascended.emit.bind(id, quote.next_ascension)
+	)
+
+
+func preview_rebirth() -> RebirthHandler.Preview:
+	if not _can_preview_progression():
+		return RebirthHandler.Preview.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")
+	return _progression.rebirth.preview(_state.economy.essence, _state.economy.soul_shards, _state.rebirth_count)
+
+
+func rebirth() -> ProgressionResult:
+	if not _can_mutate():
+		return _progression_unavailable()
+	var quote := preview_rebirth()
+	if not quote.ok:
+		return quote
+	return _commit_progression(
+		_progression.stage_rebirth(_state, quote), quote, rebirth_completed.emit.bind(quote.reward.serialize())
+	)
+
+
+func preview_soul_upgrade(id: String) -> SoulShopHandler.Preview:
+	if not _can_preview_progression():
+		return SoulShopHandler.Preview.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")
+	return _progression.shop.preview(_catalog.upgrade(id), _state.soul_upgrades.get(id, 0), _state.economy.soul_shards)
+
+
+func buy_soul_upgrade(id: String) -> ProgressionResult:
+	if not _can_mutate():
+		return _progression_unavailable()
+	var quote := preview_soul_upgrade(id)
+	if not quote.ok:
+		return quote
+	return _commit_progression(_progression.stage_purchase(_state, id, quote), quote)
+
+
+func _can_preview_progression() -> bool:
+	return _progression != null and not _runtime.has_failed() and not _paused and not _blocked and _job == null
+
+
+func _progression_unavailable() -> ProgressionResult:
+	return ProgressionResult.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")
+
+
+func _commit_progression(staged: GameState, result: ProgressionResult, notify: Callable = Callable()) -> ProgressionResult:
+	_mutating = true
+	if _saves != null:
+		var timestamp := _clock.now()
+		var status := _saves.save_game(staged, timestamp, _runtime.simulation_remainder())
+		if status != SaveResult.Code.SAVED:
+			_report_failure(status)
+			_mutating = false
+			return ProgressionResult.new(ProgressionResult.Code.SAVE_FAILED, "Could not save progression.")
+		_clock.checkpoint = timestamp
+		_since_save = 0.0
+	_state.economy = staged.economy
+	_state.runes = staged.runes
+	_state.soul_upgrades = staged.soul_upgrades
+	_state.rebirth_count = staged.rebirth_count
+	state_changed.emit()
+	if notify.is_valid():
+		notify.call()
+	_mutating = false
+	return result
 
 
 func _can_mutate() -> bool:
