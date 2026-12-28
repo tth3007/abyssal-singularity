@@ -60,3 +60,6 @@ Use typed `.tres` for Theme, StyleBox, RuneVisual, materials, particles and audi
 
 ## Modular UI (V5)
 Main shell and generic reusable controls live under scenes/main and scenes/shared; feature screens/controllers/cards/rings and corresponding scenes live in scripts/features/<feature>/ui. A screen coordinates interaction/navigation, controller (only when needed) maps commands/snapshots to view state; reusable components display data and emit intents. No gameplay or save logic in any UI script. Connect/disconnect signals at lifecycle boundaries; avoid duplicate subscriptions. Follow script size review in CODE_QUALITY.md; maintain V4 visual tokens and TRES contract.
+
+## Localization (EN/VI)
+Read `LOCALIZATION.md` before implementing or modifying any player-facing text. It defines the bilingual glossary, localized title Vực Thẳm Vô Tận, and UI implementation and acceptance rules. Implement the foundation in AS-009 unless separately authorized. Keep game IDs, formulas and save schema unchanged.
