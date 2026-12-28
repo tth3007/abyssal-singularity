@@ -2,7 +2,7 @@
 
 ## Phạm vi và cách chạy lại
 
-Godot 4.7.2, JDK 17 và Android SDK build-tools 35.0.1. Workflow **Android debug export** dùng source của PR vào `release` hoặc commit mới trên `release`, với quyền đọc repository. Dùng Godot template debug, package `org.abyssalsingularity.game`, versionName `0.1.0`, versionCode `1` và native ARM64 như APK playtest. Project bật ETC2/ASTC và dùng Void Rune launcher đã duyệt. Build dùng debug key dùng một lần trên runner. Artifact chứa `Abyssal-Singularity-debug-0.1.0.apk`, checksum, kích thước, metadata, chữ ký, phép so sánh với bản AS-009 và kết quả kiểm tra tài nguyên.
+Godot 4.7.2, JDK 17 và Android SDK build-tools 35.0.1. Workflow **Android debug export** dùng source của PR vào `release` hoặc commit mới trên `release`, với quyền đọc repository. Dùng Godot template debug, package `org.abyssalsingularity.game`, versionName `0.1.0`, versionCode `1` và native ARM64 như APK playtest. Manifest của template yêu cầu Android API 24 trở lên và nhắm API 36. Project bật ETC2/ASTC và dùng Void Rune launcher đã duyệt. Build dùng debug key dùng một lần trên runner. Artifact chứa `Abyssal-Singularity-debug-0.1.0.apk`, checksum, kích thước, metadata, chữ ký, phép so sánh với bản AS-009 và kết quả kiểm tra tài nguyên.
 
 CI kiểm tính toàn vẹn ZIP, alignment, metadata, chữ ký, ELF AArch64, chín JSON khớp source và ảnh launcher gốc ở các mật độ của bản đã duyệt. Bài smoke dùng byte trong `assets/` của APK qua Godot desktop cùng phiên bản. Nó nạp catalog theo schema, 10 RuneVisual và texture, theme, bản dịch VI và main scene đến GameManager khởi động. Kiểm tra này xác nhận tài nguyên export. Phần lifecycle và phần cứng Android cần thiết bị thật.
 
@@ -59,6 +59,8 @@ GDD đặt mục tiêu thử nghiệm Thăng Hoa đầu 5–20 phút và Tái Si
 ## Hiệu năng đo trên desktop
 
 Godot 4.7.2 headless, cùng fixture 10 Ấn, Tinh Hoa 1e400 và 115.200 tick cho 8 giờ. Batch online dùng 23,03 giây thời gian thực trong phép đo vòng lặp (199,9 µs/tick). Catch-up offline dùng 22,93 giây trong vòng lặp benchmark, chia 2.760 chunk, p95 8,97 ms và max 44,02 ms. Số liệu headless đo mỗi lần gọi xử lý nối tiếp, chưa gồm chờ frame hay render. Với một chunk mỗi frame, riêng số chunk tương đương khoảng 46 giây ở 60 FPS, trước khi xét điều kiện thiết bị. Khung cuối còn phải ghi và đọc lại save. Cần đo thời gian trải nghiệm thực và frame dài nhất trên Android trước khi kết luận về hiệu năng thiết bị.
+
+Trên GitHub Actions, cùng fixture mất 11,36 giây cho batch online và 11,36 giây cho catch-up offline, 1.411 chunk (p95 8,11 ms, max 8,22 ms). Hai phép đo desktop cho thấy thời gian xử lý phụ thuộc đáng kể vào máy chạy.
 
 Đối chiếu ba policy mặc định ở 533 checkpoint. Engine xác nhận đúng số level mua, trạng thái Ấn, phase, Tinh Thông và tick Tái Sinh đầu (495 / 919 / 6936). Sai khác log10 lớn nhất là 1,09e-9, dưới ngưỡng 1e-7. Các biến thể chỉ đo bằng Python.
 
