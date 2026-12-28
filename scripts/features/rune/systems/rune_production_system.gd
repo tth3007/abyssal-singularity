@@ -43,23 +43,27 @@ func gain_per_cycle(level: int, ascension: int, gain_bonus: float = 1.0) -> BigN
 # including after a level change or restore. Off-grid advances keep full precision.
 func _uses_cycle_units(current: RuneState, advance: float, speed_bonus: float) -> bool:
 	if _cycle_units < 1.0 or _cycle_units != roundf(_cycle_units) \
-			or _cycle_units > PHASE_SCALE or advance >= 1.0:
+			or _cycle_units > PHASE_SCALE or advance * _cycle_units > PHASE_SCALE \
+			or (speed_bonus == 1.0 and advance >= 1.0):
 		return false
 	var fraction := roundf(current.phase * _cycle_units) / _cycle_units
 	if current.phase != fraction and current.phase != _stored_phase(fraction):
 		return false
 	if roundf(advance * _cycle_units) / _cycle_units == advance:
 		return true
-	# speed() multiplies two rounded floats. Verify the exact source step
-	# before using integer time for a level-dependent advance.
-	if speed_bonus != 1.0:
-		return false
-	var rate := speed(current.level)
+	# Reconstruct the source step and require exact integer microseconds
+	# after both level and Soul speed factors. Never snap an off-grid step.
+	var rate := speed(current.level, speed_bonus)
 	var elapsed := roundf(advance / rate * MICROS)
 	var bonus := roundf(_speed_per_level * MICROS)
 	var extra := elapsed * bonus * (current.level - 1)
-	return rate * (elapsed / MICROS) == advance and bonus / MICROS == _speed_per_level \
-			and extra < BigNumber.EXACT_FLOAT_LIMIT and fmod(extra, MICROS) == 0.0
+	if rate * (elapsed / MICROS) != advance or bonus / MICROS != _speed_per_level \
+			or extra >= BigNumber.EXACT_FLOAT_LIMIT or fmod(extra, MICROS) != 0.0:
+		return false
+	var speed_units := roundf(speed_bonus * MICROS)
+	var boosted := (elapsed + extra / MICROS) * speed_units
+	return speed_units / MICROS == speed_bonus and boosted < BigNumber.EXACT_FLOAT_LIMIT \
+			and fmod(boosted, MICROS) == 0.0 and boosted / MICROS == roundf(advance * _cycle_units)
 
 
 func _stored_phase(fraction: float) -> float:

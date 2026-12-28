@@ -30,11 +30,12 @@ func preview(essence: BigNumber, balance: BigNumber, count: int) -> Preview:
 		return Preview.new(ProgressionResult.Code.BELOW_THRESHOLD, "Rebirth requires more Essence.")
 	if count >= int(BigNumber.EXACT_FLOAT_LIMIT) - 1:
 		return _numeric_limit()
-	var ratio := BigNumber.deserialize(essence.serialize()).div(_config.threshold)
+	var saved := essence.serialize()
+	var ratio := BigNumber.deserialize(saved).div(_config.threshold)
 	var raw := ratio.pow(_config.reward_exponent) if ratio != null else null
 	if raw == null:
 		return _numeric_limit()
-	var reward := _floor_reward(ratio, raw)
+	var reward := _floor_reward(saved, ratio, raw)
 	var total := balance.add(reward)
 	if reward.compare(BigNumber.new()) <= 0 or total == null or total.compare(balance) <= 0:
 		return _numeric_limit()
@@ -44,27 +45,18 @@ func preview(essence: BigNumber, balance: BigNumber, count: int) -> Preview:
 	return quote
 
 
-func _floor_reward(ratio: BigNumber, raw: BigNumber) -> BigNumber:
+func _floor_reward(saved: Dictionary, ratio: BigNumber, raw: BigNumber) -> BigNumber:
+	# Include the first decade above the exact range so a rounded estimate
+	# at 1e15 still checks the boundary from below.
+	if _reward_numerator > 0 and _reward_numerator <= RebirthBoundary.MAX_POWER \
+			and _reward_denominator <= RebirthBoundary.MAX_POWER and int(raw.serialize().e) <= 15:
+		var boundary := RebirthBoundary.new(
+			saved, _config.threshold.serialize(), _reward_numerator, _reward_denominator
+		)
+		return boundary.floor_reward(raw)
+	# Larger rewards retain the existing BigNumber approximation and exact decades.
 	var exact_decade := _exact_decade_reward(ratio)
-	if exact_decade != null:
-		return exact_decade
-	var rounded_down := raw.floor_approx()
-	if _reward_numerator <= 0 or raw.compare(BigNumber.parse("1e15")) >= 0:
-		return rounded_down
-	var boundary := raw.add(BigNumber.parse("0.5")).floor_approx()
-	if boundary.compare(BigNumber.new()) == 0:
-		return rounded_down
-	var relative := raw.div(boundary)
-	if relative.compare(BigNumber.parse("0.99999999999999")) < 0 \
-			or relative.compare(BigNumber.parse("1.00000000000001")) > 0:
-		return rounded_down
-	# At a displayed integer boundary, compare ratio^numerator against
-	# boundary^denominator to avoid a fractional power rounding over the floor.
-	var lhs := ratio.pow(float(_reward_numerator))
-	var rhs := boundary.pow(float(_reward_denominator))
-	if lhs == null or rhs == null:
-		return rounded_down
-	return boundary if lhs.compare(rhs) >= 0 else boundary.sub(BigNumber.parse("1"))
+	return exact_decade if exact_decade != null else raw.floor_approx()
 
 
 func _exact_decade_reward(ratio: BigNumber) -> BigNumber:

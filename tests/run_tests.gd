@@ -1,5 +1,6 @@
 extends SceneTree
 
+const BOUNDARY_TEST = preload("res://tests/unit/test_progression_boundaries.gd")
 const PROGRESSION_TEST = preload("res://tests/integration/test_progression.gd")
 const OFFLINE_TEST = preload("res://tests/integration/test_offline.gd")
 const SAVE_CODEC_TEST = preload("res://tests/unit/test_save_codec.gd")
@@ -24,6 +25,7 @@ func _run() -> void:
 		return
 	GameBootstrap.save_directory = directory
 	var failures := PROGRESSION_TEST.new().run(directory)
+	failures.append_array(BOUNDARY_TEST.new().run())
 	if not "--progression" in OS.get_cmdline_user_args():
 		failures.append_array(await _run_regressions(directory))
 	if DirAccess.remove_absolute(directory) != OK:
