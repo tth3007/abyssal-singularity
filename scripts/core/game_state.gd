@@ -10,8 +10,14 @@ func _init(economy_state: EconomyState, rune_states: Dictionary[String, RuneStat
 	runes = rune_states
 
 
+func ordered_rune_ids() -> Array[String]:
+	var ids := runes.keys()
+	ids.sort()
+	return ids
+
+
 func snapshot() -> Dictionary:
 	var rune_snapshots := {}
-	for id: String in runes:
+	for id: String in ordered_rune_ids():
 		rune_snapshots[id] = runes[id].snapshot()
 	return {"economy": economy.snapshot(), "runes": rune_snapshots}

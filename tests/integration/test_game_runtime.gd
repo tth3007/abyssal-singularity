@@ -9,6 +9,8 @@ func run() -> PackedStringArray:
 	_check_tick_order(catalog, failures)
 	_check_frame_partitioning(catalog, failures)
 	_check_batched_cycles(catalog, failures)
+	_check_periods(catalog, failures)
+	_check_rune_order(catalog, failures)
 	_check_failed_tick(catalog, failures)
 	_check_notifications(catalog, failures)
 	return failures
@@ -147,3 +149,71 @@ func _expect_value(
 	var target := BigNumber.parse(expected)
 	if observed == null or observed.compare(target) != 0:
 		failures.append("%s: expected %s, got %s." % [label, expected, actual])
+
+
+func _check_periods(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
+	var config := catalog.economy
+	var step := catalog.game.tick_seconds
+	for id: String in catalog.rune_ids():
+		var rune := catalog.rune(id)
+		var production := RuneProductionSystem.new(
+			rune, config.speed_per_level, config.base_power_gain, catalog.ascension.ascension_gain_factor
+		)
+		var state := RuneState.new(rune.base_power)
+		var ticks := roundi(rune.base_period / step)
+		for tick: int in range(1, ticks * 100 + 1):
+			state = production.after_tick(state, production.speed(1) * step)
+			if tick == ticks - 1:
+				var saved: Dictionary = JSON.parse_string(JSON.stringify(state.snapshot()))
+				state = RuneState.new(
+					BigNumber.deserialize(saved.power), saved.phase, BigNumber.deserialize(saved.mastery)
+				)
+				if state.mastery.compare(BigNumber.new()) != 0:
+					failures.append(id + " earned mastery early.")
+			if tick % ticks == 0:
+				var expected := BigNumber.parse(str(roundi(float(tick) / ticks)))
+				if state.phase != 0.0 or state.mastery.compare(expected) != 0:
+					failures.append("%s missed the boundary at tick %d." % [id, tick])
+					break
+				if tick == ticks:
+					_expect_value(state.power.serialize(), "1.1", id + " first cycle", failures)
+
+
+func _check_rune_order(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 500
+	var ids := catalog.rune_ids()
+	var reversed := ids.duplicate()
+	reversed.reverse()
+	var mismatches := 0
+	for trial: int in 1000:
+		var forward: Dictionary[String, RuneState] = {}
+		var backward: Dictionary[String, RuneState] = {}
+		for id: String in ids:
+			var rune := RuneState.new(BigNumber.parse(str(rng.randf_range(1.0, 1e7))))
+			rune.level = rng.randi_range(1, 100)
+			forward[id] = rune
+		for id: String in reversed:
+			backward[id] = RuneState.new(forward[id].power)
+			backward[id].level = forward[id].level
+		var a := GameBootstrap.create_runtime(catalog, GameState.new(EconomyState.new(), forward))
+		var b := GameBootstrap.create_runtime(catalog, GameState.new(EconomyState.new(), backward))
+		if not _same_ticks(a, b, trial == 0):
+			mismatches += 1
+	if mismatches > 0:
+		failures.append("%d/1000 permutations diverged (seed 500)." % mismatches)
+
+
+func _same_ticks(a: GameRuntime, b: GameRuntime, check_chunks: bool) -> bool:
+	if a.advance(0.25) != 1 or b.advance(0.25) != 1:
+		return false
+	# Disable JSON key sorting to expose differences in committed snapshot order.
+	if JSON.stringify(a.snapshot(), "", false, true) != JSON.stringify(b.snapshot(), "", false, true):
+		return false
+	if check_chunks:
+		for tick: int in 240:
+			if a.advance(0.25) != 1:
+				return false
+		if b.advance(60.0) != 240 or a.snapshot() != b.snapshot():
+			return false
+	return true
