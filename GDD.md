@@ -40,7 +40,7 @@ Blood mở sẵn level 1; Essence ban đầu 0; Rune khác mở bằng cách tr�
 Chỉ khi đạt MaxLevel; reset level=1, Power=1, phase=0; A tăng 1; giữ mastery và Essence. Miễn phí ở v0.1. UI preview tốc độ/gain trước và sau.
 
 ### Rebirth
-Mở khi Essence hiện tại >=1e12. Reward=floor((Essence/1e12)^0.15 * soulGainBonus). Reset toàn bộ Rune về trạng thái khởi đầu và Essence=0; giữ mastery, Soul Shards, nâng cấp vĩnh viễn, cấu hình resonance. Cộng reward vào ví. Không tự reset khi reward=0.
+Mở khi Essence hiện tại >=1e12. Reward=floor((Essence/1e12)^0.15 * soulGainBonus). Reset toàn bộ Rune về trạng thái khởi đầu và Essence=0; giữ mastery, Soul Stones, nâng cấp vĩnh viễn, cấu hình resonance. Cộng reward vào ví. Không tự reset khi reward=0.
 Soul shop: Multiplier (cost=2^level), Exponent (cost=10*3^level, cap 20), Speed (cost=3*2^level, bonus=1+0.1*level), Ascension Gain (cost=5*2^level, bonus=1+0.2*level). Giá làm tròn lên nếu cần. Mỗi nâng cấp bắt đầu level 0.
 
 ## 4. Resonance và Mastery
@@ -59,7 +59,7 @@ Mastery theo tổng chu kỳ; mốc 100/1e4/1e6 thử nghiệm. MVP lưu và hi�
 |---|---|---|
 | Awakening | Start | Rune, upgrade |
 | Ascension | Rune level cap | Ascension count |
-| Rebirth | 1e12 Essence | Soul Shards, resonance |
+| Rebirth | 1e12 Essence | Soul Stones, resonance |
 | Transcendence | 10 lần Rebirth | Talent points, 4 build, respec |
 | Singularity | 1e300 Essence | Dark Matter, generators, automation |
 | Eclipse | 10 lần Singularity | Challenges, relics, boss, dimensions |
@@ -96,4 +96,4 @@ Offline cap 8h thử nghiệm; không có auto reset khi offline MVP; mô phỏn
 Gameplay parameters are stored in JSON as specified in DATA_DESIGN.md; formulas and reset semantics remain unchanged. TRES is presentation only. All balancing values above remain provisional and require review before tuning.
 
 ## 12. Modular implementation (V5)
-Implement gameplay through feature-owned handlers under MODULAR_ARCHITECTURE.md; preserve GDD values, fixed-step ordering, reset matrix and MVP. For MVP navigation follow UI_DESIGN.md (Runes, Soul Shop, Resonance, More); future destinations unlock later. No gameplay or balancing changes introduced by modular architecture.
+Implement gameplay through feature-owned handlers under MODULAR_ARCHITECTURE.md; preserve GDD values, fixed-step ordering, reset matrix and MVP. MVP1 dùng footer chỉ có icon cho Ấn, Tiệm Linh Hồn và Cài đặt. Thêm Cộng Hưởng sau khi mở ở AS-010. Màn Ấn hiển thị một bảng chi tiết theo lựa chọn trên quỹ đạo. Tái Sinh xuất hiện khi đủ điều kiện và mở xác nhận phần thưởng cùng nội dung đặt lại/giữ lại. Xem UI_DESIGN.md. No gameplay or balancing changes introduced by modular architecture.

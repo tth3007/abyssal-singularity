@@ -8,7 +8,7 @@ Tài liệu ghi lại các ý tưởng hậu MVP1 để chuẩn bị review AS-0
 
 ```text
 MVP1: Thức Tỉnh → Thăng Hoa → Tái Sinh
-│  └─ 10 Ấn, Mảnh Hồn, Cộng Hưởng, Tinh Thông, Save/Offline
+│  └─ 10 Ấn, Hồn Thạch, Cộng Hưởng, Tinh Thông, Save/Offline
 │
 MVP2 (sau MVP1)
 ├─ SIÊU VIỆT — 10 lần Tái Sinh
@@ -69,7 +69,7 @@ Ví dụ: đã vượt cảnh 3, thua Thủ Lĩnh ở cảnh 4 → trở lại c
 | Tài nguyên | Nguồn chính | Công dụng |
 |---|---|---|
 | Tinh Hoa (Essence) | Chu kỳ Ấn | Nâng cấp/mở Ấn |
-| Mảnh Hồn (Soul Shards) | Tái Sinh | Nâng cấp vĩnh viễn trong Tiệm Linh Hồn |
+| Hồn Thạch (Soul Stones) | Tái Sinh | Nâng cấp vĩnh viễn trong Tiệm Linh Hồn |
 | Vật Chất Tối (Dark Matter) | Điểm Kỳ Dị | Lõi Vực Thẳm và hệ thống tương ứng |
 | **Vàng (Gold)** | **Hạ quái và Thủ Lĩnh trong Thám Hiểm** | **Mua và nâng cấp Di Vật** |
 
@@ -108,8 +108,10 @@ Tên, hình ảnh, nguyên tố và số lượng vùng là đề xuất, không
 
 ## 5. UI và thuật ngữ
 
-- Tab Thám Hiểm: chọn vùng, tiến trình cảnh, HP mục tiêu, damage, đội hình Ấn, phần thưởng Vàng. Hiển thị rõ cảnh đang farm, cảnh bị chặn và trạng thái farm lặp lại. Nút **Thử lại cảnh** / **Thách đấu Thủ Lĩnh** để người chơi chủ động tiến lên; cho phép tiếp tục farm mà không tự retry.
-- Tab Di Vật: cửa hàng và danh sách sở hữu, cấp/cap, giá Vàng, nâng cấp, xác nhận Hiến Tế, tổng % vĩnh viễn.
+Footer MVP2 gồm tối đa năm icon theo thứ tự Ấn, Cộng Hưởng, Vực Thẳm, Tiệm Linh Hồn, Cài đặt. Thám Hiểm, Thủ Lĩnh, Di Vật và Lõi Vực Thẳm thuộc Vực Thẳm.
+
+- Mục Thám Hiểm: chọn vùng, tiến trình cảnh, HP mục tiêu, damage, đội hình Ấn, phần thưởng Vàng. Hiển thị rõ cảnh đang farm, cảnh bị chặn và trạng thái farm lặp lại. Nút **Thử lại cảnh** / **Thách đấu Thủ Lĩnh** để người chơi chủ động tiến lên; cho phép tiếp tục farm mà không tự retry.
+- Mục Di Vật: cửa hàng và danh sách sở hữu, cấp/cap, giá Vàng, nâng cấp, xác nhận Hiến Tế, tổng % vĩnh viễn.
 - Dùng theme dark fantasy, UI portrait, số lớn scientific notation, reduced motion, tooltip chỉ rõ điểm mất/giữ.
 - Bổ sung khóa EN/VI vào LOCALIZATION.md và resource dịch ở thời điểm triển khai; giữ ID/save key tiếng Anh ổn định.
 

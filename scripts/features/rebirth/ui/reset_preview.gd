@@ -15,7 +15,7 @@ static func ascension(game: GameManagerNode, entry: Dictionary) -> Dictionary:
 		])
 	else:
 		body += "\n\n" + error_text(quote)
-	return {"title": UiParts.rune_name(entry), "body": body, "icon": ASCEND_ICON, "ready": quote.ok}
+	return {"title": "%s · %s" % [TranslationServer.translate("layer.ascension"), UiParts.rune_name(entry)], "body": body, "icon": ASCEND_ICON, "ready": quote.ok}
 
 
 static func rebirth(game: GameManagerNode, threshold: Dictionary) -> Dictionary:
@@ -29,7 +29,7 @@ static func rebirth(game: GameManagerNode, threshold: Dictionary) -> Dictionary:
 		body += "\n\n" + (TranslationServer.translate("reset.threshold_format") % UiParts.number(threshold))
 	else:
 		body += "\n\n" + error_text(quote)
-	return {"title": TranslationServer.translate("layer.rebirth"), "body": body, "icon": REBIRTH_ICON, "ready": quote.ok}
+	return {"title": TranslationServer.translate("reset.rebirth_preview"), "body": body, "icon": REBIRTH_ICON, "ready": quote.ok}
 
 
 static func error_text(result: ProgressionResult) -> String:

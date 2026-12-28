@@ -63,3 +63,22 @@ jobs:
           run_godot --editor --import
           run_godot --quit-after 3
           run_godot --script res://tests/run_tests.gd
+          run_godot --resolution 360x800 --script res://tests/run_tests.gd -- --playtest-save
+      - name: Render portrait playtest screenshots
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/playtest-screenshots"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          for suite in --ui-only --playtest-save; do
+            xvfb-run -a godot --audio-driver Dummy --path . --resolution 360x800 --script res://tests/run_tests.gd -- \
+              "$suite" --capture-dir="$RUNNER_TEMP/playtest-screenshots" 2>&1 | tee "$RUNNER_TEMP/render.log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$RUNNER_TEMP/render.log"; then
+              exit 1
+            fi
+          done
+      - name: Upload playtest screenshots
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: as-009-portrait-playtest
+          path: ${{ runner.temp }}/playtest-screenshots/*.png
+          if-no-files-found: error

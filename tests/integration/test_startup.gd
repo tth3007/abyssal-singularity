@@ -69,6 +69,7 @@ func _check_layout(
 		tree: SceneTree, viewport: Vector2i, capture_dir: String, failures: PackedStringArray
 ) -> void:
 	tree.root.size = viewport
+	tree.root.content_scale_size = viewport
 	await tree.process_frame
 	await tree.process_frame
 	var shell: Control = tree.current_scene.get_node("MainShell") as Control
@@ -79,13 +80,21 @@ func _check_layout(
 	var title := shell.find_child("Title", true, false) as Control
 	var resource := shell.find_child("ResourceHeader", true, false) as Control
 	var runes := shell.find_child("PageScroll", true, false) as Control
-	for control: Control in [title, resource, runes]:
+	for control: Control in [title, resource, runes] + shell._nav:
 		if control == null or not bounds.encloses(control.get_global_rect()):
 			failures.append("%s: a shell section is clipped or missing." % viewport)
 	if title != null and resource != null and runes != null:
 		var resource_rect := resource.get_global_rect()
 		if title.get_global_rect().intersects(resource_rect) or resource_rect.intersects(runes.get_global_rect()):
 			failures.append("%s: shell sections overlap." % viewport)
+	var tabs: Array[Button] = shell._nav
+	if tabs.size() != 3 or not tabs.all(func(tab: Button) -> bool:
+		return tab.text.is_empty() and tab.icon != null and not tab.accessibility_name.is_empty()
+	):
+		failures.append("Three accessible icon-only tabs must be available.")
+	var header_height := resource.get_global_rect().end.y - bounds.position.y
+	if viewport.x == 360 and (header_height < 100.0 or header_height > 116.0):
+		failures.append("Expected a compact header at 360px, got %.1f logical pixels." % header_height)
 	if tree.root.size != viewport:
 		failures.append("Requested %s, got %s." % [viewport, tree.root.size])
 	if not capture_dir.is_empty():

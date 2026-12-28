@@ -18,6 +18,17 @@ static func wrapped(value: String = "", font_size: int = 14, muted: bool = false
 	return node
 
 
+static func fit_text(node: Label, value: String, preferred_size: int) -> void:
+	node.text = value
+	node.tooltip_text = value
+	node.accessibility_name = value
+	var font := node.get_theme_font(&"font")
+	var width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, preferred_size).x
+	if width > 0.0 and node.size.x > 0.0:
+		var fitted := int(preferred_size * node.size.x / width)
+		node.add_theme_font_size_override(&"font_size", clampi(fitted, 9, preferred_size))
+
+
 static func button(value: String) -> Button:
 	var node := Button.new()
 	node.text = value
