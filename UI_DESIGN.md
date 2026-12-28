@@ -1,0 +1,62 @@
+# UI Design — Abyssal Singularity
+
+Draft v0.2. Android portrait first; Dark Cosmic Fantasy, compact, readable, original art. GDD owns gameplay rules. This is a text specification, not final artwork.
+
+## Design tokens
+Reference viewport 360×800 logical units; responsive containers and device safe areas. Minimum touch target 48×48 logical units; spacing 4/8/12/16/24; radius 6/10/14. Background #0B0B12, panel #15131C, border #39303F, primary #B68AE8, gold #E2CA96, text #F1EAF8, muted #B1A6BF, success #79BB9D, danger #EF777F. Verify contrast on device; never encode state by color alone. Body 14–16, labels 12–14, currency 28–32; tabular numerals. Use licensed fonts with Vietnamese glyphs; fallback system font.
+
+## Main screen
+```text
++--------------------------------+
+| ABYSSAL SINGULARITY   Settings |
+| ESSENCE          1.482e126     |
+|                 +3.84e119/s    |
+|      concentric Rune orbit     |
+|         [ VOID CORE ]          |
+| Multiplier | Exponent | Speed  |
+| Runes        x1 x10 x100 MAX   |
+| Blood Lv 84/100     [ Buy ]    |
+| Flame Lv 62/100     [ Buy ]    |
+| Light Lv 100/100    [Ascend]   |
+| ... scrollable Rune list ...   |
+| Rebirth preview + Soul Shards  |
+| Runes | Soul | Resonance | More|
++--------------------------------+
+```
+Header and bottom navigation fixed; list scrolls; orbit collapsible on small screens. On MVP, tabs: Runes, Soul Shop, Resonance, More (settings/statistics/mastery). Locked tabs show unlock condition or remain hidden until unlocked; no dead buttons. Later add Talent, Abyss, Relics, Automation as unlocked destinations under More or contextual navigation.
+
+## Screen contracts
+| Screen | Content | States / actions |
+|---|---|---|
+| Runes | Essence, rate, orbit, global stats, Rune cards | locked/unlocked, affordable/unaffordable, max level, ascend; bulk purchase |
+| Rebirth dialog | Reward, reset/retain summary from GDD | confirm/cancel; disable invalid action; prevent duplicate taps |
+| Soul Shop | Balance, upgrades, next effect, cost | buy, maxed, insufficient balance |
+| Resonance | Rune graph and active links, bonus preview | connect/disconnect, capacity reached, invalid link; list alternative to graph |
+| Mastery/statistics | Rune milestones, totals, playtime | progress and locked milestones |
+| Offline report | elapsed/capped time, gain, summary | dismiss; reward already applied exactly once by domain |
+| Settings | audio, reduced motion, notation, save controls | destructive actions require confirmation; no silent save overwrite |
+| Later screens | Talent tree, generators, challenges, boss, relics, automation | only after approved GDD contracts |
+
+## Components and Godot implementation
+- `MainShell`, `ResourceHeader`, `RuneOrbit`, `RuneCard`, `BuyModeSelector`, `StatChip`, `BottomNav`, `ResetPreviewDialog`, `OfflineReportDialog`, `UpgradeCard`, `ResonanceGraph`, `TooltipPanel`.
+- Control + MarginContainer/VBoxContainer/HBoxContainer/ScrollContainer; reusable Theme resource; anchors and size flags, not fixed absolute positioning. Keep layout independent of simulation.
+- UI receives read-only snapshots/signals and emits commands to GameManager. No currency mutation, reset formula or offline calculation in UI.
+- Update numeric labels on changed snapshots, at most simulation cadence; interpolate orbit visually using delta. For very fast Rune cycles show continuous glow instead of flickering. Reduced motion disables rotation/particles without changing income.
+- Rune colors: Blood red, Flame orange, Light gold, Nature green, Frost cyan, Storm blue, Shadow violet, Soul pink, Time silver, Void monochrome. Give each a unique glyph and text label.
+- Display scientific notation for large numbers; never cast BigNumber to float for formatting. Use concise labels and tooltip for full effect. Handle 1e1000 and long localized strings.
+
+## Asset pipeline (MVP)
+Prefer procedural SVG/CanvasItem drawing for rings and glyphs, shared shaders and Theme for panels; avoid generated full-screen UI baked into textures. Generate only approved background or decorative icon concepts when needed. Keep original assets, source/license metadata, consistent silhouette and palette. Export icons as transparent PNG or SVG where supported; use 128/256 px as initial sizes, background 720×1600 candidate, compress after device review. One approved style reference before batch creation. No copyrighted game asset reuse. Do not generate multiple variants without approval.
+
+## UI acceptance checklist
+- 360×800, 412×915 and 320×568 reference layouts; real Android safe area and font scale check.
+- All actions accessible without clipping; scroll and touch targets work; disabled actions explain why.
+- Rebirth preview matches domain; offline reward not granted twice; locked content cannot be accessed prematurely.
+- Long numbers, Vietnamese labels, reduced motion and low-end device performance checked. Target 60 FPS where feasible, measure rather than claim; fallback 30 FPS acceptable if simulation unaffected.
+- Screenshot review before/after visual changes; report untested device cases. No asset generation required for initial wireframe.
+
+## Resource contract (V4)
+Use typed `.tres` for Theme, StyleBox, RuneVisual, materials, particles and audio. Resolve visual_id from JSON through visual repository; never duplicate gameplay stats in resources. Reuse shared resources without runtime mutation; see DATA_DESIGN.md.
+
+## Modular UI (V5)
+Main shell and generic reusable controls live under scenes/main and scenes/shared; feature screens/controllers/cards/rings and corresponding scenes live in scripts/features/<feature>/ui. A screen coordinates interaction/navigation, controller (only when needed) maps commands/snapshots to view state; reusable components display data and emit intents. No gameplay or save logic in any UI script. Connect/disconnect signals at lifecycle boundaries; avoid duplicate subscriptions. Follow script size review in CODE_QUALITY.md; maintain V4 visual tokens and TRES contract.

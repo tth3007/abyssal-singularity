@@ -1,0 +1,63 @@
+name: Project quality
+
+on:
+  push:
+    branches: [main, release]
+  pull_request:
+    branches: [release]
+
+permissions:
+  contents: read
+
+jobs:
+  architecture-and-data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5.6.0
+        with:
+          python-version: "3.13.11"
+      - name: Verify architecture and data checkers
+        run: python -m unittest discover -s tests/unit -v
+      - name: Check architecture
+        run: python tools/quality/check_architecture.py
+      - name: Validate gameplay JSON envelopes
+        run: python tools/validation/check_json.py
+
+  godot-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GODOT_VERSION: "4.7.2"
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install Godot
+        shell: bash
+        run: |
+          archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          curl --fail --location --retry 3 \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/${archive}.zip" \
+            --output "$RUNNER_TEMP/godot.zip"
+          mkdir "$RUNNER_TEMP/godot"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          mv "$RUNNER_TEMP/godot/$archive" "$RUNNER_TEMP/godot/godot"
+          chmod +x "$RUNNER_TEMP/godot/godot"
+          "$RUNNER_TEMP/godot/godot" --version
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Import, launch, and test
+        shell: bash
+        run: |
+          run_godot() {
+            godot --headless --path . "$@" 2>&1 | tee "$RUNNER_TEMP/godot.log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$RUNNER_TEMP/godot.log"; then
+              return 1
+            fi
+          }
+          run_godot --editor --import
+          run_godot --quit-after 3
+          run_godot --script res://tests/run_tests.gd

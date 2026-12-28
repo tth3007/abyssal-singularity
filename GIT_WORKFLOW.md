@@ -1,0 +1,75 @@
+# GitHub Workflow — Abyssal Singularity
+
+## 1. Connection and authorization
+- Use the GitHub connector or authenticated Git/Codex workspace. Verify owner/repository, remote `origin`, write access and current branch before modifying anything. If missing, ask the owner for the repository URL and connection; never request tokens in chat or store secrets in source.
+- The owner's request to implement a task under this workflow authorizes task-scoped branch creation, commits, pushes and PR creation only. Merge requires separate explicit approval for that PR and its reviewed head commit. Do not change repository settings, delete branches, force push or publish releases without separate permission.
+- If Git, connector, tests or permissions are unavailable, report the blocker and stop at the last safe step. Never claim a remote action succeeded without verification.
+
+## 2. Initial bootstrap (one time)
+1. Inspect repository and existing history; do not overwrite existing main or release.
+2. Complete and test the initial agreed baseline of the game (scope confirmed by owner).
+3. Commit and push baseline to `main` once; create `release` from that exact main commit and push it.
+4. Verify both remote refs point to the baseline commit. If release already exists, skip bootstrap and use normal workflow. Never recreate/reset release.
+5. Recommend protecting main and release, requiring PR review and passing CI for release; owner must enable/approve settings. Main remains the initial baseline unless owner requests a separate synchronization policy.
+
+## 3. Branch naming
+| Task | Branch | Example |
+|---|---|---|
+| New feature | `features/new-<english-slug>` | `features/new-rune-system` |
+| Update | `features/update-<english-slug>` | `features/update-rune-ui` |
+| Bug fix | `fixbugs/<game-version>-<english-slug>` | `fixbugs/0.1.0-offline-reward` |
+| Test | `test/<game-version>-<english-slug>` | `test/0.1.0-bignumber` |
+
+No leading slash (invalid Git ref). Use lowercase English kebab-case. Read current game version from latest release's project configuration or agreed canonical version file, not the roadmap document version. If missing/conflicting, ask; never guess or bump automatically. Classify by primary intent; tests accompanying a feature stay on its feature branch. Independent test-only tasks use test branches. If a branch exists, verify ownership and task identity before reusing; otherwise ask rather than overwrite.
+
+## 4. Standard task workflow
+1. Read AGENTS.md, MODEL_ROUTING.md and relevant docs; identify task ID, type, model and branch name.
+2. Verify working tree is clean; preserve unrelated changes. Use isolated worktree if supported, otherwise stop and ask when changes conflict.
+3. Fetch latest release and create the task branch directly from `origin/release` (not main, another feature, or stale local release).
+
+```bash
+git fetch origin --prune
+git switch -c features/new-rune-system origin/release
+```
+
+4. Implement only task scope; run relevant tests and inspect diff. Update roadmap task status only when its acceptance gates pass; distinguish implemented from merged.
+5. Commit scoped changes, e.g. `feat(runes): implement rune production (AS-005)`. Prefixes: feat, fix, test, refactor, docs, chore. Do not commit secrets, generated caches or unrelated changes.
+6. Push task branch and create PR with base `release`, never main. Example:
+
+```bash
+git push -u origin features/new-rune-system
+gh pr create --base release --head features/new-rune-system --title "feat(runes): implement rune production (AS-005)" --body-file pr-body.md
+```
+
+Use connector equivalents when available; commands are examples, not a requirement to install gh. PR body may be supplied inline; do not commit temporary PR files.
+7. Send owner PR URL, branch/base, commit SHA, task summary, changed modules, tests/results, screenshots for UI if available, known limitations, model used if known, and explicit request for approval. Stop and wait. Failed/unrun required checks block merge; draft PR may be used for review.
+
+## 5. Approval and merge gate
+- Status: IMPLEMENTING → TESTING → PR_OPEN → AWAITING_APPROVAL → APPROVED → MERGED.
+- Only explicit owner approval of the specific PR and reviewed head SHA permits merge. A request to implement, push, review, or a passing CI check is not merge approval. Never enable auto-merge or bypass branch protection.
+- Before merging, re-fetch and verify PR base is release, head matches approved SHA, required checks pass, review requirements are satisfied and no conflicts exist. If head changes, approval expires. If base advances and integration changes are needed, update task branch safely, retest and request renewed approval. Do not force push.
+- If owner rejects or requests changes, fix on the same branch, push and request review again. If conflicts cannot be resolved within task scope, ask owner.
+- After authorized merge, verify remote release contains the approved changes and report PR URL, merge commit and status. Do not automatically merge release back to main, delete branches, tag or publish builds.
+- Suggested merge strategy: squash merge for one logical task, subject to repository settings and owner preference.
+
+## 6. Review report template
+```text
+Task ID / type:
+Game version:
+Branch / base: ... -> release
+PR URL:
+Head SHA:
+Summary / changed modules:
+Tests and actual results:
+UI screenshots (if applicable):
+Known limitations / risks:
+Model / effort (if known):
+Status: AWAITING_APPROVAL
+Please approve this PR before merge.
+```
+
+## 7. Parallel work
+Each task starts from latest remote release at creation time. Do not stack task branches. If a task depends on another unmerged PR, wait for that PR to be approved and merged before branching. Never modify other agents' branches without authorization.
+
+## 8. Architecture quality gate (V5)
+Follow CODE_QUALITY.md and MODULAR_ARCHITECTURE.md. Before PR attach changed modules/dependency summary, size/complexity findings, validation and actual test status. Required failures or unavailable checks block merge; draft PR allowed. Owner-approved exceptions for >400 LOC or cross-module refactor must be documented (not a bypass of required tests). CI checks do not constitute approval. No auto-merge; all original branch naming, base, SHA-specific approval and verification rules remain unchanged. Standalone refactor uses features/update-<english-slug> unless primary task is bug/test.

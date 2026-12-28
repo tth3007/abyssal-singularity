@@ -1,0 +1,90 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://resources/themes/dark_fantasy.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scenes/shared/main_shell.gd" id="2_shell"]
+
+[node name="MainShell" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_shell")
+
+[node name="Background" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SafeContent" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Stack" type="VBoxContainer" parent="SafeContent"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="SafeContent/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ScreenTitle"
+text = "Abyssal Singularity"
+
+[node name="ResourcePreview" type="PanelContainer" parent="SafeContent/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="SafeContent/Stack/ResourcePreview"]
+layout_mode = 2
+
+[node name="Essence" type="Label" parent="SafeContent/Stack/ResourcePreview/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Essence"
+
+[node name="Value" type="Label" parent="SafeContent/Stack/ResourcePreview/Row"]
+layout_mode = 2
+theme_type_variation = &"ResourceValue"
+text = "—"
+
+[node name="RunePreview" type="PanelContainer" parent="SafeContent/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Section" type="VBoxContainer" parent="SafeContent/Stack/RunePreview"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="SafeContent/Stack/RunePreview/Section"]
+layout_mode = 2
+theme_type_variation = &"ScreenTitle"
+text = "Runes"
+
+[node name="Center" type="CenterContainer" parent="SafeContent/Stack/RunePreview/Section"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VoidCore" type="PanelContainer" parent="SafeContent/Stack/RunePreview/Section/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(136, 136)
+layout_mode = 2
+theme_type_variation = &"CorePanel"
+
+[node name="Label" type="Label" parent="SafeContent/Stack/RunePreview/Section/Center/VoidCore"]
+layout_mode = 2
+theme_type_variation = &"CoreLabel"
+text = "Void Core"
+horizontal_alignment = 1
+vertical_alignment = 1

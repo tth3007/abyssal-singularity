@@ -1,0 +1,115 @@
+# Abyssal Singularity — Data Design
+
+V4 | Godot 4.x | Contract triển khai; thông số gameplay theo GDD, chưa playtest.
+
+## 1. Quyết định định dạng
+| Dữ liệu | Định dạng / nguồn chuẩn |
+|---|---|
+| Rune, upgrade, economy, ascension, rebirth, resonance, mastery, milestone, achievement | JSON |
+| Talent, generator, challenge, relic (post-MVP) | JSON |
+| Game settings mặc định, simulation tick, offline cap | JSON |
+| Theme, StyleBox, Rune visual, material, particle, audio | Typed Resource `.tres` |
+| Scene và reusable UI component | `.tscn` |
+| Shader | `.gdshader` |
+| Player state, settings cá nhân, save backup | JSON trong `user://` |
+| Logic, công thức, typed model, validation | `.gd` |
+
+JSON là nguồn chuẩn cho giá trị gameplay lúc chạy; GDD định nghĩa ý nghĩa và giá trị thiết kế được duyệt. TRES là nguồn chuẩn cho presentation; không lặp gameplay stats trong TRES. Không hardcode các tham số cân bằng trong code; công thức và invariant vẫn nằm trong domain code. Nếu GDD và config lệch nhau, báo lỗi thiết kế, không tự cân bằng.
+
+## 2. Cấu trúc
+```text
+ data/
+   config/{game_config,economy,offline}.json
+   runes/runes.json
+   upgrades/upgrades.json
+   progression/{ascension,rebirth,milestones}.json
+   resonance/resonance.json
+   mastery/mastery.json
+   talents/  challenges/  generators/  relics/  achievements/  # khi có scope
+ resources/
+   themes/dark_fantasy.tres
+   runes/blood_visual.tres
+   materials/  particles/  audio/
+ scripts/
+   core/  shared/
+   infrastructure/{config,persistence,resources,logging}/
+   features/{rune,economy,upgrade,ascension,rebirth,resonance,mastery,offline,settings}/
+ tools/{balancing,simulation,validation}/
+ tests/{unit,integration,fixtures}/
+```
+Tất cả path trong repo là `res://`; save là `user://save.json`. Không tạo file rỗng cho tính năng ngoài MVP chỉ để đủ cây thư mục.
+
+## 3. JSON schema v1
+Mỗi file có `schema_version: 1`, payload có tên rõ ràng. ID ổn định, lowercase snake_case, duy nhất trong loại; không dùng tên hiển thị làm khóa. Reference theo ID; không tái sử dụng ID đã xóa. Ví dụ `data/runes/runes.json` (một phần):
+```json
+{
+  "schema_version": 1,
+  "runes": [
+    {
+      "id": "blood",
+      "name": "Blood Rune",
+      "unlock_cost": "0",
+      "base_upgrade_cost": "10",
+      "base_period": 1.0,
+      "base_power": "1",
+      "visual_id": "blood_visual"
+    }
+  ]
+}
+```
+`base_period` tính bằng giây, là tên canonical (không thêm alias `base_cycle_seconds`). 10 Rune theo bảng GDD. Các tham số chung như cost_growth=1.15, speed_per_level=0.02, base_power_gain="0.1", ascension_gain_factor="15", ascension_cost_factor="10", max_level=100, ascension_level_bonus=25 lưu một lần trong economy/ascension config; không lặp mỗi Rune. Base power và initial state phải khớp GDD.
+
+| File | Payload và validation chính |
+|---|---|
+| game_config | tick_seconds=0.25, autosave_seconds=30; finite, >0 |
+| offline | cap_seconds=28800; integer >=0; automation=false ở MVP |
+| economy | growth >1 (bulk formula hiện tại), speed/gain >=0, base multiplier/exponent theo GDD |
+| ascension | level cap nguyên dương, bonus level nguyên không âm, cost/gain factor dương |
+| rebirth | threshold="1e12", reward_exponent=0.15; threshold dương, exponent dương |
+| upgrades | id, base_cost, cost_growth, effect_type, effect_per_level, max_level (nullable nếu không cap); whitelist effect |
+| resonance | max_links=2, pairs [{id,rune_ids,effect_type,value}]; hai ID khác nhau, cặp duy nhất, effect whitelist |
+| mastery/milestones | id, threshold, reward/effect nếu đã được GDD duyệt; thứ tự tăng, không trùng ID |
+
+Các schema trên là contract logic; AS-003 triển khai validator và fixture cụ thể, không tự thêm gameplay effect. Unknown field: báo lỗi trong config dev/CI để bắt typo; version không hỗ trợ: reject rõ ràng. Kiểm tra type, required field, finite, range, duplicate ID, cross-reference, enum, giá không âm, period dương, integer trong phạm vi an toàn. Không eval công thức/script từ JSON.
+
+## 4. BigNumber serialization
+Config dùng chuỗi decimal/scientific như `"1e300"`, `"0.1"`; không parse qua float toàn bộ số lớn. Save giữ contract ARCHITECTURE: `{ "m": "1.25", "e": "300" }`, mantissa/exponent đều string; zero canonical `{ "m": "0", "e": "0" }`. Parse exponent trực tiếp sang int64 với kiểm tra overflow, normalize mantissa; reject NaN, Inf, số âm, exponent ngoài phạm vi. Mantissa float có khoảng 15 chữ số chính xác, không cam kết arbitrary precision. Roundtrip test zero, 1e308+, exponent boundary, malformed input. Các số nhỏ như phase, period dùng JSON number hữu hạn; level/count integer phải kiểm tra phạm vi và tính nguyên, count lớn dùng BigNumber.
+
+## 5. TRES schema
+```gdscript
+class_name RuneVisual
+extends Resource
+
+@export var rune_id: String
+@export var icon: Texture2D
+@export var primary_color: Color
+@export var glow_color: Color
+@export var material: Material
+@export var glow_intensity: float = 1.0
+```
+`visual_id` ánh xạ tới `res://resources/runes/<visual_id>.tres`; kiểm tra ID/path an toàn, resource type và rune_id khớp. Theme tokens theo UI_DESIGN. ResourceLoader load/cache một lần; không sửa shared Resource khi thay đổi hiệu ứng runtime, duplicate khi cần instance riêng. Missing asset có thể dùng placeholder được ghi log; missing gameplay config phải fail rõ. Không load resource tùy ý từ save.
+
+## 6. Loader, cache và runtime
+ConfigService đọc JSON qua FileAccess, parse có kiểm tra lỗi, validate toàn bộ và cross-reference trước khi publish typed definitions. Repository cung cấp lookup theo ID, cache snapshot read-only theo contract (không trả mutable reference cho UI). Visual repository độc lập với domain; domain không load TRES hoặc filesystem. GameManager nhận typed config đã validate, sở hữu GameState; UI đọc snapshot và visual ID. Không parse/load file trong tick; không hot reload production. Dev reload chỉ tại điểm an toàn và validate trước khi thay cache; không thay đổi balance giữa simulation.
+
+Android export: cấu hình include filter cho `data/**/*.json` hoặc pattern tương đương đã kiểm chứng; kiểm tra toàn bộ config thực sự có trong PCK/APK bằng smoke test bản export. TRES/asset phải được export cùng dependencies, kể cả resource load động. Không giả định chạy editor là đủ.
+
+## 7. Save và migration
+Giữ schema save hiện tại trong ARCHITECTURE: schema_version, saved_at_unix, simulation_remainder, essence, soul_shards, runes theo ID, soul_upgrades, resonance_links, lifetime, settings. Không lưu derived stats hoặc bản sao config/TRES. Có thể bổ sung content_version để nhận diện balance revision qua migration được duyệt; không tự đổi schema. Version game, config schema và save schema độc lập.
+
+Load → validate envelope → migrate tuần tự vN→vN+1 → validate state/references → tính derived stats → offline simulation → commit snapshot. Migration deterministic, có fixture từng version, không cộng reward; thêm Rune mới theo initial state, rename ID bằng mapping rõ, không silently xóa dữ liệu. Nếu ID đã xóa hoặc balance thay đổi làm state vượt cap, cần policy được duyệt. Save mới hơn app: không ghi đè. Save hỏng: thử backup hợp lệ, báo lỗi nếu không phục hồi được. Ghi tmp/flush/close/readback/backup/replace theo ARCHITECTURE; không tuyên bố atomic tuyệt đối. Không lưu secret hoặc thông tin cá nhân.
+
+## 8. Balancing pipeline
+1. Sửa JSON trên task branch từ latest release; giữ GDD đồng bộ khi đổi contract đã duyệt.
+2. Validate schema/reference và chạy unit/integration tests.
+3. Python simulator đọc cùng JSON, dùng số lớn tương thích và tick/order theo GDD; đối chiếu golden fixtures với Godot để tránh lệch công thức.
+4. Đo time-to-upgrade, Ascension, Rebirth, growth, build dominance; so sánh baseline/candidate với cùng điều kiện. Báo thông số, sai số và kết quả thực tế; không tự nhận đã cân bằng.
+5. PR về release, gửi review và chờ owner approval theo GIT_WORKFLOW.
+
+## 9. Acceptance và model routing
+AS-003: valid config load, malformed/duplicate/reference/version rejected, cache lookup, typed model, visual mapping fixture, JSON export smoke test (AS-011 xác nhận Android). AS-006: roundtrip, migration, corruption recovery, future-version rejection, offline reward không trùng. AS-009: TRES theme và visual, không đổi gameplay khi chỉnh màu. AS-011: parity simulator, export config/resources, device QA. Không đánh dấu done nếu chưa kiểm thử.
+
+Routine JSON/TRES tuning: cheapest suitable model (Luna/Terra nếu khả dụng), low; loader/validator/Resource class: Sol low/medium; migration/BigNumber/invariants: Astra hoặc model mạnh phù hợp, high khi cần. Theo MODEL_ROUTING, không giả định runtime tự chuyển model; không gọi API trả phí khi chưa được duyệt.
+
+## 10. Feature data ownership (V5)
+Each feature owns typed config/state types and domain validation; shared ConfigService reads/validates JSON and resolves references at startup; visual repository under infrastructure/resources owns TRES lookup. Feature-specific repos are typed views over validated data, not independent file loaders. GameManager coordinates state mutation and snapshot aggregate; SaveService owns codec/migration/I/O with explicit feature field mappings. Preserve V4 JSON paths, IDs, schema and m/e exactly; modularization alone does not require migration. No duplicate config or mutable resource state. See MODULAR_ARCHITECTURE.md.

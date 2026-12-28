@@ -1,0 +1,59 @@
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.082353, 0.07451, 0.109804, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.223529, 0.188235, 0.247059, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_core"]
+bg_color = Color(0.043137, 0.043137, 0.070588, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.223529, 0.188235, 0.247059, 1)
+corner_radius_top_left = 68
+corner_radius_top_right = 68
+corner_radius_bottom_left = 68
+corner_radius_bottom_right = 68
+corner_detail = 16
+
+[resource]
+default_font_size = 16
+CoreLabel/base_type = &"Label"
+CoreLabel/colors/font_color = Color(0.886275, 0.792157, 0.588235, 1)
+CorePanel/base_type = &"PanelContainer"
+CorePanel/styles/panel = SubResource("StyleBoxFlat_core")
+Label/colors/font_color = Color(0.945098, 0.917647, 0.972549, 1)
+MutedLabel/base_type = &"Label"
+MutedLabel/colors/font_color = Color(0.694118, 0.65098, 0.74902, 1)
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
+ResourceValue/base_type = &"Label"
+ResourceValue/colors/font_color = Color(0.713725, 0.541176, 0.909804, 1)
+ResourceValue/font_sizes/font_size = 30
+ScreenTitle/base_type = &"Label"
+ScreenTitle/font_sizes/font_size = 20
+ShellTokens/colors/background = Color(0.043137, 0.043137, 0.070588, 1)
+ShellTokens/colors/danger = Color(0.937255, 0.466667, 0.498039, 1)
+ShellTokens/colors/success = Color(0.47451, 0.733333, 0.615686, 1)
+ShellTokens/constants/radius_6 = 6
+ShellTokens/constants/radius_10 = 10
+ShellTokens/constants/radius_14 = 14
+ShellTokens/constants/spacing_4 = 4
+ShellTokens/constants/spacing_8 = 8
+ShellTokens/constants/spacing_12 = 12
+ShellTokens/constants/spacing_16 = 16
+ShellTokens/constants/spacing_24 = 24
+ShellTokens/constants/touch_target = 48
+VBoxContainer/constants/separation = 12

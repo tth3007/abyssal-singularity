@@ -1,0 +1,9 @@
+.godot/
+.venv/
+__pycache__/
+/build/
+*.apk
+*.aab
+*.keystore
+*.jks
+export_credentials.cfg

@@ -1,0 +1,99 @@
+# Abyssal Singularity — Game Design Document
+
+Status: Draft v0.1 | Nền tảng: Android portrait 9:16 | Tham chiếu: `ideal.md`
+
+## 1. Vision
+Idle incremental single-player offline, Dark Cosmic Fantasy. Người chơi khai thác Rune, xây dựng cộng hưởng, reset để tăng trưởng và dần tái tạo vũ trụ. Trụ cột: tăng trưởng lớn, quyết định reset có ý nghĩa, automation mở khóa dần, build đa dạng. Không sao chép asset, UI hoặc nội dung của Revolution Idle.
+
+## 2. Gameplay loop
+Rune chạy → tăng Power → sinh Essence → mua level/mở Rune → Ascension → Rebirth → mua bonus vĩnh viễn → lặp nhanh hơn. Các tầng sau bổ sung lựa chọn thay vì chỉ tăng số. Không yêu cầu thao tác liên tục; không phạt người chơi vì offline.
+
+## 3. Rune và economy (giá trị thử nghiệm)
+| ID | Unlock Essence | Chu kỳ giây | Base upgrade cost |
+|---|---:|---:|---:|
+| blood | 0 | 1 | 10 |
+| flame | 100 | 2 | 25 |
+| light | 1e3 | 4 | 250 |
+| nature | 1e5 | 6 | 2e4 |
+| frost | 1e8 | 8 | 2e7 |
+| storm | 1e12 | 10 | 2e11 |
+| shadow | 1e18 | 15 | 2e17 |
+| soul | 1e25 | 20 | 2e24 |
+| time | 1e40 | 30 | 2e39 |
+| void | 1e60 | 60 | 2e59 |
+
+Blood mở sẵn level 1; Essence ban đầu 0; Rune khác mở bằng cách trả giá unlock, bắt đầu level 1, Power=1, phase=0. Rune chưa mở không tham gia sản xuất. Mỗi Rune có level L, ascension A, power P, phase (0..1), mastery cycles.
+
+### Công thức v0.1
+- MaxLevel = 100 + 25*A.
+- Speed = (1/basePeriod) * (1+0.02*(L-1)) * speedBonus.
+- GainPerCycle = 0.1 * L * 15^A * gainBonus.
+- cycles = floor(phase + speed*dt); phase mới = phase + speed*dt - cycles.
+- Power mới = Power cũ + cycles*GainPerCycle; mastery += cycles.
+- Income = (product(Power của Rune đã mở)*GlobalMultiplier)^Exponent * sum(Speed).
+- GlobalMultiplier = 1 + 0.5*multiplierUpgradeLevel, nhân thêm bonus từ các tầng sau; Exponent = 1 + 0.01*exponentUpgradeLevel + resonanceBonus.
+- Upgrade cost tại level L = baseCost * 1.15^(L-1) * 10^A * costModifier.
+- Bulk cost k level = cost(L)*(1.15^k-1)/0.15; giới hạn k bởi max level. Buy Max tìm k lớn nhất đủ tiền bằng binary search. Không cho số dư âm.
+- Mô phỏng tick 0.25s: tính income từ trạng thái đầu tick, cộng Essence, sau đó cập nhật Power/phase. Mọi bonus áp dụng nhất quán ở tick tiếp theo. Không loop từng vòng quay.
+
+### Ascension
+Chỉ khi đạt MaxLevel; reset level=1, Power=1, phase=0; A tăng 1; giữ mastery và Essence. Miễn phí ở v0.1. UI preview tốc độ/gain trước và sau.
+
+### Rebirth
+Mở khi Essence hiện tại >=1e12. Reward=floor((Essence/1e12)^0.15 * soulGainBonus). Reset toàn bộ Rune về trạng thái khởi đầu và Essence=0; giữ mastery, Soul Shards, nâng cấp vĩnh viễn, cấu hình resonance. Cộng reward vào ví. Không tự reset khi reward=0.
+Soul shop: Multiplier (cost=2^level), Exponent (cost=10*3^level, cap 20), Speed (cost=3*2^level, bonus=1+0.1*level), Ascension Gain (cost=5*2^level, bonus=1+0.2*level). Giá làm tròn lên nếu cần. Mỗi nâng cấp bắt đầu level 0.
+
+## 4. Resonance và Mastery
+Mở Resonance sau Rebirth đầu tiên; tối đa 2 liên kết, mỗi Rune chỉ thuộc một liên kết. Chỉ có hiệu lực khi cả hai Rune đã mở. Đổi miễn phí ngoài challenge, không tích lũy bonus trùng.
+| Pair | Bonus |
+|---|---|
+| Blood–Flame | GainPerCycle x3 cho hai Rune |
+| Frost–Storm | Speed x2 cho hai Rune |
+| Shadow–Soul | Soul reward x4 |
+| Time–Void | Exponent +0.03 |
+| Light–Nature | Upgrade cost x0.85 toàn cục |
+Mastery theo tổng chu kỳ; mốc 100/1e4/1e6 thử nghiệm. MVP lưu và hiển thị; passive/cosmetic ở bản sau để tránh thay đổi balance quá sớm.
+
+## 5. Các tầng mở rộng
+| Layer | Gate dự kiến | Reward / tính năng |
+|---|---|---|
+| Awakening | Start | Rune, upgrade |
+| Ascension | Rune level cap | Ascension count |
+| Rebirth | 1e12 Essence | Soul Shards, resonance |
+| Transcendence | 10 lần Rebirth | Talent points, 4 build, respec |
+| Singularity | 1e300 Essence | Dark Matter, generators, automation |
+| Eclipse | 10 lần Singularity | Challenges, relics, boss, dimensions |
+| Genesis | Sau Eclipse | Universes, cosmic laws, fusion |
+Transcendence là unlock, chưa reset; talent Destruction (gain), Chronomancer (speed), Necromancer (soul), Architect (resonance/exponent). Singularity reward đề xuất max(1,floor((log10(Essence)-299)^0.5)); Generator IV→III→II→I→Energy, sản lượng theo tick; Energy tăng global multiplier. Eclipse/Genesis chưa chốt công thức, không triển khai trong MVP.
+
+## 6. Reset matrix
+K=giữ, R=reset, +=nhận thêm, —=không tác động. Chính sách Eclipse/Genesis chưa chốt.
+| State | Ascension | Rebirth | Transcendence | Singularity (draft) |
+|---|---|---|---|---|
+| Essence | K | R | K | R |
+| Rune unlock/level/power/phase | R (Rune mục tiêu, giữ unlock) | R | K | R |
+| Rune ascension | + | R | K | R |
+| Mastery | K | K | K | K |
+| Soul wallet/upgrades | K | +/K | K | R |
+| Resonance config | K | K | K | K |
+| Talent | K | K | + | K |
+| Dark Matter/generators | K | K | K | +/K |
+| Achievements/settings/lifetime counters | K | K | K | K |
+
+## 7. Challenges, Boss, Automation (post-MVP)
+Frozen Time: speed x0.01; Broken Rune: cấm Ascension; Silent Void: chỉ Blood; Endless Night: cấm Rebirth; Collapse: tăng giá; Chaos: kết hợp. Challenge dùng run state riêng, snapshot/restore khi thoát, thưởng vĩnh viễn một lần mỗi tier. Boss nhận damage từ chu kỳ Rune theo nguyên tố, thưởng Relic lần đầu. Automation rule có priority, condition, action, enabled, cooldown; chỉ chạy hành động hợp lệ, tối đa một reset/tick, đánh giá lại state sau hành động. Không chạy script tùy ý.
+
+## 8. UX
+Header Essence, income/s, multiplier, exponent, speed; trung tâm Rune orbit; list compact có level/power/progress/Buy/Ascend; buy mode x1/x10/x100/MAX; preview Rebirth và xác nhận reset; bottom tabs Runes/Talent/Abyss/Relics/Auto mở dần. MVP thêm Soul shop và Resonance trong Runes. Hiển thị scientific notation, tooltip giải thích bonus, reduced motion, không chỉ dùng màu để phân biệt Rune. Offline popup hiển thị thời gian và gain.
+
+## 9. Offline, balancing và monetization
+Offline cap 8h thử nghiệm; không có auto reset khi offline MVP; mô phỏng cùng tick với online, xử lý theo chunk để không treo UI. Không thưởng thời gian âm. Mục tiêu playtest: upgrade đầu <30s, Ascension đầu 5–20 phút, Rebirth đầu 20–60 phút; đây là mục tiêu chưa được kiểm chứng, không phải cam kết. Theo dõi thời gian đến milestone, số lần reset, tỷ lệ thời gian chờ, build dominance. Cosmetic/theme/supporter pack và rewarded ads tùy chọn sau MVP; không khóa automation cơ bản.
+
+## 10. MVP acceptance
+10 Rune, mua lẻ/bulk, Ascension, Rebirth, Soul shop, Resonance, mastery tracking, local save, offline, UI Android. Không có server, ads, combat, talent, generators hay endgame trong MVP. Kiểm thử cold start, unlock, cap, reset matrix, save/load, offline parity, số >1e308, pause/resume và UI trên màn hình nhỏ. Chỉ mở rộng sau khi core loop được playtest.
+
+## 11. Data implementation contract (V4)
+Gameplay parameters are stored in JSON as specified in DATA_DESIGN.md; formulas and reset semantics remain unchanged. TRES is presentation only. All balancing values above remain provisional and require review before tuning.
+
+## 12. Modular implementation (V5)
+Implement gameplay through feature-owned handlers under MODULAR_ARCHITECTURE.md; preserve GDD values, fixed-step ordering, reset matrix and MVP. For MVP navigation follow UI_DESIGN.md (Runes, Soul Shop, Resonance, More); future destinations unlock later. No gameplay or balancing changes introduced by modular architecture.
