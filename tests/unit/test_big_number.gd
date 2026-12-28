@@ -51,7 +51,8 @@ func _stable_save(number: BigNumber) -> bool:
 	if not saved.m is String or not saved.e is String:
 		return false
 	var restored := BigNumber.deserialize(saved)
-	return _close(restored, number) and restored.serialize() == saved
+	return _close(restored, number) and restored.serialize() == saved \
+			and restored.compare(number) == 0 and restored.sub(number).compare(BigNumber.new()) == 0
 
 
 func _check_round_trips() -> void:
@@ -112,6 +113,8 @@ func _check_arithmetic() -> void:
 	var unit := BigNumber.parse("1e350")
 	var zero := BigNumber.new()
 	_equal(big.add(unit), "1e351", "Carry")
+	_equal(unit.sub(BigNumber.parse("9.99999999999999e349")), "1e335", "Adjacent decade debit")
+	_equal(BigNumber.parse("1.00000000000001e350").sub(unit), "1e336", "Adjacent mantissa debit")
 	_equal(unit.sub(unit), "0", "Cancellation")
 	_expect(unit.sub(big) == null, "Negative result")
 	_equal(unit.mul(big), "9e700", "Product")

@@ -44,7 +44,8 @@ func _step() -> bool:
 	var powers: Array[BigNumber] = []
 	var speeds: Dictionary[String, float] = {}
 	var total_speed := 0.0
-	for id: String in _state.runes:
+	var ids := _state.ordered_rune_ids()
+	for id: String in ids:
 		var rune := _state.runes[id]
 		if rune.unlocked:
 			var speed := _production[id].speed(rune.level)
@@ -56,8 +57,11 @@ func _step() -> bool:
 	var essence := _income.essence_after_tick(_state.economy, powers, total_speed, step_seconds)
 	if essence == null:
 		return false
-	var next_runes := _state.runes.duplicate()
-	for id: String in speeds:
+	var next_runes: Dictionary[String, RuneState] = {}
+	for id: String in ids:
+		if not _state.runes[id].unlocked:
+			next_runes[id] = _state.runes[id]
+			continue
 		var rune := _production[id].after_tick(_state.runes[id], speeds[id] * step_seconds)
 		if rune == null:
 			return false

@@ -99,12 +99,22 @@ static func deserialize(data: Dictionary) -> BigNumber:
 func serialize() -> Dictionary:
 	if _m == 0:
 		return {"m": "0", "e": "0"}
+	return {"m": _saved_mantissa(), "e": str(_e)}
+
+
+func _saved_mantissa() -> String:
 	# One leading digit plus 14 decimals survives Godot's decimal parser.
 	var mantissa := String.num(_m, _SIGNIFICANT_DIGITS - 1)
 	if mantissa == "10.0":
 		# Keep the normalized exponent even at MAX_EXP.
 		mantissa = String.num(_m, _SIGNIFICANT_DIGITS)
-	return {"m": mantissa, "e": str(_e)}
+	return mantissa
+
+
+# Compare and debit the same decimal digits as the wallet snapshot. Reserve
+# one extra place for the near-10 case without rounding across an exponent.
+func _wallet_units() -> int:
+	return _saved_mantissa().replace(".", "").rpad(_SIGNIFICANT_DIGITS + 1, "0").to_int()
 
 
 func format() -> String:
@@ -112,29 +122,58 @@ func format() -> String:
 
 
 func compare(other: BigNumber) -> int:
-	if _m == 0 or other._m == 0 or _e == other._e:
+	if _m == 0 or other._m == 0:
 		return 1 if _m > other._m else (-1 if _m < other._m else 0)
-	return 1 if _e > other._e else -1
+	if _e != other._e:
+		return 1 if _e > other._e else -1
+	return signi(_wallet_units() - other._wallet_units())
 
 
-func _aligned(other: BigNumber) -> float:
+func _alignment_factor(other: BigNumber) -> float:
 	if other._m == 0 or (_e >= MIN_EXP + ALIGN_LIMIT and other._e < _e - ALIGN_LIMIT):
 		return 0.0
-	return other._m * (10.0 ** (other._e - _e))
+	return 10.0 ** (other._e - _e)
 
 
 func add(other: BigNumber) -> BigNumber:
 	if other == null:
 		return null
-	if compare(other) < 0:
+	# Keep guard digits for intermediate sums and products.
+	if other._m > 0 and (_m == 0 or _e < other._e):
 		return other.add(self)
-	return _normalize(_m + _aligned(other), _e)
+	# Repeated integer increments (mastery) must not drift between saves.
+	# Recover only exact small integers, never round a fractional operand.
+	if _e < _SIGNIFICANT_DIGITS and other._e >= 0 and other._m > 0:
+		var scale := 10.0 ** _e
+		var other_scale := 10.0 ** other._e
+		var a := roundf(_m * scale)
+		var b := roundf(other._m * other_scale)
+		if a / scale == _m and b / other_scale == other._m:
+			return _normalize((a + b) / scale, _e)
+	return _normalize(_m + other._m * _alignment_factor(other), _e)
 
 
 func sub(other: BigNumber) -> BigNumber:
 	if other == null or compare(other) < 0:
 		return null
-	return _normalize(_m - _aligned(other), _e)
+	if other._m == 0:
+		return _value(_m, _e)
+	# Only adjacent or equal exponents risk catastrophic cancellation.
+	# Align those decimal digits exactly in int64 before converting back.
+	if _e == other._e or (_e > MIN_EXP and _e - 1 == other._e):
+		var scale := 1 if _e == other._e else 10
+		var remaining := _wallet_units() * scale - other._wallet_units()
+		if remaining == 0:
+			return _value(0, 0)
+		# Normalize once. Repeated float shifts can put an exact power
+		# of ten just below its correct exponent after cancellation.
+		var places := str(remaining).length() - 1
+		var shift := places - _SIGNIFICANT_DIGITS - (1 if scale == 10 else 0)
+		if not _fits_sum(_e, shift):
+			return null
+		return _normalize(float(remaining) / (10.0 ** places), _e + shift)
+	var cost := other._saved_mantissa().to_float() * _alignment_factor(other)
+	return _normalize(_saved_mantissa().to_float() - cost, _e)
 
 
 func mul(other: BigNumber) -> BigNumber:

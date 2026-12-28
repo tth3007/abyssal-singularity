@@ -8,6 +8,7 @@ func run() -> PackedStringArray:
 		return ["Purchase tests could not load the project config."]
 	_check_rejected_and_exact_purchases(catalog, failures)
 	_check_bulk_and_cap(catalog, failures)
+	_check_saved_prices(catalog, failures)
 	_check_large_balance(catalog, failures)
 	_check_multiple_production(catalog, failures)
 	_check_all_runes(catalog, failures)
@@ -25,6 +26,8 @@ func _check_rejected_and_exact_purchases(catalog: ConfigCatalog, failures: Packe
 		reentrant.append(manager.buy_levels("blood", "x1"))
 		manager._process(1.0)
 	)
+	if manager.buy_levels("blood", "max").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE:
+		failures.append("Buy Max must reject an empty wallet.")
 	state.economy.essence = BigNumber.parse("99.9999")
 	var before := manager.snapshot()
 	if manager.buy_rune("flame").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE \
@@ -154,3 +157,60 @@ func _expect_value(
 	var number := BigNumber.deserialize(actual)
 	if number == null or number.compare(BigNumber.parse(expected)) != 0:
 		failures.append("%s: expected %s, got %s." % [label, expected, actual])
+
+
+func _check_saved_prices(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
+	var state := GameBootstrap.create_state(catalog)
+	var manager := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(manager, catalog, state)
+	var base := BigNumber.parse("10")
+	var pricing := RuneUpgradePricing.new(1.15, 100, 25, base)
+	var handler := RunePurchaseHandler.new(pricing)
+	var counts := {"x1": 1, "x10": 10, "x100": 100}
+	for level: int in range(1, 100):
+		var first := pricing.first_cost(base, level, 0)
+		for mode: String in counts:
+			var count := mini(counts[mode], 100 - level)
+			var price := pricing.bulk_cost(first, count)
+			var saved := BigNumber.deserialize(price.serialize())
+			var quote := handler.quote_levels(mode, level, 0, base, saved)
+			var label := "Level %d %s" % [level, mode]
+			if not quote.result.ok or quote.cost.serialize() != price.serialize():
+				failures.append(label + " changed the quoted price after restore.")
+			for balance: BigNumber in [price, saved]:
+				state.economy.essence = balance
+				state.runes.blood.level = level
+				if not _debits_exactly(manager, state, mode, count):
+					failures.append(label + " incorrect fixed or Buy Max debit.")
+			if not _rejects_lower_neighbor(pricing, first, saved, count, 100 - level):
+				failures.append(label + " failed one decimal unit below the price.")
+	manager.free()
+
+
+func _debits_exactly(manager: GameManagerNode, state: GameState, mode: String, count: int) -> bool:
+	var level := state.runes.blood.level
+	var balance := state.economy.essence
+	for purchase: String in [mode, "max"]:
+		state.runes.blood.level = level
+		state.economy.essence = balance
+		var result := manager.buy_levels("blood", purchase)
+		if not result.ok or result.levels_bought != count or state.runes.blood.level != level + count \
+				or state.economy.essence.serialize() != {"m": "0", "e": "0"}:
+			return false
+	return true
+
+
+func _rejects_lower_neighbor(
+		pricing: RuneUpgradePricing, first: BigNumber, price: BigNumber, count: int, limit: int
+) -> bool:
+	var data := price.serialize()
+	var digits := String(data.m).replace(".", "").rpad(15, "0").to_int()
+	var exponent := String(data.e).to_int() - 14
+	if digits == 100_000_000_000_000:
+		digits *= 10
+		exponent -= 1
+	var below := BigNumber.parse("%de%d" % [digits - 1, exponent])
+	var wallet := EconomyState.new()
+	wallet.essence = below
+	return pricing.affordable_levels(first, below, limit) == count - 1 \
+			and not wallet.spend_essence(price) and wallet.essence == below
