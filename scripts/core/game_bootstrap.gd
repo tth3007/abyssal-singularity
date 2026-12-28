@@ -1,6 +1,8 @@
 class_name GameBootstrap
 extends RefCounted
 
+static var save_directory := "user://"
+
 
 static func start(manager: GameManagerNode) -> void:
 	if manager.is_started():
@@ -11,18 +13,43 @@ static func start(manager: GameManagerNode) -> void:
 		for error: String in service.errors():
 			push_error(error)
 		return
-	start_with_catalog(manager, catalog, create_state(catalog))
+	var status := start_from_storage(manager, catalog, save_directory)
+	if not manager.is_started():
+		push_error("Save load blocked: " + SaveResult.Code.keys()[status])
+	elif status in [SaveResult.Code.RECOVERED_BACKUP, SaveResult.Code.RECOVERED_TEMP]:
+		push_warning("Save recovery: " + SaveResult.Code.keys()[status])
+
+
+static func start_from_storage(
+		manager: GameManagerNode, catalog: ConfigCatalog, directory: String
+) -> SaveResult.Code:
+	if manager.is_started():
+		return SaveResult.Code.UNAVAILABLE
+	var pricing := create_pricing(catalog)
+	var saves := SaveService.new(SaveCodec.new(catalog, pricing), directory)
+	var loaded := saves.load_game()
+	if loaded.code == SaveResult.Code.EMPTY:
+		loaded.state = create_state(catalog)
+	if loaded.state == null:
+		return loaded.code
+	var runtime := create_runtime(catalog, loaded.state, loaded.remainder)
+	manager.start(runtime, loaded.state, catalog, RunePurchaseHandler.new(pricing), saves)
+	return loaded.code
 
 
 static func start_with_catalog(
 		manager: GameManagerNode, catalog: ConfigCatalog, state: GameState
 ) -> void:
+	var purchases := RunePurchaseHandler.new(create_pricing(catalog))
+	manager.start(create_runtime(catalog, state), state, catalog, purchases)
+
+
+static func create_pricing(catalog: ConfigCatalog) -> RuneUpgradePricing:
 	var ascension := catalog.ascension
-	var pricing := RuneUpgradePricing.new(
+	return RuneUpgradePricing.new(
 		catalog.economy.cost_growth, ascension.max_level, ascension.ascension_level_bonus,
 		ascension.ascension_cost_factor
 	)
-	manager.start(create_runtime(catalog, state), state, catalog, RunePurchaseHandler.new(pricing))
 
 
 static func create_state(catalog: ConfigCatalog) -> GameState:
@@ -36,7 +63,9 @@ static func create_state(catalog: ConfigCatalog) -> GameState:
 	return GameState.new(EconomyState.new(), runes)
 
 
-static func create_runtime(catalog: ConfigCatalog, state: GameState = null) -> GameRuntime:
+static func create_runtime(
+		catalog: ConfigCatalog, state: GameState = null, remainder: float = 0.0
+) -> GameRuntime:
 	var economy := catalog.economy
 	var production: Dictionary[String, RuneProductionSystem] = {}
 	for id: String in catalog.rune_ids():
@@ -46,6 +75,6 @@ static func create_runtime(catalog: ConfigCatalog, state: GameState = null) -> G
 		)
 	var initial := state if state != null else create_state(catalog)
 	return GameRuntime.new(
-		initial, GameClock.new(catalog.game.tick_seconds), EconomyIncomeSystem.new(economy),
+		initial, GameClock.new(catalog.game.tick_seconds, remainder), EconomyIncomeSystem.new(economy),
 		production
 	)

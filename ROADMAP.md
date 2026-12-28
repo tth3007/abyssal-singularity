@@ -20,7 +20,7 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 - [x] AS-003 Config loader + schema validation + typed JSON models + TRES visual mapping (DATA_DESIGN.md).
 - [x] AS-004 Composed GameState, thin GameManager, GameRuntime fixed tick, Blood Rune.
 - [x] AS-005 Upgrade cost, unlock, bulk buy, 10 Rune.
-- [ ] AS-006 Save/load, version, backup, migration.
+- [x] AS-006 Save/load, version, backup, migration.
 - [ ] AS-007 Offline simulation, lifecycle, fake clock tests.
 - [ ] AS-008 Ascension, Rebirth, Soul shop, reset tests.
 - [ ] AS-009 Main UI, Rune orbit, buy modes, reset preview.
@@ -49,7 +49,7 @@ Use MODEL_ROUTING.md for model/effort selection and UI_DESIGN.md for acceptance.
 
 ## Data subtask gates (V4; within existing tasks)
 - [x] DATA-001 (AS-003): JSON schemas, stable IDs, typed loader/cache, invalid config tests.
-- [ ] DATA-002 (AS-006): BigNumber save roundtrip, versioned migration, backup and recovery fixtures.
+- [x] DATA-002 (AS-006): BigNumber save roundtrip, versioned migration, backup and recovery fixtures.
 - [ ] DATA-003 (AS-009): TRES theme/visual resources; gameplay remains independent.
 - [ ] DATA-004 (AS-011): exported JSON/TRES smoke test, Python/Godot simulation parity and balance report.
 No new phase; use existing task IDs and GitHub review gate.

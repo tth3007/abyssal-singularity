@@ -45,6 +45,13 @@ func run(tree: SceneTree) -> PackedStringArray:
 				before_reload != null and reloaded_essence.compare(before_reload) < 0
 			):
 				failures.append("Reloading the main scene reset earned Essence.")
+	if manager.save_game() != SaveResult.Code.SAVED:
+		failures.append("Main scene could not save the purchased level.")
+	var fresh := GameManagerNode.new()
+	GameBootstrap.start(fresh)
+	if fresh.snapshot() != manager.snapshot():
+		failures.append("Fresh bootstrap lost progress saved by the scene Autoload.")
+	fresh.free()
 	return failures
 
 

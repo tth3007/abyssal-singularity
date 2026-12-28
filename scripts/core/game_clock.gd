@@ -11,7 +11,8 @@ var _remainder_seconds: float = 0.0
 var _rounding_error: float = 0.0
 
 
-func _init(tick_seconds: float) -> void:
+func _init(tick_seconds: float, initial_remainder: float = 0.0) -> void:
+	_remainder_seconds = initial_remainder
 	_step_seconds = tick_seconds
 
 

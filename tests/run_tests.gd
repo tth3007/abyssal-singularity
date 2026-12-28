@@ -1,5 +1,7 @@
 extends SceneTree
 
+const SAVE_CODEC_TEST = preload("res://tests/unit/test_save_codec.gd")
+const SAVE_SERVICE_TEST = preload("res://tests/integration/test_save_service.gd")
 const STARTUP_TEST = preload("res://tests/integration/test_startup.gd")
 const BIG_NUMBER_TEST = preload("res://tests/unit/test_big_number.gd")
 const CONFIG_TEST = preload("res://tests/integration/test_config.gd")
@@ -13,13 +15,23 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var directory := "user://test_saves_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	if DirAccess.make_dir_absolute(directory) != OK:
+		push_error("Could not isolate test saves.")
+		quit(1)
+		return
+	GameBootstrap.save_directory = directory
 	var failures: PackedStringArray = await STARTUP_TEST.new().run(self)
 	failures.append_array(BIG_NUMBER_TEST.new().run())
 	failures.append_array(CONFIG_TEST.new().run())
 	failures.append_array(RUNTIME_TEST.new().run())
 	failures.append_array(PRICING_TEST.new().run())
 	failures.append_array(PURCHASE_TEST.new().run())
+	failures.append_array(SAVE_CODEC_TEST.new().run())
+	failures.append_array(SAVE_SERVICE_TEST.new().run(directory))
+	if DirAccess.remove_absolute(directory) != OK:
+		failures.append("Could not remove the temporary save directory.")
 	for failure: String in failures:
 		push_error(failure)
-	print("Startup, BigNumber, config, runtime, pricing and purchase suites: %d failure(s)." % failures.size())
+	print("Startup, BigNumber, config, runtime, pricing, purchases, save codec and storage suites: %d failure(s)." % failures.size())
 	quit(0 if failures.is_empty() else 1)

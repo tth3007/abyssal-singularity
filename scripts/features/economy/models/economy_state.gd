@@ -2,6 +2,7 @@ class_name EconomyState
 extends RefCounted
 
 var essence := BigNumber.new()
+var soul_shards := BigNumber.new()
 
 
 func spend_essence(cost: BigNumber) -> bool:
