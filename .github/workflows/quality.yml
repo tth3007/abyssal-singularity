@@ -70,7 +70,7 @@ jobs:
           mkdir "$RUNNER_TEMP/playtest-screenshots"
           export LIBGL_ALWAYS_SOFTWARE=1
           for suite in --ui-only --playtest-save; do
-            xvfb-run -a godot --path . --resolution 360x800 --script res://tests/run_tests.gd -- \
+            xvfb-run -a godot --audio-driver Dummy --path . --resolution 360x800 --script res://tests/run_tests.gd -- \
               "$suite" --capture-dir="$RUNNER_TEMP/playtest-screenshots" 2>&1 | tee "$RUNNER_TEMP/render.log"
             if grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$RUNNER_TEMP/render.log"; then
               exit 1
