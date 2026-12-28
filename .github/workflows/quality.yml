@@ -64,6 +64,14 @@ jobs:
           run_godot --quit-after 3
           run_godot --script res://tests/run_tests.gd
           run_godot --resolution 360x800 --script res://tests/run_tests.gd -- --playtest-save
+      - name: Verify Python and Godot simulation parity
+        shell: bash
+        run: |
+          python3 tools/simulation/mvp1_balance.py --output "$RUNNER_TEMP/balance-trace.json"
+          godot --headless --script res://tools/simulation/check_mvp1_balance.gd -- \
+            "$RUNNER_TEMP/balance-trace.json" 2>&1 | tee "$RUNNER_TEMP/parity.log"
+          grep -F 'Python/Godot parity:' "$RUNNER_TEMP/parity.log"
+          if grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$RUNNER_TEMP/parity.log"; then exit 1; fi
       - name: Render portrait playtest screenshots
         shell: bash
         run: |
@@ -79,6 +87,6 @@ jobs:
       - name: Upload playtest screenshots
         uses: actions/upload-artifact@v4.6.2
         with:
-          name: as-010-portrait-playtest
+          name: mvp1-portrait-playtest
           path: ${{ runner.temp }}/playtest-screenshots/*.png
           if-no-files-found: error

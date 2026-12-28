@@ -199,7 +199,13 @@ func _benchmark() -> void:
 	var manager := _boot()
 	_measure_chunks(manager)
 	var online := GameBootstrap.create_runtime(_catalog, state, 0.125)
-	if online.advance(28800.0) != 115200 or manager.snapshot() != online.snapshot() \
+	var started := Time.get_ticks_usec()
+	var steps := online.advance(28800.0)
+	var elapsed := Time.get_ticks_usec() - started
+	print("Online fixed steps / 10 runes: %d us, %d ticks, %.1f us/tick" % [
+		elapsed, steps, float(elapsed) / maxi(steps, 1),
+	])
+	if steps != 115200 or manager.snapshot() != online.snapshot() \
 			or _read() != _codec.encode(state, _utc, 0.125):
 		_failures.append("Capped run differed from online ticks or reset large economy.")
 	manager.free()
