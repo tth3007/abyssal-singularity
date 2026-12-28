@@ -2,9 +2,15 @@ class_name GameManagerNode
 extends Node
 
 signal state_changed
+signal offline_progress(fraction: float)
+signal offline_completed(seconds: int, essence_gained: Dictionary)
 signal save_failed(code: SaveResult.Code)
 
 var _saves: SaveService
+var _clock: OfflineClock
+var _job: GameCatchUp
+var _blocked := false
+var _paused := false
 var _since_save := 0.0
 
 var _runtime: GameRuntime
@@ -16,7 +22,7 @@ var _mutating: bool = false
 
 func start(
 		runtime: GameRuntime, state: GameState, catalog: ConfigCatalog,
-		purchases: RunePurchaseHandler, saves: SaveService = null
+		purchases: RunePurchaseHandler, saves: SaveService = null, clock: OfflineClock = null
 ) -> void:
 	if is_started() or runtime == null:
 		return
@@ -25,6 +31,9 @@ func start(
 	_catalog = catalog
 	_purchases = purchases
 	_saves = saves
+	_clock = clock if clock != null else OfflineClock.new(catalog.offline, 0)
+	if saves != null and clock != null and clock.checkpoint >= 0:
+		_begin_offline()
 	set_process(true)
 
 
@@ -72,7 +81,8 @@ func buy_levels(id: String, mode: String) -> PurchaseResult:
 
 
 func _can_mutate() -> bool:
-	return is_started() and not _mutating and not _runtime.has_failed()
+	return is_started() and not _mutating and not _runtime.has_failed() \
+			and not _paused and not _blocked and _job == null
 
 
 func _publish_purchase() -> void:
@@ -92,20 +102,91 @@ func _unknown_rune() -> PurchaseResult:
 func save_game() -> SaveResult.Code:
 	if _saves == null or not _can_mutate():
 		return SaveResult.Code.UNAVAILABLE
+	var timestamp := _clock.now()
 	_mutating = true
-	var now := int(Time.get_unix_time_from_system())
-	var status := _saves.save_game(_state, now, _runtime.simulation_remainder())
+	# Even on a failed pause write, the live state already includes online
+	# progress up to pause. A cold restart will use the older disk checkpoint.
+	_clock.checkpoint = timestamp
+	var status := _saves.save_game(_state, timestamp, _runtime.simulation_remainder())
 	if status != SaveResult.Code.SAVED:
-		push_warning("Save failed: " + SaveResult.Code.keys()[status])
-		save_failed.emit(status)
+		_report_failure(status)
 	_since_save = 0.0
 	_mutating = false
 	return status
 
 
+func _report_failure(status: SaveResult.Code) -> void:
+	push_warning("Save failed: " + SaveResult.Code.keys()[status])
+	save_failed.emit(status)
+
+
+func is_catching_up() -> bool:
+	return _job != null
+
+
+func retry_offline() -> void:
+	if _blocked and not _paused and not _mutating:
+		_begin_offline()
+
+
+func _begin_offline() -> void:
+	_blocked = false
+	var pending := GameCatchUp.new(_clock, _state, _runtime, _catalog.game.tick_seconds)
+	if pending.seconds > 0:
+		_job = pending
+
+
+func _process_offline() -> void:
+	var finished := _job.process_chunk()
+	if _job.runtime.has_failed():
+		_abort_offline(SaveResult.Code.INVALID_STATE)
+		return
+	if not finished:
+		offline_progress.emit(_job.progress())
+		return
+	var gain := _job.state.economy.essence.sub(_state.economy.essence)
+	if gain == null:
+		_abort_offline(SaveResult.Code.INVALID_STATE)
+		return
+	var status := _saves.save_game(_job.state, _job.target, _job.runtime.simulation_remainder())
+	if status != SaveResult.Code.SAVED:
+		_abort_offline(status)
+		return
+	var seconds := _job.seconds
+	_clock.checkpoint = _job.target
+	_state = _job.state
+	_runtime = _job.runtime
+	_since_save = 0.0
+	_job = null
+	offline_progress.emit(1.0)
+	state_changed.emit()
+	offline_completed.emit(seconds, gain.serialize())
+
+
+func _abort_offline(status: SaveResult.Code) -> void:
+	_job = null
+	_blocked = true
+	_report_failure(status)
+
+
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
-		save_game()
+	if not is_started() or _mutating:
+		return
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED:
+			if _paused:
+				return
+			save_game()
+			_paused = true
+			_job = null
+		NOTIFICATION_APPLICATION_RESUMED:
+			if not _paused:
+				return
+			_paused = false
+			if _saves != null:
+				_begin_offline()
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			save_game()
 
 
 func _ready() -> void:
@@ -113,6 +194,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _job != null and not _mutating and not _paused:
+		_mutating = true
+		_process_offline()
+		_mutating = false
+		return
 	if not _can_mutate():
 		return
 	_mutating = true
