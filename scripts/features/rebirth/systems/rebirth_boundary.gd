@@ -14,12 +14,17 @@ var _shift: int
 var _denominator: int
 
 
-func _init(essence: Dictionary, threshold: Dictionary, numerator: int, denominator: int) -> void:
+func _init(
+		essence: Dictionary, threshold: Dictionary, numerator: int, denominator: int,
+		factor: Dictionary = {"m": "1", "e": "0"}
+) -> void:
 	var amount := String(essence.m).replace(".", "")
 	var gate := String(threshold.m).replace(".", "")
-	_left = _digits(_power(amount.to_int(), numerator))
+	var reward_digits := String(factor.m).replace(".", "")
+	_left = _digits(_multiply(_power(amount.to_int(), numerator), _power(reward_digits.to_int(), denominator)))
 	_right_factor = _power(gate.to_int(), numerator)
 	_shift = (int(essence.e) - int(threshold.e) + gate.length() - amount.length()) * numerator
+	_shift += (int(factor.e) - reward_digits.length() + 1) * denominator
 	_denominator = denominator
 
 
@@ -51,7 +56,7 @@ func floor_reward(estimate: BigNumber) -> BigNumber:
 
 
 func _reaches(reward: int) -> bool:
-	# E^p >= threshold^p * reward^q for the reduced exponent p/q.
+	# E^p * factor^q >= threshold^p * reward^q for the reduced exponent p/q.
 	var right := _digits(_multiply(_right_factor, _power(reward, _denominator)))
 	var length := _left.length() + _shift
 	if length != right.length():

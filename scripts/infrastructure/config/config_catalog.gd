@@ -44,5 +44,17 @@ func resonance_pair(id: String) -> ResonancePairConfig:
 	return _tables.pairs.get(id)
 
 
+func resonance_pairs() -> Array[ResonancePairConfig]:
+	var result: Array[ResonancePairConfig] = []
+	result.assign(_tables.pairs.values())
+	return result
+
+
+func mastery_milestones() -> Array[MasteryMilestoneConfig]:
+	var result: Array[MasteryMilestoneConfig] = []
+	result.assign(_tables.milestones.values())
+	return result
+
+
 func mastery_milestone(id: String) -> MasteryMilestoneConfig:
 	return _tables.milestones.get(id)

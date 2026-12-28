@@ -177,9 +177,6 @@ msgstr "Reward +%s Soul Stones\nBalance after Rebirth %s"
 msgid "reset.threshold_format"
 msgstr "Requires %s Essence."
 
-msgid "resonance.planned"
-msgstr "Resonance becomes available in a later update."
-
 msgid "rune.blood.name"
 msgstr "Blood Rune"
 
@@ -362,3 +359,51 @@ msgstr "%ss remaining"
 
 msgid "status.not_producing"
 msgstr "Inactive"
+
+msgid "resonance.slots"
+msgstr "%d/%d links"
+
+msgid "resonance.available"
+msgstr "Ready"
+
+msgid "resonance.active"
+msgstr "Active link"
+
+msgid "resonance.waiting"
+msgstr "Requires both Runes unlocked"
+
+msgid "resonance.no_slot"
+msgstr "Disconnect another link first"
+
+msgid "resonance.effect.power_gain_multiplier"
+msgstr "×%s Power per cycle for both"
+
+msgid "resonance.effect.speed_multiplier"
+msgstr "×%s Speed for both"
+
+msgid "resonance.effect.soul_reward_multiplier"
+msgstr "×%s Rebirth Soul Stone reward"
+
+msgid "resonance.effect.exponent_bonus"
+msgstr "+%s global Exponent"
+
+msgid "resonance.effect.upgrade_cost_multiplier"
+msgstr "×%s Rune level upgrade costs"
+
+msgid "mastery.total"
+msgstr "Mastery · %s cycles"
+
+msgid "mastery.help"
+msgstr "Lifetime cycles for this Rune, retained across resets."
+
+msgid "mastery.reached"
+msgstr "Milestone reached · %s cycles"
+
+msgid "mastery.remaining"
+msgstr "Milestone locked · %s cycles"
+
+msgid "settings.reduced_motion_help"
+msgstr "Disable decorative link animation."
+
+msgid "resonance.dormant"
+msgstr "Linked · waiting for both Runes"

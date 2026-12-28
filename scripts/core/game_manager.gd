@@ -64,7 +64,10 @@ func ui_snapshot(mode: String, section: String) -> Dictionary:
 	match section:
 		"runes":
 			view["cycle_seconds"] = _runtime.cycle_seconds() if active else {}
-			view["rune_actions"] = GameUiQueries.rune_actions(view.runes, _catalog, _state, _purchases, mode)
+			view["rune_actions"] = GameUiQueries.rune_actions(_catalog, _state, _purchases, mode, _runtime.resonance_bonuses().upgrade_cost)
+		"resonance":
+			if _runtime.resonance != null:
+				view["pair_states"] = _runtime.resonance.pair_states(_state.resonance_links, _state.unlocked_rune_ids())
 		"soul_shop":
 			view["shop_actions"] = GameUiQueries.shop_actions(_catalog, _state, _progression, _runtime)
 	return view
@@ -94,7 +97,8 @@ func buy_levels(id: String, mode: String) -> PurchaseResult:
 	if not rune.unlocked:
 		return PurchaseResult.new(PurchaseResult.Code.LOCKED, "Rune is locked.")
 	var quote := _purchases.quote_levels(
-		mode, rune.level, rune.ascension, _catalog.rune(id).base_upgrade_cost, _state.economy.essence
+		mode, rune.level, rune.ascension, _catalog.rune(id).base_upgrade_cost, _state.economy.essence,
+		_runtime.resonance_bonuses().upgrade_cost
 	)
 	if not quote.result.ok:
 		return quote.result
@@ -125,7 +129,10 @@ func ascend(id: String) -> ProgressionResult:
 func preview_rebirth() -> RebirthHandler.Preview:
 	if not _can_preview_progression():
 		return RebirthHandler.Preview.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")
-	return _progression.rebirth.preview(_state.economy.essence, _state.economy.soul_shards, _state.rebirth_count)
+	return _progression.rebirth.preview(
+		_state.economy.essence, _state.economy.soul_shards, _state.rebirth_count,
+		_runtime.resonance_bonuses().soul_reward
+	)
 
 
 func rebirth() -> ProgressionResult:
@@ -154,6 +161,26 @@ func buy_soul_upgrade(id: String) -> ProgressionResult:
 	return _commit_progression(_progression.stage_purchase(_state, id, quote), quote)
 
 
+func set_resonance(links: Array[String]) -> ProgressionResult:
+	if not _can_mutate() or _runtime.resonance == null:
+		return _progression_unavailable()
+	var status := _runtime.resonance.validate(links, _state.rebirth_count)
+	var result := ProgressionResult.new(status)
+	if not result.ok or links == _state.resonance_links:
+		return result
+	var staged := _state.simulation_copy()
+	staged.resonance_links = links.duplicate()
+	return _commit_progression(staged, result)
+
+
+func set_reduced_motion(enabled: bool) -> ProgressionResult:
+	if not _can_mutate():
+		return _progression_unavailable()
+	var staged := _state.simulation_copy()
+	staged.reduced_motion = enabled
+	return _commit_progression(staged, ProgressionResult.new(ProgressionResult.Code.OK))
+
+
 func _can_preview_progression() -> bool:
 	return _progression != null and not _runtime.has_failed() and not _paused and not _blocked and _job == null
 
@@ -177,6 +204,8 @@ func _commit_progression(staged: GameState, result: ProgressionResult, notify: C
 	_state.runes = staged.runes
 	_state.soul_upgrades = staged.soul_upgrades
 	_state.rebirth_count = staged.rebirth_count
+	_state.resonance_links = staged.resonance_links
+	_state.reduced_motion = staged.reduced_motion
 	state_changed.emit()
 	if notify.is_valid():
 		notify.call()

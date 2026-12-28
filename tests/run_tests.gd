@@ -1,5 +1,6 @@
 extends SceneTree
 
+const RESONANCE_TEST = preload("res://tests/integration/test_resonance.gd")
 const BOUNDARY_TEST = preload("res://tests/unit/test_progression_boundaries.gd")
 const PROGRESSION_TEST = preload("res://tests/integration/test_progression.gd")
 const OFFLINE_TEST = preload("res://tests/integration/test_offline.gd")
@@ -42,6 +43,7 @@ func _run() -> void:
 	else:
 		failures = PROGRESSION_TEST.new().run(directory)
 		failures.append_array(BOUNDARY_TEST.new().run())
+		failures.append_array(RESONANCE_TEST.new().run(directory))
 		if not "--progression" in flags:
 			failures.append_array(await _run_regressions(directory))
 	if DirAccess.remove_absolute(directory) != OK:

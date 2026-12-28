@@ -24,8 +24,8 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 - [x] AS-007 Offline simulation, lifecycle, fake clock tests.
 - [x] AS-008 Ascension, Rebirth, Soul shop, reset tests.
 - [x] AS-009 Main UI, Rune orbit, buy modes, reset preview (implementation merged in PR #15).
-- [ ] AS-009 Android playtest hotfix: visible, dismissible dialogs with old-save/offline recovery, compact header, selectable orbit and single detail, and icon-only footer. Review and merge before AS-010.
-- [ ] AS-010 Resonance, mastery, tooltip, reduced motion.
+- [x] AS-009 Android playtest hotfix (merged in #16): visible, dismissible dialogs with old-save/offline recovery, compact header, selectable orbit and single detail, and icon-only footer.
+- [x] AS-010 Resonance, mastery, tooltip, reduced motion (implementation verified in PR #17).
 - [ ] AS-011 Android export, device QA, balance playtest.
 - [ ] AS-012+ Post-MVP design review trước khi code.
 

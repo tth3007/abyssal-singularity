@@ -177,9 +177,6 @@ msgstr "Thưởng +%s Hồn Thạch\nSố dư sau Tái Sinh %s"
 msgid "reset.threshold_format"
 msgstr "Cần %s Tinh Hoa."
 
-msgid "resonance.planned"
-msgstr "Cộng Hưởng sẽ có trong bản cập nhật sau."
-
 msgid "rune.blood.name"
 msgstr "Huyết Ấn"
 
@@ -362,3 +359,51 @@ msgstr "Còn %ss"
 
 msgid "status.not_producing"
 msgstr "Chưa tạo Sức Mạnh"
+
+msgid "resonance.slots"
+msgstr "%d/%d liên kết"
+
+msgid "resonance.available"
+msgstr "Sẵn sàng"
+
+msgid "resonance.active"
+msgstr "Đang cộng hưởng"
+
+msgid "resonance.waiting"
+msgstr "Cần mở khóa cả hai Ấn"
+
+msgid "resonance.no_slot"
+msgstr "Hãy ngắt một liên kết trước"
+
+msgid "resonance.effect.power_gain_multiplier"
+msgstr "×%s Sức Mạnh mỗi chu kỳ cho cả hai"
+
+msgid "resonance.effect.speed_multiplier"
+msgstr "×%s Tốc Độ cho cả hai"
+
+msgid "resonance.effect.soul_reward_multiplier"
+msgstr "×%s Hồn Thạch khi Tái Sinh"
+
+msgid "resonance.effect.exponent_bonus"
+msgstr "+%s Số Mũ toàn cục"
+
+msgid "resonance.effect.upgrade_cost_multiplier"
+msgstr "×%s chi phí tăng cấp mọi Ấn"
+
+msgid "mastery.total"
+msgstr "Tinh Thông · %s chu kỳ"
+
+msgid "mastery.help"
+msgstr "Tổng chu kỳ của Ấn này, được giữ lại sau khi đặt lại."
+
+msgid "mastery.reached"
+msgstr "Đã đạt mốc · %s chu kỳ"
+
+msgid "mastery.remaining"
+msgstr "Chưa đạt mốc · %s chu kỳ"
+
+msgid "settings.reduced_motion_help"
+msgstr "Tắt hiệu ứng chuyển động trang trí của liên kết."
+
+msgid "resonance.dormant"
+msgstr "Đã kết nối · chờ mở khóa cả hai Ấn"

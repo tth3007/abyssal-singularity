@@ -2,11 +2,12 @@ class_name LanguageSettings
 extends VBoxContainer
 
 signal language_selected(locale: String)
+signal motion_selected(enabled: bool)
 
 var _title: Label
 var _language: Label
 var _options: OptionButton
-var _resonance: Label
+var _motion: CheckButton
 
 
 func _ready() -> void:
@@ -23,15 +24,20 @@ func _ready() -> void:
 		func(index: int) -> void: language_selected.emit("vi" if index == 1 else "en")
 	)
 	add_child(_options)
-	var note := UiParts.row(self)
-	note.add_child(UiParts.icon(preload("res://assets/ui/icons/resonance.png"), 32))
-	_resonance = UiParts.wrapped("", 13, true)
-	note.add_child(_resonance)
+	_motion = CheckButton.new()
+	_motion.custom_minimum_size.y = 48
+	_motion.toggled.connect(func(enabled: bool) -> void: motion_selected.emit(enabled))
+	add_child(_motion)
 
 
-func refresh() -> void:
+func refresh(reduced_motion: bool, active: bool) -> void:
 	_title.text = tr("nav.settings")
 	_language.text = tr("settings.language")
 	_options.accessibility_name = _language.text
 	_options.select(1 if TranslationServer.get_locale() == "vi" else 0)
-	_resonance.text = tr("resonance.planned")
+	_motion.text = tr("settings.reduced_motion")
+	_motion.accessibility_name = _motion.text
+	_motion.tooltip_text = tr("settings.reduced_motion_help")
+	_motion.accessibility_description = _motion.tooltip_text
+	_motion.set_pressed_no_signal(reduced_motion)
+	_motion.disabled = not active

@@ -6,6 +6,8 @@ signal mode_changed(mode: String)
 
 const MODES := ["x1", "x10", "x100", "max"]
 
+var mastery_milestones: Array[Dictionary] = []
+var _mastery: MasteryDetail
 var entry: Dictionary
 var _kind := ""
 var _title: Label
@@ -47,6 +49,9 @@ func _ready() -> void:
 	_action = UiParts.button("")
 	_action.pressed.connect(func() -> void: action_requested.emit(entry.id, _kind))
 	stack.add_child(_action)
+	_mastery = MasteryDetail.new()
+	_mastery.thresholds = mastery_milestones
+	stack.add_child(_mastery)
 
 
 func _build_modes(parent: VBoxContainer) -> void:
@@ -73,6 +78,7 @@ func refresh(rune: Dictionary, view: Dictionary, mode: String) -> void:
 	_detail.text = tr("rune.level_format") % [state.level, quote.cap, state.ascension]
 	_power.text = tr("rune.power_format") % UiParts.number(state.power)
 	_power.visible = state.unlocked
+	_mastery.refresh(state.mastery)
 	_status.text = _status_text(state, quote)
 	_cycle.text = "%s · %s" % [tr("stat.cycle"), _cycle_text(view.cycle_seconds.get(entry.id, -1.0))]
 	_phase.visible = state.unlocked
