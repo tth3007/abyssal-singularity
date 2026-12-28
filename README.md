@@ -17,7 +17,9 @@ godot --headless --path . --script res://tests/run_tests.gd
 
 On Windows, use the Godot console executable to see output. The import, launch and test commands should finish without Godot errors. The test runner checks startup, scene reload and portrait layouts at 360×800, 412×915 and 320×568. With a graphical Godot session, run the same test script without `--headless` and pass `-- --capture-dir=<existing directory>` to save all three screenshots.
 
-The architecture checker reports file and line findings for GDScript naming, physical script size, and statically identifiable dependencies. It follows literal Godot resource paths, known GDScript class names and scene resource references. Review dynamic references, function complexity, UI ownership and dependency injection manually. The data check validates the JSON envelope for files under `data/`. Feature schemas and cross-references are scheduled for AS-003.
+The architecture checker reports file and line findings for GDScript naming, physical script size, and statically identifiable dependencies. It follows literal Godot resource paths, known GDScript class names and scene resource references. Review dynamic references, function complexity, UI ownership and dependency injection manually. The Python data check validates JSON envelopes under `data/`. The Godot config suite validates feature schemas, cross-references and the Rune visual mappings that the startup loader uses.
+
+To smoke-test packaged data, run `godot --headless --path . --export-pack Android build/as003-config.pck` after creating the `build` directory. Then run `godot --headless --main-pack <absolute-pack-path> --quit-after 3` from an empty working directory.
 
 ## Ownership
 

@@ -2,6 +2,7 @@ extends SceneTree
 
 const STARTUP_TEST = preload("res://tests/integration/test_startup.gd")
 const BIG_NUMBER_TEST = preload("res://tests/unit/test_big_number.gd")
+const CONFIG_TEST = preload("res://tests/integration/test_config.gd")
 
 
 func _initialize() -> void:
@@ -11,7 +12,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var failures: PackedStringArray = await STARTUP_TEST.new().run(self)
 	failures.append_array(BIG_NUMBER_TEST.new().run())
+	failures.append_array(CONFIG_TEST.new().run())
 	for failure: String in failures:
 		push_error(failure)
-	print("Startup and BigNumber suites: %d failure(s)." % failures.size())
+	print("Startup, BigNumber and config suites: %d failure(s)." % failures.size())
 	quit(0 if failures.is_empty() else 1)

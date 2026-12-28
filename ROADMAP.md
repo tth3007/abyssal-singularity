@@ -17,7 +17,7 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 ## Backlog theo thứ tự phụ thuộc
 - [x] AS-001 Bootstrap Godot project, portrait layout, modular skeleton, test runner and quality checker/CI foundation.
 - [x] AS-002 BigNumber API + unit tests.
-- [ ] AS-003 Config loader + schema validation + typed JSON models + TRES visual mapping (DATA_DESIGN.md).
+- [x] AS-003 Config loader + schema validation + typed JSON models + TRES visual mapping (DATA_DESIGN.md).
 - [ ] AS-004 Composed GameState, thin GameManager, GameRuntime fixed tick, Blood Rune.
 - [ ] AS-005 Upgrade cost, unlock, bulk buy, 10 Rune.
 - [ ] AS-006 Save/load, version, backup, migration.
@@ -48,7 +48,7 @@ Use MODEL_ROUTING.md for model/effort selection and UI_DESIGN.md for acceptance.
 - A task passing acceptance tests is implemented, not delivered until approved and merged. Report PR status separately. Never mark a task merged before remote verification.
 
 ## Data subtask gates (V4; within existing tasks)
-- [ ] DATA-001 (AS-003): JSON schemas, stable IDs, typed loader/cache, invalid config tests.
+- [x] DATA-001 (AS-003): JSON schemas, stable IDs, typed loader/cache, invalid config tests.
 - [ ] DATA-002 (AS-006): BigNumber save roundtrip, versioned migration, backup and recovery fixtures.
 - [ ] DATA-003 (AS-009): TRES theme/visual resources; gameplay remains independent.
 - [ ] DATA-004 (AS-011): exported JSON/TRES smoke test, Python/Godot simulation parity and balance report.

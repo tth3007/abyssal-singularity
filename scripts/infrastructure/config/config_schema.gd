@@ -1,0 +1,83 @@
+class_name ConfigSchema
+extends RefCounted
+
+const OBJECTS := {
+	"config/game_config": {"tick_seconds": "positive", "autosave_seconds": "positive"},
+	"config/offline": {"cap_seconds": "count", "automation": "disabled"},
+	"config/economy": {"cost_growth": "growth", "speed_per_level": "nonnegative",
+		"base_power_gain": "big", "base_multiplier": "positive", "base_exponent": "positive"},
+	"progression/ascension": {"max_level": "positive_count", "ascension_level_bonus": "count",
+		"ascension_gain_factor": "positive_big", "ascension_cost_factor": "positive_big"},
+	"progression/rebirth": {"threshold": "positive_big", "reward_exponent": "positive"},
+	"resonance/resonance": {"max_links": "positive_count", "pairs": "array"},
+}
+const COLLECTIONS := {
+	"runes/runes": "runes", "upgrades/upgrades": "upgrades",
+	"resonance/resonance": "pairs", "mastery/mastery": "milestones",
+}
+const RECORDS := {
+	"runes": {"id": "id", "name": "label", "unlock_cost": "big",
+		"base_upgrade_cost": "big", "base_period": "positive",
+		"base_power": "positive_big", "visual_id": "id"},
+	"upgrades": {"id": "id", "base_cost": "big", "cost_growth": "growth",
+		"effect_type": "upgrade_effect", "effect_per_level": "nonnegative", "max_level": "optional_cap"},
+	"pairs": {"id": "id", "rune_ids": "pair", "effect_type": "pair_effect", "value": "positive"},
+	"milestones": {"id": "id", "threshold": "positive_big"},
+}
+const UPGRADE_EFFECTS := ["multiplier", "exponent", "speed", "ascension_gain"]
+const PAIR_EFFECTS := ["power_gain_multiplier", "speed_multiplier", "soul_reward_multiplier",
+	"exponent_bonus", "upgrade_cost_multiplier"]
+const MAX_SAFE_COUNT := 9007199254740991
+
+var _id_pattern := RegEx.create_from_string("^[a-z][a-z0-9]*(?:_[a-z0-9]+)*\\z")
+
+
+func decode(input: Dictionary, schema: Dictionary, where: String, errors: PackedStringArray) -> Dictionary:
+	var output := {}
+	for key: Variant in input:
+		if not schema.has(key):
+			errors.append("%s.%s: unknown field" % [where, key])
+	for key: String in schema:
+		var kind: String = schema[key]
+		if not input.has(key) or not _valid(input.get(key), kind):
+			errors.append("%s.%s: expected %s" % [where, key, kind])
+			continue
+		output[key] = _convert(input[key], kind)
+	return output
+
+
+func _valid(value: Variant, kind: String) -> bool:
+	match kind:
+		"id": return value is String and _id_pattern.search(value) != null
+		"label": return value is String and not value.strip_edges().is_empty()
+		"array": return value is Array
+		"pair":
+			return value is Array and value.size() == 2 and _valid(value[0], "id") \
+				and _valid(value[1], "id") and value[0] != value[1]
+		"upgrade_effect": return value in UPGRADE_EFFECTS
+		"pair_effect": return value in PAIR_EFFECTS
+		"disabled": return value is bool and not value
+		"big", "positive_big":
+			var number := BigNumber.parse(value) if value is String else null
+			return number != null and (kind == "big" or number.compare(BigNumber.new()) > 0)
+		"optional_cap":
+			return value == null or _valid(value, "positive_count")
+	if not (value is float or value is int) or not is_finite(float(value)):
+		return false
+	match kind:
+		"count", "positive_count":
+			return value >= (1 if kind == "positive_count" else 0) \
+				and value <= MAX_SAFE_COUNT and value == floorf(value)
+		"growth": return value > 1
+		"nonnegative": return value >= 0
+		"positive": return value > 0
+	return false
+
+
+func _convert(value: Variant, kind: String) -> Variant:
+	match kind:
+		"big", "positive_big": return BigNumber.parse(value)
+		"count", "positive_count": return int(value)
+		"optional_cap": return int(value) if value != null else null
+		"growth", "nonnegative", "positive": return float(value)
+	return value

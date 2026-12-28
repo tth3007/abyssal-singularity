@@ -1,0 +1,87 @@
+extends RefCounted
+
+var _failures := PackedStringArray()
+
+
+func run() -> PackedStringArray:
+	var service := ConfigService.new()
+	var catalog := service.load_catalog()
+	if catalog == null:
+		return service.errors()
+	_check_catalog(catalog)
+	_check_visuals(catalog)
+	_check_invalid_catalogs(service)
+	return _failures
+
+
+func _check_catalog(catalog: ConfigCatalog) -> void:
+	_expect(catalog.game.tick_seconds == 0.25, "Read typed simulation config")
+	_expect(catalog.offline.cap_seconds == 28800 and not catalog.offline.automation, "Read typed offline config")
+	var blood := catalog.rune("blood")
+	_expect(blood != null and blood == catalog.rune("blood"), "Reuse cached typed Rune")
+	_expect(catalog.rune("void").unlock_cost.compare(BigNumber.parse("1e60")) == 0, "Parse large Rune cost")
+	_expect(catalog.rune("unknown") == null, "Unknown ID lookup")
+	_expect(catalog.upgrade("exponent").max_level == 20, "Read capped upgrade")
+	_expect(not catalog.upgrade("multiplier").has_max_level, "Read nullable cap")
+	_expect(catalog.resonance_pair("blood_flame").rune_ids == PackedStringArray(["blood", "flame"]), "Resolve pair")
+	_expect(catalog.mastery_milestone("cycles_1m").threshold.compare(BigNumber.parse("1e6")) == 0, "Read mastery")
+
+
+func _check_visuals(catalog: ConfigCatalog) -> void:
+	var repository := RuneVisualRepository.new()
+	for id: String in ["blood", "flame", "light", "nature", "frost", "storm", "shadow", "soul", "time", "void"]:
+		_expect(repository.lookup(id, catalog.rune(id).visual_id) != null, "Map visual for " + id)
+	var visual := repository.lookup("blood", "blood_visual")
+	if visual != null:
+		visual.rune_id = "flame"
+		_expect(repository.lookup("blood", "blood_visual") != null, "Isolate cached visual")
+	_expect(repository.lookup("flame", "blood_visual") == null, "Reject wrong Rune visual")
+	_expect(repository.lookup("blood", "../themes/dark_fantasy") == null, "Reject unsafe visual ID")
+	_expect(repository.lookup("blood", "missing_visual") == null, "Reject missing resource")
+
+
+func _check_invalid_catalogs(service: ConfigService) -> void:
+	var root := "user://config-test-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var paths := ConfigSchema.OBJECTS.keys()
+	for key: String in ConfigSchema.COLLECTIONS:
+		if key not in paths:
+			paths.append(key)
+	for key: String in paths:
+		var fixture := root.path_join(key + ".json")
+		DirAccess.make_dir_recursive_absolute(fixture.get_base_dir())
+		_write(fixture, FileAccess.get_file_as_string("res://data/" + key + ".json"))
+	var rune_path := root.path_join("runes/runes.json")
+	var source := FileAccess.get_file_as_string(rune_path)
+	_reject(service, root, rune_path, "{", "JSON")
+	_reject(service, root, rune_path, source.replace("\"schema_version\": 1", "\"schema_version\": 2"), "schema_version")
+	_reject(service, root, rune_path, source.replace("\"flame\"", "\"blood\""), "duplicate id")
+	_reject(service, root, rune_path, source.replace("\"flame\"", "\"ember\""), "unknown rune")
+	_reject(service, root, rune_path, source.replace("\"base_period\"", "\"base_cycle_seconds\""), "unknown field")
+	_reject(service, root, rune_path, source.replace("\"base_period\": 1", "\"base_period\": 0"), "base_period")
+	_write(rune_path, source)
+	_expect(service.load_catalog(root) != null and service.errors().is_empty(), "Recover after invalid config")
+	for key: String in paths:
+		var fixture := root.path_join(key + ".json")
+		DirAccess.remove_absolute(fixture)
+		DirAccess.remove_absolute(fixture.get_base_dir())
+	DirAccess.remove_absolute(root)
+
+
+func _reject(service: ConfigService, root: String, path: String, source: String, reason: String) -> void:
+	_write(path, source)
+	var catalog := service.load_catalog(root)
+	var diagnostic := "\n".join(service.errors())
+	_expect(catalog == null and reason.to_lower() in diagnostic.to_lower(), "Reject config: " + reason + " (" + diagnostic + ")")
+
+
+func _write(path: String, content: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		_failures.append("Could not write fixture " + path)
+		return
+	file.store_string(content)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append(message)

@@ -1,0 +1,126 @@
+class_name ConfigService
+extends RefCounted
+
+const VERSION := 1
+
+var _schema := ConfigSchema.new()
+var _errors := PackedStringArray()
+
+
+func errors() -> PackedStringArray:
+	return _errors.duplicate()
+
+
+func load_catalog(root: String = "res://data") -> ConfigCatalog:
+	_errors.clear()
+	var documents := {}
+	var paths := ConfigSchema.OBJECTS.keys()
+	for path: String in ConfigSchema.COLLECTIONS:
+		if path not in paths:
+			paths.append(path)
+	for path: String in paths:
+		var document: Variant = _read(root.path_join(path + ".json"))
+		if document != null:
+			documents[path] = document
+	if not _errors.is_empty():
+		return null
+	return _decode(documents)
+
+
+func _read(path: String) -> Variant:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		_errors.append("%s: could not read (%s)" % [path, error_string(FileAccess.get_open_error())])
+		return null
+	var parser := JSON.new()
+	if parser.parse(file.get_as_text()) != OK:
+		_errors.append("%s:%d: %s" % [path, parser.get_error_line(), parser.get_error_message()])
+		return null
+	var raw: Variant = parser.data
+	if not raw is Dictionary or not _supported_version(raw.get("schema_version")):
+		_errors.append("%s: expected config schema_version %d" % [path, VERSION])
+		return null
+	raw.erase("schema_version")
+	return raw
+
+
+func _supported_version(value: Variant) -> bool:
+	return (value is float or value is int) and value == VERSION
+
+
+func _decode(documents: Dictionary) -> ConfigCatalog:
+	var objects := {}
+	var records := {}
+	for path: String in documents:
+		var kind: String = ConfigSchema.COLLECTIONS.get(path, "")
+		var shape: Dictionary = ConfigSchema.OBJECTS.get(path, {kind: "array"})
+		var object := _schema.decode(documents[path], shape, path, _errors)
+		objects[path] = object
+		if not kind.is_empty() and object.has(kind):
+			records[kind] = _decode_records(object[kind], kind, path)
+	if not _errors.is_empty():
+		return null
+	_check_references(records)
+	return _build_catalog(objects, records) if _errors.is_empty() else null
+
+
+func _decode_records(raw: Array, kind: String, path: String) -> Dictionary:
+	var records := {}
+	for index: int in raw.size():
+		var where := "%s.%s[%d]" % [path, kind, index]
+		if not raw[index] is Dictionary:
+			_errors.append("%s: expected object" % where)
+			continue
+		var row := _schema.decode(raw[index], ConfigSchema.RECORDS[kind], where, _errors)
+		if not row.has("id"):
+			continue
+		if records.has(row.id):
+			_errors.append("%s: duplicate id %s" % [where, row.id])
+		records[row.id] = row
+	return records
+
+
+func _check_references(records: Dictionary) -> void:
+	if not records.runes.has("blood"):
+		_errors.append("runes: missing starting rune blood")
+	var seen_pairs := {}
+	for row: Dictionary in records.pairs.values():
+		var ids: Array = row.rune_ids.duplicate()
+		ids.sort()
+		var key := ":".join(ids)
+		if seen_pairs.has(key):
+			_errors.append("pairs.%s: duplicate rune pair" % row.id)
+		seen_pairs[key] = true
+		for id: String in ids:
+			if not records.runes.has(id):
+				_errors.append("pairs.%s: unknown rune %s" % [row.id, id])
+	var previous := BigNumber.new()
+	for row: Dictionary in records.milestones.values():
+		var threshold: BigNumber = row.threshold
+		if threshold.compare(previous) <= 0:
+			_errors.append("milestones.%s: thresholds must increase" % row.id)
+		previous = threshold
+
+
+func _build_catalog(objects: Dictionary, records: Dictionary) -> ConfigCatalog:
+	var runes := {}
+	var upgrades := {}
+	var pairs := {}
+	var milestones := {}
+	for id: String in records.runes:
+		runes[id] = RuneConfig.new(records.runes[id])
+	for id: String in records.upgrades:
+		upgrades[id] = UpgradeConfig.new(records.upgrades[id])
+	for id: String in records.pairs:
+		pairs[id] = ResonancePairConfig.new(records.pairs[id])
+	for id: String in records.milestones:
+		milestones[id] = MasteryMilestoneConfig.new(records.milestones[id])
+	return ConfigCatalog.new({
+		"game": GameConfig.new(objects["config/game_config"]),
+		"offline": OfflineConfig.new(objects["config/offline"]),
+		"economy": EconomyConfig.new(objects["config/economy"]),
+		"ascension": AscensionConfig.new(objects["progression/ascension"]),
+		"rebirth": RebirthConfig.new(objects["progression/rebirth"]),
+		"max_resonance_links": objects["resonance/resonance"].max_links,
+		"runes": runes, "upgrades": upgrades, "pairs": pairs, "milestones": milestones,
+	})

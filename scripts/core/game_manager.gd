@@ -1,14 +1,14 @@
 class_name GameManagerNode
 extends Node
 
-var _started: bool = false
+var _config: ConfigCatalog
 
 
-func start() -> void:
-	if _started:
+func start(config: ConfigCatalog) -> void:
+	if _config != null or config == null:
 		return
-	_started = true
+	_config = config
 
 
 func is_started() -> bool:
-	return _started
+	return _config != null
