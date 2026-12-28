@@ -16,7 +16,7 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 
 ## Backlog theo thứ tự phụ thuộc
 - [x] AS-001 Bootstrap Godot project, portrait layout, modular skeleton, test runner and quality checker/CI foundation.
-- [ ] AS-002 BigNumber API + unit tests.
+- [x] AS-002 BigNumber API + unit tests.
 - [ ] AS-003 Config loader + schema validation + typed JSON models + TRES visual mapping (DATA_DESIGN.md).
 - [ ] AS-004 Composed GameState, thin GameManager, GameRuntime fixed tick, Blood Rune.
 - [ ] AS-005 Upgrade cost, unlock, bulk buy, 10 Rune.
