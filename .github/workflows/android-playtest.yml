@@ -1,0 +1,105 @@
+name: Android debug playtest
+
+on:
+  push:
+    branches: ["features/new-android-playtest-build"]
+    paths: [".github/workflows/android-playtest.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GODOT_VERSION: "4.7.2"
+      SOURCE_SHA: "c3ff3879662b23a6239ea4c03804f7030a702879"
+      APK_NAME: Vuc-Tham-Vo-Tan-debug-0.1.0.apk
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          ref: c3ff3879662b23a6239ea4c03804f7030a702879
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Android build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then manager="$(command -v sdkmanager)"; fi
+          set +o pipefail
+          yes | "$manager" --sdk_root="$sdk" --licenses >/dev/null
+          set -o pipefail
+          "$manager" --sdk_root="$sdk" "platform-tools" "build-tools;35.0.1" "platforms;android-35"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+      - name: Install matching Godot and Android templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl --fail --location --retry 3 "$base/$archive.zip" --output "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          mv "$RUNNER_TEMP/godot/$archive" "$RUNNER_TEMP/godot/godot"
+          chmod +x "$RUNNER_TEMP/godot/godot"
+          "$RUNNER_TEMP/godot/godot" --version
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" --output "$RUNNER_TEMP/templates.tpz"
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dest"
+          unzip -q "$RUNNER_TEMP/templates.tpz" templates/android_debug.apk templates/android_release.apk -d "$RUNNER_TEMP/android_templates"
+          cp "$RUNNER_TEMP/android_templates/templates/"*.apk "$dest/"
+          test -s "$dest/android_debug.apk"
+      - name: Configure export and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          grep -Fx 'config/version="0.1.0"' project.godot
+          mkdir -p "$HOME/.config/godot" "$HOME/.android" "$RUNNER_TEMP/apk"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF_CONFIG
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
+          EOF_CONFIG
+          keytool -genkeypair -keyalg RSA -keysize 2048 -validity 10000 -alias androiddebugkey -keypass android -keystore "$HOME/.android/debug.keystore" -storepass android -dname "CN=Android Debug,O=Android,C=US"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          godot --headless --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/import.log"
+          if grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$RUNNER_TEMP/import.log"; then exit 1; fi
+          godot --headless --export-debug Android "$RUNNER_TEMP/apk/$APK_NAME" 2>&1 | tee "$RUNNER_TEMP/export.log"
+          if grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$RUNNER_TEMP/export.log"; then exit 1; fi
+          test -s "$RUNNER_TEMP/apk/$APK_NAME"
+      - name: Verify package, signature and game data
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$RUNNER_TEMP/apk/$APK_NAME"
+          "$ANDROID_SDK_ROOT/build-tools/35.0.1/apksigner" verify --verbose "$apk"
+          "$ANDROID_SDK_ROOT/build-tools/35.0.1/aapt" dump badging "$apk" | tee "$RUNNER_TEMP/badging.txt"
+          grep -F "name='org.abyssalsingularity.game'" "$RUNNER_TEMP/badging.txt"
+          grep -F "versionName='0.1.0'" "$RUNNER_TEMP/badging.txt"
+          unzip -tq "$apk"
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-files.txt"
+          for file in $(find data -type f -name '*.json' | sort); do
+            grep -Fx "assets/$file" "$RUNNER_TEMP/apk-files.txt" || { echo "Missing game config: $file"; exit 1; }
+          done
+          grep -E 'lib/arm64-v8a/.*\.so$' "$RUNNER_TEMP/apk-files.txt"
+          (cd "$RUNNER_TEMP/apk" && sha256sum "$APK_NAME" > "$APK_NAME.sha256" && ls -lh && cat "$APK_NAME.sha256")
+      - name: Upload verified debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vuc-Tham-Vo-Tan-debug-0.1.0
+          path: |
+            ${{ runner.temp }}/apk/Vuc-Tham-Vo-Tan-debug-0.1.0.apk
+            ${{ runner.temp }}/apk/Vuc-Tham-Vo-Tan-debug-0.1.0.apk.sha256
+          retention-days: 30
+          if-no-files-found: error
