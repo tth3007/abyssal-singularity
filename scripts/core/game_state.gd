@@ -28,3 +28,18 @@ func snapshot() -> Dictionary:
 	for id: String in ordered_rune_ids():
 		rune_snapshots[id] = runes[id].snapshot()
 	return {"economy": economy.snapshot(), "runes": rune_snapshots}
+
+
+func simulation_copy() -> GameState:
+	# BigNumber operations and Rune ticks return new objects. Commands that
+	# mutate Rune fields in place are locked for the entire simulation.
+	var wallet := EconomyState.new()
+	wallet.essence = economy.essence
+	wallet.soul_shards = economy.soul_shards
+	var staged := GameState.new(wallet, runes.duplicate())
+	staged.soul_upgrades = soul_upgrades.duplicate()
+	staged.resonance_links = resonance_links.duplicate()
+	staged.rebirth_count = rebirth_count
+	staged.buy_mode = buy_mode
+	staged.reduced_motion = reduced_motion
+	return staged

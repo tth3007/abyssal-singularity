@@ -21,7 +21,8 @@ static func start(manager: GameManagerNode) -> void:
 
 
 static func start_from_storage(
-		manager: GameManagerNode, catalog: ConfigCatalog, directory: String
+		manager: GameManagerNode, catalog: ConfigCatalog, directory: String,
+		utc_now: Callable = Callable()
 ) -> SaveResult.Code:
 	if manager.is_started():
 		return SaveResult.Code.UNAVAILABLE
@@ -33,7 +34,10 @@ static func start_from_storage(
 	if loaded.state == null:
 		return loaded.code
 	var runtime := create_runtime(catalog, loaded.state, loaded.remainder)
-	manager.start(runtime, loaded.state, catalog, RunePurchaseHandler.new(pricing), saves)
+	# A genuine timestamp of zero is valid. Only EMPTY skips catch-up.
+	var saved_at := -1 if loaded.code == SaveResult.Code.EMPTY else loaded.saved_at_unix
+	var clock := OfflineClock.new(catalog.offline, saved_at, utc_now)
+	manager.start(runtime, loaded.state, catalog, RunePurchaseHandler.new(pricing), saves, clock)
 	return loaded.code
 
 
