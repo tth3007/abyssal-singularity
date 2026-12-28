@@ -16,7 +16,7 @@ Inspect existing project and tests. GDD takes precedence over concept for gamepl
 ## Workflow
 - Work on one task or coherent small change at a time; state task ID and affected modules.
 - Reuse existing code; avoid unrelated refactors, dependencies and mass formatting.
-- Implement, test, inspect diff, summarize changes and remaining issues. Run relevant tests and report exact results; never claim unrun tests passed.
+- Implement, run the applicable verification level below, inspect diff, summarize changes and remaining issues. Report exact results; never claim unrun tests passed.
 - Update roadmap checkbox only when acceptance criteria are met. Update docs when approved contract changes.
 - Follow GIT_WORKFLOW.md for task-scoped commits, pushes and PR creation authorized by the owner. Never merge without explicit PR-specific approval, publish, delete user files or change credentials without separate authorization. Never overwrite unrelated local changes.
 
@@ -30,11 +30,15 @@ Inspect existing project and tests. GDD takes precedence over concept for gamepl
 - UI observes snapshots/signals; no game rules in scenes. Use reusable components, portrait safe area, reduced motion, readable typography.
 - No network/backend/ads/analytics in MVP. No secrets or personal data in repo. No paid dependency without approval.
 
-## Testing
-Add unit tests for formulas and boundary conditions; integration tests for state transitions, reset matrix, persistence, offline parity. Prefer deterministic fake clock and fixtures. If Godot executable or Android device unavailable, report limitation and provide reproducible commands/checklist rather than pretending to verify.
+## Testing — phased QA from MVP2 onwards (owner direction)
+- **Per AS / PR:** implement only the assigned task, perform Godot headless/editor import and start the configured game entry point (including loading changed feature scripts or the feature scene). Verify no parser/import/start errors or task-specific blocker. Inspect the scoped diff, report commands/exit status, create a separate PR to `release` and stop at AWAITING_APPROVAL. Do not run the full game checklist, full portrait/device matrix, extended performance benchmarks, repeated APK playtests or broad simulations for every routine AS.
+- Add or run the **smallest focused deterministic tests that protect newly changed critical contracts** (BigNumber, currency, purchase/kill/first-clear rewards, reset, save/migration/backup, offline parity, and data/schema references) when affected. Do not postpone known correctness failures, regressions, or required approval/CI checks. For normal UI/data/doc work use import/smoke and only the direct changed path; do not expand testing scope without evidence.
+- Existing repository CI and branch/review requirements remain intact. Use CI as the source of required broad checks rather than repeatedly rerunning all suites locally. If a required check fails, inspect the relevant error and fix within scope; rerun the focused check and CI, not unrelated suites.
+- **End-of-MVP gate:** once all planned AS tasks are approved and merged, run the complete regression/checklist once on the integrated release candidate: all gameplay, save/recovery, reset/offline/BigNumber, architecture/data/localization, UI all viewports, accessibility/reduced motion, Android actual device, export resources, performance and balance/playtest. Fix and retest blockers before declaring an MVP complete. Never mark device QA passed without device evidence.
+- Write tests for formulas and boundary conditions and use deterministic clocks/fixtures where applicable; defer broad execution to the end gate when not required immediately. If Godot executable or device is unavailable, report limitation and reproducible verification, never pretend to verify. This policy applies starting MVP2, not retroactively to MVP1 QA already scheduled.
 
 ## Scope guard
-MVP ends at Rebirth + Soul shop + Resonance + mastery tracking + save/offline + Android UI. Talent, generators, automation, boss, relic, challenges, Genesis are later phases. Do not implement speculative features before their GDD contracts are approved. All v0.1 balance values are provisional; do not silently tune them.
+MVP1 ends at Rebirth + Soul shop + Resonance + mastery tracking + save/offline + Android UI. MVP2 and later scope follow the approved ROADMAP, MVP2_DESIGN and GDD contracts. Do not implement speculative features before their contracts are approved or begin MVP2 before MVP1 exit gates. All v0.1 balance values are provisional; do not silently tune them.
 
 ## Completion report
 Task ID; changed files; behavior; tests run and results; limitations; next recommended task. Keep concise. For a new project, begin AS-001, then AS-002, not all phases at once.
@@ -43,7 +47,7 @@ Task ID; changed files; behavior; tests run and results; limitations; next recom
 - Read `MODEL_ROUTING.md` before choosing execution strategy; read `UI_DESIGN.md` for UI, screenshots, animation or assets. These documents supplement GDD/architecture, not override gameplay contracts.
 - Before work, report one compact line: task ID | class | score | recommended model/effort | actual model if known. Follow routing and escalation rules; never claim automatic switching unless runtime confirms it.
 - Prefer existing components and procedural assets; do not generate images for routine UI changes. Do not use premium reasoning for routine tasks by default. Record usage only when exposed.
-- UI acceptance requires relevant viewport checks and screenshot review when available; report limitations. Update ROADMAP only after actual acceptance gates pass.
+- From MVP2 onward, routine AS UI work checks the changed entry path and responsive smoke where warranted; full viewport/screenshot/device/accessibility matrix is an integrated end-of-MVP checklist. Report limitations and keep deferred gates open. Update ROADMAP only after the applicable acceptance gate passes.
 
 ## GitHub delivery (mandatory)
 - Bootstrap main once, then create release from the same commit. Subsequent tasks branch from latest origin/release using the naming rules in GIT_WORKFLOW.md.
@@ -60,4 +64,4 @@ Task ID; changed files; behavior; tests run and results; limitations; next recom
 - Before editing identify owner module, affected files/contracts, dependencies and tests. Use feature-based layout; main.gd is entry only, GameBootstrap wires dependencies and GameManager delegates; never build a God Object.
 - New responsibility → extract/create cohesive script; same responsibility → extend only if suitable. Prefer composition, explicit DI, typed public contracts and post-commit signals. No cycles, UI state mutation, or reentrant event mutations.
 - Follow CODE_QUALITY targets (main <=50 LOC; >250 warning; >400 mandatory architecture review). Do not split mechanically. Cross-module/public contract or unrelated refactor requires owner approval before work.
-- Run architecture checks, data validation and focused tests before PR; report findings and required checks honestly. No merge while required checks fail/unverified or without explicit owner approval of reviewed SHA. Keep existing model routing and Git workflow.
+- Use the per-AS phased verification policy above; critical changed contracts receive focused checks and required CI remains intact. Report findings and required checks honestly. No merge while required checks fail/unverified or without explicit owner approval of reviewed SHA. Keep existing model routing and Git workflow.

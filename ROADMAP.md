@@ -33,6 +33,8 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 
 Chỉ bắt đầu AS-012 sau khi MVP1 hoàn tất AS-011 + UI-003 (QA Android thật, balance được Huy duyệt). Art tham khảo đã chuẩn bị trong [art/mvp2](art/mvp2/README.md) nhưng chưa phải tính năng gameplay. Mỗi dòng = một task/nhánh/PR theo GIT_WORKFLOW; các phụ thuộc là gate **đã duyệt và merge**, không chạy song song nếu chồng contract hoặc file. Các mốc/giá chưa chốt phải được mô phỏng, không hardcode từ ảnh mockup.
 
+**QA theo giai đoạn (MVP2 trở đi):** mỗi AS thực hiện task, Godot import/start và kiểm đường chạy vừa sửa không lỗi, test hẹp các invariant critical khi đụng save/reset/tiền/reward/tick, rồi tạo PR chờ Huy duyệt. CI bắt buộc giữ nguyên. Không lặp full checklist/Android QA/mọi viewport sau từng AS. AS-021 chỉ kiểm vertical slice Huyết Ngục với các gate liên quan; AS-024 chạy toàn bộ checklist tích hợp MVP2 một lần (và retest blocker), bao gồm MVP1 regression và Android thật. Không coi gate chưa test là pass.
+
 | ID | Ưu tiên / task | Phụ thuộc | Acceptance gate trước PR | Model |
 |---|---|---|---|---|
 | AS-012 | P0 · Design contract MVP2 + simulator | AS-011, UI-003 và balance MVP1 | Chốt GDD + reset matrix, damage/HP/element, Thiên Phú, Singularity/Lõi, kill/Gold, Di Vật, offline, save version/migration; review mốc 50/100–10–5–1, curve giá, reward và 3 vùng; fixture/simulator và tiêu chí QA; không code mechanics chưa duyệt. | Sol Medium cho docs/sim; Astra High review invariant |

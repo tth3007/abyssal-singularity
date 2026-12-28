@@ -34,7 +34,7 @@ tools/quality/
   unit-tests.yml
   data-validation.yml
 ```
-AS-001 establishes dependency-free checker or small approved tools and fixture tests (pass/fail cases); progressively add rules as modules exist. Pin supported Godot 4.x version and runner/tool versions in setup/CI once decided. Run same checks locally and in CI. Scripts accept repo root and explicit changed paths/base as appropriate, produce file/line/rule/severity, deterministic nonzero exit for blocking violations. Exclude generated/import cache, third-party vendor and build output; test scripts checked for appropriate naming/syntax, size reported separately. Do not treat regex-only guesses as definitive semantic violations.
+AS-001 establishes dependency-free checker or small approved tools and fixture tests (pass/fail cases); progressively add rules as modules exist. Pin supported Godot 4.x version and runner/tool versions in setup/CI once decided. From MVP2 onwards follow AGENTS.md phased QA: local per-AS Godot import/start and changed-path smoke; add focused checks for changed critical contracts. Use existing CI for required broad checks, rather than duplicating the full local checklist. Run integrated full regression and device QA at the MVP gate. Scripts accept repo root and explicit changed paths/base as appropriate, produce file/line/rule/severity, deterministic nonzero exit for blocking violations. Exclude generated/import cache, third-party vendor and build output; test scripts checked for appropriate naming/syntax, size reported separately. Do not treat regex-only guesses as definitive semantic violations.
 
 ## 5. Validation matrix
 | Gate | Enforcement |
@@ -53,7 +53,7 @@ AS-001 establishes dependency-free checker or small approved tools and fixture t
 Static dependency analysis must cover detectable script paths, class references and scene script/resource references; dynamic resolution cannot be proven by static checker. Use manual review for uncovered edges. Syntax/test result claims require actual command/exit status; no fake pass. CI config and scripts are themselves reviewed/tested. Security: minimal CI permissions, no secrets on untrusted PRs, no auto-approval/auto-merge or branch protection bypass.
 
 ## 6. Before PR / before merge
-- Inspect changed modules and dependency graph; check size report and responsibility, tests and diff; report actual commands, result counts, warnings and exceptions.
+- Inspect changed modules and dependency graph; check size report and responsibility, tests and diff; report actual commands, result counts, warnings and exceptions. From MVP2 use the AGENTS.md staged QA scope; required CI is unchanged and full integrated checklist is deferred until the MVP gate.
 - PR to release may be draft if required checks pending/failed. Owner receives task summary, architecture changes, public contracts, compatibility risks, tests, check status, and exact head SHA.
 - Wait for explicit approval of that SHA. Merge only when applicable required gates pass, architecture exceptions approved and GitHub review requirements satisfied; revalidate on changed head or relevant base integration. Never change branch protection or install paid tooling without owner authorization. CI unavailable is not a pass; stop before merge.
 - Refactoring only within requested scope; use update branch naming for standalone refactor, fix branch if primary objective is bug fix. Preserve public API, scene references and save schema; compare golden state before/after. Do not reset save or add gameplay to make test pass.

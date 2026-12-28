@@ -32,7 +32,7 @@ git fetch origin --prune
 git switch -c features/new-rune-system origin/release
 ```
 
-4. Implement only task scope; run relevant tests and inspect diff. Update roadmap task status only when its acceptance gates pass; distinguish implemented from merged.
+4. Implement only task scope; from MVP2 follow AGENTS.md phased QA, Godot import/start and scoped changed-path verification, focused tests for critical changed contracts. Do not rerun the full local MVP checklist for routine AS. Inspect diff, update roadmap status only when applicable acceptance gates pass; distinguish implemented from merged. Existing required CI still applies.
 5. Commit scoped changes, e.g. `feat(runes): implement rune production (AS-005)`. Prefixes: feat, fix, test, refactor, docs, chore. Do not commit secrets, generated caches or unrelated changes.
 6. Push task branch and create PR with base `release`, never main. Example:
 
