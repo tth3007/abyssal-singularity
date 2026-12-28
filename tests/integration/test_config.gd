@@ -30,7 +30,14 @@ func _check_catalog(catalog: ConfigCatalog) -> void:
 func _check_visuals(catalog: ConfigCatalog) -> void:
 	var repository := RuneVisualRepository.new()
 	for id: String in ["blood", "flame", "light", "nature", "frost", "storm", "shadow", "soul", "time", "void"]:
-		_expect(repository.lookup(id, catalog.rune(id).visual_id) != null, "Map visual for " + id)
+		var mapped := repository.lookup(id, catalog.rune(id).visual_id)
+		_expect(mapped != null, "Map visual for " + id)
+		if mapped == null:
+			continue
+		_expect(mapped.icon != null, "Load icon for " + id)
+		if mapped.icon != null:
+			_expect(mapped.icon.resource_path == "res://assets/runes/icons/%s.png" % id, "Map correct icon for " + id)
+			_expect(mapped.icon.get_width() == 256 and mapped.icon.get_height() == 256, "Icon size for " + id)
 	var visual := repository.lookup("blood", "blood_visual")
 	if visual != null:
 		visual.rune_id = "flame"
