@@ -24,16 +24,18 @@ Rune chạy → tăng Power → sinh Essence → mua level/mở Rune → Ascensi
 
 Blood mở sẵn level 1; Essence ban đầu 0; Rune khác mở bằng cách trả giá unlock, bắt đầu level 1, Power=1, phase=0. Rune chưa mở không tham gia sản xuất. Mỗi Rune có level L, ascension A, power P, phase (0..1), mastery cycles.
 
-### Công thức v0.1
+### Công thức v0.1 · cân bằng AS-011
+Giá trị thử nghiệm sau cân bằng lấy từ `data/config/economy.json`: `base_power_gain = "0.0012"` và `cost_growth = 1.095`. Baseline trước cân bằng dùng `"0.1"` và `1.15`. Xem [kết quả đo AS-011](MVP1_QA.md#cân-bằng-as-011).
+
 - MaxLevel = 100 + 25*A.
 - Speed = (1/basePeriod) * (1+0.02*(L-1)) * speedBonus.
-- GainPerCycle = 0.1 * L * 15^A * gainBonus.
+- GainPerCycle = 0.0012 * L * 15^A * gainBonus.
 - cycles = floor(phase + speed*dt); phase mới = phase + speed*dt - cycles.
 - Power mới = Power cũ + cycles*GainPerCycle; mastery += cycles.
 - Income = (product(Power của Rune đã mở)*GlobalMultiplier)^Exponent * sum(Speed).
 - GlobalMultiplier = 1 + 0.5*multiplierUpgradeLevel, nhân thêm bonus từ các tầng sau; Exponent = 1 + 0.01*exponentUpgradeLevel + resonanceBonus.
-- Upgrade cost tại level L = baseCost * 1.15^(L-1) * 10^A * costModifier.
-- Bulk cost k level = cost(L)*(1.15^k-1)/0.15; giới hạn k bởi max level. Buy Max tìm k lớn nhất đủ tiền bằng binary search. Không cho số dư âm.
+- Upgrade cost tại level L = baseCost * 1.095^(L-1) * 10^A * costModifier.
+- Bulk cost k level = cost(L)*(1.095^k-1)/0.095; giới hạn k bởi max level. Buy Max tìm k lớn nhất đủ tiền bằng binary search. Không cho số dư âm.
 - Mô phỏng tick 0.25s: tính income từ trạng thái đầu tick, cộng Essence, sau đó cập nhật Power/phase. Mọi bonus áp dụng nhất quán ở tick tiếp theo. Không loop từng vòng quay.
 
 ### Ascension
@@ -87,7 +89,7 @@ Frozen Time: speed x0.01; Broken Rune: cấm Ascension; Silent Void: chỉ Blood
 Header gọn hiển thị Tinh Hoa, Hồn Thạch, thu nhập mỗi giây và ba chỉ số chung. Chọn một trong 10 Ấn trên quỹ đạo để xem chi tiết, tiến độ Chu kỳ thực và Thăng Hoa. Các chế độ mua là x1, x10, x100 và MAX. Khi đủ điều kiện, nút Tái Sinh mở xác nhận phần thưởng cùng nội dung đặt lại và giữ lại. Footer chỉ có icon cho Ấn, Tiệm Linh Hồn và Cài đặt. Cộng Hưởng xuất hiện sau lần Tái Sinh đầu tiên. Hiển thị số khoa học, tooltip, tùy chọn giảm chuyển động và dấu hiệu trạng thái ngoài màu sắc. Báo cáo ngoại tuyến hiển thị thời gian và lượng Tinh Hoa nhận được.
 
 ## 9. Offline, balancing và monetization
-Offline cap 8h thử nghiệm; không có auto reset khi offline MVP; mô phỏng cùng tick với online, xử lý theo chunk để không treo UI. Không thưởng thời gian âm. Mục tiêu playtest: upgrade đầu <30s, Ascension đầu 5–20 phút, Rebirth đầu 20–60 phút; đây là mục tiêu chưa được kiểm chứng, không phải cam kết. Theo dõi thời gian đến milestone, số lần reset, tỷ lệ thời gian chờ, build dominance. Cosmetic/theme/supporter pack và rewarded ads tùy chọn sau MVP; không khóa automation cơ bản.
+Offline cap 8h thử nghiệm; không có auto reset khi offline MVP; mô phỏng cùng tick với online, xử lý theo chunk để không treo UI. Không thưởng thời gian âm. Mục tiêu playtest: upgrade đầu <30s, Ascension đầu 5–20 phút, Rebirth đầu 20–60 phút; mô phỏng AS-011 đạt mục tiêu ở lộ trình active và check-in, còn cần đo trên Android. Theo dõi thời gian đến milestone, số lần reset, tỷ lệ thời gian chờ, build dominance. Cosmetic/theme/supporter pack và rewarded ads tùy chọn sau MVP; không khóa automation cơ bản.
 
 ## 10. MVP acceptance
 10 Rune, mua lẻ/bulk, Ascension, Rebirth, Soul shop, Resonance, mastery tracking, local save, offline, UI Android. Không có server, ads, combat, talent, generators hay endgame trong MVP. Kiểm thử cold start, unlock, cap, reset matrix, save/load, offline parity, số >1e308, pause/resume và UI trên màn hình nhỏ. Chỉ mở rộng sau khi core loop được playtest.

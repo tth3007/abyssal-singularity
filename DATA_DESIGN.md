@@ -57,7 +57,7 @@ Mỗi file có `schema_version: 1`, payload có tên rõ ràng. ID ổn định,
   ]
 }
 ```
-`base_period` tính bằng giây, là tên canonical (không thêm alias `base_cycle_seconds`). 10 Rune theo bảng GDD. Các tham số chung như cost_growth=1.15, speed_per_level=0.02, base_power_gain="0.1", ascension_gain_factor="15", ascension_cost_factor="10", max_level=100, ascension_level_bonus=25 lưu một lần trong economy/ascension config; không lặp mỗi Rune. Base power và initial state phải khớp GDD.
+`base_period` tính bằng giây, là tên canonical (không thêm alias `base_cycle_seconds`). 10 Rune theo bảng GDD. Các tham số chung như cost_growth=1.095, speed_per_level=0.02, base_power_gain="0.0012", ascension_gain_factor="15", ascension_cost_factor="10", max_level=100, ascension_level_bonus=25 lưu một lần trong economy/ascension config; không lặp mỗi Rune. Base power và initial state phải khớp GDD.
 
 | File | Payload và validation chính |
 |---|---|

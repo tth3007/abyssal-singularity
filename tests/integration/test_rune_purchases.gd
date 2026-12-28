@@ -71,7 +71,7 @@ func _check_bulk_and_cap(catalog: ConfigCatalog, failures: PackedStringArray) ->
 	var state := GameBootstrap.create_state(catalog)
 	var manager := GameManagerNode.new()
 	GameBootstrap.start_with_catalog(manager, catalog, state)
-	state.economy.essence = BigNumber.parse("21.5")
+	state.economy.essence = BigNumber.parse("20.95")
 	if manager.buy_levels("blood", "x10").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE:
 		failures.append("An unaffordable fixed bulk must reject the whole purchase.")
 	var bought := manager.buy_levels("blood", "max")
@@ -101,7 +101,7 @@ func _check_large_balance(catalog: ConfigCatalog, failures: PackedStringArray) -
 	var bought := manager.buy_levels("blood", "max")
 	if bought.levels_bought != 2 or manager.snapshot().runes.blood.level != 3:
 		failures.append("Buy Max must remain affordable and bounded above 1e308.")
-	_expect_value(manager.snapshot().economy.essence, "8.5e500", "Large balance after debit", failures)
+	_expect_value(manager.snapshot().economy.essence, "9.05e500", "Large balance after debit", failures)
 	manager.free()
 
 
@@ -117,13 +117,13 @@ func _check_multiple_production(catalog: ConfigCatalog, failures: PackedStringAr
 	_expect_value(manager.snapshot().economy.essence, "0.375", "First two-Rune tick", failures)
 	manager._process(1.75)
 	var boundary := manager.snapshot()
-	_expect_value(boundary.economy.essence, "3.15", "Two-Rune income at cycle boundary", failures)
-	_expect_value(boundary.runes.blood.power, "1.2", "Blood Power at second cycle", failures)
-	_expect_value(boundary.runes.flame.power, "1.1", "Flame Power at first cycle", failures)
+	_expect_value(boundary.economy.essence, "3.0018", "Two-Rune income at cycle boundary", failures)
+	_expect_value(boundary.runes.blood.power, "1.0024", "Blood Power at second cycle", failures)
+	_expect_value(boundary.runes.flame.power, "1.0012", "Flame Power at first cycle", failures)
 	_expect_value(boundary.runes.flame.mastery, "1", "Flame mastery at first cycle", failures)
 	_expect_value(boundary.runes.light.mastery, "0", "Locked Rune mastery", failures)
 	manager._process(0.25)
-	_expect_value(manager.snapshot().economy.essence, "3.645", "Income after both cycle gains", failures)
+	_expect_value(manager.snapshot().economy.essence, "3.37815108", "Income after both cycle gains", failures)
 	manager.free()
 
 
@@ -144,7 +144,7 @@ func _check_all_runes(catalog: ConfigCatalog, failures: PackedStringArray) -> vo
 		var cycles := floori(60.25 / catalog.rune(id).base_period)
 		var rune: Dictionary = snapshot.runes[id]
 		_expect_value(rune.mastery, str(cycles), "%s mastery after 60.25s" % id, failures)
-		var expected_power := 1.0 + 0.1 * cycles
+		var expected_power := 1.0 + 0.0012 * cycles
 		var power := BigNumber.deserialize(rune.power)
 		if power == null or absf(power.log10() - log(expected_power) / log(10.0)) > 1e-12:
 			failures.append("%s Power differs from expected %s after 60.25s." % [id, expected_power])
@@ -164,7 +164,7 @@ func _check_saved_prices(catalog: ConfigCatalog, failures: PackedStringArray) ->
 	var manager := GameManagerNode.new()
 	GameBootstrap.start_with_catalog(manager, catalog, state)
 	var base := BigNumber.parse("10")
-	var pricing := RuneUpgradePricing.new(1.15, 100, 25, base)
+	var pricing := GameBootstrap.create_pricing(catalog)
 	var handler := RunePurchaseHandler.new(pricing)
 	var counts := {"x1": 1, "x10": 10, "x100": 100}
 	for level: int in range(1, 100):
