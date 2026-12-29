@@ -39,7 +39,7 @@ Read ROADMAP.md and MVP2_DESIGN.md V4. Critical path follows approved/merged dep
 | 017B | FEATURE | Sol Medium | Astra High dismantle/currency/XP/upgrade rollback |
 | 018/018A | FEATURE | Sol Medium | Astra High rare summon RNG/ledger/ownership |
 | 019 | CRITICAL | Astra High | Hiến Tế cap/permanent bonus/atomic reset |
-| 020 | UI_BUILD | Sol Medium | concept fidelity mandatory; Terra Low screenshot review |
+| 020 | UI_BUILD | Sol Medium | ~80% concept resemblance; faithful frames/borders/background/icons; Terra Low scoped screenshot review |
 | 021 | BALANCE | Sol Medium | Astra High complex pacing/economy analysis |
 | 022–023 | DATA/FEATURE | Terra/Luna Low | Sol Medium for new mechanic or critical integration |
 | 024 | QA/BALANCE | Sol Medium | Astra High critical regression |
