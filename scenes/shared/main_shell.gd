@@ -97,6 +97,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	pages.add_child(_resonance)
 	_shop = SoulShopScreen.new()
 	_shop.purchase_requested.connect(_buy_soul)
+	_shop.detail_requested.connect(func(id: String) -> void: _dialog.preview_shop(id))
 	_stack.add_child(_shop)
 	_settings = LanguageSettings.new()
 	_settings.language_selected.connect(_choose_language)
@@ -141,7 +142,7 @@ func _refresh() -> void:
 	if _navigation_dirty:
 		_navigation.refresh(_section, _rebirth_unlocked)
 		_navigation_dirty = false
-	_dialog.refresh(rebirth_quote)
+	_dialog.refresh(rebirth_quote, view)
 
 func _modal_changed(open: bool) -> void:
 	if open:

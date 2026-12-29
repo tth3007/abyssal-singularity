@@ -8,6 +8,8 @@ var _dialog: PresentationDialog
 var _threshold: Dictionary
 var _rebirth_quote: Dictionary
 var _entry: Dictionary
+var _shop_view: Dictionary
+var _upgrade_id := ""
 var _mode := ""
 var _busy := false
 var _seconds := 0
@@ -48,14 +50,28 @@ func preview_rebirth() -> void:
 	refresh()
 
 
-func refresh(quote: Dictionary = {}) -> void:
+func preview_shop(id: String) -> void:
+	if is_open() or _shop_action(id).is_empty():
+		return
+	_upgrade_id = id
+	_open("shop")
+	refresh()
+
+
+func refresh(quote: Dictionary = {}, view: Dictionary = {}) -> void:
 	if not quote.is_empty():
 		_rebirth_quote = quote
+	if view.has("shop_actions"):
+		_shop_view = view
 	match _mode:
 		"ascension":
 			_render_preview(ResetPreview.ascension(_game, _entry))
 		"rebirth":
-			_render_preview(ResetPreview.rebirth(_rebirth_quote, _threshold))
+			_render_preview(ResetPreview.rebirth(_game, _threshold))
+		"shop":
+			var action := _shop_action(_upgrade_id)
+			if not action.is_empty():
+				_render_preview(SoulUpgradePreview.details(action, _shop_view.economy.soul_shards, _shop_view.active))
 		"reward":
 			_dialog.show_details(tr("layer.rebirth"), tr("reset.committed_reward") % UiParts.number(_gain),
 				preload("res://assets/ui/icons/soul_shards.png"), false, PresentationDialog.Mode.REPORT)
@@ -64,26 +80,38 @@ func refresh(quote: Dictionary = {}) -> void:
 				preload("res://assets/ui/icons/essence.png"), false, PresentationDialog.Mode.OFFLINE)
 
 
+func _shop_action(id: String) -> Dictionary:
+	for action: Dictionary in _shop_view.get("shop_actions", []):
+		if action.id == id:
+			return action
+	return {}
+
+
 func _render_preview(quote: Dictionary) -> void:
-	var body: String = quote.body
-	if not _error.is_empty():
-		body += "\n\n" + _error
-	_dialog.show_details(quote.title, body, quote.icon, quote.ready and not _busy)
+	_dialog.show_comparison(quote, _error, _busy)
 
 
 func _confirm() -> void:
-	if _busy or _game.is_catching_up() or _mode not in ["ascension", "rebirth"]:
+	if _busy or _dialog._confirm.disabled or _game.is_catching_up():
+		return
+	if _mode not in ["ascension", "rebirth", "shop"]:
 		return
 	_busy = true
 	refresh()
-	var was_ascension := _mode == "ascension"
-	var result := _game.ascend(_entry.id) if was_ascension else _game.rebirth()
+	var result: ProgressionResult
+	match _mode:
+		"ascension":
+			result = _game.ascend(_entry.id)
+		"rebirth":
+			result = _game.rebirth()
+		"shop":
+			result = _game.buy_soul_upgrade(_upgrade_id)
 	_busy = false
-	if result.ok and was_ascension:
-		_close()
-	elif not result.ok:
+	if not result.ok:
 		_error = ResetPreview.error_text(result)
 		refresh()
+	elif _mode != "reward":
+		_close()
 
 
 func _received_rebirth(reward: Dictionary) -> void:

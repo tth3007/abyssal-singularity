@@ -2,6 +2,7 @@ class_name SoulShopScreen
 extends PanelContainer
 
 signal purchase_requested(id: String)
+signal detail_requested(id: String)
 
 const MAX_CARDS := 4
 const GAP := 7
@@ -87,6 +88,7 @@ func _refresh_cards(upgrades: Array, enabled: bool) -> void:
 			card.name = id
 			card.upgrade_id = id
 			card.pressed.connect(func() -> void: purchase_requested.emit(id))
+			card.detail_requested.connect(func() -> void: detail_requested.emit(id))
 			_upgrades.add_child(card)
 			_rows[id] = card
 		_rows[id].refresh(upgrade, enabled)

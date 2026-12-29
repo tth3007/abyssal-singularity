@@ -6,6 +6,7 @@ var _level_cap: Callable
 
 class Preview extends ProgressionResult:
 	var next_ascension: int
+	var current_level_cap: int
 	var next_level_cap: int
 	var speed_before: float
 	var speed_after: float
@@ -30,6 +31,7 @@ func preview(unlocked: bool, level: int, ascension: int, speed: Callable, gain_p
 		return _numeric_limit()
 	var quote := Preview.new(ProgressionResult.Code.OK)
 	quote.next_ascension = ascension + 1
+	quote.current_level_cap = cap
 	quote.next_level_cap = next_cap
 	quote.speed_before = speed.call(level)
 	quote.speed_after = speed.call(1)
