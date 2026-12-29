@@ -3,7 +3,13 @@
 ## Mission
 Build an original offline idle incremental game in Godot 4.x, typed GDScript, Android portrait first. Communicate in Vietnamese unless asked otherwise; code identifiers and comments in English. Do not clone Revolution Idle assets or UI.
 
+## Goals (owner priority)
+1. **Gameplay first:** prioritize correct, stable, enjoyable mechanics, progression, save/reset safety, and responsive interaction. Preserve approved contracts and test critical invariants; never trade these for cosmetic polish.
+2. **Visual target: approximately 80% overall resemblance** to the latest approved concept, as a qualitative judgment, not a pixel-difference score. Keep the core frame/border treatment, background, icon artwork and identity, palette, component hierarchy and required states faithful to the concept. Responsive sizing, typography spacing, minor decorative details and glow may differ when the result remains coherent and readable.
+3. **Token-efficient implementation:** reuse shared Theme, nine-slice frames, approved assets and components; one scoped screenshot comparison pass, correct material deviations only, and defer minor polish to integrated QA. Do not repeatedly render or iterate for pixel-perfect appearance. Never weaken gameplay, accessibility, or required CI/approval gates.
+
 ## Read before coding
+For every new task or resumed task after a quota reset, fetch the latest `origin/release` and reconcile the task branch with it without overwriting ongoing work. Re-read the current named documents and the latest approved concept manifest; cached older instructions are not authoritative.
 1. `ideal.md` — vision and scope.
 2. `GDD.md` — gameplay rules, formulas, reset matrix.
 3. `ARCHITECTURE.md` — technical contracts.
@@ -48,10 +54,10 @@ Task ID; changed files; behavior; tests run and results; limitations; next recom
 
 ## UI and model routing (mandatory)
 
-- The latest owner-approved concept is the mandatory visual specification. Read the actual image; use the checklist in `UI_DESIGN.md` and `CODE_QUALITY.md`. Match icons, colors, frames, typography, spacing, and layout; compare real Godot screenshots side by side before UI PR handoff. If materially different, fix it or obtain owner approval of the deviation. CI green alone is insufficient.
+- The latest owner-approved concept is the mandatory visual baseline, not a pixel-perfect spec. Aim for approximately 80% overall visual resemblance with the frame, border, background and icon identity faithful; gameplay takes priority. Read the actual image and compare representative directly changed Godot screens once before UI PR handoff. Correct material style, usability or state mismatches; minor aesthetic variations are acceptable. CI green alone is insufficient.
 - Read `MODEL_ROUTING.md` before choosing execution strategy; read `UI_DESIGN.md` for UI, screenshots, animation or assets, including shared three-column comparison tables and semantic delta colors. These documents supplement GDD/architecture, not override gameplay contracts.
 - Before work, report one compact line: task ID | class | score | recommended model/effort | actual model if known. Follow routing and escalation rules; never claim automatic switching unless runtime confirms it.
-- Prefer existing components and approved assets only where they match the latest approved concept. Follow the mandatory visual acceptance gate in `UI_DESIGN.md`; do not substitute a generic procedural skin for approved art. Generate new matching standalone assets only when necessary for approved design fidelity. Do not use premium reasoning for routine tasks by default. Record usage only when exposed.
+- Prefer existing components and approved assets that preserve the latest approved concept's core visual identity. Follow the mandatory visual acceptance gate in `UI_DESIGN.md`; do not substitute a generic procedural skin for approved art. Generate new matching standalone assets only when necessary for approved design fidelity. Do not use premium reasoning for routine tasks by default. Record usage only when exposed.
 - From MVP2 onward, routine AS UI work checks the changed entry path and responsive smoke where warranted; full viewport/screenshot/device/accessibility matrix is an integrated end-of-MVP checklist. Report limitations and keep deferred gates open. Update ROADMAP only after the applicable acceptance gate passes.
 
 ## GitHub delivery (mandatory)

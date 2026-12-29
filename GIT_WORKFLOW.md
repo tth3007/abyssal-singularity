@@ -42,7 +42,7 @@ gh pr create --base release --head features/new-rune-system --title "feat(runes)
 ```
 
 Use connector equivalents when available; commands are examples, not a requirement to install gh. PR body may be supplied inline; do not commit temporary PR files.
-7. Send owner PR URL, branch/base, commit SHA, task summary, changed modules, tests/results, mandatory side-by-side approved-concept vs actual Godot screenshots for directly changed UI screens/states, known limitations, model used if known, and explicit request for approval. Stop and wait. Failed/unrun required checks block merge; draft PR may be used for review.
+7. Send owner PR URL, branch/base, commit SHA, task summary, changed modules, tests/results, mandatory scoped comparison of approved concept vs representative actual Godot screenshots for directly changed UI screens/states, known limitations, model used if known, and explicit request for approval. Stop and wait. Failed/unrun required checks block merge; draft PR may be used for review.
 
 ## 5. Approval and merge gate
 - Status: IMPLEMENTING → TESTING → PR_OPEN → AWAITING_APPROVAL → APPROVED → MERGED.
@@ -76,4 +76,4 @@ Follow CODE_QUALITY.md and MODULAR_ARCHITECTURE.md. Before PR attach changed mod
 
 ## UI PR visual approval gate
 
-Apply the approved-concept baseline in `UI_DESIGN.md` and `CODE_QUALITY.md`. No UI PR is ready for approval on CI alone. Supply actual Godot captures and matching concept reference for affected states, correct material artwork/layout deviations, and ask the owner to approve the exact head and visual results. If the concept is unavailable or a difference cannot be resolved, keep the PR as work-in-progress until the owner decides. Do not merge rejected visuals, even with green CI.
+Apply the approved-concept baseline in `UI_DESIGN.md` and `CODE_QUALITY.md`. Gameplay first; ~80% overall qualitative visual resemblance is sufficient, with faithful frame/border, background, icon identity and functional hierarchy. Supply representative actual Godot captures and the concept reference in one scoped comparison pass; fix material deviations, not minor cosmetic differences. Ask the owner to approve the exact head. No CI-only approval or merge of rejected visuals. If the approved reference is unavailable or a core deviation cannot be resolved, keep the PR under review.
