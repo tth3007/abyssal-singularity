@@ -1,0 +1,38 @@
+# MVP2 — Kế hoạch Tinh Thông (Mastery)
+**Huy đã duyệt hướng planning ngày 2026-12-29; tỷ lệ là phương án đề xuất để AS-012 mô phỏng trước khi duyệt triển khai. Chưa thay đổi balance.** Tích hợp chốt contract ở AS-012 và triển khai cùng AS-013 (Siêu Việt + Thiên Phú) sau khi duyệt thiết kế.
+
+## 1. Hiện trạng MVP1
+- Mastery của mỗi Ấn là tổng chu kỳ sản xuất hợp lệ (BigNumber); lưu và hiển thị các mốc 100, 10.000, 1.000.000. Chưa có passive thưởng.
+- Giữ Tinh Thông qua Thăng Hoa và Tái Sinh. GDD nháp giữ qua Dị Điểm, cần chốt cả reset matrix tại AS-012.
+- Không thay đổi cách tích chu kỳ hoặc balance của MVP1. Tiếp tục tích cho từng Ấn cả khi bonus chưa mở.
+
+## 2. Mở khóa và phần thưởng đề xuất
+Mở hiệu lực phần thưởng khi Siêu Việt (10 lần Tái Sinh, theo GDD). Trước đó chỉ tích lũy ngầm; UI Tinh Thông (mốc, số đếm, bonus và tooltip) ẩn hoàn toàn trên chi tiết Ấn, không hiển thị sớm ở MVP1. Khi mở Siêu Việt, tự áp dụng mốc cao nhất đã đạt của từng Ấn, kể cả mốc đạt từ MVP1. Không cần nhấn nhận và không reset Tinh Thông.
+
+| Mốc chu kỳ tích lũy của Ấn | Thưởng Tinh Thông đề xuất (tổng hiện hành) |
+|---|---|
+| Dưới 100 | +0% |
+| 100 | +1% lượng Sức Mạnh sinh mỗi chu kỳ |
+| 10.000 | +3% lượng Sức Mạnh sinh mỗi chu kỳ |
+| 1.000.000 | +5% lượng Sức Mạnh sinh mỗi chu kỳ |
+
+Chỉ lấy mức thưởng cao nhất, **không cộng dồn các hàng**, tức đạt 1e6 thưởng +5%, không phải +9%. Mỗi Ấn độc lập. Không tăng trực tiếp tốc độ, số mũ tổng, Vàng, sát thương trực tiếp hay tỷ lệ thưởng. Không áp dụng bonus lặp lên Sức Mạnh đã tích lũy. Đề xuất mức trần 5% trong MVP2; chưa cần mốc mới trước khi đo.
+
+## 3. Công thức và ràng buộc
+- effective_gain_per_cycle = gain_per_cycle_without_mastery × (1 + mastery_bonus_for_this_rune), với đúng một vị trí modifier trong production pipeline.
+- Tinh Thông là hàm dẫn xuất từ counter và mốc mở Siêu Việt, không lưu thêm tổng thưởng hoặc cờ nhận thưởng. Không đổi key save hiện tại, không grant lại khi load/hiến tế/reset.
+- Thống nhất trình tự modifier với Di Vật, Thiên Phú, Cộng Hưởng, Thăng Hoa; tránh nhân trùng. Vì Sức Mạnh Ấn có thể được nhân với nhau, nếu cả 10 đạt +5% và mọi yếu tố khác giữ nguyên, phép nhân riêng các hệ số là 1.05^10 ≈ 1.63; không phải kết quả mô phỏng gameplay.
+- Không cộng bonus ngược vào lượng Sức Mạnh đã sinh. Khi một batch chu kỳ vượt ngưỡng trong cùng tick, chốt quy tắc hợp đồng đối với chu kỳ chạm mốc / phần còn lại, và online/offline phải giống nhau. Ưu tiên tính chunk theo ngưỡng (không loop từng chu kỳ) nếu cần áp dụng ngay, tránh sai lệch batch.
+- Phải giữ BigNumber, chặn NaN/Infinity và dữ liệu không hợp lệ; threshold và tỷ lệ là data config, không hardcode.
+
+## 4. UI đề xuất
+- Rune detail: "Tinh Thông: 55 / 100" với mốc tiếp theo, dấu mốc đã đạt như hiện có; hiển thị bonus hiện hành "Sức Mạnh/chu kỳ +1%" khi mở Siêu Việt. Trước khi mở Siêu Việt, ẩn cả khu vực Tinh Thông; không hiển thị badge/tooltip khóa.
+- Chạm vào Tinh Thông để xem mọi mốc, phần thưởng, tiến trình và mốc kế tiếp; không tăng chiều cao card, không tạo thêm tab footer, tránh popup che thao tác chính. Nếu max, hiển thị "Tinh Thông tối đa" và +5%.
+- Không dùng icon màu sắc là cách duy nhất thể hiện đạt/khóa. EN/VI, reduced motion, số lớn.
+
+## 5. Roadmap và model
+1. AS-012 — contract/simulator: đo 3 lối chơi và nhịp lên các mốc 100 / 1e4 / 1e6, các bonus 0%, 1/3/5 và phương án thấp hơn/cao hơn; đo 10 lần Tái Sinh, thời gian tới Dị Điểm, tích lũy offline, tỷ lệ tác động ~10 Rune. Cân bằng modifier chồng Di Vật, Thiên Phú. **Sol Medium**, Astra High review invariant nếu cần. Duyệt giá trị trước implementation.
+2. AS-013 — triển khai phần thưởng khi Siêu Việt nếu AS-012 được duyệt. **Sol Medium**, Astra High nếu phải sửa core BigNumber/tick/reset/offline.
+3. QA cuối MVP2 — kiểm thử 99→100, 9999→10000, 999999→1000000; tick vượt nhiều ngưỡng; save/load cũ; reset giữ counter, ẩn UI trước Siêu Việt, retroactive đúng sau mở, không cộng hai lần, online/offline parity, bất hoạt Rune; tất cả 10 Rune và build kết hợp. UI portrait không cuộn, kiểm tra trên Android thật. CI giữ nguyên.
+
+**Chưa chốt:** tỷ lệ thưởng cuối cùng, cơ chế chính xác vượt ngưỡng trong batch và reset matrix ở tầng Thiên Thực. Không thay đổi production code ở bước planning.

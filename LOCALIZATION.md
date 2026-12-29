@@ -65,11 +65,11 @@ The IDs below are immutable gameplay/config/save IDs. Translate the display name
 | layer.ascension | Ascension | Thăng Hoa |
 | layer.rebirth | Rebirth | Tái Sinh |
 | layer.transcendence | Transcendence | Siêu Việt |
-| layer.singularity | Singularity | Điểm Kỳ Dị |
+| layer.singularity | Singularity | Dị Điểm |
 | layer.eclipse | Eclipse | Thiên Thực |
 | layer.genesis | Genesis | Khai Nguyên |
 
-“Điểm Kỳ Dị” remains the progression layer name, distinct from the game title. Keep Ascension/Thăng Hoa distinct from Upgrade/Nâng cấp and Rebirth/Tái Sinh. Do not infer new reset rules from names.
+“Dị Điểm” replaces the former working translation “Điểm Kỳ Dị” as the progression layer name, distinct from the game title. Keep Ascension/Thăng Hoa distinct from Upgrade/Nâng cấp and Rebirth/Tái Sinh. Do not infer new reset rules from names.
 
 ## 5. Navigation and actions
 

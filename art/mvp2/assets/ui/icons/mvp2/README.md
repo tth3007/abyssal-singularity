@@ -10,7 +10,7 @@ All 15 independent PNGs are 256×256 RGBA. These are approved **visuals**, not f
 | talent_necromancer.png | Linh Hồn / Necromancer (soul branch) | AS-013 |
 | talent_architect.png | Kiến Tạo / Architect (resonance/exponent) | AS-013 |
 | talent_point.png | Điểm Thiên Phú / Talent Points | AS-013 |
-| singularity.png | Điểm Kỳ Dị / Singularity | AS-014 |
+| singularity.png | Dị Điểm / Singularity | AS-014 |
 | dark_matter.png | Vật Chất Tối / Dark Matter | AS-014 |
 | energy.png | Năng Lượng / Energy | AS-015 |
 | abyss_core_1.png | Lõi Vực Thẳm I / Abyssal Core I | AS-015 |
