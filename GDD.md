@@ -56,37 +56,40 @@ Mở Resonance sau Rebirth đầu tiên; tối đa 2 liên kết, mỗi Rune ch�
 | Light–Nature | Upgrade cost x0.85 toàn cục |
 Mastery theo tổng chu kỳ; mốc 100/1e4/1e6 thử nghiệm. MVP1 lưu và tích chu kỳ ngầm, không thưởng; UI chi tiết Ấn ẩn Tinh Thông theo thiết kế đã chốt và đã merge ở V8. MVP2 đã duyệt hướng [planning Tinh Thông](MVP2_MASTERY_PLAN.md): bonus riêng Ấn chỉ kích hoạt khi Siêu Việt mở, AS-012 chốt tỷ lệ ban đầu, thứ tự modifier và kiểm an toàn/khả thi tối thiểu trước AS-013; tuning nhịp và tỷ lệ thực tế ở AS-021/024; không thay đổi balance MVP1.
 
-## 5. Các tầng mở rộng
-| Layer | Gate dự kiến | Reward / tính năng |
+## 5. Các tầng mở rộng (MVP2 V4, contract AS-012)
+| Tầng | Điều kiện | Tính năng |
 |---|---|---|
-| Awakening | Start | Rune, upgrade |
-| Ascension | Rune level cap | Ascension count |
-| Rebirth | 1e12 Essence | Soul Stones, resonance |
-| Transcendence | 10 lần Rebirth | Talent points, 4 build, respec |
-| Singularity | 10 lần Rebirth (Transcendence) để vào màn; 1e300 Essence để reset | Dark Matter, Stellar Cores (Tinh Hạch), Echoes (Phân Thân) |
-| Eclipse | 10 lần Singularity | Challenges, relics, boss, dimensions |
-| Genesis | Sau Eclipse | Universes, cosmic laws, fusion |
-Transcendence là unlock, chưa reset; talent Destruction (gain), Chronomancer (speed), Necromancer (soul), Architect (resonance/exponent). Singularity reward đề xuất max(1,floor((log10(Essence)-299)^0.5)); Tinh Hạch (Stellar Core) IV→III→II→I→Năng Lượng (Energy), sản lượng theo tick; Khuếch Đại từ Năng Lượng dựa trên số dư hiện có, không phải tổng sản lượng tích lũy, nên chi tiêu giảm hệ số và sản xuất phục hồi dần. Công thức chính xác và giá khởi điểm cần duyệt AS-012. Eclipse/Genesis chưa chốt công thức, không triển khai trong MVP.
+| Siêu Việt | 10 Tái Sinh trong vòng | Thiên Phú 17 node, Tinh Thông |
+| Dị Điểm | 10 Tái Sinh trong vòng; Tinh Hoa ≥1e300 để Đột Phá | Dị Chất, Dị Điểm Đồ, Tịnh Hóa, Phân Thân |
+| Hợp Nhất | mốc Đột Phá 10 dự kiến | Kết thúc reset tầng Dị Điểm; Dị Chất/s theo Tinh Hoa không tiêu hao |
+| Thiên Thực | Hợp Nhất/10 Đột Phá | Dị Vực 3 vùng ×5 mốc, Trang Bị, Cổ Vật, Hiến Tế |
+| Khai Nguyên | sau MVP2 | thiết kế riêng |
+Dị Điểm 1–9 là full lower-loop reset. Mốc 10 dự kiến giữ build ở lần cuối, mở Hợp Nhất (AS-012 review ngoại lệ). Tịnh Hóa: Tinh Giới IV → Tinh Vân III → Tinh Cầu II → Tinh Thể I → Nguyên Năng; Dị Chất mua tầng hạch, Khuếch Đại theo Nguyên Năng khả dụng. Thiên Phú 1 Khởi Nguyên + 4 nhánh ×4 (Phá Diệt, Thời Không, Hồn Sư, Sáng Thế); Tinh Thông chỉ thưởng sau Siêu Việt. Thưởng Đột Phá draft max(1,floor(sqrt(log10(E)-299))); Dị Chất/s sau Hợp Nhất hàm tăng đơn điệu từ Tinh Hoa hiện có khi E≥1e300, không dùng/giảm/cap Tinh Hoa, chỉ một hệ số đã duyệt. Không tự Đột Phá.
 
 ## 6. Reset matrix
-K=giữ, R=reset, +=nhận thêm, —=không tác động. Chính sách Eclipse/Genesis chưa chốt.
-| State | Ascension | Rebirth | Transcendence | Singularity (draft) |
-|---|---|---|---|---|
-| Essence | K | R | K | R |
-| Rune unlock/level/power/phase | R (Rune mục tiêu, giữ unlock) | R | K | R |
-| Rune ascension | + | R | K | R |
-| Mastery | K | K | K | K |
-| Soul wallet/upgrades | K | +/K | K | R |
-| Resonance config | K | K | K | K |
-| Talent | K | K | + | K |
-| Dark Matter/generators (Tinh Hạch) | K | K | K | +/K |
-| Achievements/settings/lifetime counters | K | K | K | K |
+MVP1 giữ nguyên hành vi Ascension/Rebirth; bảng full và đề xuất mới trong MVP2_DESIGN.md là chuẩn contract AS-012.
+| State | Ascension | Rebirth | Siêu Việt | Đột Phá 1–9 | Hợp Nhất 10 (draft) |
+|---|---|---|---|---|---|
+| Tinh Hoa | K | R | K | R | K |
+| Ấn mở/cấp/power/phase | R mục tiêu giữ unlock | R | K | R | K |
+| Thăng Hoa | + | R | K | R | K |
+| Tinh Thông | K | K | mở thưởng | R | K |
+| Hồn Thạch/Hồn Điện | K | +/K | K | R | K |
+| Cộng Hưởng | K | K | K | khóa lại, giữ preference | K |
+| Siêu Việt/Thiên Phú | K | K/+ | + | R | K |
+| Tái Sinh vòng | K | + | K | R | K |
+| Dị Chất, Dị Điểm, Đồ | K | K | K | + | + |
+| Tịnh Hóa/Nguyên Năng/Phân Thân | K | K | K | K | K |
+| Lifetime counters/settings | K | K | K | K | K |
+| Thiên Thực/đồ/currency/progression | K | K | K | K | mở |
+K giữ, R reset, + nhận/mở. Recompute DPS và no duplicate rewards. Sau Hợp Nhất không còn Đột Phá, lower-layer actions vẫn khả dụng.
 
-## 7. Challenges, Boss, Phân Thân (post-MVP)
-Frozen Time: speed x0.01; Broken Rune: cấm Ascension; Silent Void: chỉ Blood; Endless Night: cấm Rebirth; Collapse: tăng giá; Chaos: kết hợp. Challenge dùng run state riêng, snapshot/restore khi thoát, thưởng vĩnh viễn một lần mỗi tier. Boss nhận damage từ chu kỳ Rune theo nguyên tố, thưởng Relic lần đầu. Phân Thân (Echo, AS-016) mở sau 3 lần Dị Điểm, mua từng kỹ năng bằng Năng Lượng một lần để sở hữu vĩnh viễn, bật/tắt riêng: Tụ Ấn tự mua Ấn hợp lệ theo chế độ mua x1/x10/x100/MAX đang chọn; Thăng Hoa tự thực hiện khi đạt cap và hợp lệ; Tái Sinh dùng ngưỡng thưởng Hồn Thạch tối thiểu do người chơi nhập, chỉ reset khi domain báo hợp lệ và thưởng đạt ngưỡng. Tự reset mặc định tắt, không auto Dị Điểm, không rule builder hoặc script tùy ý trong MVP2. Thứ tự đánh giá quyết định nội bộ xác định, cooldown/giới hạn hành động, tối đa một reset/tick, đánh giá lại state sau mutation. AS-012 chốt quy tắc chọn Ấn, giá, reset/persistence, offline, modifier order và cách tính Khuếch Đại. Không bật auto reset offline nếu chưa có contract duyệt. Triệu hồi preview số dư Năng Lượng và Khuếch Đại trước/sau, trừ đúng một lần và không âm số dư.
+## 7. Thiên Thực và Phân Thân (MVP2)
+Mỗi Phân Thân mua vĩnh viễn bằng Nguyên Năng, toggle độc lập, default auto reset off; mốc 3 Luyện Ấn, Thăng Hoa, Tái Sinh theo reward threshold; mốc 5 Hồn Điện theo priority; mốc 7 Thiên Phú theo nhánh được chọn; không auto Đột Phá, chống vòng reset/overspend. Thông tin trước/sau chi tiêu ba cột.
+Dị Vực Huyết Vực/Hàn Vực/Hư Không Giới 50–10–100–5–1, fail lùi farm, retry chủ động, valid kills mới thưởng Vàng/Mật Ấn, first-clear once. DPS đội 3 Ấn × bounded/log Essence/sec factor × trang bị × cổ vật, không lấy số dư Tinh Hoa làm DPS, damage formula AS-012. 6 slot gear, F–SSS, Mật Ấn mở Rương, Linh Năng phân rã, Vàng nâng rương khi đủ xp. 15 Cổ Vật thường Vàng, 10 hiếm triệu hồi, 3 siêu cấp first-clear; Hiến Tế reset cấp1 và tăng cap/bonus vĩnh viễn. 7 tài nguyên (Tinh Hoa, Hồn Thạch, Dị Chất, Nguyên Năng, Vàng, Mật Ấn, Linh Năng). Tối Thượng, thử thách, chiều không gian, Khai Nguyên ở sau MVP2. Xem MVP2_DESIGN.md.
 
 ## 8. UX
-Header gọn hiển thị Tinh Hoa, Hồn Thạch, thu nhập mỗi giây và ba chỉ số chung. Chọn một trong 10 Ấn trên quỹ đạo để xem chi tiết, tiến độ Chu kỳ thực và Thăng Hoa. Các chế độ mua là x1, x10, x100 và MAX. Khi đủ điều kiện, nút Tái Sinh mở xác nhận phần thưởng cùng nội dung đặt lại và giữ lại. Footer MVP1 cố định icon Ấn, Cộng Hưởng, Hồn Điện, Cài đặt; Cộng Hưởng/Hồn Điện khóa đến Tái Sinh đầu tiên, mở tại chỗ. MVP2 AS-014 thêm Dị Điểm ngay trước Cài đặt; khóa đến 10 Tái Sinh (Siêu Việt), reset cần 1e300 Tinh Hoa. Màn Dị Điểm/Lõi có header Vật Chất Tối/Năng Lượng riêng, các màn còn lại dùng Tinh Hoa/Hồn Thạch. Xem UI_DESIGN.md. Hiển thị số khoa học, tooltip, tùy chọn giảm chuyển động và dấu hiệu trạng thái ngoài màu sắc. Báo cáo ngoại tuyến hiển thị thời gian và lượng Tinh Hoa nhận được.
+Header gọn hiển thị Tinh Hoa, Hồn Thạch, thu nhập mỗi giây và ba chỉ số chung. Chọn một trong 10 Ấn trên quỹ đạo để xem chi tiết, tiến độ Chu kỳ thực và Thăng Hoa. Các chế độ mua là x1, x10, x100 và MAX. Khi đủ điều kiện, nút Tái Sinh mở xác nhận phần thưởng cùng nội dung đặt lại và giữ lại. Footer MVP1 cố định icon Ấn, Cộng Hưởng, Hồn Điện, Cài đặt; Cộng Hưởng/Hồn Điện khóa đến Tái Sinh đầu tiên, mở tại chỗ. MVP2 AS-014 thêm Dị Điểm ngay trước Cài đặt; khóa đến 10 Tái Sinh (Siêu Việt), Đột Phá 1–9 cần 10 Tái Sinh vòng hiện tại và 1e300 Tinh Hoa, Hợp Nhất chấm dứt reset Dị Điểm. Màn Dị Điểm/Tịnh Hóa có header Dị Chất/Nguyên Năng riêng, các màn còn lại dùng Tinh Hoa/Hồn Thạch. Xem UI_DESIGN.md. Hiển thị số khoa học, tooltip, tùy chọn giảm chuyển động và dấu hiệu trạng thái ngoài màu sắc. Báo cáo ngoại tuyến hiển thị thời gian và lượng Tinh Hoa nhận được.
 
 ## 9. Offline, balancing và monetization
 Offline cap 8h thử nghiệm; không có auto reset khi offline MVP; mô phỏng cùng tick với online, xử lý theo chunk để không treo UI. Không thưởng thời gian âm. Mục tiêu playtest: upgrade đầu <30s, Ascension đầu 5–20 phút, Rebirth đầu 20–60 phút; mô phỏng AS-011 đạt mục tiêu ở lộ trình active và check-in, còn cần đo trên Android. Theo dõi thời gian đến milestone, số lần reset, tỷ lệ thời gian chờ, build dominance. Cosmetic/theme/supporter pack và rewarded ads tùy chọn sau MVP; không khóa automation cơ bản.
@@ -101,4 +104,4 @@ Gameplay parameters are stored in JSON as specified in DATA_DESIGN.md; formulas 
 Implement gameplay through feature-owned handlers under MODULAR_ARCHITECTURE.md; preserve GDD values, fixed-step ordering, reset matrix and MVP. MVP1 dùng footer icon cố định Ấn, Cộng Hưởng, Hồn Điện, Cài đặt; Cộng Hưởng/Hồn Điện khóa trước Tái Sinh lần đầu. MVP2 thêm Dị Điểm trước Cài đặt theo UI_DESIGN.md, không thay vị trí icon khi mở khóa. Màn Ấn hiển thị một bảng chi tiết theo lựa chọn trên quỹ đạo. Tái Sinh xuất hiện khi đủ điều kiện và mở xác nhận phần thưởng cùng nội dung đặt lại/giữ lại. Xem UI_DESIGN.md. Preview thay đổi/confirmation sử dụng bảng so sánh 3 cột: nhãn không có tiêu đề, Hiện tại, Mới; màu và mũi tên theo chiều thay đổi thực. No gameplay or balancing changes introduced by modular architecture.
 
 ## 13. MVP2 contract and balancing policy
-Sau MVP1 exit gate, AS-012 chốt thiết kế theo MVP2_DESIGN.md và MVP2_MASTERY_PLAN.md: công thức, giá trị cấu hình khởi điểm, điều kiện mở, reset matrix, dữ liệu và offline đã được Huy duyệt. Chỉ kiểm tra các ranh giới an toàn/khả thi cần thiết trước code; không bắt buộc đo hoặc tối ưu thời gian progression nhiều lối chơi. AS-013–020 triển khai theo contract đã duyệt, giữ kiểm thử invariant hẹp và CI. AS-021 đo/tune Huyết Ngục; AS-024 đo/tune toàn bộ MVP2 và QA Android. Không suy ra giá/% từ mockup, không đổi công thức hoặc balance đã duyệt mà không có review.
+Sau MVP1 exit gate, AS-012 chốt thiết kế theo MVP2_DESIGN.md và MVP2_MASTERY_PLAN.md: công thức, giá trị cấu hình khởi điểm, điều kiện mở, reset matrix, dữ liệu và offline đã được Huy duyệt. Chỉ kiểm tra các ranh giới an toàn/khả thi cần thiết trước code; không bắt buộc đo hoặc tối ưu thời gian progression nhiều lối chơi. AS-013–020 triển khai theo contract đã duyệt, giữ kiểm thử invariant hẹp và CI. AS-021 đo/tune Huyết Vực; AS-024 đo/tune toàn bộ MVP2 và QA Android. Không suy ra giá/% từ mockup, không đổi công thức hoặc balance đã duyệt mà không có review.

@@ -6,7 +6,7 @@ Godot 4.x | Contract triển khai; thông số gameplay theo GDD, chưa playtest
 | Dữ liệu | Định dạng / nguồn chuẩn |
 |---|---|
 | Rune, upgrade, economy, ascension, rebirth, resonance, mastery, milestone, achievement | JSON |
-| Talent, generator (Tinh Hạch), echo/automation (Phân Thân), challenge, relic (post-MVP) | JSON |
+| Talent, Tịnh Hóa, Dị Điểm Đồ/Hợp Nhất, Phân Thân, Dị Vực, Trang Bị/rương, Cổ Vật (MVP2) | JSON |
 | Game settings mặc định, simulation tick, offline cap | JSON |
 | Theme, StyleBox, Rune visual, material, particle, audio | Typed Resource `.tres` |
 | Scene và reusable UI component | `.tscn` |
@@ -100,7 +100,7 @@ Giữ schema save hiện tại trong ARCHITECTURE: schema_version, saved_at_unix
 Load → validate envelope → migrate tuần tự vN→vN+1 → validate state/references → tính derived stats → offline simulation → commit snapshot. Migration deterministic, có fixture từng version, không cộng reward; thêm Rune mới theo initial state, rename ID bằng mapping rõ, không silently xóa dữ liệu. Nếu ID đã xóa hoặc balance thay đổi làm state vượt cap, cần policy được duyệt. Save mới hơn app: không ghi đè. Save hỏng: thử backup hợp lệ, báo lỗi nếu không phục hồi được. Ghi tmp/flush/close/readback/backup/replace theo ARCHITECTURE; không tuyên bố atomic tuyệt đối. Không lưu secret hoặc thông tin cá nhân.
 
 ## 8. Balancing pipeline
-AS-012 chốt công thức và cấu hình ban đầu có thể triển khai, kiểm tra hẹp schema, ranh giới và tính khả thi; không yêu cầu broad balance sweep hoặc tối ưu nhịp chơi. Pipeline đo và tuning toàn diện bên dưới áp dụng tại AS-021 (Huyết Ngục) và AS-024 (MVP2 tích hợp); giữ nguyên CI và các kiểm thử invariant bị tác động ở mỗi AS.
+AS-012 chốt công thức và cấu hình ban đầu có thể triển khai, kiểm tra hẹp schema, ranh giới và tính khả thi; không yêu cầu broad balance sweep hoặc tối ưu nhịp chơi. Pipeline đo và tuning toàn diện bên dưới áp dụng tại AS-021 (Huyết Vực) và AS-024 (MVP2 tích hợp); giữ nguyên CI và các kiểm thử invariant bị tác động ở mỗi AS.
 1. Sửa JSON trên task branch từ latest release; giữ GDD đồng bộ khi đổi contract đã duyệt.
 2. Validate schema/reference và chạy unit/integration tests.
 3. Python simulator đọc cùng JSON, dùng số lớn tương thích và tick/order theo GDD; đối chiếu golden fixtures với Godot để tránh lệch công thức.
@@ -114,3 +114,6 @@ Routine JSON/TRES tuning: cheapest suitable model (Luna/Terra nếu khả dụng
 
 ## 10. Feature data ownership (MODULAR_ARCHITECTURE.md)
 Each feature owns typed config/state types and domain validation; shared ConfigService reads/validates JSON and resolves references at startup; visual repository under infrastructure/resources owns TRES lookup. Feature-specific repos are typed views over validated data, not independent file loaders. GameManager coordinates state mutation and snapshot aggregate; SaveService owns codec/migration/I/O with explicit feature field mappings. Preserve the JSON paths, IDs, schema and m/e specified in DATA_DESIGN.md and ARCHITECTURE.md; modularization alone does not require migration. No duplicate config or mutable resource state. See MODULAR_ARCHITECTURE.md.
+
+## MVP2 V4 — pending contract AS-012
+New config per feature: prestige reset matrix and milestone modifiers; cycle-vs-lifetime counters; Hợp Nhất passive rate from Essence non-consuming; four generator tier stable IDs, energy and Echo priority; combat five-stage maps, enemy-tier/difficulty drop configs; Mật Ấn/RNG, chest level/rarity distribution, gear slots/inventory/equipment stats, dismantle Linh Năng/upgrade threshold, Cổ Vật rare pool/first-clear/sacrifice cap. Prices, probabilities, modifiers from validated JSON; presentation TRES/approved sprite assets only. Keep 7 wallets numeric type validated; integer/currency rounding contract AS-012. Persist one-time unlock gift, RNG state/roll ledger, claim IDs/atomic updates, gear instance IDs and equipped refs, chest level and XP, common/rare/supreme ownership, permanent sacrifice cap/counter, first-clear ledger, stage/farm status. Save migration default-safe and backups, no loot reroll on load, no duplicate reward. Stable existing IDs unaffected by display labels. Offline behavior for combat/currency/automation must be separately approved; don't infer from MVP1 simulation. Derived DPS and passive Dị Chất use BigNumber-safe log/order. Keep full checks at AS-021/024; targeted invariants every affected AS.
