@@ -35,7 +35,7 @@ Khai Nguyên (Genesis), tái tạo vũ trụ, quy luật vũ trụ và dung hợ
 
 ### Tinh Thông MVP2 (planning đã duyệt)
 
-Tinh Thông tiếp tục tích lũy từ MVP1; khi Siêu Việt mở, áp dụng bonus Sức Mạnh sinh mỗi chu kỳ riêng từng Ấn theo mốc cao nhất, tự động, không cộng dồn và không hồi tố Sức Mạnh đã sinh. Mốc thử nghiệm 100 / 10.000 / 1.000.000 tương ứng +1% / +3% / +5% tổng mức hiện hành; phải mô phỏng và duyệt tỷ lệ tại AS-012 trước khi triển khai AS-013. Chi tiết contract, UI, reset/online-offline và QA trong [MVP2_MASTERY_PLAN.md](MVP2_MASTERY_PLAN.md).
+Tinh Thông tiếp tục tích lũy ngầm từ MVP1 (không hiển thị trong chi tiết Ấn); khi Siêu Việt mở, hiện mốc, tiến trình và áp dụng bonus Sức Mạnh sinh mỗi chu kỳ riêng từng Ấn theo mốc cao nhất, tự động, không cộng dồn và không hồi tố Sức Mạnh đã sinh. Mốc thử nghiệm 100 / 10.000 / 1.000.000 tương ứng +1% / +3% / +5% tổng mức hiện hành; phải mô phỏng và duyệt tỷ lệ tại AS-012 trước khi triển khai AS-013. Chi tiết contract, UI, reset/online-offline và QA trong [MVP2_MASTERY_PLAN.md](MVP2_MASTERY_PLAN.md).
 
 ## 2. Thám Hiểm Vực Thẳm (Abyss Expedition)
 

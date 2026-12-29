@@ -7,7 +7,7 @@
 - Không thay đổi cách tích chu kỳ hoặc balance của MVP1. Tiếp tục tích cho từng Ấn cả khi bonus chưa mở.
 
 ## 2. Mở khóa và phần thưởng đề xuất
-Mở hiệu lực phần thưởng khi Siêu Việt (10 lần Tái Sinh, theo GDD). Trước đó chỉ tích lũy và xem thông tin. Khi mở Siêu Việt, tự áp dụng mốc cao nhất đã đạt của từng Ấn, kể cả mốc đạt từ MVP1. Không cần nhấn nhận và không reset Tinh Thông.
+Mở hiệu lực phần thưởng khi Siêu Việt (10 lần Tái Sinh, theo GDD). Trước đó chỉ tích lũy ngầm; UI Tinh Thông (mốc, số đếm, bonus và tooltip) ẩn hoàn toàn trên chi tiết Ấn, không hiển thị sớm ở MVP1. Khi mở Siêu Việt, tự áp dụng mốc cao nhất đã đạt của từng Ấn, kể cả mốc đạt từ MVP1. Không cần nhấn nhận và không reset Tinh Thông.
 
 | Mốc chu kỳ tích lũy của Ấn | Thưởng Tinh Thông đề xuất (tổng hiện hành) |
 |---|---|
@@ -26,13 +26,13 @@ Chỉ lấy mức thưởng cao nhất, **không cộng dồn các hàng**, tứ
 - Phải giữ BigNumber, chặn NaN/Infinity và dữ liệu không hợp lệ; threshold và tỷ lệ là data config, không hardcode.
 
 ## 4. UI đề xuất
-- Rune detail: "Tinh Thông: 55 / 100" với mốc tiếp theo, dấu mốc đã đạt như hiện có; hiển thị bonus hiện hành "Sức Mạnh/chu kỳ +1%" khi mở Siêu Việt. Khi chưa mở, badge/tooltip "Mở hiệu lực sau Siêu Việt".
+- Rune detail: "Tinh Thông: 55 / 100" với mốc tiếp theo, dấu mốc đã đạt như hiện có; hiển thị bonus hiện hành "Sức Mạnh/chu kỳ +1%" khi mở Siêu Việt. Trước khi mở Siêu Việt, ẩn cả khu vực Tinh Thông; không hiển thị badge/tooltip khóa.
 - Chạm vào Tinh Thông để xem mọi mốc, phần thưởng, tiến trình và mốc kế tiếp; không tăng chiều cao card, không tạo thêm tab footer, tránh popup che thao tác chính. Nếu max, hiển thị "Tinh Thông tối đa" và +5%.
 - Không dùng icon màu sắc là cách duy nhất thể hiện đạt/khóa. EN/VI, reduced motion, số lớn.
 
 ## 5. Roadmap và model
 1. AS-012 — contract/simulator: đo 3 lối chơi và nhịp lên các mốc 100 / 1e4 / 1e6, các bonus 0%, 1/3/5 và phương án thấp hơn/cao hơn; đo 10 lần Tái Sinh, thời gian tới Dị Điểm, tích lũy offline, tỷ lệ tác động ~10 Rune. Cân bằng modifier chồng Di Vật, Thiên Phú. **Sol Medium**, Astra High review invariant nếu cần. Duyệt giá trị trước implementation.
 2. AS-013 — triển khai phần thưởng khi Siêu Việt nếu AS-012 được duyệt. **Sol Medium**, Astra High nếu phải sửa core BigNumber/tick/reset/offline.
-3. QA cuối MVP2 — kiểm thử 99→100, 9999→10000, 999999→1000000; tick vượt nhiều ngưỡng; save/load cũ; reset giữ counter, khóa trước Siêu Việt, retroactive đúng sau mở, không cộng hai lần, online/offline parity, bất hoạt Rune; tất cả 10 Rune và build kết hợp. UI portrait không cuộn, kiểm tra trên Android thật. CI giữ nguyên.
+3. QA cuối MVP2 — kiểm thử 99→100, 9999→10000, 999999→1000000; tick vượt nhiều ngưỡng; save/load cũ; reset giữ counter, ẩn UI trước Siêu Việt, retroactive đúng sau mở, không cộng hai lần, online/offline parity, bất hoạt Rune; tất cả 10 Rune và build kết hợp. UI portrait không cuộn, kiểm tra trên Android thật. CI giữ nguyên.
 
 **Chưa chốt:** tỷ lệ thưởng cuối cùng, cơ chế chính xác vượt ngưỡng trong batch và reset matrix ở tầng Thiên Thực. Không thay đổi production code ở bước planning.
