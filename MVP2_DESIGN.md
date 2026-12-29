@@ -12,7 +12,8 @@ MVP1: Thức Tỉnh → Thăng Hoa → Tái Sinh
 │
 MVP2 (sau MVP1)
 ├─ SIÊU VIỆT — 10 lần Tái Sinh
-│  └─ Thiên Phú: chọn lối build, không reset khi mở khóa
+│  ├─ Thiên Phú: chọn lối build, không reset khi mở khóa
+│  └─ Tinh Thông: kích hoạt thưởng riêng từng Ấn (sau review AS-012)
 ├─ DỊ ĐIỂM — 1e300 Tinh Hoa
 │  ├─ Vật Chất Tối
 │  ├─ Lõi Vực Thẳm IV → III → II → I → Năng Lượng
@@ -31,6 +32,10 @@ MVP2 (sau MVP1)
 ```
 
 Khai Nguyên (Genesis), tái tạo vũ trụ, quy luật vũ trụ và dung hợp thế giới nằm ngoài scope đề xuất MVP2.
+
+### Tinh Thông MVP2 (planning đã duyệt)
+
+Tinh Thông tiếp tục tích lũy từ MVP1; khi Siêu Việt mở, áp dụng bonus Sức Mạnh sinh mỗi chu kỳ riêng từng Ấn theo mốc cao nhất, tự động, không cộng dồn và không hồi tố Sức Mạnh đã sinh. Mốc thử nghiệm 100 / 10.000 / 1.000.000 tương ứng +1% / +3% / +5% tổng mức hiện hành; phải mô phỏng và duyệt tỷ lệ tại AS-012 trước khi triển khai AS-013. Chi tiết contract, UI, reset/online-offline và QA trong [MVP2_MASTERY_PLAN.md](MVP2_MASTERY_PLAN.md).
 
 ## 2. Thám Hiểm Vực Thẳm (Abyss Expedition)
 

@@ -54,7 +54,7 @@ Mở Resonance sau Rebirth đầu tiên; tối đa 2 liên kết, mỗi Rune ch�
 | Shadow–Soul | Soul reward x4 |
 | Time–Void | Exponent +0.03 |
 | Light–Nature | Upgrade cost x0.85 toàn cục |
-Mastery theo tổng chu kỳ; mốc 100/1e4/1e6 thử nghiệm. MVP lưu và hiển thị; passive/cosmetic ở bản sau để tránh thay đổi balance quá sớm.
+Mastery theo tổng chu kỳ; mốc 100/1e4/1e6 thử nghiệm. MVP1 lưu và hiển thị, không thưởng. MVP2 đã duyệt hướng [planning Tinh Thông](MVP2_MASTERY_PLAN.md): bonus riêng Ấn chỉ kích hoạt khi Siêu Việt mở, AS-012 mô phỏng và duyệt tỷ lệ trước AS-013; không thay đổi balance MVP1.
 
 ## 5. Các tầng mở rộng
 | Layer | Gate dự kiến | Reward / tính năng |
