@@ -57,6 +57,8 @@ func set_compact(compact: bool) -> void:
 	_icon.custom_minimum_size = Vector2.ONE * (30 if compact else 34)
 	_stack.add_theme_constant_override(&"separation", 1 if compact else 3)
 	_power.add_theme_font_size_override(&"font_size", 12 if compact else 14)
+	_action.custom_minimum_size.y = 44 if compact else 48
+	_ascend.custom_minimum_size.y = 44 if compact else 48
 
 
 func _build_title_row(stack: VBoxContainer) -> void:

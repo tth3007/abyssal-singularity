@@ -12,6 +12,8 @@ var _top: HBoxContainer
 var _heading: Label
 var _icon: TextureRect
 var _body: Label
+var _reward_row: HBoxContainer
+var _reward_value: Label
 var _intro: Label
 var _table: ComparisonTable
 var _copy: VBoxContainer
@@ -81,6 +83,11 @@ func _build_content(stack: VBoxContainer) -> void:
 	_table.hide()
 	_body = UiParts.wrapped("", 14)
 	_copy.add_child(_body)
+	_reward_row = UiParts.row(_copy, 5)
+	_reward_row.add_child(UiParts.icon(preload("res://assets/ui/icons/essence.png"), 20))
+	_reward_value = UiParts.wrapped("", 15)
+	_reward_row.add_child(_reward_value)
+	_reward_row.hide()
 
 
 func _build_actions(stack: VBoxContainer) -> void:
@@ -112,6 +119,7 @@ func show_details(title: String, body: String, icon: Texture2D, allow_confirm: b
 	_icon.texture = icon
 	var report := mode != Mode.CONFIRMATION
 	_compact_report = mode == Mode.OFFLINE
+	_reward_row.visible = _compact_report
 	_cancel.text = tr("action.close" if report else "action.cancel")
 	_confirm.text = tr("action.confirm")
 	_confirm.visible = not report
@@ -125,9 +133,16 @@ func show_details(title: String, body: String, icon: Texture2D, allow_confirm: b
 		_cancel.grab_focus()
 
 
+func show_offline(duration: String, gain: String) -> void:
+	_reward_value.text = "+" + gain
+	_reward_value.accessibility_name = "%s · %s" % [tr("currency.essence"), _reward_value.text]
+	show_details(tr("offline.title"), duration, preload("res://assets/ui/icons/offline_reward.svg"), false, Mode.OFFLINE)
+
+
 func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
 	_comparison = true
 	_compact_report = false
+	_reward_row.hide()
 	_heading.text = quote.title
 	_icon.texture = quote.icon
 	_intro.text = quote.intro
@@ -137,7 +152,7 @@ func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
 	_body.text = quote.body if error.is_empty() else quote.body + "\n" + error
 	_close.accessibility_name = tr("action.close")
 	_close.show()
-	_cancel.text = tr("action.close" if quote.action == "action.buy" else "action.cancel")
+	_cancel.text = tr("action.close" if quote.action == "action.upgrade" else "action.cancel")
 	_confirm.text = tr(quote.action)
 	_confirm.show()
 	_confirm.disabled = not quote.ready or busy
@@ -180,7 +195,8 @@ func _report_height(width: float) -> float:
 	var body_width := width - PADDING * 2
 	var heading_width := body_width - _icon.custom_minimum_size.x - 8.0
 	var heading_height := maxf(_icon.custom_minimum_size.y, _text_height(_heading, heading_width))
-	return PADDING * 2 + GAP * 2 + heading_height + _text_height(_body, body_width) + _cancel.get_combined_minimum_size().y + 4.0
+	return PADDING * 2 + GAP * 2 + heading_height + _text_height(_body, body_width) \
+		+ _reward_row.get_combined_minimum_size().y + 9.0 + _cancel.get_combined_minimum_size().y + 4.0
 
 
 func _text_height(label: Label, width: float) -> float:

@@ -5,10 +5,10 @@ signal selected(index: int)
 signal rebirth_requested
 
 const NEBULA := preload("res://assets/ui/backgrounds/rune_orbit_nebula.png")
-const MINIMUM_HEIGHT := 206.0
+const MINIMUM_HEIGHT := 214.0
 const CORE_HIT_SIZE := Vector2(64, 64)
-# Spread the side targets on the short ellipse without shrinking their hit areas.
-const RUNE_ANGLES := [0.0, 32.0, 69.0, 111.0, 148.0, 180.0, 212.0, 249.0, 291.0, 328.0]
+const MAX_RADIUS := 142.0
+const ORBIT_PADDING := 28.0
 
 var entries: Array[Dictionary] = []
 var _buttons: Array[RuneTarget] = []
@@ -50,7 +50,7 @@ func refresh(view: Dictionary, current: int, rebirth_ready: bool, pairs: Array[V
 	for index: int in _buttons.size():
 		var id: String = entries[index].id
 		var state: Dictionary = view.runes[id]
-		_buttons[index].refresh(state, view.rune_actions[id], index == current)
+		_buttons[index].refresh(state, view.rune_actions[id], index == current, view.reduced_motion)
 		producing.append(int(state.unlocked))
 	_core.accessibility_name = tr("action.rebirth")
 	_core.tooltip_text = _core.accessibility_name
@@ -58,22 +58,19 @@ func refresh(view: Dictionary, current: int, rebirth_ready: bool, pairs: Array[V
 	_energy.refresh(_colors, producing, view.active and not view.reduced_motion, rebirth_ready, pairs)
 
 
-func _radius() -> Vector2:
-	var vertical := clampf(size.y * 0.5 - 26.0, 0.0, 142.0)
-	var horizontal := minf(size.x * 0.5 - 28.0, maxf(vertical, 131.0))
-	return Vector2(horizontal, vertical)
+func _radius() -> float:
+	return clampf(minf(size.x, size.y) * 0.5 - ORBIT_PADDING, 0.0, MAX_RADIUS)
 
 
 func _position_runes() -> void:
 	var radius := _radius()
 	var center := size * 0.5
 	for index: int in _buttons.size():
-		var angle := deg_to_rad(float(RUNE_ANGLES[index]) - 90.0)
-		var point := center + Vector2.from_angle(angle) * radius
+		var point := center + RuneOrbitEnergy.radial_direction(index, _buttons.size()) * radius
 		_buttons[index].size = RuneTarget.HIT_SIZE
 		_buttons[index].position = point - RuneTarget.HIT_SIZE * 0.5
 	_core.position = center - CORE_HIT_SIZE * 0.5
-	_energy.set_orbit(radius, PackedFloat32Array(RUNE_ANGLES))
+	_energy.set_orbit(radius)
 	queue_redraw()
 
 

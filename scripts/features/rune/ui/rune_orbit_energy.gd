@@ -4,14 +4,12 @@ extends Control
 const CORE := preload("res://assets/ui/icons/rune_orbit_center.png")
 const AWAKENED := preload("res://assets/ui/icons/abyss_core_awakening.png")
 const TRAIL_SEGMENTS := 12
-const PARTICLES_PER_RUNE := 2
 const TRAVEL_SECONDS := 4.2
 
 var _colors: Array[Color] = []
 var _producing := PackedByteArray()
 var _pairs: Array[Vector2i] = []
-var _radius := Vector2.ZERO
-var _angles := PackedFloat32Array()
+var _radius := 0.0
 var _elapsed := 0.0
 var _motion := false
 var _paused := false
@@ -24,9 +22,8 @@ func _ready() -> void:
 	set_process(false)
 
 
-func set_orbit(radius: Vector2, angles: PackedFloat32Array) -> void:
+func set_orbit(radius: float) -> void:
 	_radius = radius
-	_angles = angles
 	queue_redraw()
 
 
@@ -60,10 +57,10 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if _radius.y <= 0.0:
+	if _radius <= 0.0:
 		return
 	var center := size * 0.5
-	var core_radius := clampf(_radius.y * 0.29, 22.0, 32.0)
+	var core_radius := clampf(_radius * 0.29, 22.0, 32.0)
 	var animating := is_processing() and not get_tree().paused
 	var pulse := 0.5
 	if animating:
@@ -73,7 +70,7 @@ func _draw() -> void:
 		if _producing[index] != 0:
 			_draw_trail(index, center, core_radius, animating)
 	for pair: Vector2i in _pairs:
-		_draw_crossing(center, pair, animating)
+		_draw_crossing(center, pair)
 	if _rebirth_ready:
 		var halo_radius := core_radius + 5.0 + pulse * 2.0
 		draw_circle(center, halo_radius + 4.0, Color(0.67, 0.55, 1.0, 0.16), true, -1, true)
@@ -88,39 +85,43 @@ func _draw_trail(index: int, center: Vector2, core_radius: float, animating: boo
 	var start := center + offset - direction * 23.0
 	var end := center + direction * (core_radius + 5.0)
 	var tint := _colors[index]
-	draw_line(start, end, Color(tint, 0.17), 3.0, true)
-	draw_line(start, end, Color(tint, 0.58), 1.0, true)
-	if animating:
-		for particle: int in PARTICLES_PER_RUNE:
-			var phase := fposmod(_elapsed / TRAVEL_SECONDS + index * 0.17 + particle * 0.5, 1.0)
-			draw_circle(start.lerp(end, phase), 1.8, tint.lightened(0.28), true, -1, true)
+	var phase := TAU * _elapsed / TRAVEL_SECONDS if animating else 0.0
+	var transverse := direction.orthogonal() * 3.4
+	for strand: int in 2:
+		var points := PackedVector2Array()
+		for step: int in TRAIL_SEGMENTS + 1:
+			var along := float(step) / TRAIL_SEGMENTS
+			var wave := sin(along * TAU * 1.5 - phase + strand * PI) * sin(along * PI)
+			points.append(start.lerp(end, along) + transverse * wave)
+		draw_polyline(points, Color(tint, 0.22), 3.6, true)
+		draw_polyline(points, Color(tint.lightened(0.3), 0.73), 1.1, true)
 
 
 func _rune_offset(index: int) -> Vector2:
-	return Vector2.from_angle(deg_to_rad(_angles[index] - 90.0)) * _radius
+	return radial_direction(index, _producing.size()) * _radius
 
 
-func _draw_crossing(center: Vector2, pair: Vector2i, animating: bool) -> void:
+func _draw_crossing(center: Vector2, pair: Vector2i) -> void:
 	var first := center + _rune_offset(pair.x)
 	var second := center + _rune_offset(pair.y)
 	var direction := (second - first).normalized()
 	var start := first + direction * 20.5
 	var end := second - direction * 20.5
 	var transverse := direction.orthogonal() * clampf(start.distance_to(end) * 0.21, 3.0, 8.0)
-	_draw_strand(start, end, transverse, _colors[pair.x], animating)
-	_draw_strand(end, start, transverse, _colors[pair.y], animating)
+	_draw_strand(start, end, transverse, _colors[pair.x])
+	_draw_strand(end, start, transverse, _colors[pair.y])
 
 
-func _draw_strand(start: Vector2, end: Vector2, transverse: Vector2, tint: Color, animating: bool) -> void:
+func _draw_strand(start: Vector2, end: Vector2, transverse: Vector2, tint: Color) -> void:
 	var points := PackedVector2Array()
 	for step: int in TRAIL_SEGMENTS + 1:
 		points.append(_strand_point(start, end, transverse, float(step) / TRAIL_SEGMENTS))
 	draw_polyline(points, Color(tint, 0.28), 3.5, true)
 	draw_polyline(points, tint.lightened(0.18), 1.35, true)
-	if animating:
-		draw_circle(_strand_point(start, end, transverse, _elapsed / TRAVEL_SECONDS),
-			1.6, tint.lightened(0.4), true, -1, true)
-
 
 func _strand_point(start: Vector2, end: Vector2, transverse: Vector2, phase: float) -> Vector2:
 	return start.lerp(end, phase) + transverse * cos(PI * phase)
+
+
+static func radial_direction(index: int, count: int) -> Vector2:
+	return Vector2.from_angle(-PI * 0.5 + TAU * float(index) / count)

@@ -8,7 +8,6 @@ var _mode := "x1"
 var _navigation_dirty := true
 var _rebirth_unlocked := false
 var _notice := ""
-var _title: Label
 var _banner: Label
 var _header: ResourceHeader
 var _stat_popover: StatPopover
@@ -44,10 +43,6 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	_preferences = preferences
 	TranslationServer.set_locale(_preferences.locale())
 	_stack = UiParts.stack(_content, 3)
-	_title = UiParts.label(tr("game.title"), 17)
-	_title.theme_type_variation = &"ScreenTitle"
-	_title.name = "Title"
-	_stack.add_child(_title)
 	_banner = UiParts.wrapped("", 13, true)
 	_stack.add_child(_banner)
 	if not game.is_started():
@@ -57,6 +52,7 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	_stat_popover = StatPopover.new()
 	add_child(_stat_popover)
 	_header.stat_requested.connect(_open_stat)
+	_header.wallet_requested.connect(_open_wallet)
 	_dialog = SessionDialogs.new()
 	add_child(_dialog)
 	_dialog.bind(game, _catalog.rebirth_threshold)
@@ -118,10 +114,10 @@ func _refresh() -> void:
 		_section = "runes"
 		_navigation_dirty = true
 		view = _game.ui_snapshot(_mode, _section)
-	_title.text = tr("game.title")
 	var rebirth_quote := ResetPreview.rebirth_snapshot(_game)
 	_header.refresh(view, rebirth_quote)
 	_stat_popover.refresh(_header.stat_values)
+	_stat_popover.refresh_wallet(_header.wallet_values, _header.wallet_details)
 	_banner.visible = _game.is_catching_up() or not _notice.is_empty() or not view.active
 	_banner.text = tr("offline.catching_up" if _game.is_catching_up() else (
 		_notice if not _notice.is_empty() else "status.unavailable"
@@ -140,7 +136,7 @@ func _refresh() -> void:
 	if _settings.visible:
 		_settings.refresh(view.reduced_motion, view.active)
 	if _navigation_dirty:
-		_navigation.refresh(_section, _rebirth_unlocked)
+		_navigation.refresh(_section, _rebirth_unlocked, view.reduced_motion)
 		_navigation_dirty = false
 	_dialog.refresh(rebirth_quote, view)
 
@@ -161,6 +157,11 @@ func _open_resonance_effect(anchor: Button, title: String, effect: String, color
 func _open_stat(index: int) -> void:
 	if not _dialog.is_open():
 		_stat_popover.open(index, _header._stats[index], _header.stat_values)
+
+
+func _open_wallet(index: int) -> void:
+	if not _dialog.is_open():
+		_header.open_wallet(index, _stat_popover)
 
 
 func _rune_action(id: String, kind: String) -> void:
@@ -260,7 +261,10 @@ func _refresh_safe_area() -> void:
 
 func _apply_insets(insets: Vector4) -> void:
 	if _runes != null:
-		_runes.set_compact(size.y - insets.y - insets.w < 650.0)
+		var available := size.y - insets.y - insets.w
+		_runes.set_compact(available < 650.0)
+		_header.set_compact(available <= 540.0)
+		_stack.add_theme_constant_override(&"separation", 1 if available <= 540.0 else 3)
 	if _insets.is_equal_approx(insets):
 		return
 	_insets = insets

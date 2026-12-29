@@ -6,7 +6,7 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 |---|---|---|---|
 | 0 | 1–2 ngày | Godot project, docs, test runner | Project mở và chạy scene trống |
 | 1 | Tuần 1–2 | BigNumber, config, state, fixed tick, 1 Rune, save/offline | Tests số lớn, save roundtrip, online/offline parity |
-| 2 | Tuần 3–4 | 10 Rune, bulk buy, Ascension, Rebirth, Soul shop, UI | Chơi từ start đến Rebirth, reset đúng matrix |
+| 2 | Tuần 3–4 | 10 Rune, bulk buy, Ascension, Rebirth, Soul Hall, UI | Chơi từ start đến Rebirth, reset đúng matrix |
 | 3 | Tuần 5–6 | Resonance, mastery tracking, polish, Android MVP | Playtest, không blocker, save recovery, Android smoke test |
 | 4 | Tuần 7–9 | Talent, Singularity, Tinh Hạch | GDD bổ sung công thức và reset, test progression |
 | 5 | Tuần 10–11 | Phân Thân (3 kỹ năng) | Không infinite reset, điều kiện hợp lệ, mua atomic |
@@ -22,7 +22,7 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 - [x] AS-005 Upgrade cost, unlock, bulk buy, 10 Rune.
 - [x] AS-006 Save/load, version, backup, migration.
 - [x] AS-007 Offline simulation, lifecycle, fake clock tests.
-- [x] AS-008 Ascension, Rebirth, Soul shop, reset tests.
+- [x] AS-008 Ascension, Rebirth, Soul Hall, reset tests.
 - [x] AS-009 Main UI, Rune orbit, buy modes, reset preview (implementation merged in PR #15).
 - [x] AS-009 Android playtest hotfix (merged in #16): visible, dismissible dialogs with old-save/offline recovery, compact header, selectable orbit and single detail, and icon-only footer.
 - [x] AS-010 Resonance, mastery, tooltip, reduced motion (implementation verified in PR #17).
@@ -63,8 +63,8 @@ BigNumber precision → test boundary trước gameplay. Growth runaway → ki�
 
 ## UI subtask gates (part of AS-001/009/010/011, not extra phases)
 - [x] UI-001 (AS-001): Theme tokens, responsive shell, placeholder wireframe; verify reference viewports.
-- [x] UI-002 (AS-009): Rune orbit/list, bulk buy, resource header, Soul Shop, reset and offline dialogs; verify domain integration.
-- [ ] UI-003 (AS-010/011): Resonance, mastery, accessibility, reduced motion, screenshot/device QA; footer Ấn/Cộng Hưởng/Tiệm/Cài đặt cố định, Cộng Hưởng/Tiệm khóa đến Tái Sinh đầu tiên. Tiệm/Cộng Hưởng đã merge PR #26. Chuẩn hóa popup Thăng Hoa/Tái Sinh/chi tiết Tiệm bằng bảng so sánh 3 cột (UI_DESIGN.md) trong task polish riêng, trước QA MVP1.
+- [x] UI-002 (AS-009): Rune orbit/list, bulk buy, resource header, Soul Hall, reset and offline dialogs; verify domain integration.
+- [ ] UI-003 (AS-010/011): Resonance, mastery, accessibility, reduced motion, screenshot/device QA; footer Ấn/Cộng Hưởng/Hồn Điện/Cài đặt cố định, Cộng Hưởng/Hồn Điện khóa đến Tái Sinh đầu tiên. Hồn Điện/Cộng Hưởng đã merge PR #26. Chuẩn hóa popup Thăng Hoa/Tái Sinh/chi tiết Hồn Điện bằng bảng so sánh 3 cột (UI_DESIGN.md) trong task polish riêng, trước QA MVP1.
 - [ ] UI-004 (optional, after UI-002): approved original decorative assets; no blocker for MVP.
 
 Use MODEL_ROUTING.md for model/effort selection and UI_DESIGN.md for acceptance. All tasks remain unverified until implementation/tests are performed.

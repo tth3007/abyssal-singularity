@@ -11,7 +11,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	var locale := TranslationServer.get_locale()
 	var viewport := tree.root.size
 	_check(shell._navigation.tabs.all(func(tab: Button) -> bool:
-		return tab.visible and tab.text.is_empty() and tab.icon != null and not tab.accessibility_name.is_empty()
+		return tab.visible and tab.text.is_empty() and (tab as FooterTab).artwork != null and not tab.accessibility_name.is_empty()
 	), "First Rebirth must show four accessible icon-only tabs.")
 	await _tap(shell._navigation.tabs[1])
 	_check(shell._resonance.visible, "Touch must open Resonance after the first Rebirth.")
@@ -67,22 +67,22 @@ func _orbit_effects(driver: RefCounted, game: GameManagerNode) -> void:
 	var chips := _shell._runes._pair_chips
 	_check(orbit._energy._pairs.size() == 2 and not orbit._energy.is_processing()
 		and chips._shown.size() == 2, "Two active links remain visible and static with motion off.")
-	await driver._capture("v8-all-runes-crossed-links")
+	await driver._capture("v9-all-runes-crossed-links")
 	await _tap(chips._chips[0])
 	var popover := _shell._stat_popover
 	_check(popover.visible and popover._description.text == chips._chips[0].accessibility_description,
 		"An orbit effect chip explains its configured effect.")
-	await driver._capture("v8-resonance-effect")
+	await driver._capture("v9-resonance-effect")
 	await _tap(popover._close)
 	_check(not popover.visible, "Compact close dismisses the orbit effect tooltip.")
 	await _tap(_shell._navigation.tabs[3])
-	await driver._capture("v8-settings-off")
+	await driver._capture("v9-settings-off")
 	await _tap(_shell._settings._motion)
 	_check(not game.snapshot().reduced_motion, "Turning orbit effects on clears the stored reduced-motion bit.")
-	await driver._capture("v8-settings-on")
+	await driver._capture("v9-settings-on")
 	await _tap(_shell._navigation.tabs[0])
 	_check(orbit._energy.is_processing(), "Turning orbit effects on resumes the active paths.")
-	await driver._capture("v8-orbit-motion-on")
+	await driver._capture("v9-orbit-motion-on")
 
 
 func _portraits(driver: RefCounted) -> void:
@@ -121,7 +121,7 @@ func _portraits(driver: RefCounted) -> void:
 					_check(not chip.get_global_rect().intersects(target.get_global_rect()),
 						"Effect chip overlaps %s at %s." % [target.name, suffix])
 			if locale == "vi" and viewport.x == 320:
-				await driver._capture("v8-narrow-safe-area")
+				await driver._capture("v9-narrow-safe-area")
 			shell._apply_insets(Vector4.ZERO)
 			_check(not shell._runes._card.find_children("*", "Control", true, false).any(
 				func(node: Node) -> bool: return node is MasteryDetail and node.is_visible_in_tree()

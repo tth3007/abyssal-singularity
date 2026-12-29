@@ -1,71 +1,98 @@
 class_name ResourceHeader
-extends VBoxContainer
+extends HBoxContainer
 
 signal stat_requested(index: int)
+signal wallet_requested(index: int)
 
-const ESSENCE_ICON := preload("res://assets/ui/icons/essence.png")
-const STONE_ICON := preload("res://assets/ui/icons/soul_shards.png")
+const KEYS := ["currency.essence", "currency.soul_shards"]
+const ICONS := [
+	preload("res://assets/ui/icons/essence.png"),
+	preload("res://assets/ui/icons/soul_shards.png"),
+]
+const ACCENTS := [Color("#eec980"), Color("#bdeafd")]
+const AMOUNT_SIZE := 16
+const SECONDARY_SIZE := 10
 
-var _essence: Label
-var _shards: Label
-var _essence_label: Label
-var _stone_label: Label
-var _income: Label
-var _rebirth_reward: Label
+var wallets: Array[Button] = []
+var _amounts: Array[Label] = []
+var _secondary: Array[Label] = []
 var _stats: Array[Button] = []
 var stat_values: Array[String] = []
+var wallet_values: Array[String] = []
+var wallet_details: Array[String] = []
 
 
 func _ready() -> void:
-	add_theme_constant_override(&"separation", 1)
-	var wallets := UiParts.row(self, 6)
-	var essence := _wallet(wallets, ESSENCE_ICON, &"EssenceWallet")
-	var stones := _wallet(wallets, STONE_ICON, &"StoneWallet")
-	_essence_label = _value(essence, 10, true)
-	_stone_label = _value(stones, 10, true)
-	_essence = _value(essence, 16)
-	_shards = _value(stones, 16)
-	_shards.add_theme_color_override(&"font_color", Color("#bdeafd"))
-	_income = _value(essence, 10)
-	_rebirth_reward = _value(stones, 10)
-	for secondary_line: Label in [_income, _rebirth_reward]:
-		secondary_line.custom_minimum_size.y = ceilf(secondary_line.get_theme_font(&"font").get_height(10))
-		secondary_line.add_theme_color_override(&"font_color", Color("#a4dec2"))
+	add_theme_constant_override(&"separation", 4)
+	for index: int in KEYS.size():
+		_build_wallet(index)
 	_build_stats()
 
 
+func _build_wallet(index: int) -> void:
+	var button := UiParts.button("")
+	button.theme_type_variation = &"ResourceWallet"
+	button.name = "EssenceWallet" if index == 0 else "StoneWallet"
+	button.size_flags_horizontal = SIZE_EXPAND_FILL
+	button.size_flags_stretch_ratio = 1.2 if index == 0 else 1.0
+	button.pressed.connect(wallet_requested.emit.bind(index))
+	add_child(button)
+	wallets.append(button)
+	var row := UiParts.row(button, 4)
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	row.offset_left = 5
+	row.offset_right = -5
+	var image := UiParts.icon(ICONS[index], 24)
+	image.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(image)
+	var values := UiParts.stack(row, 0)
+	values.mouse_filter = MOUSE_FILTER_IGNORE
+	values.size_flags_horizontal = SIZE_EXPAND_FILL
+	values.size_flags_vertical = SIZE_SHRINK_CENTER
+	_amounts.append(_value(values, AMOUNT_SIZE, ACCENTS[index]))
+	var secondary := _value(values, SECONDARY_SIZE, Color("#a4dec2"))
+	secondary.custom_minimum_size.y = ceilf(secondary.get_theme_font(&"font").get_height(SECONDARY_SIZE))
+	_secondary.append(secondary)
+
+
 func _build_stats() -> void:
-	var row := UiParts.row(self, 4)
+	var column := UiParts.stack(self, 1)
+	column.size_flags_horizontal = SIZE_EXPAND_FILL
+	column.size_flags_stretch_ratio = 0.83
 	for index: int in StatPopover.KEYS.size():
 		var button := UiParts.button("")
-		button.theme_type_variation = &"RuneBuyMode"
+		button.custom_minimum_size = Vector2(48, 23)
+		button.theme_type_variation = &"ResourceWallet"
+		column.add_child(button)
+		for style: StringName in [&"normal", &"hover", &"pressed"]:
+			var frame := button.get_theme_stylebox(style).duplicate() as StyleBoxFlat
+			frame.content_margin_top = 0
+			frame.content_margin_bottom = 0
+			button.add_theme_stylebox_override(style, frame)
 		button.icon = StatPopover.ICONS[index]
-		button.add_theme_constant_override(&"icon_max_width", 21)
-		button.add_theme_font_size_override(&"font_size", 13)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.add_theme_constant_override(&"icon_max_width", 17)
+		button.add_theme_font_size_override(&"font_size", 12)
 		button.add_theme_color_override(&"font_color", StatPopover.ACCENTS[index])
-		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.clip_text = true
-		row.add_child(button)
-		var frame := button.get_theme_stylebox(&"normal").duplicate() as StyleBoxTexture
-		frame.modulate_color = StatPopover.ACCENTS[index]
-		frame.expand_margin_top = -11.0
-		frame.expand_margin_bottom = -11.0
-		for state: StringName in [&"normal", &"hover", &"pressed"]:
-			button.add_theme_stylebox_override(state, frame)
-		button.pressed.connect(func() -> void: stat_requested.emit(index))
+		button.pressed.connect(stat_requested.emit.bind(index))
 		_stats.append(button)
 
 
 func refresh(view: Dictionary, quote: Dictionary) -> void:
-	_essence_label.text = tr("currency.essence")
-	_stone_label.text = tr("currency.soul_shards")
-	UiParts.fit_text(_essence, UiParts.localized_number(view.economy.essence), 16)
-	UiParts.fit_text(_shards, UiParts.localized_number(view.economy.soul_shards), 16)
-	UiParts.fit_text(_income, tr("header.income_format") % UiParts.localized_number(view.stats.income), 10)
-	var reward := ""
-	if quote.ok:
-		reward = tr("header.rebirth_reward") % UiParts.localized_number(quote.reward)
-	UiParts.fit_text(_rebirth_reward, reward, 10)
+	var income := UiParts.localized_number(view.stats.income)
+	var reward := UiParts.localized_number(quote.reward) if quote.ok else ""
+	wallet_values = [UiParts.localized_number(view.economy.essence), UiParts.localized_number(view.economy.soul_shards)]
+	wallet_details = [income, reward if quote.ok else "—"]
+	for index: int in wallets.size():
+		wallets[index].accessibility_name = tr(KEYS[index]) + " · " + wallet_values[index]
+		wallets[index].accessibility_description = tr(KEYS[index] + "_help")
+		wallets[index].tooltip_text = wallets[index].accessibility_name
+		_amounts[index].text = wallet_values[index]
+	_fit_amounts()
+	UiParts.fit_text(_secondary[0], tr("header.income_format") % income, SECONDARY_SIZE)
+	UiParts.fit_text(_secondary[1], tr("header.rebirth_reward") % reward if quote.ok else "", SECONDARY_SIZE)
 	stat_values = [
 		UiParts.localized_number(view.stats.multiplier),
 		UiParts.localized_decimal(String.num(view.stats.exponent, 4)),
@@ -78,25 +105,39 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 		button.tooltip_text = button.accessibility_name
 
 
-func _wallet(parent: HBoxContainer, icon: Texture2D, style: StringName) -> VBoxContainer:
-	var chip := PanelContainer.new()
-	chip.theme_type_variation = style
-	chip.size_flags_horizontal = SIZE_EXPAND_FILL
-	parent.add_child(chip)
-	var row := UiParts.row(chip, 6)
-	var image := UiParts.icon(icon, 30)
-	image.size_flags_vertical = SIZE_SHRINK_CENTER
-	row.add_child(image)
-	var values := UiParts.stack(row, 0)
-	values.size_flags_horizontal = SIZE_EXPAND_FILL
-	values.size_flags_vertical = SIZE_SHRINK_CENTER
-	return values
+func _fit_amounts() -> void:
+	var shared_size := AMOUNT_SIZE
+	for label: Label in _amounts:
+		var width := label.get_theme_font(&"font").get_string_size(label.text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, AMOUNT_SIZE).x
+		if width > 0.0 and label.size.x > 0.0:
+			shared_size = mini(shared_size, maxi(9, floori(AMOUNT_SIZE * label.size.x / width)))
+	for label: Label in _amounts:
+		label.add_theme_font_size_override(&"font_size", shared_size)
 
 
-func _value(parent: Container, font_size: int, muted: bool = false) -> Label:
-	var label := UiParts.label("", font_size, muted)
+func _value(parent: Container, font_size: int, color: Color) -> Label:
+	var label := UiParts.label("", font_size)
+	label.add_theme_color_override(&"font_color", color)
 	label.clip_text = true
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	parent.add_child(label)
-	label.resized.connect(func() -> void: UiParts.fit_text(label, label.text, font_size))
+	if font_size == AMOUNT_SIZE:
+		label.resized.connect(_fit_amounts)
+	else:
+		label.resized.connect(func() -> void: UiParts.fit_text(label, label.text, font_size))
 	return label
+
+
+func open_wallet(index: int, popover: StatPopover) -> void:
+	popover.open_wallet(index, wallets[index], {
+		"key": KEYS[index], "icon": ICONS[index], "accent": ACCENTS[index],
+		"values": wallet_values, "details": wallet_details,
+	})
+
+
+func set_compact(compact: bool) -> void:
+	for button: Button in _stats:
+		button.custom_minimum_size.y = 18 if compact else 23
+		button.add_theme_constant_override(&"icon_max_width", 15 if compact else 17)
+		button.add_theme_font_size_override(&"font_size", 11 if compact else 12)

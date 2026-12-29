@@ -85,7 +85,7 @@ Ví dụ: Huyết Ngục đã thắng 50/50 quái thường (cảnh 1), 10/10 ti
 | Tài nguyên | Nguồn chính | Công dụng |
 |---|---|---|
 | Tinh Hoa (Essence) | Chu kỳ Ấn | Nâng cấp/mở Ấn |
-| Hồn Thạch (Soul Stones) | Tái Sinh | Nâng cấp vĩnh viễn trong Tiệm Linh Hồn |
+| Hồn Thạch (Soul Stones) | Tái Sinh | Nâng cấp vĩnh viễn trong Hồn Điện |
 | Vật Chất Tối (Dark Matter) | Dị Điểm | Tinh Hạch và hệ thống tương ứng |
 | **Vàng (Gold)** | **Hạ quái và Thủ Lĩnh trong Thám Hiểm** | **Mua và nâng cấp Di Vật** |
 
@@ -150,7 +150,7 @@ Tên Băng Phách và art vùng đã được Huy duyệt. Tên Tiểu Thủ Lĩ
 
 ## 5. UI và thuật ngữ
 
-Footer MVP1 cố định bốn icon Ấn, Cộng Hưởng, Tiệm Linh Hồn, Cài đặt. Cộng Hưởng và Tiệm hiện khóa nhẹ góc trên phải trước Tái Sinh đầu tiên; không đổi vị trí khi mở. Khi AS-014 triển khai, footer MVP2 cố định năm icon Ấn, Cộng Hưởng, Tiệm Linh Hồn, Dị Điểm, Cài đặt. Dị Điểm khóa đến 10 Tái Sinh (Siêu Việt); vào màn chưa có nghĩa đủ 1e300 Tinh Hoa để reset. Không tăng số icon footer.
+Footer MVP1 cố định bốn icon Ấn, Cộng Hưởng, Hồn Điện, Cài đặt. Cộng Hưởng và Hồn Điện hiện xích viền và ấn chú Phong Ấn trước Tái Sinh đầu tiên; không đổi vị trí khi mở. Khi AS-014 triển khai, footer MVP2 cố định năm icon Ấn, Cộng Hưởng, Hồn Điện, Dị Điểm, Cài đặt. Dị Điểm khóa đến 10 Tái Sinh (Siêu Việt); vào màn chưa có nghĩa đủ 1e300 Tinh Hoa để reset. Không tăng số icon footer.
 
 Màn Dị Điểm là UI riêng, header chỉ có Vật Chất Tối (+thưởng dự kiến khi đủ điều kiện) và Năng Lượng (+sản lượng thực khi AS-015 triển khai), chú thích Khuếch Đại từ Năng Lượng. Ba trang con Dị Điểm/Tinh Hạch/Phân Thân dùng chung header: Dị Điểm hiển thị Tinh Hoa hiện tại/yêu cầu, số lần và preview thưởng, xác nhận reset; Tinh Hạch hiển thị 4 tầng IV→III→II→I→Năng Lượng, sở hữu, sản lượng/s và nút mua theo dữ liệu. Chọn icon khác khôi phục header Tinh Hoa/Hồn Thạch; Ấn về Quỹ đạo Ấn. Phân Thân là tab con thứ ba khi đủ 3 lần Dị Điểm và đã triển khai AS-016; Thám Hiểm, Thủ Lĩnh, Di Vật đặt trong subpage/menu tầng tương ứng, chốt tại AS-020; không thêm icon footer thứ sáu. Không lấy số/giá từ ảnh minh họa.
 

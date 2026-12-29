@@ -10,6 +10,9 @@ const ICONS := [
 ]
 
 var _index := -1
+var _wallet_index := -1
+var _wallet_key := ""
+var _wallet_rows: WalletInfoRows
 var _anchor: Button
 var _panel: Panel
 var _scroll: ScrollContainer
@@ -49,6 +52,10 @@ func _ready() -> void:
 	_formula = UiParts.wrapped("", 12, true)
 	for label: Label in [_description, _example, _source, _formula]:
 		copy.add_child(label)
+	_wallet_rows = WalletInfoRows.new()
+	_wallet_rows.dismissed.connect(dismiss.bind(true))
+	copy.add_child(_wallet_rows)
+	_wallet_rows.hide()
 	resized.connect(_layout)
 	hide()
 
@@ -77,6 +84,8 @@ func open(index: int, anchor: Button, values: Array[String]) -> void:
 		dismiss(false)
 		return
 	_index = index
+	_wallet_index = -1
+	_wallet_rows.hide()
 	_prepare(anchor, ICONS[index], ACCENTS[index])
 	for label: Label in [_value, _example, _source, _formula]:
 		label.show()
@@ -89,6 +98,8 @@ func open_effect(anchor: Button, title: String, effect: String, color: Color) ->
 		dismiss(false)
 		return
 	_index = -1
+	_wallet_index = -1
+	_wallet_rows.hide()
 	_prepare(anchor, RuneOrbitPairs.ICON, color.lightened(0.43))
 	_name.text = title
 	_description.text = effect
@@ -96,6 +107,31 @@ func open_effect(anchor: Button, title: String, effect: String, color: Color) ->
 		label.hide()
 	_layout()
 	_reveal()
+
+
+func open_wallet(index: int, anchor: Button, currency: Dictionary) -> void:
+	if _anchor == anchor and visible:
+		dismiss(false)
+		return
+	_index = -1
+	_wallet_index = index
+	_wallet_key = currency.key
+	_prepare(anchor, currency.icon, currency.accent)
+	for label: Label in [_value, _example, _source, _formula]:
+		label.hide()
+	_wallet_rows.show()
+	refresh_wallet(currency.values, currency.details)
+	_reveal()
+
+
+func refresh_wallet(values: Array[String], details: Array[String]) -> void:
+	if _wallet_index < 0:
+		return
+	var key := _wallet_key
+	_name.text = tr(key)
+	_description.text = tr(key + "_help")
+	_wallet_rows.refresh(_wallet_index, values[_wallet_index], details[_wallet_index])
+	_layout()
 
 
 func _prepare(anchor: Button, icon: Texture2D, color: Color) -> void:
@@ -143,6 +179,7 @@ func dismiss(restore_focus: bool) -> void:
 	var prior := _anchor
 	_anchor = null
 	_index = -1
+	_wallet_index = -1
 	hide()
 	get_tree().set_quit_on_go_back(_quit_on_back)
 	if restore_focus and is_instance_valid(prior) and prior.is_visible_in_tree():
@@ -165,6 +202,8 @@ func _layout() -> void:
 
 func _content_height(width: float) -> float:
 	var height := 77.0 if _index < 0 else 90.0
+	if _wallet_index >= 0:
+		height += _wallet_rows.get_combined_minimum_size().y + 18.0
 	for label: Label in [_description, _example, _source, _formula]:
 		if not label.visible:
 			continue

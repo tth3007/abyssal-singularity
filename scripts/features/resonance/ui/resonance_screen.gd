@@ -25,7 +25,7 @@ func _ready() -> void:
 	theme_type_variation = &"ProgressionPanel"
 	var body := UiParts.stack(self, 7)
 	var heading := UiParts.row(body, 8)
-	heading.add_child(UiParts.icon(preload("res://assets/ui/icons/resonance.png"), 38))
+	heading.add_child(UiParts.icon(preload("res://assets/ui/icons/nav_resonance.png"), 38))
 	var copy := UiParts.stack(heading, 1)
 	copy.size_flags_horizontal = SIZE_EXPAND_FILL
 	_title = UiParts.wrapped("", 20)
@@ -65,7 +65,7 @@ func refresh(view: Dictionary) -> void:
 	_count.accessibility_name = tr("resonance.slots") % [_links.size(), _capacity]
 	_note.text = tr("resonance.activation_note")
 	for id: String in _rows:
-		_rows[id].refresh(view.pair_states[id], view.active, view.reduced_motion)
+		_rows[id].refresh(view.pair_states[id], view.active, view.reduced_motion, view.runes)
 
 
 func _toggle(id: String) -> void:

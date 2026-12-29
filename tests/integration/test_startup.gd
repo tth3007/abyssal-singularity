@@ -91,24 +91,20 @@ func _check_layout(
 	var bounds: Rect2 = content.get_global_rect().grow(0.5)
 	if not shell.get_global_rect().grow(0.5).encloses(content.get_global_rect()):
 		failures.append("%s (%s): safe content %s exceeds shell %s." % [viewport, TranslationServer.get_locale(), content.get_global_rect(), shell.get_global_rect()])
-	var title := shell.find_child("Title", true, false) as Control
 	var resource := shell.find_child("ResourceHeader", true, false) as Control
 	var runes: Control = (shell as MainShell)._runes
 	var tabs: Array[Button] = shell._navigation.tabs.filter(func(tab: Button) -> bool: return tab.visible)
-	for control: Control in [title, resource, runes] + tabs:
+	for control: Control in [resource, runes] + tabs:
 		if control == null or not bounds.encloses(control.get_global_rect()):
 			failures.append("%s: a shell section is clipped or missing." % viewport)
-	if title != null and resource != null and runes != null:
-		var resource_rect := resource.get_global_rect()
-		if title.get_global_rect().intersects(resource_rect) or resource_rect.intersects(runes.get_global_rect()):
-			failures.append("%s: shell sections overlap." % viewport)
+	if resource.get_global_rect().intersects(runes.get_global_rect()) or shell.find_child("Title", true, false) != null:
+		failures.append("%s: compact header must fit without a duplicate game title." % viewport)
 	if tabs.size() != 4 or not tabs.all(func(tab: Button) -> bool:
-		return tab.text.is_empty() and tab.icon != null and not tab.accessibility_name.is_empty()
+		return tab.text.is_empty() and (tab as FooterTab).artwork != null and not tab.accessibility_name.is_empty()
 	):
 		failures.append("Four accessible icon-only tabs must be visible at launch.")
-	# The interactive stat strip reserves a full 48 px touch row.
 	var header_height := resource.get_global_rect().end.y - bounds.position.y
-	if viewport.x == 360 and (header_height < 100.0 or header_height > 138.0):
+	if viewport.x == 360 and (header_height < 65.0 or header_height > 82.0):
 		failures.append("Expected a compact header at 360px, got %.1f logical pixels." % header_height)
 	if tree.root.size != viewport:
 		failures.append("Requested %s, got %s." % [viewport, tree.root.size])
