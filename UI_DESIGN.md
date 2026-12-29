@@ -48,12 +48,20 @@ All future panels, buttons, and confirmations, including MVP2 pages, use the sha
 
 Use NinePatch or StyleBoxTexture with consistent corner-preserving stretch margins and enough content padding for localized text. Design for compact 360×800 portrait, preserve readable type and 48×48 touch areas, and respect display and system navigation safe areas. Check both languages and narrow viewports when extending the layout. Frame the scrollable Settings body separately from the fixed header and footer. Match its controls to the shared theme and show the effective language on first launch and after a restart.
 
+## Approved concept is the visual acceptance baseline (mandatory)
+
+- The owner's latest approved concept image for each screen/state is the visual reference, not an optional inspiration or a loose wireframe. Obtain the actual approved image before implementing UI. Record the approved reference name/version in the task; if it is unavailable or conflicts with a newer owner decision, stop the affected UI work and resolve the reference first.
+- Match the actual icon artwork and silhouettes, palette, gradients, metallic borders, glow, texture/background, typography, spacing, proportions, alignment, and component ordering. Use approved standalone transparent art, scalable textured nine-slice frames, and shared Theme tokens. Existing assets/procedural drawing are acceptable only when they reproduce the approved appearance; do not substitute generic icons, flat borders, or arbitrary styling. If a specific approved asset is missing, prepare the matching standalone asset for review rather than silently approximating it.
+- Build functional Godot Controls with live localized data and real interactions; never render a whole mockup image as a UI or hardcode its example numbers. Preserve safe areas, accessible tap targets and the domain contracts. Map the concept into the actual safe viewport proportionally and document necessary responsive differences; do not distort the artwork.
+- Before handing off each UI-changing PR, capture actual Godot screenshots for all directly changed screens/states, at the same reference viewport and comparable state. Compare them side by side against the approved concept, checking icon, color, typography, frame, spacing, layout and state fidelity. Correct material differences before marking ready; unresolved deviations require explicit design approval. CI/import success alone is not visual acceptance. Present the reference and actual screenshots to the owner for the exact head. Full integrated viewport/device matrix remains an end-of-MVP gate.
+- When no approved concept exists for a new feature, obtain approval of its concept before implementing its final visual design. Do not invent unapproved changes. Do not overwrite the latest approved visual reference with implementation screenshots.
+
 ## UI acceptance checklist
 - 360×800 reference, 320×640 narrow and 412×915 tall; 320×568 short smoke. Check gesture and three-button insets, and validate the Android safe area and font scale on device.
 - All actions accessible without clipping; scroll and touch targets work; disabled actions explain why.
 - Rebirth confirmation matches the domain quote; offline reward not granted twice; locked content cannot be accessed prematurely.
 - Long numbers, Vietnamese labels, reduced motion and low-end device performance checked. Target 60 FPS where feasible, measure rather than claim; fallback 30 FPS acceptable if simulation unaffected.
-- Screenshot review before/after visual changes; report untested device cases. No asset generation required for initial wireframe.
+- Mandatory approved-concept vs actual Godot screenshot comparison for every directly changed screen/state before UI PR handoff; report material differences and untested device cases. Existing concept fidelity is required even when routine per-AS QA is lightweight.
 
 ## Resource contract (DATA_DESIGN.md)
 Use typed `.tres` for Theme, StyleBox, RuneVisual, materials, particles and audio. Resolve visual_id from JSON through visual repository; never duplicate gameplay stats in resources. Reuse shared resources without runtime mutation; see DATA_DESIGN.md.
