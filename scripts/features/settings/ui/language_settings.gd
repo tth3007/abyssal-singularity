@@ -16,7 +16,6 @@ var _motion_help: Label
 var _version_label: Label
 var _version: Label
 var _cross: Button
-var _close: Button
 
 
 func _ready() -> void:
@@ -24,17 +23,18 @@ func _ready() -> void:
 	var content := UiParts.stack(self, 5)
 	var heading := UiParts.row(content)
 	UiParts.nebula_heading(heading)
-	heading.add_child(UiParts.icon(preload("res://assets/ui/concept/settings.png"), 49))
+	heading.add_child(UiParts.icon(preload("res://assets/ui/concept/settings.png"), 38))
 	_title = UiParts.wrapped("", 24)
 	_title.theme_type_variation = &"GildedHeading"
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	heading.add_child(_title)
 	var cross := UiParts.button("×")
+	cross.custom_minimum_size = Vector2(44, 44)
 	cross.theme_type_variation = &"CompactDismiss"
 	cross.pressed.connect(dismissed.emit)
 	cross.name = "CloseSettings"
 	heading.add_child(cross)
-	content.add_child(HSeparator.new())
+	content.add_child(UiParts.diamond_rule())
 	var languages := UiParts.row(content)
 	_language = _row_label(languages)
 	_options = OptionButton.new()
@@ -47,7 +47,7 @@ func _ready() -> void:
 	_options.item_selected.connect(_language_chosen)
 	_options.custom_minimum_size.x = 121
 	languages.add_child(_options)
-	content.add_child(HSeparator.new())
+	content.add_child(UiParts.diamond_rule())
 	var motion := UiParts.row(content)
 	_motion_label = _row_label(motion)
 	_motion = CheckButton.new()
@@ -58,26 +58,17 @@ func _ready() -> void:
 	motion.add_child(_motion)
 	_motion_help = UiParts.wrapped("", 13, true)
 	content.add_child(_motion_help)
-	content.add_child(HSeparator.new())
+	content.add_child(UiParts.diamond_rule())
 	var version_row := UiParts.row(content)
-	_version_label = UiParts.label("", 14)
-	version_row.add_child(_version_label)
+	_version_label = _row_label(version_row)
 	_version = UiParts.label(str(ProjectSettings.get_setting("application/config/version")), 14)
 	version_row.add_child(_version)
-	content.add_child(HSeparator.new())
-	_close = UiParts.button("")
-	_close.theme_type_variation = &"RuneDetailAction"
-	_close.custom_minimum_size.x = 148
-	_close.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_close.pressed.connect(dismissed.emit)
-	content.add_child(_close)
 	_cross = cross
 
 
 func refresh(reduced_motion: bool, active: bool) -> void:
 	_title.text = tr("nav.settings")
-	_close.text = tr("action.close")
-	_cross.accessibility_name = _close.text
+	_cross.accessibility_name = tr("action.close")
 	_version_label.text = tr("settings.version")
 	_version.accessibility_name = "%s %s" % [_version_label.text, _version.text]
 	_language.text = tr("settings.language")

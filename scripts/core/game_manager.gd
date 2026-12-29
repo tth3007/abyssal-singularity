@@ -185,7 +185,8 @@ func buy_soul_upgrade(id: String) -> ProgressionResult:
 func set_resonance(links: Array[String]) -> ProgressionResult:
 	if not _can_mutate() or _runtime.resonance == null:
 		return _progression_unavailable()
-	var status := _runtime.resonance.validate(links, _state.rebirth_count)
+	var status := _runtime.resonance.validate_change(links, _state.resonance_links,
+		_state.unlocked_rune_ids(), _state.rebirth_count)
 	var result := ProgressionResult.new(status)
 	if not result.ok or links == _state.resonance_links:
 		return result

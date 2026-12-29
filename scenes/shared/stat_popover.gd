@@ -19,10 +19,9 @@ var _scroll: ScrollContainer
 var _icon: TextureRect
 var _name: Label
 var _value: Label
+var _current_label: Label
 var _description: Label
 var _example: Label
-var _source: Label
-var _formula: Label
 var _close: Button
 var _insets := Vector4.ZERO
 var _quit_on_back := true
@@ -49,12 +48,10 @@ func _ready() -> void:
 	copy.size_flags_horizontal = SIZE_EXPAND_FILL
 	_description = UiParts.wrapped("", 14)
 	_example = UiParts.wrapped("", 13)
-	_source = UiParts.wrapped("", 12, true)
-	_formula = UiParts.wrapped("", 12, true)
-	for label: Label in [_description, _example, _source, _formula]:
+
+	for label: Label in [_description, _example]:
 		copy.add_child(label)
 	_wallet_rows = WalletInfoRows.new()
-	_wallet_rows.dismissed.connect(dismiss.bind(true))
 	copy.add_child(_wallet_rows)
 	_wallet_rows.hide()
 	resized.connect(_layout)
@@ -64,7 +61,7 @@ func _ready() -> void:
 func _build_heading(stack: VBoxContainer) -> void:
 	var row := UiParts.row(stack, 8)
 	UiParts.nebula_heading(row)
-	_icon = UiParts.icon(null, 38)
+	_icon = UiParts.icon(null, 32)
 	_icon.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(_icon)
 	var text := UiParts.stack(row, 0)
@@ -72,9 +69,15 @@ func _build_heading(stack: VBoxContainer) -> void:
 	text.size_flags_vertical = SIZE_SHRINK_CENTER
 	_name = UiParts.label("", 18)
 	_name.theme_type_variation = &"GildedHeading"
-	_value = UiParts.label("", 15)
+	_value = UiParts.wrapped("", 15)
+	_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	text.add_child(_name)
-	text.add_child(_value)
+	stack.add_child(UiParts.diamond_rule())
+	var values := UiParts.row(stack)
+	_current_label = UiParts.wrapped("", 13, true)
+	_value.visibility_changed.connect(func() -> void: values.visible = _value.visible)
+	values.add_child(_current_label)
+	values.add_child(_value)
 	_close = UiParts.button("×")
 	_close.theme_type_variation = &"CompactDismiss"
 	_close.accessibility_name = tr("action.close")
@@ -91,8 +94,9 @@ func open(index: int, anchor: Button, values: Array[String]) -> void:
 	_wallet_rows.hide()
 	_description.show()
 	_prepare(anchor, ICONS[index], ACCENTS[index])
-	for label: Label in [_value, _example, _source, _formula]:
+	for label: Label in [_value, _example]:
 		label.show()
+
 	refresh(values)
 	_reveal()
 
@@ -105,10 +109,10 @@ func open_effect(anchor: Button, title: String, effect: String, color: Color) ->
 	_wallet_index = -1
 	_wallet_rows.hide()
 	_description.show()
-	_prepare(anchor, RuneOrbitPairs.ICON, color.lightened(0.43))
+	_prepare(anchor, anchor.get_meta(&"first_rune_icon"), color.lightened(0.43))
 	_name.text = title
 	_description.text = effect
-	for label: Label in [_value, _example, _source, _formula]:
+	for label: Label in [_value, _example]:
 		label.hide()
 	_layout()
 	_reveal()
@@ -122,7 +126,7 @@ func open_wallet(index: int, anchor: Button, currency: Dictionary) -> void:
 	_wallet_index = index
 	_wallet_key = currency.key
 	_prepare(anchor, currency.icon, currency.accent)
-	for label: Label in [_value, _example, _source, _formula]:
+	for label: Label in [_value, _example]:
 		label.hide()
 	_wallet_rows.show()
 	_description.hide()
@@ -158,7 +162,7 @@ func _prepare(anchor: Button, icon: Texture2D, color: Color) -> void:
 func _reveal() -> void:
 	_scroll.scroll_vertical = 0
 	show()
-	_close.grab_focus()
+	UiParts.grab_navigation_focus(_close)
 
 
 func refresh(values: Array[String]) -> void:
@@ -166,11 +170,11 @@ func refresh(values: Array[String]) -> void:
 		return
 	var key: String = KEYS[_index]
 	_name.text = tr(key)
+	_current_label.text = tr("comparison.current")
 	_value.text = ["×", "^", ""][_index] + values[_index]
 	_description.text = tr(key + "_help")
 	_example.text = tr(key + "_example")
-	_source.text = tr(key + "_source")
-	_formula.text = tr("stat.income_formula")
+
 	_close.accessibility_name = tr("action.close")
 	_layout()
 
@@ -190,7 +194,7 @@ func dismiss(restore_focus: bool) -> void:
 	hide()
 	get_tree().set_quit_on_go_back(_quit_on_back)
 	if restore_focus and is_instance_valid(prior) and prior.is_visible_in_tree():
-		prior.grab_focus()
+		UiParts.grab_navigation_focus(prior)
 
 
 func _layout() -> void:
@@ -199,19 +203,22 @@ func _layout() -> void:
 	var anchor := _anchor.get_global_rect()
 	var left := _insets.x + 8.0
 	var right := size.x - _insets.z - 8.0
-	var top := anchor.end.y - global_position.y - 4.0
+	var top := anchor.end.y - global_position.y + 2.0
 	var bottom := size.y - _insets.w - 8.0
 	var width := minf(right - left, 344.0)
 	var x := clampf(anchor.get_center().x - global_position.x - width * 0.5, left, right - width)
-	_panel.position = Vector2(x, top)
-	_panel.size = Vector2(width, minf(_content_height(width - 24.0), bottom - top))
+	var height := minf(_content_height(width - 24.0), bottom - _insets.y - 8.0)
+	if top + height > bottom and anchor.position.y - global_position.y - height > _insets.y:
+		top = anchor.position.y - global_position.y - height
+	_panel.position = Vector2(x, minf(top, bottom - height))
+	_panel.size = Vector2(width, height)
 
 
 func _content_height(width: float) -> float:
-	var height := 77.0 if _index < 0 else 90.0
+	var height := 74.0 if _index < 0 else 95.0
 	if _wallet_index >= 0:
 		height += _wallet_rows.preferred_height(width) + 10.0
-	for label: Label in [_description, _example, _source, _formula]:
+	for label: Label in [_description, _example]:
 		if not label.visible:
 			continue
 		height += label.get_theme_font(&"font").get_multiline_string_size(label.text,

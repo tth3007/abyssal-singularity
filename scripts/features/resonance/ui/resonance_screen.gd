@@ -7,7 +7,6 @@ var _pairs: Array
 var _capacity: int
 var _runes: Dictionary
 var _title: Label
-var _intro: Label
 var _count: Label
 var _note: Label
 var _rows: Dictionary[String, ResonancePairRow] = {}
@@ -24,18 +23,17 @@ func configure(catalog: Dictionary, runes: Array[Dictionary]) -> void:
 func _ready() -> void:
 	theme_type_variation = &"ProgressionPanel"
 	size_flags_vertical = SIZE_EXPAND_FILL
-	var body := UiParts.stack(self, 7)
+	var body := UiParts.stack(self, 4)
 	var heading := UiParts.row(body, 8)
 	UiParts.nebula_heading(heading)
-	heading.add_child(UiParts.icon(preload("res://assets/ui/icons/nav_resonance.png"), 68))
+	heading.add_child(UiParts.icon(preload("res://assets/ui/icons/nav_resonance.png"), 45))
 	var copy := UiParts.stack(heading, 1)
 	copy.size_flags_horizontal = SIZE_EXPAND_FILL
 	copy.size_flags_vertical = SIZE_SHRINK_CENTER
 	_title = UiParts.wrapped("", 23)
 	_title.theme_type_variation = &"GildedHeading"
 	copy.add_child(_title)
-	_intro = UiParts.wrapped("", 12, true)
-	copy.add_child(_intro)
+
 	var slots := PanelContainer.new()
 	slots.theme_type_variation = &"CompactPanel"
 	slots.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -64,7 +62,7 @@ func _build_rows(body: VBoxContainer) -> void:
 func refresh(view: Dictionary) -> void:
 	_links.assign(view.resonance_links)
 	_title.text = tr("feature.resonance")
-	_intro.text = tr("resonance.choose_pairs") % _capacity
+
 	_count.text = "%d / %d" % [_links.size(), _capacity]
 	_count.accessibility_name = tr("resonance.slots") % [_links.size(), _capacity]
 	_note.text = tr("resonance.activation_note")

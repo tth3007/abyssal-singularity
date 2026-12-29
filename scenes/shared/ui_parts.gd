@@ -120,6 +120,25 @@ static func localized_number(value: Dictionary, decimals := 2) -> String:
 	return localized_decimal(number(value, decimals))
 
 
+static func full_number(value: Dictionary) -> String:
+	if not value.has("m") or not value.has("e"):
+		return "—"
+	var mantissa: String = String(value.m).trim_suffix(".0")
+	if mantissa == "0" or String(value.e) == "0":
+		return localized_decimal(mantissa)
+	var exponent := int(value.e)
+	if exponent >= -2 and exponent < 6:
+		var parts := mantissa.split(".")
+		var digits := parts[0] + (parts[1] if parts.size() > 1 else "")
+		var point := parts[0].length() + exponent
+		if point <= 0:
+			return localized_decimal("0." + "0".repeat(-point) + digits)
+		if point >= digits.length():
+			return digits.rpad(point, "0")
+		return localized_decimal(digits.insert(point, "."))
+	return localized_decimal(mantissa) + "e" + String(value.e)
+
+
 static func amount(amount_value: BigNumber) -> String:
 	return number(amount_value.serialize()) if amount_value != null else "—"
 
@@ -128,3 +147,24 @@ static func rune_name(entry: Dictionary) -> String:
 	var key := "rune.%s.name" % entry.id
 	var translated := TranslationServer.translate(key)
 	return entry.name if translated == key else String(translated)
+
+
+static func grab_navigation_focus(control: Control) -> void:
+	if not control.get_viewport().get_meta(&"pointer_input", false):
+		control.grab_focus()
+
+
+static func diamond_rule() -> Control:
+	var rule := Control.new()
+	rule.custom_minimum_size.y = 7
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule.draw.connect(func() -> void:
+		var mid := rule.size * Vector2(0.5, 0.5)
+		var tint := Color("#75568b")
+		rule.draw_line(Vector2(0, mid.y), Vector2(rule.size.x, mid.y), Color(tint, 0.7), 1.0, true)
+		rule.draw_colored_polygon(PackedVector2Array([
+			mid + Vector2.LEFT * 4, mid + Vector2.UP * 3,
+			mid + Vector2.RIGHT * 4, mid + Vector2.DOWN * 3,
+		]), tint)
+	)
+	return rule

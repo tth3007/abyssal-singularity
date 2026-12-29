@@ -2,6 +2,7 @@ class_name RuneOrbitEnergy
 extends Control
 
 const CORE := preload("res://assets/ui/concept/core.png")
+const AWAKE_CORE := preload("res://assets/ui/icons/abyss_core_awakening.png")
 const TRAIL_SEGMENTS := 12
 const TRAVEL_SECONDS := 4.2
 
@@ -72,11 +73,14 @@ func _draw() -> void:
 	for pair: Vector2i in _pairs:
 		_draw_crossing(center, pair)
 	var core_size := Vector2(2.55, 2.26) * core_radius
+	var artwork := AWAKE_CORE if _rebirth_ready else CORE
 	if _rebirth_ready:
-		core_size *= 1.15
-		draw_circle(center, core_radius * 0.9, Color(0.64, 0.17, 1.0, 0.19 + pulse * 0.07), true, -1, true)
-	draw_texture_rect(CORE, Rect2(center - core_size * 0.5, core_size), false,
-		Color(1.0, 0.90 + pulse * 0.10, 1.0))
+		var halo := core_radius * 1.17
+		draw_circle(center, halo, Color(0.72, 0.24, 1.0, 0.23 + pulse * 0.14), true, -1, true)
+		draw_arc(center, halo, 0, TAU, 50, Color(0.88, 0.68, 1.0, 0.64), 1.5, true)
+		core_size = Vector2.ONE * core_radius * 2.45
+	draw_texture_rect(artwork, Rect2(center - core_size * 0.5, core_size), false,
+		Color(1.0, 0.92 + pulse * 0.08, 1.0))
 
 
 func _draw_trail(index: int, center: Vector2, core_radius: float, animating: bool) -> void:
@@ -91,7 +95,7 @@ func _draw_trail(index: int, center: Vector2, core_radius: float, animating: boo
 		var points := PackedVector2Array()
 		for step: int in TRAIL_SEGMENTS + 1:
 			var along := float(step) / TRAIL_SEGMENTS
-			var wave := sin(along * TAU * 1.5 - phase + strand * PI) * sin(along * PI)
+			var wave := (sin(along * PI) * 2.5 + sin(along * TAU - phase + strand * PI)) * sin(along * PI)
 			points.append(start.lerp(end, along) + transverse * wave)
 		draw_polyline(points, Color(tint, 0.37), 6.0, true)
 		draw_polyline(points, Color(tint.lightened(0.48), 0.86), 1.2, true)

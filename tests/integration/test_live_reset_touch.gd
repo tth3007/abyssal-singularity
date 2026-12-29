@@ -1,0 +1,47 @@
+extends RefCounted
+
+
+static func verify(driver: RefCounted, tree: SceneTree, game: GameManagerNode,
+		dialog: PresentationDialog, row: int) -> void:
+	await tree.process_frame
+	await tree.process_frame
+	var button_rect := dialog._confirm.get_global_rect()
+	var center := button_rect.get_center()
+	var panel_rect := dialog._panel.get_global_rect()
+	var before := dialog._table._rows[row][1] as String
+	var cell := dialog._table._cells[row + 1][1] as Label
+	var cell_rect := cell.get_global_rect()
+	var save_directory := GameBootstrap.save_directory
+	driver._check(game.save_game() == SaveResult.Code.SAVED, "Persist the starting reset fixture.")
+	var previous_save := FileAccess.get_file_as_bytes(save_directory.path_join(SaveService.MAIN))
+	var previous_emulation := Input.emulate_mouse_from_touch
+	Input.emulate_mouse_from_touch = true
+	var press := InputEventScreenTouch.new()
+	press.position = center
+	press.pressed = true
+	driver._input_touch(press)
+	var step := game._catalog.game.tick_seconds
+	game._state.runes.blood.phase = 0.999
+	game._process(step)
+	await tree.process_frame
+	await tree.process_frame
+	driver._check(cell.text != before and cell == dialog._table._cells[row + 1][1],
+		"A production tick updates the same visible quote cell between touch-down and release.")
+	driver._check(dialog._confirm.get_global_rect() == button_rect and dialog._panel.get_global_rect() == panel_rect
+		and cell.get_global_rect() == cell_rect,
+		"Live production must preserve confirmation bounds while touch is held.")
+	var reward: Dictionary = game.preview_rebirth().reward.serialize() if row == 0 else {}
+	var mastery := game.snapshot().runes.blood.mastery as Dictionary
+	var release := InputEventScreenTouch.new()
+	release.position = center
+	driver._input_touch(release)
+	await tree.process_frame
+	Input.emulate_mouse_from_touch = previous_emulation
+	if not reward.is_empty():
+		driver._check(driver._shell._dialog._gain == reward, "Rebirth uses the reward at touch release.")
+	var backup := FileAccess.get_file_as_bytes(save_directory.path_join(SaveService.BACKUP))
+	driver._check(not previous_save.is_empty() and backup == previous_save, "Reset rotates the save exactly once.")
+	var saved := game._saves.load_game()
+	driver._check(saved.state != null and saved.state.snapshot() == game.snapshot(),
+		"The confirmation is persisted before the result is presented.")
+	driver._check(game.snapshot().runes.blood.mastery == mastery, "The commit retains Mastery from the live tick.")

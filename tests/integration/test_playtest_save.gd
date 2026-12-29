@@ -68,9 +68,9 @@ func _startup_report() -> void:
 	var after := _manager.snapshot()
 	var checkpoint := _manager._clock.checkpoint
 	var dialog := _shell._dialog._dialog
-	_check(dialog._cancel.has_focus() and dialog._cancel.get_theme_stylebox(&"focus") is StyleBoxFlat,
+	_check(dialog._close.has_focus() and dialog._close.get_theme_stylebox(&"focus") is StyleBoxFlat,
 		"The startup report focuses its themed Close button.")
-	await _tap_close(dialog._cancel)
+	await _tap_close(dialog._close)
 	_check(not _shell._dialog.is_open() and not dialog.visible and _manager.snapshot() == after,
 		"Touch dismissal clears the startup overlay and preserves credited progress.")
 	await _capture("playtest-offline-dismissed-360x800-vi")
@@ -99,7 +99,7 @@ func _resume_and_ascend() -> void:
 	_check(_shell._dialog._mode == "offline", "Resume must replace the stale confirmation with the committed report.")
 	_check_dialog()
 	var report_state := _manager.snapshot()
-	_check(dialog._cancel.has_focus(), "Resumed report must focus its Close button.")
+	_check(not dialog._close.has_focus(), "A report replacing a touch-opened preview keeps pointer focus clear.")
 	await _press_enter()
 	_check(not dialog.visible and action.has_focus() and _manager.snapshot() == report_state,
 		"Keyboard dismissal restores the prior action and preserves the credited state.")
@@ -124,7 +124,7 @@ func _check_dialog() -> void:
 	var dialog := _shell._dialog._dialog
 	var bounds := dialog._panel.get_global_rect()
 	_check(dialog.is_visible_in_tree() and _shell.get_global_rect().encloses(bounds)
-		and dialog._scroll.size.y > 0.0 and bounds.encloses(dialog._cancel.get_global_rect()),
+		and dialog._scroll.size.y > 0.0 and bounds.encloses(dialog._close.get_global_rect()),
 		"Cold startup and resume dialogs must fit and show a dismiss action.")
 
 

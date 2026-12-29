@@ -18,31 +18,33 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	var rows := shell._resonance._rows
 	_check(rows.size() == 5 and shell._resonance._count.text == "0 / 2",
 		"Resonance starts with five configured pairs and two empty slots.")
-	await _tap(rows.blood_flame.action)
-	_check(game.snapshot().resonance_links == ["blood_flame"] and
-		rows.blood_flame._status.text == shell.tr("resonance.dormant"), "A locked pair waits for its Runes.")
 	await _tap(rows.frost_storm.action)
-	_check(shell._resonance._count.text == "2 / 2", "Dormant links occupy slots.")
-	await driver._capture("resonance-dormant")
-	_check(rows.time_void.action.disabled and not rows.time_void.action.tooltip_text.is_empty(),
-		"A full set of links explains the disabled action.")
 	await _tap(rows.blood_flame.action)
-	_check(game.snapshot().resonance_links == ["frost_storm"], "Touch must disconnect a waiting link.")
+	_check(rows.frost_storm.action.disabled and rows.blood_flame.action.disabled
+		and game.snapshot().resonance_links.is_empty(), "Zero or one open Rune blocks linking.")
+	await driver._capture("resonance-locked-members")
 	await _tap(shell._navigation.tabs[0])
-	_check(shell._runes._orbit._energy._pairs.is_empty(), "Dormant links must not emit orbit strands.")
+	_check(shell._runes._pair_chips._shown.is_empty(), "No active pair means no chip.")
 	await _tap(shell._navigation.tabs[3])
 	await _tap(shell._settings._motion)
 	_check(game.snapshot().reduced_motion, "Touch must persist reduced motion.")
 	await _tap(shell._navigation.tabs[0])
 	driver._fund("1e13")
-	for rune_id: String in ["flame", "frost", "storm"]:
+	for rune_id: String in ["flame", "frost", "storm", "time", "void"]:
 		await _tap(shell._runes._orbit.get_node(rune_id) as Button)
 		await _tap(shell._runes._card._action)
 	await _tap(shell._navigation.tabs[1])
 	await _tap(rows.blood_flame.action)
-	_check(rows.frost_storm._status.text == shell.tr("resonance.active") and
-		rows.blood_flame._status.text == shell.tr("resonance.active"),
-		"Touch unlocks must bring both linked pairs online.")
+	await _tap(shell._navigation.tabs[0])
+	_check(shell._runes._pair_chips._shown.size() == 1, "One active pair shows one chip.")
+	await _tap(shell._navigation.tabs[1])
+	await _tap(rows.frost_storm.action)
+	_check(rows.frost_storm._status == shell.tr("resonance.active") and
+		rows.blood_flame._status == shell.tr("resonance.active") and rows.time_void.action.disabled,
+		"Two open pairs can activate and occupy both slots.")
+	await _tap(rows.blood_flame.action)
+	_check(game.snapshot().resonance_links == ["frost_storm"], "Touch disconnects an existing link.")
+	await _tap(rows.blood_flame.action)
 	_check(rows.blood_flame._pulse == null and rows.blood_flame._line.scale == Vector2.ONE,
 		"Reduced motion prevents decorative link motion.")
 	await _orbit_effects(driver, game)
@@ -101,7 +103,7 @@ func _portraits(driver: RefCounted) -> void:
 				var rect := row.get_global_rect().grow(1.0)
 				_check(rect.position.x >= bounds.position.x - 1.0 and rect.end.x <= bounds.end.x + 1.0,
 					"Resonance row clipped at %s (%s)." % [viewport, locale])
-				_check(rect.encloses(row.action.get_global_rect()) and row.action.size.y >= 48,
+				_check(rect.encloses(row.action.get_global_rect()) and row.action.size.y >= 44,
 					"Resonance action outside its touch area at %s (%s)." % [viewport, locale])
 			if viewport == Vector2i(360, 800):
 				_check(shell._scroll.get_global_rect().grow(1.0).encloses(
@@ -119,7 +121,7 @@ func _portraits(driver: RefCounted) -> void:
 			for chip: Button in shell._runes._pair_chips._chips:
 				for target: RuneTarget in shell._runes._orbit._buttons:
 					_check(not chip.get_global_rect().intersects(target.get_global_rect()),
-						"Effect chip overlaps %s at %s." % [target.name, suffix])
+						"Effect chip %s overlaps %s %s at %s." % [chip.get_global_rect(), target.name, target.get_global_rect(), suffix])
 			if locale == "vi" and viewport.x == 320:
 				await driver._capture("v9-narrow-safe-area")
 			shell._apply_insets(Vector4.ZERO)

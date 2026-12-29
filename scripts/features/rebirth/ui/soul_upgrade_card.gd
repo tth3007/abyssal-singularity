@@ -4,7 +4,7 @@ extends PanelContainer
 signal pressed
 signal detail_requested
 
-const HEIGHT := 102
+const HEIGHT := 80
 const ART := {
 	"multiplier": preload("res://assets/ui/icons/stat_multiplier.png"),
 	"exponent": preload("res://assets/ui/icons/stat_exponent.png"),
@@ -31,12 +31,12 @@ var _price_content: HBoxContainer
 
 
 func _ready() -> void:
-	theme_type_variation = &"ProgressionPanel"
+	theme_type_variation = &"ShopRow"
 	custom_minimum_size.y = HEIGHT
 	_build_detail_target()
 	var row := UiParts.row(self, 8)
 	row.mouse_filter = MOUSE_FILTER_IGNORE
-	row.add_child(UiParts.icon(ART.get(upgrade_id, STONES), 46))
+	row.add_child(UiParts.icon(ART.get(upgrade_id, STONES), 37))
 	var body := UiParts.stack(row, 3)
 	body.mouse_filter = MOUSE_FILTER_IGNORE
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -54,6 +54,7 @@ func _ready() -> void:
 	values.add_child(_level)
 	_effect_label = UiParts.wrapped("", 12, true)
 	values.add_child(_effect_label)
+	_effect_label.hide()
 	_effect = UiParts.wrapped("", 15)
 	_effect.add_theme_color_override(&"font_color", ACCENTS.get(upgrade_id, Color("#c8a5ff")))
 	values.add_child(_effect)

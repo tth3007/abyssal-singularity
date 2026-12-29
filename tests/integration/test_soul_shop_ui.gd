@@ -71,17 +71,19 @@ func _upgrade_details(driver: RefCounted, game: GameManagerNode) -> void:
 		"The detail explains the disabled purchase.")
 	await driver._capture("soul-upgrade-insufficient")
 	await driver._click(dialog._close)
-	_check(not dialog.visible and exponent.detail.has_focus() and game.snapshot() == before,
-		"Close restores card focus and preserves the wallet and upgrade level.")
+	_check(not dialog.visible and not exponent.detail.has_focus() and game.snapshot() == before,
+		"Touch close clears card focus and preserves the wallet and upgrade level.")
 	await driver._click(_shop._rows.multiplier.detail)
-	_check(not dialog._confirm.disabled and dialog._table._rows[2][3] == -1,
+	_check(not dialog._confirm.visible and dialog._table._rows[2][3] == -1,
 		"An affordable detail shows the quoted wallet decrease.")
 	await driver._capture("soul-upgrade-detail")
-	await driver._click(dialog._confirm)
 	dialog.confirmed.emit()
+	_check(game.snapshot() == before and dialog.visible, "Detail has no spend action.")
+	await driver._click(dialog._close)
+	await driver._click(_shop._rows.multiplier.action)
 	var after := game.snapshot()
 	_check(not dialog.visible and after.soul_upgrades.multiplier == before.soul_upgrades.multiplier + 1
-		and UiParts.number(after.economy.soul_shards) == "8", "Confirm charges once and closes the detail.")
+		and UiParts.number(after.economy.soul_shards) == "8", "Price tap charges once without opening a dialog.")
 
 
 func _check_quotes(game: GameManagerNode) -> void:

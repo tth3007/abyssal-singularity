@@ -12,7 +12,7 @@ func _ready() -> void:
 	bar.theme_type_variation = &"RuneCycleTrack"
 	bar.show_percentage = false
 	bar.max_value = 1.0
-	bar.custom_minimum_size.y = 12
+	bar.custom_minimum_size.y = 8
 	bar.size_flags_horizontal = SIZE_EXPAND_FILL
 	bar.size_flags_vertical = SIZE_SHRINK_CENTER
 	add_child(bar)

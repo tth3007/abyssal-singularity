@@ -21,7 +21,7 @@ static func ascension(game: GameManagerNode, entry: Dictionary) -> Dictionary:
 	return {
 		"title": TranslationServer.translate("comparison.confirm_ascension"),
 		"intro": UiParts.rune_name(entry), "body": body, "rows": rows,
-		"icon": ASCEND_ICON, "ready": view.ok, "action": "layer.ascension",
+		"icon": ASCEND_ICON, "divider_after": 3, "ready": view.ok, "action": "layer.ascension",
 	}
 
 
@@ -38,16 +38,17 @@ static func rebirth(game: GameManagerNode, threshold: Dictionary) -> Dictionary:
 	var view := game.rebirth_comparison()
 	var rows := _rebirth_rows(view.before, view.after)
 	var body: String
+	var chip := ComparisonTable.EMPTY_VALUE
 	if view.ok:
-		body = TranslationServer.translate("comparison.rebirth_reward") % UiParts.localized_number(view.reward)
-		body += "\n" + TranslationServer.translate("comparison.rebirth_keep")
+		chip = "+" + UiParts.localized_number(view.reward)
+		body = TranslationServer.translate("comparison.rebirth_keep")
 	elif view.error_code == ProgressionResult.Code.BELOW_THRESHOLD:
 		body = TranslationServer.translate("reset.threshold_format") % UiParts.localized_number(threshold)
 	else:
 		body = error_text(ProgressionResult.new(view.error_code))
 	return {
 		"title": TranslationServer.translate("reset.rebirth_preview"), "intro": "",
-		"body": body, "rows": rows, "icon": REBIRTH_ICON, "ready": view.ok, "action": "layer.rebirth",
+		"body": body, "rows": rows, "icon": REBIRTH_ICON, "chip": chip, "divider_after": 3, "ready": view.ok, "action": "layer.rebirth",
 	}
 
 

@@ -101,9 +101,10 @@ func set_compact(compact: bool, short: bool) -> void:
 	# The gaps at the orbit’s upper-left leave room for the compact effect column.
 	_pair_chips.reparent(_orbit if compact else _orbit_summary, false)
 	_pair_chips.set_compact(compact)
+	_orbit_summary.size_flags_vertical = SIZE_SHRINK_BEGIN if compact else SIZE_SHRINK_CENTER
 	if compact:
 		_pair_chips.set_anchors_and_offsets_preset(PRESET_TOP_LEFT)
-		_pair_chips.position = Vector2(0, 1)
+		_pair_chips.position = Vector2(0, -14)
 
 
 func _select(index: int) -> void:
