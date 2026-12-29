@@ -55,3 +55,6 @@ Main shell and generic reusable controls live under scenes/main and scenes/share
 
 ## Localization (EN/VI)
 Read `LOCALIZATION.md` before implementing or modifying any player-facing text. It defines the bilingual glossary, localized title Vực Thẳm Vô Tận, and UI implementation and acceptance rules. Implement the foundation in AS-009 unless separately authorized. Keep game IDs, formulas and save schema unchanged.
+
+## MVP2 design reference (do not enable in MVP1)
+Follow MVP2_DESIGN.md V3 and ROADMAP.md AS-012–024. Use approved staged concept and standalone art in [art/mvp2/README.md](art/mvp2/README.md); `.gdignore` ensures staged art is not a runtime texture in MVP1. Abyss hub shows 4-tier node counts, cleared/active/locked badges, contextual Gold, DPS and stage kill/reward data; shop separates purchasable common relics from first-clear boss rewards. Never hardcode numbers from concept screenshots.

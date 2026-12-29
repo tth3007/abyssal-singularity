@@ -1,6 +1,6 @@
 # Vực Thẳm Vô Tận — MVP2 Design Backlog
 
-**Abyssal Singularity | Bản thiết kế V2 đã chốt nội dung | 2026-12-28**
+**Abyssal Singularity | Bản thiết kế V3 — roadmap và art chuẩn bị | 2026-12-29**
 
 Tài liệu ghi lại các ý tưởng hậu MVP1 để chuẩn bị review AS-012+. Không phải lệnh triển khai, không thay đổi GDD, ROADMAP, công thức, save schema hoặc scope AS-006–AS-011. MVP1 phải hoàn tất và được playtest trước. Các mốc/công thức đã có lấy từ GDD; mọi thông số mới bên dưới chỉ là đề xuất để cân bằng và duyệt sau.
 
@@ -19,7 +19,7 @@ MVP2 (sau MVP1)
 │  └─ Tự Động hóa
 └─ THIÊN THỰC — 10 lần Điểm Kỳ Dị
    ├─ Thám Hiểm Vực Thẳm
-   │  ├─ Quái thường → Quái tinh anh → Tiểu Thủ Lĩnh → Thủ Lĩnh
+   │  ├─ Quái thường (50/100) → Quái tinh anh (10) → Tiểu Thủ Lĩnh (5) → Thủ Lĩnh (1)
    │  ├─ Thất bại → Lùi về cảnh đã vượt → Tự động farm Vàng
    │  ├─ Người chơi chủ động chọn thử lại cảnh / thách đấu Thủ Lĩnh
    │  ├─ Nhận Vàng và mở khu vực mới
@@ -37,7 +37,7 @@ Khai Nguyên (Genesis), tái tạo vũ trụ, quy luật vũ trụ và dung hợ
 **Hướng đã thống nhất:** đi cảnh và đánh Thủ Lĩnh theo hình thức viễn chinh tự động, không biến game incremental thành action RPG.
 
 - Khi mở Thiên Thực, người chơi chọn khu vực đang mở và bắt đầu viễn chinh.
-- Mỗi khu gồm các cảnh nối tiếp: quái thường, quái tinh anh, tiểu thủ lĩnh, thủ lĩnh vùng. Vượt qua cảnh thường mới mở cảnh tiếp theo; khi đến cửa Thủ Lĩnh (kể cả Tiểu Thủ Lĩnh), người chơi có thể tiếp tục farm cảnh trước hoặc chủ động chọn thách đấu. Chiến đấu vẫn diễn ra tự động khi đã bắt đầu.
+- Mỗi khu gồm bốn bậc cảnh nối tiếp. Target Huyết Ngục: 50 lượt thắng quái thường → 10 tinh anh → 5 tiểu thủ lĩnh → 1 thủ lĩnh vùng. Hàn Vực/Vực Hư Không có thể dùng 100 lượt thắng thường; số lượt theo dữ liệu và review balance, không hardcode. Khi hoàn thành số lượt hợp lệ mới mở cảnh kế tiếp; khi đến cửa Thủ Lĩnh (kể cả Tiểu Thủ Lĩnh), người chơi có thể tiếp tục farm cảnh trước hoặc chủ động chọn thách đấu. Chiến đấu vẫn diễn ra tự động khi đã bắt đầu.
 - Người chơi chọn đội hình Ấn đã mở và build Cộng Hưởng/Thiên Phú phù hợp; sát thương lấy từ chu kỳ Ấn theo nguyên tố (phù hợp GDD §7). Công thức damage, HP, kháng nguyên tố, giới hạn đội hình và thời hạn giao tranh cần review riêng.
 - Hạ quái hoặc Thủ Lĩnh nhận Vàng; Thủ Lĩnh có phần thưởng lớn hơn. Hạ Thủ Lĩnh lần đầu mở khu vực kế tiếp và Di Vật riêng của vùng.
 - GDD hiện quy định thưởng Relic lần đầu. Đề xuất giữ phần thưởng Di Vật đặc trưng lần đầu, đồng thời mở các Di Vật khác trong cửa hàng để mua bằng Vàng; cần review việc phân phối trước triển khai.
@@ -61,8 +61,8 @@ Cảnh N đã vượt → Cảnh N+1 (hoặc Thủ Lĩnh)
               └─ Chủ động thử lại: quay sang Cảnh N+1 / Thủ Lĩnh
 ```
 
-Ví dụ: đã vượt cảnh 3, thua Thủ Lĩnh ở cảnh 4 → trở lại cảnh 3 và tự farm liên tục. Người chơi tự quyết định lúc thách đấu Thủ Lĩnh lần nữa. Nếu thua cảnh 3, tương tự lùi về cảnh 2. Mỗi lượt farm chỉ thưởng Vàng cho quái đã hạ hợp lệ; không lặp lại thưởng mở vùng/Di Vật lần đầu.
-- Vertical slice đầu tiên: một vùng, một chuỗi cảnh, một Thủ Lĩnh và một số Di Vật; ưu tiên trải nghiệm đầy đủ trước khi mở rộng nội dung.
+Ví dụ: Huyết Ngục đã thắng 50/50 quái thường (cảnh 1), 10/10 tinh anh (cảnh 2), 5/5 tiểu thủ lĩnh (cảnh 3); chỉ khi chủ động thách đấu mới làm cảnh 4 Thủ Lĩnh. Nếu thua, tự lùi về cảnh farm hợp lệ gần nhất đã vượt (ví dụ cảnh 2 nếu tiểu thủ lĩnh không farm được). Không mất bộ đếm thắng hợp lệ đã ghi, không tự retry. Nếu thua bậc tinh anh/từng cảnh chưa vượt, tương tự lùi về cảnh farm trước. Tách counter tiến trình (giới hạn theo yêu cầu) khỏi số kill farm và Gold; persist atomic để không cộng trùng. Mỗi lượt farm chỉ thưởng Vàng cho quái đã hạ hợp lệ; không lặp lại thưởng mở vùng/Di Vật lần đầu.
+- Vertical slice đầu tiên: Huyết Ngục, bốn bậc cảnh, Huyết Vương và 5 Di Vật thường; ưu tiên trải nghiệm đầy đủ trước khi mở rộng hai vùng sau. Hàn Vực mở sau first-clear Huyết Vương; Vực Hư Không mở sau first-clear Băng Đế.
 
 ## 3. Tài nguyên
 
@@ -86,6 +86,32 @@ Vàng là economy riêng, không tự sinh từ Ấn và không thay thế Tinh 
 5. Hiến Tế đưa cấp Di Vật về 1, không mất quyền sở hữu, nhận thêm **% Sức Mạnh vĩnh viễn**.
 6. Tiếp tục nâng cấp và hiến tế, dùng sức mạnh mới để vượt vùng khó hơn.
 
+### 15 Di Vật thường, chia 3 nhóm theo mốc vùng (định hướng nội dung)
+
+**Điều kiện mở nhóm:** đủ điều kiện vào Huyết Ngục (Thiên Thực) mở 5 món đầu; first-clear Huyết Vương mở Hàn Vực và 5 món tiếp theo; first-clear Băng Đế mở Vực Hư Không và 5 món cuối. Đã mở nhóm không có nghĩa đã sở hữu: mỗi món vẫn phải mua bằng Vàng. Di Vật Thủ Lĩnh đặc trưng Huyết Tâm, Băng Phách, Hư Vô Chi Nhãn là thưởng first-clear riêng, không tính vào 15 món thường. Tên/hiệu ứng sau là đề xuất cho review AS-012; không cam kết giá/%.
+
+| Mốc | Di Vật thường | Hiệu ứng đề xuất |
+|---|---|---|
+| Huyết Ngục | Huyết Phù | Sát thương Thám Hiểm |
+| Huyết Ngục | Linh Vũ | Tốc độ Ấn |
+| Huyết Ngục | Kim Ấn | Thưởng Vàng hợp lệ |
+| Huyết Ngục | Hắc Tinh | Tinh Hoa/giây |
+| Huyết Ngục | Huyết Châu | Sức Mạnh mỗi chu kỳ |
+| Hàn Vực | Băng Nha | Sát thương Thám Hiểm |
+| Hàn Vực | Hàn Vũ | Tốc độ Ấn |
+| Hàn Vực | Ngân Chương | Thưởng Vàng hợp lệ |
+| Hàn Vực | Sương Ngọc | Tinh Hoa/giây |
+| Hàn Vực | Băng Liên | Sức Mạnh mỗi chu kỳ |
+| Vực Hư Không | Hư Không Phù | Sát thương Thám Hiểm |
+| Vực Hư Không | Tinh Vũ | Tốc độ Ấn |
+| Vực Hư Không | Thiên Kim Ấn | Thưởng Vàng hợp lệ |
+| Vực Hư Không | Tử Tinh | Tinh Hoa/giây |
+| Vực Hư Không | Hạch Hư Vô | Sức Mạnh mỗi chu kỳ |
+
+Ưu tiên buff Tinh Hoa/giây ở đầu MVP2; tạo lớp modifier một lần, phân biệt với GainPerCycle và bonus vĩnh viễn. Tốc độ Ấn ảnh hưởng số chu kỳ, có nguy cơ tăng trưởng chồng nhau nên cần curve giá/cap hoặc diminishing returns và parity. Không tự chốt toán học.
+
+**Giá cân bằng:** dựa vào Vàng/phút thực đo theo DPS/HP/tốc độ kill và cấp vùng. Target thử nghiệm: mua Di Vật đầu sau 5–10 phút farm hữu ích; nâng cấp nhỏ sau 1–3 phút, giá tăng về cap theo curve; mốc/tỷ lệ thưởng cần đo ở AS-012/021, ưu tiên không grind vô ích. Số 5%, giá mua, cap, số vàng và DPS trong mockup chỉ minh họa. Không duyệt balance MVP2 từ ảnh.
+
 ### Hiến Tế: chi tiết đề xuất
 
 - Điều kiện: sở hữu Di Vật, cấp hiện tại = cấp tối đa; không hiến tế liên tiếp khi chưa nâng lại tới cap.
@@ -101,17 +127,17 @@ Vàng là economy riêng, không tự sinh từ Ấn và không thay thế Tinh 
 | Khu vực | Thủ Lĩnh | Di Vật đặc trưng |
 |---|---|---|
 | Huyết Ngục | Huyết Vương | Huyết Tâm |
-| Hàn Vực | Băng Ma | Băng Tinh |
+| Hàn Vực | Băng Đế | Băng Phách |
 | Vực Hư Không | Hư Không Chi Chủ | Hư Vô Chi Nhãn |
 
-Tên, hình ảnh, nguyên tố và số lượng vùng là đề xuất, không phải danh sách asset bắt buộc.
+Tên Băng Phách và art vùng đã được Huy duyệt. Tên Tiểu Thủ Lĩnh: Băng Kỵ Sĩ và Hư Không Kỵ Sĩ. Băng Đế dùng Cung Băng trong art; không suy ra cơ chế tầm xa hoặc damage từ hình ảnh. Giá trị và công thức gameplay vẫn cần review AS-012.
 
 ## 5. UI và thuật ngữ
 
 Footer MVP2 gồm tối đa năm icon theo thứ tự Ấn, Cộng Hưởng, Vực Thẳm, Tiệm Linh Hồn, Cài đặt. Thám Hiểm, Thủ Lĩnh, Di Vật và Lõi Vực Thẳm thuộc Vực Thẳm.
 
-- Mục Thám Hiểm: chọn vùng, tiến trình cảnh, HP mục tiêu, damage, đội hình Ấn, phần thưởng Vàng. Hiển thị rõ cảnh đang farm, cảnh bị chặn và trạng thái farm lặp lại. Nút **Thử lại cảnh** / **Thách đấu Thủ Lĩnh** để người chơi chủ động tiến lên; cho phép tiếp tục farm mà không tự retry.
-- Mục Di Vật: cửa hàng và danh sách sở hữu, cấp/cap, giá Vàng, nâng cấp, xác nhận Hiến Tế, tổng % vĩnh viễn.
+- Mục Thám Hiểm: chọn vùng, tiến trình cảnh, HP mục tiêu, DPS thực đo, đội hình Ấn, Vàng trên từng map (Vàng/kill, Vàng/phút và tổng Vàng lượt farm), số thắng/yêu cầu (50/100, 10, 5, 1). Stage icon 4 bậc; đã vượt thay huy hiệu Đã diệt, đang đánh/farm dùng hai kiếm; chưa mở giữ icon tier mờ + khóa. Giữ số cảnh, tooltip/accessible name và trạng thái, không chữ tier dưới node. Hiển thị rõ cảnh đang farm, cảnh bị chặn và trạng thái farm lặp lại. Nút **Thử lại cảnh** / **Thách đấu Thủ Lĩnh** để người chơi chủ động tiến lên; cho phép tiếp tục farm mà không tự retry.
+- Mục Di Vật: tab Cửa hàng và Sở hữu, nhóm mua 5/10/15 theo mốc mở vùng, icon/tên/hiệu ứng/giá Vàng/trạng thái thiếu Vàng hoặc khóa, Di Vật thưởng Thủ Lĩnh riêng; chi tiết sở hữu, cấp/cap, preview hiệu ứng cấp sau/chi phí, nâng cấp, xác nhận Hiến Tế và tổng % vĩnh viễn.
 - Dùng theme dark fantasy, UI portrait, số lớn scientific notation, reduced motion, tooltip chỉ rõ điểm mất/giữ.
 - Bổ sung khóa EN/VI vào LOCALIZATION.md và resource dịch ở thời điểm triển khai; giữ ID/save key tiếng Anh ổn định.
 
@@ -130,7 +156,7 @@ Footer MVP2 gồm tối đa năm icon theo thứ tự Ấn, Cộng Hưởng, V�
 | action.sacrifice_relic | Sacrifice Relic | Hiến Tế Di Vật |
 | stat.permanent_power_bonus | Permanent Power Bonus | Thưởng Sức Mạnh vĩnh viễn |
 
-## 6. Backlog triển khai đề xuất (chưa gán AS ID)
+## 6. Backlog triển khai đề xuất (AS-012–024)
 
 | Thứ tự | Hạng mục | Điều kiện hoàn thành |
 |---|---|---|
@@ -144,13 +170,13 @@ Footer MVP2 gồm tối đa năm icon theo thứ tự Ấn, Cộng Hưởng, V�
 | 7 | UI/QA/Balance | Android portrait, game loop chiến đấu ↔ tăng trưởng Ấn; thêm vùng sau playtest |
 | Sau vertical slice | Thử Thách / Chiều Không Gian | Thiết kế và duyệt riêng, không chặn vertical slice |
 
-AS-012+ vẫn phải review và phân rã task chính thức trong ROADMAP.md khi bắt đầu. Không tự đánh dấu hoàn thành hoặc bump phiên bản.
+Thứ tự và model chính thức được lập trong ROADMAP.md (AS-012–024, chưa triển khai) và MODEL_ROUTING.md. AS-012 review contract trước code; AS-021 hoàn thành Huyết Ngục/QA vertical slice trước AS-022 Hàn Vực, AS-023 Vực Hư Không; AS-024 QA cuối. Không tự đánh dấu hoàn thành hoặc bump phiên bản. Thử Thách/Chiều Không Gian tách scope sau MVP2. Art/UI tham khảo nằm ở [art/mvp2](art/mvp2/README.md), được loại khỏi Godot import/export MVP1 cho đến khi từng feature được duyệt tích hợp.
 
 ## 7. Kiến trúc, dữ liệu và kiểm thử cần chuẩn bị
 
 - Feature-owned modules đề xuất: expedition/combat, gold economy, relics/sacrifice. GameManager chỉ điều phối; UI không sửa state trực tiếp; luồng sự kiện sau commit; tránh phụ thuộc vòng. Duyệt các thay đổi contract trước khi code.
 - JSON cấu hình gameplay cho region/stage/enemy/reward/relic, stable ID, tham chiếu được validate và cache typed ở startup; TRES cho icon/visual/audio. Không lưu dữ liệu gameplay vào TRES.
-- Save state cần có gold, khu vực/cảnh đã mở, ledger first-clear, sở hữu/cấp/số lần hiến tế Di Vật, trạng thái viễn chinh nếu resume được duyệt (cảnh farm hiện tại, cảnh bị chặn, trạng thái chờ người chơi retry; không tự retry do load). Migration có default an toàn cho save MVP1; dùng BigNumber string m/e; version, backup và recovery theo AS-006.
+- Save state cần có gold, khu vực/cảnh đã mở, ledger first-clear, sở hữu/cấp/số lần hiến tế Di Vật, trạng thái viễn chinh nếu resume được duyệt (cảnh farm hiện tại, cảnh bị chặn, trạng thái chờ người chơi retry, counter thắng theo bậc và ledger kill/first-clear; không tự retry do load). Migration có default an toàn cho save MVP1; dùng BigNumber string m/e; version, backup và recovery theo AS-006.
 - Online theo fixed tick; không nhân thưởng từ event trùng, reload hoặc claim nhiều lần. Cần quyết định rõ trước khi thêm offline combat: có chạy viễn chinh khi offline không, cap, resume, thất bại và reward parity. MVP1 offline contract giữ nguyên.
 - Tests: gate, chuyển cảnh, first-clear chỉ một lần, thua cảnh/thủ lĩnh lùi đúng cảnh farm hợp lệ; farm lặp không tự retry, chỉ tiến khi người chơi chủ động thử lại; cảnh đầu thất bại không sinh Vàng ảo; reward không trùng, chi phí đúng ranh giới, MaxLevel, hiến tế sai điều kiện, reset cấp + thưởng atomic, không đếm đôi bonus, persist qua save/load và reset, số lớn, deterministic tick, offline (nếu được duyệt), Android UI.
 - Tuân thủ AGENTS.md, GDD.md, ROADMAP.md, DATA_DESIGN.md, MODULAR_ARCHITECTURE.md, CODE_QUALITY.md, MODEL_ROUTING.md và GIT_WORKFLOW.md. Feature dùng Sol mức phù hợp, critical economy/reset/migration review theo routing. Không tự mở Codex task cho tài liệu này. Mỗi PR cần CI pass và Huy duyệt đúng head SHA trước merge.
@@ -160,5 +186,5 @@ AS-012+ vẫn phải review và phân rã task chính thức trong ROADMAP.md kh
 - Damage/HP/nguyên tố và chiến đấu lấy snapshot hay cập nhật live; phạm vi đội hình, tiêu chí thất bại (HP/thời hạn); cơ chế lùi cảnh, farm lặp và retry thủ công đã thống nhất.
 - Cách phát thưởng Thủ Lĩnh first-clear, nguồn và mức Vàng, danh sách Di Vật, giá, cap, curve nâng cấp/hiến tế.
 - Bonus hiến tế áp vào chỉ số nào, stacking/cap/diminishing returns; reset matrix của các tầng sau, dữ liệu và offline.
-- Số cảnh/vùng, hướng art, UX và nội dung vertical slice.
+- Thông số số trận thắng từng vùng, giá/curve Gold/Di Vật, hiệu ứng/stacking; 3 vùng và 5+5+5 Di Vật thường theo milestone, art và UX đã có hướng; cần kiểm duyệt kết quả simulator trước production.
 - Sau review, cập nhật GDD/ROADMAP/LOCALIZATION và các contract liên quan bằng PR riêng, rồi mới triển khai.
