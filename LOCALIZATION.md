@@ -52,9 +52,9 @@ The IDs below are immutable gameplay/config/save IDs. Translate the display name
 | nature | rune.nature.name | Nature Rune | Mộc Ấn |
 | frost | rune.frost.name | Frost Rune | Băng Ấn |
 | storm | rune.storm.name | Storm Rune | Lôi Ấn |
-| shadow | rune.shadow.name | Shadow Rune | Ảnh Ấn |
-| soul | rune.soul.name | Soul Rune | Hồn Ấn |
-| time | rune.time.name | Time Rune | Thời Ấn |
+| shadow | rune.shadow.name | Moon Rune | Nguyệt Ấn |
+| soul | rune.soul.name | Sun Rune | Nhật Ấn |
+| time | rune.time.name | Age Rune | Tuế Ấn |
 | void | rune.void.name | Void Rune | Hư Không Ấn |
 
 ## 4. Seven progression layers

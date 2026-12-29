@@ -32,7 +32,7 @@ Reference viewport 360×800 logical units; responsive containers and device safe
 - Control + MarginContainer/VBoxContainer/HBoxContainer/ScrollContainer; reusable Theme resource; anchors and size flags, not fixed absolute positioning. Keep layout independent of simulation.
 - UI receives read-only snapshots/signals and emits commands to GameManager. No currency mutation, reset formula or offline calculation in UI.
 - Update numeric labels on changed snapshots, at most simulation cadence; interpolate orbit visually using delta. For very fast Rune cycles show continuous glow instead of flickering. Reduced motion disables rotation/particles without changing income.
-- Rune colors: Blood red, Flame orange, Light gold, Nature green, Frost cyan, Storm blue, Shadow violet, Soul pink, Time silver, Void monochrome. Give each a unique glyph and text label.
+- Rune colors: Blood red, Flame orange, Light gold, Nature green, Frost cyan, Storm blue, Moon violet, Sun pink, Age silver, Void monochrome. Give each a unique glyph and text label.
 - Display scientific notation for large numbers; never cast BigNumber to float for formatting. Use concise labels and tooltip for full effect. Handle 1e1000 and long localized strings.
 
 ## Asset pipeline (MVP)
@@ -96,7 +96,7 @@ Follow the [approved reference manifest](art/mvp1/concepts/v10/README.md). Prior
 
 - Put the two wallets in equal frames above a single three-segment stats rail. Reserve space for live income and the eligible Rebirth reward. Fit compact scientific values with their units. Keep full values and distinct explanations in the five tappable notes.
 - Use the compact header/icon and shared × for notes, settings and the offline report. Put labels on the left and their values on the right. The offline report uses the established offline and Essence icons, elapsed time and the credited amount. Use compact visible button faces with 44–48 logical-pixel touch targets and themed keyboard/controller focus. Clear transient pointer focus after touch.
-- Keep ten evenly spaced Runes, the original art and the central halo. Direct production trails into the core. A warm gold circlet with four cardinal diamonds identifies the selected Rune. Each sealed Rune or feature icon uses the same silver-violet X-chain overlay and center clasp. Clear it immediately with reduced motion. Use the bright awakening art when the real Rebirth preview permits the core action, including a static bright state with effects off.
+- Keep ten evenly spaced Runes and the central halo. Direct production trails into the core. A warm gold circlet with four cardinal diamonds identifies the selected Rune. Each sealed Rune or feature icon uses the same silver-violet X-chain overlay and center clasp. Clear it immediately with reduced motion. Use the bright awakening art when the real Rebirth preview permits the core action, including a static bright state with effects off.
 - The Rune card places name, level chevrons and Ascension lotus on one line, followed by Power, cycle time, a slim progress track and compact actions. Keep the actual unlock quote and action eligibility. Affordability has no extra status line on open Runes.
 - The footer has one frame and four original icon-only destinations. Gate the integrated Resonance and Soul Hall icons on first Rebirth. Place one thin violet line under the active icon.
 - Preserve row identity and confirmation geometry while production updates live comparisons. Ascension and Rebirth use the same three-column table with a group separator, semantic delta arrows, a short reset note, and compact Cancel, confirm and × buttons. Rebirth shows the actual reward above the table.
@@ -105,3 +105,9 @@ Follow the [approved reference manifest](art/mvp1/concepts/v10/README.md). Prior
 - Settings keep effective language, persisted effects, a motion hint and the actual build version in one shared frame.
 
 Review representative actual Godot screens once after the coherent batch. Correct interaction blockers and material layout, artwork or frame mismatches.
+
+## MVP1 V11 antique seals
+
+Use the [approved V11 source images and asset map](art/mvp1/concepts/v11/README.md). The hourglass shown as Thời Ấn on the board is Tuế Ấn / Age Rune in the game. Nguyệt Ấn / Moon Rune and Nhật Ấn / Sun Rune use the crescent and sun seals. Each Rune's shared transparent texture is used in the Array, detail, seal and selected state, resonance rows, and active effect chips and notes.
+
+The transparent Hồn Điện shrine with the blue crystal is shared between the footer and Hồn Điện header. Use V10's silver-violet X-chain before the first Tái Sinh. Carry forward the V10 layout and frames, with fine section lines and a dark violet backdrop that keeps live text and artwork readable.

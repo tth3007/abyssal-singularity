@@ -7,7 +7,7 @@ const SECTIONS := ["runes", "resonance", "soul_shop", "settings"]
 const ICONS: Array[Texture2D] = [
 	preload("res://assets/ui/concept/compass.png"),
 	preload("res://assets/ui/icons/nav_resonance.png"),
-	preload("res://assets/ui/concept/vault.png"),
+	preload("res://assets/ui/icons/nav_soul_hall.png"),
 	preload("res://assets/ui/concept/settings.png"),
 ]
 

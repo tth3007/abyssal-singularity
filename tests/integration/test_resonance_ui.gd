@@ -64,15 +64,28 @@ func _orbit_effects(driver: RefCounted, game: GameManagerNode) -> void:
 	for entry: Dictionary in _shell._runes.entries:
 		if not game.snapshot().runes[entry.id].unlocked:
 			_check(game.buy_rune(entry.id).ok, "Active-pair fixture must unlock all ten Runes.")
-	await _tree.process_frame
+	await _tap(_shell._navigation.tabs[1])
+	var rows := _shell._resonance._rows
+	for pair_id: String in ["blood_flame", "frost_storm", "shadow_soul", "time_void"]:
+		await _tap(rows[pair_id].action)
+	await _tap(_shell._navigation.tabs[0])
 	var orbit := _shell._runes._orbit
 	var chips := _shell._runes._pair_chips
 	_check(orbit._energy._pairs.size() == 2 and not orbit._energy.is_processing()
 		and chips._shown.size() == 2, "Two active links remain visible and static with motion off.")
+	_check(chips._chips[0].accessibility_name == "Nguyệt Ấn · Nhật Ấn"
+		and chips._chips[1].accessibility_name == "Tuế Ấn · Hư Không Ấn",
+		"Active chips show both renamed pairs in Vietnamese.")
+	_check(chips._icons[0][0].texture == rows.shadow_soul._first_icon.texture
+		and chips._icons[0][1].texture == rows.shadow_soul._second_icon.texture
+		and chips._icons[1][0].texture == rows.time_void._first_icon.texture
+		and chips._icons[1][1].texture == rows.time_void._second_icon.texture,
+		"Active chip portraits match the approved artwork in the Resonance rows.")
 	await driver._capture("v9-all-runes-crossed-links")
 	await _tap(chips._chips[0])
 	var popover := _shell._stat_popover
-	_check(popover.visible and popover._description.text == chips._chips[0].accessibility_description,
+	_check(popover.visible and popover._description.text == chips._chips[0].accessibility_description
+		and popover._icon.texture == rows.shadow_soul._first_icon.texture,
 		"An orbit effect chip explains its configured effect.")
 	await driver._capture("v9-resonance-effect")
 	await _tap(popover._close)

@@ -62,6 +62,7 @@ BigNumber precision → test boundary trước gameplay. Growth runaway → ki�
 - [x] UI-001 (AS-001): Theme tokens, responsive shell, placeholder wireframe; verify reference viewports.
 - [x] UI-002 (AS-009): Rune orbit/list, bulk buy, resource header, Soul Hall, reset and offline dialogs; verify domain integration.
 - [ ] UI-003 (AS-010/011): Resonance, mastery, accessibility, reduced motion, screenshot/device QA; footer Ấn/Cộng Hưởng/Hồn Điện/Cài đặt cố định, Cộng Hưởng/Hồn Điện khóa đến Tái Sinh đầu tiên. Hồn Điện/Cộng Hưởng đã merge PR #26. Chuẩn hóa popup Thăng Hoa/Tái Sinh/chi tiết Hồn Điện bằng bảng so sánh 3 cột (UI_DESIGN.md) trong task polish riêng, trước QA MVP1.
+- MVP1 V11 cập nhật [bộ Ấn Cổ Đại và Hồn Điện](art/mvp1/concepts/v11/README.md), đồng bộ Nguyệt Ấn, Nhật Ấn và Tuế Ấn trong Ấn Đồ và Cộng Hưởng. Giữ các mốc mở và hiệu ứng MVP1. Bản Android QA dùng versionCode 6.
 - [ ] UI-004 (optional, after UI-002): approved original decorative assets; no blocker for MVP.
 
 Use MODEL_ROUTING.md for model/effort selection and UI_DESIGN.md for acceptance. All tasks remain unverified until implementation/tests are performed.

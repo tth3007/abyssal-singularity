@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/infrastructure/resources/rune_visual.gd" id="1"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/concept/rune_flame.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/runes/icons/v11/flame.png" id="2"]
 
 [resource]
 script = ExtResource("1")

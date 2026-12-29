@@ -51,8 +51,8 @@ Mở Resonance sau Rebirth đầu tiên; tối đa 2 liên kết, mỗi Rune ch�
 |---|---|
 | Blood–Flame | GainPerCycle x3 cho hai Rune |
 | Frost–Storm | Speed x2 cho hai Rune |
-| Shadow–Soul | Soul reward x4 |
-| Time–Void | Exponent +0.03 |
+| Moon–Sun (Nguyệt Ấn · Nhật Ấn) | Soul reward x4 |
+| Age–Void (Tuế Ấn · Hư Không Ấn) | Exponent +0.03 |
 | Light–Nature | Upgrade cost x0.85 toàn cục |
 Mastery theo tổng chu kỳ; mốc 100/1e4/1e6 thử nghiệm. MVP1 lưu và tích chu kỳ ngầm, không thưởng; UI chi tiết Ấn ẩn Tinh Thông theo thiết kế đã chốt và đã merge ở V8. MVP2 đã duyệt hướng [planning Tinh Thông](MVP2_MASTERY_PLAN.md): bonus riêng Ấn chỉ kích hoạt khi Siêu Việt mở, AS-012 chốt tỷ lệ ban đầu, thứ tự modifier và kiểm an toàn/khả thi tối thiểu trước AS-013; tuning nhịp và tỷ lệ thực tế ở AS-021/024; không thay đổi balance MVP1.
 

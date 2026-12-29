@@ -202,16 +202,16 @@ msgid "rune.power_format"
 msgstr "Power: %s"
 
 msgid "rune.shadow.name"
-msgstr "Shadow Rune"
+msgstr "Moon Rune"
 
 msgid "rune.soul.name"
-msgstr "Soul Rune"
+msgstr "Sun Rune"
 
 msgid "rune.storm.name"
 msgstr "Storm Rune"
 
 msgid "rune.time.name"
-msgstr "Time Rune"
+msgstr "Age Rune"
 
 msgid "rune.unlock_format"
 msgstr "Unlock · %s"
