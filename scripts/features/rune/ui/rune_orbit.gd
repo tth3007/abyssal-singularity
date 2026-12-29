@@ -45,17 +45,17 @@ func _ready() -> void:
 	_position_runes()
 
 
-func refresh(view: Dictionary, current: int, rebirth_ready: bool) -> void:
+func refresh(view: Dictionary, current: int, rebirth_ready: bool, pairs: Array[Vector2i]) -> void:
 	var producing := PackedByteArray()
 	for index: int in _buttons.size():
 		var id: String = entries[index].id
 		var state: Dictionary = view.runes[id]
 		_buttons[index].refresh(state, view.rune_actions[id], index == current)
-		producing.append(int(state.unlocked and view.cycle_seconds.get(id, -1.0) >= 0.0))
+		producing.append(int(state.unlocked))
 	_core.accessibility_name = tr("action.rebirth")
 	_core.tooltip_text = _core.accessibility_name
 	_core.visible = rebirth_ready
-	_energy.refresh(_colors, producing, view.active and not view.reduced_motion, rebirth_ready)
+	_energy.refresh(_colors, producing, view.active and not view.reduced_motion, rebirth_ready, pairs)
 
 
 func _radius() -> Vector2:

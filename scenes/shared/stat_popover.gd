@@ -66,28 +66,53 @@ func _build_heading(stack: VBoxContainer) -> void:
 	text.add_child(_name)
 	text.add_child(_value)
 	_close = UiParts.button("×")
-	_close.add_theme_font_size_override(&"font_size", 19)
-	_close.theme_type_variation = &"RuneDetailAction"
+	_close.theme_type_variation = &"CompactDismiss"
+	_close.accessibility_name = tr("action.close")
 	_close.pressed.connect(dismiss.bind(true))
 	row.add_child(_close)
 
 
 func open(index: int, anchor: Button, values: Array[String]) -> void:
-	if _index == index:
+	if _anchor == anchor and visible:
 		dismiss(false)
 		return
-	if _index < 0:
+	_index = index
+	_prepare(anchor, ICONS[index], ACCENTS[index])
+	for label: Label in [_value, _example, _source, _formula]:
+		label.show()
+	refresh(values)
+	_reveal()
+
+
+func open_effect(anchor: Button, title: String, effect: String, color: Color) -> void:
+	if _anchor == anchor and visible:
+		dismiss(false)
+		return
+	_index = -1
+	_prepare(anchor, RuneOrbitPairs.ICON, color.lightened(0.43))
+	_name.text = title
+	_description.text = effect
+	for label: Label in [_value, _example, _source, _formula]:
+		label.hide()
+	_layout()
+	_reveal()
+
+
+func _prepare(anchor: Button, icon: Texture2D, color: Color) -> void:
+	if _anchor == null:
 		_quit_on_back = get_tree().is_quit_on_go_back()
 		get_tree().set_quit_on_go_back(false)
-	_index = index
 	_anchor = anchor
 	var frame := get_theme_stylebox(&"panel", &"RuneDetailPanel").duplicate() as StyleBoxTexture
-	frame.modulate_color = ACCENTS[index]
+	frame.modulate_color = color
 	_panel.add_theme_stylebox_override(&"panel", frame)
-	_icon.texture = ICONS[index]
-	_name.add_theme_color_override(&"font_color", ACCENTS[index])
-	_example.add_theme_color_override(&"font_color", ACCENTS[index])
-	refresh(values)
+	_icon.texture = icon
+	_name.add_theme_color_override(&"font_color", color)
+	_example.add_theme_color_override(&"font_color", color)
+	_close.accessibility_name = tr("action.close")
+
+
+func _reveal() -> void:
 	_scroll.scroll_vertical = 0
 	show()
 	_close.grab_focus()
@@ -113,17 +138,19 @@ func set_insets(insets: Vector4) -> void:
 
 
 func dismiss(restore_focus: bool) -> void:
-	if _index < 0:
+	if _anchor == null:
 		return
+	var prior := _anchor
+	_anchor = null
 	_index = -1
 	hide()
 	get_tree().set_quit_on_go_back(_quit_on_back)
-	if restore_focus and is_instance_valid(_anchor) and _anchor.is_visible_in_tree():
-		_anchor.grab_focus()
+	if restore_focus and is_instance_valid(prior) and prior.is_visible_in_tree():
+		prior.grab_focus()
 
 
 func _layout() -> void:
-	if _index < 0:
+	if _anchor == null:
 		return
 	var anchor := _anchor.get_global_rect()
 	var left := _insets.x + 8.0
@@ -137,15 +164,17 @@ func _layout() -> void:
 
 
 func _content_height(width: float) -> float:
-	var height := 90.0
+	var height := 77.0 if _index < 0 else 90.0
 	for label: Label in [_description, _example, _source, _formula]:
+		if not label.visible:
+			continue
 		height += label.get_theme_font(&"font").get_multiline_string_size(label.text,
 			HORIZONTAL_ALIGNMENT_LEFT, maxf(width, 1.0), label.get_theme_font_size(&"font_size")).y
 	return height
 
 
 func _input(event: InputEvent) -> void:
-	if _index < 0:
+	if _anchor == null:
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -156,7 +185,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _index >= 0:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _anchor != null:
 		# Keep the OS quit flag disabled until this notification finishes.
 		var restore := _quit_on_back
 		dismiss(true)
@@ -165,10 +194,10 @@ func _notification(what: int) -> void:
 
 
 func _restore_back(restore: bool) -> void:
-	if _index < 0:
+	if _anchor == null:
 		get_tree().set_quit_on_go_back(restore)
 
 
 func _exit_tree() -> void:
-	if _index >= 0:
+	if _anchor != null:
 		get_tree().set_quit_on_go_back(_quit_on_back)

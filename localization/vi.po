@@ -397,7 +397,7 @@ msgid "mastery.remaining"
 msgstr "Chưa đạt mốc · %s chu kỳ"
 
 msgid "settings.reduced_motion_help"
-msgstr "Dừng chuyển động của quỹ đạo Ấn và liên kết Cộng Hưởng."
+msgstr "Tắt để giảm chuyển động của quỹ đạo Ấn và liên kết Cộng Hưởng. Chu kỳ và chỉ số của Ấn giữ nguyên."
 
 msgid "resonance.dormant"
 msgstr "Đã kết nối · chờ mở khóa cả hai Ấn"
@@ -446,3 +446,12 @@ msgstr "Nguồn: Cấp Ấn, Tiệm Linh Hồn và Cộng Hưởng."
 
 msgid "stat.income_formula"
 msgstr "Thu nhập = (tích Sức Mạnh của Ấn đã mở × Khuếch Đại)^Lũy Thừa × tổng Tốc Độ"
+
+msgid "settings.orbit_effects"
+msgstr "Hiệu ứng Quỹ đạo Ấn"
+
+msgid "settings.effects_on"
+msgstr "Bật"
+
+msgid "settings.effects_off"
+msgstr "Tắt"

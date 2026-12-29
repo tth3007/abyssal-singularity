@@ -73,6 +73,9 @@ func _build_pages(visuals: Dictionary) -> void:
 	_header.name = "ResourceHeader"
 	_stack.add_child(_header)
 	_runes = RuneScreen.new()
+	_runes.pair_definitions = _catalog.resonance_pairs
+	_runes.pair_capacity = _catalog.max_resonance_links
+	_runes.resonance_effect_requested.connect(_open_resonance_effect)
 	for rune: Dictionary in _catalog.runes:
 		_runes.entries.append(rune.merged(visuals[rune.id]))
 	_runes.action_requested.connect(_rune_action)
@@ -147,6 +150,11 @@ func _modal_changed(open: bool) -> void:
 	_stack.focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if open else FOCUS_BEHAVIOR_INHERITED
 	if not open and is_instance_valid(_prior_focus) and _prior_focus.is_visible_in_tree():
 		_prior_focus.grab_focus()
+
+
+func _open_resonance_effect(anchor: Button, title: String, effect: String, color: Color) -> void:
+	if not _dialog.is_open():
+		_stat_popover.open_effect(anchor, title, effect, color)
 
 
 func _open_stat(index: int) -> void:

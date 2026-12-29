@@ -8,6 +8,7 @@ const LOCKED := Color("#665a72")
 
 var entry: Dictionary
 var _portrait: RunePortrait
+var _lock: ShieldLockBadge
 var _unlocked := false
 var _ready_to_unlock := false
 var _selected := false
@@ -23,8 +24,18 @@ func _ready() -> void:
 	_portrait.texture = entry.icon
 	add_child(_portrait)
 	_portrait.set_anchors_and_offsets_preset(PRESET_CENTER)
-	_portrait.position = (size - Vector2(40, 40)) * 0.5
-	_portrait.size = Vector2(40, 40)
+	_portrait.offset_left = -20.0
+	_portrait.offset_top = -20.0
+	_portrait.offset_right = 20.0
+	_portrait.offset_bottom = 20.0
+	_lock = ShieldLockBadge.new()
+	_lock.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_lock)
+	_lock.set_anchors_and_offsets_preset(PRESET_CENTER)
+	_lock.offset_left = 8.0
+	_lock.offset_top = 6.0
+	_lock.offset_right = 24.0
+	_lock.offset_bottom = 24.0
 	resized.connect(queue_redraw)
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
@@ -38,6 +49,7 @@ func refresh(state: Dictionary, action: Dictionary, selected: bool) -> void:
 		_ready_to_unlock = ready_to_unlock
 		_selected = selected
 		queue_redraw()
+	_lock.visible = not unlocked and not ready_to_unlock
 	_portrait.modulate = Color.WHITE if unlocked or ready_to_unlock else Color("#817388")
 	var status := "status.unlocked" if unlocked else (
 		"status.unlock_ready" if ready_to_unlock else "status.locked"
@@ -61,8 +73,6 @@ func _draw() -> void:
 		draw_arc(point, 19.5, 0.0, TAU, 40, Color("#c0a2ef"), 1.4, true)
 	if _ready_to_unlock:
 		_draw_badge(point + Vector2(18, 17), GOLD, true)
-	elif not _unlocked:
-		ShieldLockBadge.draw_badge(self, point + Vector2(18, 17))
 
 
 func _draw_badge(point: Vector2, color: Color, plus: bool) -> void:

@@ -64,3 +64,11 @@ Read `LOCALIZATION.md` before implementing or modifying any player-facing text. 
 
 ## MVP2 design reference (do not enable in MVP1)
 Follow MVP2_DESIGN.md V3 and ROADMAP.md AS-012–024. Use approved staged concept and standalone art in [art/mvp2/README.md](art/mvp2/README.md); `.gdignore` ensures staged art is not a runtime texture in MVP1. Abyss hub shows 4-tier node counts, cleared/active/locked badges, contextual Gold, DPS and stage kill/reward data; shop separates purchasable common relics from first-clear boss rewards. Never hardcode numbers from concept screenshots.
+
+## V8 orbit and compact controls
+
+- Settings rows use a left label and right-aligned value with a theme divider. Rune Orbit Effects shows On/Off using the inverse of the persisted Reduced Motion preference. Static states and production continue with effects off.
+- Use a 14–16 logical px × glyph in an 18–24 px visible frame for compact dismissal. Keep its 44–48 px hit area, accessibility name, visible keyboard focus and existing outside-tap dismissal. Apply this to tooltips, notes and other compact popovers.
+- Unlocked Runes use thin straight inward trails. Linked and ready pairs use short crossed, color-matched strands in the gap between the pair. Show the active effects beneath the Rune count in a compact vertical column. They use configured values and open the shared popover.
+- Center all ten portraits inside their rims using measured artwork padding. Draw Rune lock badges above the portrait inside the touch bounds. Place the Soul Shop lock at the tab’s upper-right corner, clear of the illustration.
+- Swap in the transparent violet-white awakened core during eligible Rebirth. Keep the static awakened sprite with effects off and preserve the explicit confirmation.

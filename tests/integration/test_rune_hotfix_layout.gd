@@ -76,7 +76,12 @@ func _check_bounds(dimensions: Vector2i, nav_height: int, label: String) -> void
 			_failures.append("%s: Rune target %s is clipped or too small." % [label, target.name])
 	_check_header(label)
 	for index: int in runes._orbit._buttons.size():
-		var current := runes._orbit._buttons[index].get_global_rect()
+		var button := runes._orbit._buttons[index]
+		var current := button.get_global_rect()
+		if not current.get_center().is_equal_approx(button._portrait.get_global_rect().get_center()):
+			_failures.append("%s: %s portrait is not centered." % [label, button.name])
+		if button._lock.visible and not current.encloses(button._lock.get_global_rect()):
+			_failures.append("%s: %s lock badge is clipped." % [label, button.name])
 		var next := runes._orbit._buttons[(index + 1) % runes._orbit._buttons.size()].get_global_rect()
 		if current.grow(-0.5).intersects(next.grow(-0.5)):
 			_failures.append("%s: adjacent Rune touch targets overlap." % label)
@@ -120,8 +125,9 @@ func _check_locked_shop(label: String) -> void:
 		return
 	var badge := shop._badge.get_global_rect().get_center()
 	var icon_center := shop.get_global_rect().get_center()
-	if not shop._badge.visible or badge.x >= icon_center.x or badge.y >= icon_center.y:
-		_failures.append("%s: locked Soul Shop badge must be at the icon’s top left." % label)
+	if (not shop._badge.visible or badge.x <= icon_center.x + 14 or badge.y >= icon_center.y
+		or not shop.get_global_rect().encloses(shop._badge.get_global_rect())):
+		_failures.append("%s: locked Soul Shop badge must be at the tab’s top right, clear of the icon." % label)
 	var opacity := shop.get_theme_color(&"icon_disabled_color").a
 	if opacity < 0.75 or opacity > 0.85:
 		_failures.append("%s: locked Soul Shop icon should remain recognizable." % label)

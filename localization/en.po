@@ -397,7 +397,7 @@ msgid "mastery.remaining"
 msgstr "Milestone locked · %s cycles"
 
 msgid "settings.reduced_motion_help"
-msgstr "Stops motion in the Rune orbit and Resonance links."
+msgstr "Turn off to reduce motion in the Rune orbit and Resonance links. Rune cycles and stats continue unchanged."
 
 msgid "resonance.dormant"
 msgstr "Linked · waiting for both Runes"
@@ -446,3 +446,12 @@ msgstr "Sources: Rune levels, Soul Shop and Resonance."
 
 msgid "stat.income_formula"
 msgstr "Income = (product of unlocked Rune Power × Multiplier)^Exponent × total Speed"
+
+msgid "settings.orbit_effects"
+msgstr "Rune Orbit Effects"
+
+msgid "settings.effects_on"
+msgstr "On"
+
+msgid "settings.effects_off"
+msgstr "Off"

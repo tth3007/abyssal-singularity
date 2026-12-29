@@ -4,13 +4,19 @@ extends VBoxContainer
 signal mode_changed(mode: String)
 signal action_requested(id: String, kind: String)
 signal rebirth_requested
+signal resonance_effect_requested(anchor: Button, title: String, effect: String, color: Color)
 
 const MODES := ["x1", "x10", "x100", "max"]
 
 var entries: Array[Dictionary] = []
+var pair_definitions: Array = []
+var pair_capacity := 0
+var _pair_chips: RuneOrbitPairs
+var _active_pairs: Array[Vector2i] = []
 var _orbit: RuneOrbit
 var _orbit_title: Label
 var _orbit_count: Label
+var _orbit_summary: VBoxContainer
 var _rebirth_ready := false
 var _compact := false
 var _card: RuneCard
@@ -35,14 +41,18 @@ func _ready() -> void:
 
 func _build_controls() -> void:
 	var controls := UiParts.row(self, 3)
-	var summary := UiParts.stack(controls, 0)
-	summary.size_flags_horizontal = SIZE_EXPAND_FILL
-	summary.size_flags_vertical = SIZE_SHRINK_CENTER
+	_orbit_summary = UiParts.stack(controls, 0)
+	_orbit_summary.size_flags_horizontal = SIZE_EXPAND_FILL
+	_orbit_summary.size_flags_vertical = SIZE_SHRINK_CENTER
 	_orbit_title = UiParts.wrapped("", 12)
 	_orbit_title.add_theme_constant_override(&"line_spacing", -3)
-	summary.add_child(_orbit_title)
+	_orbit_summary.add_child(_orbit_title)
 	_orbit_count = UiParts.label("", 11, true)
-	summary.add_child(_orbit_count)
+	_orbit_summary.add_child(_orbit_count)
+	_pair_chips = RuneOrbitPairs.new()
+	_orbit_summary.add_child(_pair_chips)
+	_pair_chips.configure(pair_definitions, entries, pair_capacity)
+	_pair_chips.effect_requested.connect(resonance_effect_requested.emit)
 	var group := ButtonGroup.new()
 	for mode: String in MODES:
 		var label := "MAX" if mode == "max" else "×" + mode.substr(1)
@@ -66,6 +76,7 @@ func refresh(view: Dictionary, mode: String, rebirth_ready: bool) -> void:
 	_orbit_count.text = "%d/%d" % [unlocked, entries.size()]
 	for index: int in MODES.size():
 		_modes[index].set_pressed_no_signal(MODES[index] == mode)
+	_active_pairs = _pair_chips.refresh(view.get("pair_states", {}))
 	_rebirth_ready = rebirth_ready
 	_refresh_selection()
 
@@ -76,6 +87,15 @@ func set_compact(compact: bool) -> void:
 	_compact = compact
 	_orbit.custom_minimum_size.y = 192.0 if compact else RuneOrbit.MINIMUM_HEIGHT
 	_card.set_compact(compact)
+	# The gaps at the orbit’s upper-left leave room for the compact effect column.
+	_pair_chips.reparent(_orbit if compact else _orbit_summary, false)
+	_pair_chips.set_compact(compact)
+	if compact:
+		_orbit_summary.size_flags_vertical = SIZE_SHRINK_BEGIN
+		_pair_chips.set_anchors_and_offsets_preset(PRESET_TOP_LEFT)
+		_pair_chips.position = Vector2(0, -15)
+	else:
+		_orbit_summary.size_flags_vertical = SIZE_SHRINK_CENTER
 
 
 func _select(index: int) -> void:
@@ -84,5 +104,5 @@ func _select(index: int) -> void:
 
 
 func _refresh_selection() -> void:
-	_orbit.refresh(_view, _selected, _rebirth_ready)
+	_orbit.refresh(_view, _selected, _rebirth_ready, _active_pairs)
 	_card.refresh(entries[_selected], _view)
