@@ -82,7 +82,7 @@ msgid "layer.rebirth"
 msgstr "Tái Sinh"
 
 msgid "layer.singularity"
-msgstr "Điểm Kỳ Dị"
+msgstr "Dị Điểm"
 
 msgid "layer.transcendence"
 msgstr "Siêu Việt"

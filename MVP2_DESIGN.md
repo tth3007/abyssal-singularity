@@ -13,11 +13,11 @@ MVP1: Thức Tỉnh → Thăng Hoa → Tái Sinh
 MVP2 (sau MVP1)
 ├─ SIÊU VIỆT — 10 lần Tái Sinh
 │  └─ Thiên Phú: chọn lối build, không reset khi mở khóa
-├─ ĐIỂM KỲ DỊ — 1e300 Tinh Hoa
+├─ DỊ ĐIỂM — 1e300 Tinh Hoa
 │  ├─ Vật Chất Tối
 │  ├─ Lõi Vực Thẳm IV → III → II → I → Năng Lượng
 │  └─ Tự Động hóa
-└─ THIÊN THỰC — 10 lần Điểm Kỳ Dị
+└─ THIÊN THỰC — 10 lần Dị Điểm
    ├─ Thám Hiểm Vực Thẳm
    │  ├─ Quái thường (50/100) → Quái tinh anh (10) → Tiểu Thủ Lĩnh (5) → Thủ Lĩnh (1)
    │  ├─ Thất bại → Lùi về cảnh đã vượt → Tự động farm Vàng
@@ -70,7 +70,7 @@ Ví dụ: Huyết Ngục đã thắng 50/50 quái thường (cảnh 1), 10/10 ti
 |---|---|---|
 | Tinh Hoa (Essence) | Chu kỳ Ấn | Nâng cấp/mở Ấn |
 | Hồn Thạch (Soul Stones) | Tái Sinh | Nâng cấp vĩnh viễn trong Tiệm Linh Hồn |
-| Vật Chất Tối (Dark Matter) | Điểm Kỳ Dị | Lõi Vực Thẳm và hệ thống tương ứng |
+| Vật Chất Tối (Dark Matter) | Dị Điểm | Lõi Vực Thẳm và hệ thống tương ứng |
 | **Vàng (Gold)** | **Hạ quái và Thủ Lĩnh trong Thám Hiểm** | **Mua và nâng cấp Di Vật** |
 
 Vàng là economy riêng, không tự sinh từ Ấn và không thay thế Tinh Hoa. Không trao đổi giữa các loại tiền ở MVP2. Chi phí và thưởng phải dương, số dư không âm. Vàng dùng BigNumber (cần quyết định làm tròn số lượng nguyên trong review).
@@ -118,7 +118,7 @@ Vàng là economy riêng, không tự sinh từ Ấn và không thay thế Tinh 
 - Hiển thị trước khi xác nhận: cấp cũ/mới, hiệu ứng cấp bị giảm, % vĩnh viễn cũ/mới.
 - Tăng bộ đếm hiến tế và bonus vĩnh viễn đúng một lần trong cùng giao dịch với reset cấp. Không reset game, Ấn, Vàng hay tài nguyên khác.
 - Đề xuất cộng dồn theo một lớp multiplier riêng, không tự nhân lũy tiến giữa từng hiến tế. Ví dụ mỗi lần +5 điểm phần trăm: 1 lần = +5%, 10 lần = +50%, hệ số 1.5. **5% là ví dụ minh họa, chưa phải balance cuối.**
-- Đề xuất giữ điểm thưởng hiến tế, quyền sở hữu, cấp Di Vật, Vàng và mốc khu vực qua Tái Sinh/Điểm Kỳ Dị; chính sách reset Thiên Thực/Khai Nguyên và reset matrix cần phê duyệt trước code.
+- Đề xuất giữ điểm thưởng hiến tế, quyền sở hữu, cấp Di Vật, Vàng và mốc khu vực qua Tái Sinh/Dị Điểm; chính sách reset Thiên Thực/Khai Nguyên và reset matrix cần phê duyệt trước code.
 - Hiệu ứng Di Vật thường có thể tăng damage, GainPerCycle, Speed hoặc reward; phân biệt rõ effect cấp hiện tại và bonus hiến tế vĩnh viễn. Vị trí chính xác của bonus trong công thức sức mạnh chiến đấu/income phải được phê duyệt để tránh đếm đôi vào exponential growth.
 - Cần cân bằng giá mua, cấp tối đa, giá tăng cấp, độ khó và phần thưởng Thủ Lĩnh, tốc độ farm Vàng, bonus/chi phí theo số lần hiến tế. Không hardcode giá trị thử nghiệm vào gameplay.
 
@@ -162,7 +162,7 @@ Footer MVP2 gồm tối đa năm icon theo thứ tự Ấn, Cộng Hưởng, V�
 |---|---|---|
 | 0 | Review sau MVP1 | Playtest MVP1; chốt GDD, công thức, reset matrix, schema và tiêu chí QA |
 | 1 | Siêu Việt | Gate, Thiên Phú, giới hạn điểm, respec |
-| 2 | Điểm Kỳ Dị + Lõi Vực Thẳm | Reward/reset đúng, sản xuất theo tick, economy ổn định |
+| 2 | Dị Điểm + Lõi Vực Thẳm | Reward/reset đúng, sản xuất theo tick, economy ổn định |
 | 3 | Tự Động | Priority, cooldown, không reset vô hạn, trạng thái hợp lệ |
 | 4 | Thiên Thực + Thám Hiểm | Gate, battle state, cảnh, Thủ Lĩnh first-clear, lùi cảnh + farm lặp, chủ động retry, một vùng playable |
 | 5 | Gold economy | Chỉ phát thưởng cho kill hợp lệ; mua/nâng cấp không âm số dư |
