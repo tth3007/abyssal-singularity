@@ -14,7 +14,7 @@ MVP2 (sau MVP1)
 ├─ SIÊU VIỆT — 10 lần Tái Sinh
 │  ├─ Thiên Phú: chọn lối build, không reset khi mở khóa
 │  └─ Tinh Thông: kích hoạt thưởng riêng từng Ấn (sau review AS-012)
-├─ DỊ ĐIỂM — 1e300 Tinh Hoa
+├─ DỊ ĐIỂM — mở màn sau 10 Tái Sinh (Siêu Việt); reset khi đủ 1e300 Tinh Hoa
 │  ├─ Vật Chất Tối
 │  ├─ Lõi Vực Thẳm IV → III → II → I → Năng Lượng
 │  └─ Tự Động hóa
@@ -139,7 +139,9 @@ Tên Băng Phách và art vùng đã được Huy duyệt. Tên Tiểu Thủ Lĩ
 
 ## 5. UI và thuật ngữ
 
-Footer MVP2 gồm tối đa năm icon theo thứ tự Ấn, Cộng Hưởng, Vực Thẳm, Tiệm Linh Hồn, Cài đặt. Thám Hiểm, Thủ Lĩnh, Di Vật và Lõi Vực Thẳm thuộc Vực Thẳm.
+Footer MVP1 cố định bốn icon Ấn, Cộng Hưởng, Tiệm Linh Hồn, Cài đặt. Cộng Hưởng và Tiệm hiện khóa nhẹ góc trên phải trước Tái Sinh đầu tiên; không đổi vị trí khi mở. Khi AS-014 triển khai, footer MVP2 cố định năm icon Ấn, Cộng Hưởng, Tiệm Linh Hồn, Dị Điểm, Cài đặt. Dị Điểm khóa đến 10 Tái Sinh (Siêu Việt); vào màn chưa có nghĩa đủ 1e300 Tinh Hoa để reset. Không tăng số icon footer.
+
+Màn Dị Điểm là UI riêng, header chỉ có Vật Chất Tối (+thưởng dự kiến khi đủ điều kiện) và Năng Lượng (+sản lượng thực khi AS-015 triển khai), chú thích Khuếch Đại từ Năng Lượng. Hai trang con Dị Điểm/Lõi Vực Thẳm dùng chung header: Dị Điểm hiển thị Tinh Hoa hiện tại/yêu cầu, số lần và preview thưởng, xác nhận reset; Lõi hiển thị 4 tầng IV→III→II→I→Năng Lượng, sở hữu, sản lượng/s và nút mua theo dữ liệu. Chọn icon khác khôi phục header Tinh Hoa/Hồn Thạch; Ấn về Quỹ đạo Ấn. Thám Hiểm, Thủ Lĩnh, Di Vật và Tự Động hóa đặt trong subpage/menu tầng tương ứng, chốt tại AS-016/020; không thêm icon footer thứ sáu. Không lấy số/giá từ ảnh minh họa.
 
 - Mục Thám Hiểm: chọn vùng, tiến trình cảnh, HP mục tiêu, DPS thực đo, đội hình Ấn, Vàng trên từng map (Vàng/kill, Vàng/phút và tổng Vàng lượt farm), số thắng/yêu cầu (50/100, 10, 5, 1). Stage icon 4 bậc; đã vượt thay huy hiệu Đã diệt, đang đánh/farm dùng hai kiếm; chưa mở giữ icon tier mờ + khóa. Giữ số cảnh, tooltip/accessible name và trạng thái, không chữ tier dưới node. Hiển thị rõ cảnh đang farm, cảnh bị chặn và trạng thái farm lặp lại. Nút **Thử lại cảnh** / **Thách đấu Thủ Lĩnh** để người chơi chủ động tiến lên; cho phép tiếp tục farm mà không tự retry.
 - Mục Di Vật: tab Cửa hàng và Sở hữu, nhóm mua 5/10/15 theo mốc mở vùng, icon/tên/hiệu ứng/giá Vàng/trạng thái thiếu Vàng hoặc khóa, Di Vật thưởng Thủ Lĩnh riêng; chi tiết sở hữu, cấp/cap, preview hiệu ứng cấp sau/chi phí, nâng cấp, xác nhận Hiến Tế và tổng % vĩnh viễn.

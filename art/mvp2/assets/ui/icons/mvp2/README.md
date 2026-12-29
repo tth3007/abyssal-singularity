@@ -10,7 +10,7 @@ All 15 independent PNGs are 256×256 RGBA. These are approved **visuals**, not f
 | talent_necromancer.png | Linh Hồn / Necromancer (soul branch) | AS-013 |
 | talent_architect.png | Kiến Tạo / Architect (resonance/exponent) | AS-013 |
 | talent_point.png | Điểm Thiên Phú / Talent Points | AS-013 |
-| singularity.png | Dị Điểm / Singularity | AS-014 |
+| singularity.png | Dị Điểm / Singularity; dedicated footer icon immediately before Settings | AS-014 |
 | dark_matter.png | Vật Chất Tối / Dark Matter | AS-014 |
 | energy.png | Năng Lượng / Energy | AS-015 |
 | abyss_core_1.png | Lõi Vực Thẳm I / Abyssal Core I | AS-015 |
@@ -20,4 +20,4 @@ All 15 independent PNGs are 256×256 RGBA. These are approved **visuals**, not f
 | automation.png | Tự Động Hóa / Automation | AS-016 |
 | eclipse.png | Thiên Thực / Eclipse | AS-017 |
 
-AS-012 must review labels, unlock gates, actual effects/coefficients and prices before implementation. Lõi icons deliberately omit Roman numerals; draw tier I–IV as localized text in Godot. The existing IV→III→II→I→Energy chain is unchanged; the icons do not define production quantities. Match established dark fantasy icon-only nav and resource style, use tooltips/accessibility labels and reduced motion. No extra footer tabs.
+AS-012 must review labels, unlock gates, actual effects/coefficients and prices before implementation. Lõi icons deliberately omit Roman numerals; draw tier I–IV as localized text in Godot. The existing IV→III→II→I→Energy chain is unchanged; the icons do not define production quantities. Match established dark fantasy icon-only nav and resource style, use tooltips/accessibility labels and reduced motion. Keep the fixed five footer destinations in UI_DESIGN.md; Singularity uses this icon with lock before 10 Rebirths. Core/Energy icons use dedicated Singularity header/body once implemented. No extra footer tabs.
