@@ -480,3 +480,9 @@ RuneAscendAction/base_type = &"RuneDetailAction"
 RuneAscendAction/colors/font_color = Color(0.98, 0.89, 0.71, 1)
 RuneAscendAction/colors/font_hover_color = Color(1, 0.94, 0.79, 1)
 RuneAscendAction/colors/font_pressed_color = Color(1, 0.94, 0.79, 1)
+
+ProgressionPanel/base_type = &"PanelContainer"
+ProgressionPanel/styles/panel = SubResource("void_panel")
+ProgressionPair/base_type = &"PanelContainer"
+ProgressionPair/styles/panel = SubResource("void_panel_short")
+ProgressionAction/base_type = &"RuneDetailAction"

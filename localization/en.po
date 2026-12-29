@@ -455,3 +455,24 @@ msgstr "On"
 
 msgid "settings.effects_off"
 msgstr "Off"
+
+msgid "shop.subtitle"
+msgstr "Permanent upgrades"
+
+msgid "shop.effect_label"
+msgstr "Effect"
+
+msgid "shop.previous_page"
+msgstr "Previous upgrade page"
+
+msgid "shop.next_page"
+msgstr "Next upgrade page"
+
+msgid "resonance.locked"
+msgstr "Rebirth once to unlock Resonance."
+
+msgid "resonance.choose_pairs"
+msgstr "Choose up to %d Rune pairs"
+
+msgid "resonance.activation_note"
+msgstr "A link takes effect when both Runes are unlocked."

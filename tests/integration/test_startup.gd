@@ -102,10 +102,10 @@ func _check_layout(
 		var resource_rect := resource.get_global_rect()
 		if title.get_global_rect().intersects(resource_rect) or resource_rect.intersects(runes.get_global_rect()):
 			failures.append("%s: shell sections overlap." % viewport)
-	if tabs.size() != 3 or not tabs.all(func(tab: Button) -> bool:
+	if tabs.size() != 4 or not tabs.all(func(tab: Button) -> bool:
 		return tab.text.is_empty() and tab.icon != null and not tab.accessibility_name.is_empty()
 	):
-		failures.append("Three accessible icon-only tabs must be available.")
+		failures.append("Four accessible icon-only tabs must be visible at launch.")
 	# The interactive stat strip reserves a full 48 px touch row.
 	var header_height := resource.get_global_rect().end.y - bounds.position.y
 	if viewport.x == 360 and (header_height < 100.0 or header_height > 138.0):
