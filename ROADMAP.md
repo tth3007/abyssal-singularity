@@ -31,13 +31,13 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 
 ## MVP2 — backlog chốt thứ tự ưu tiên (chưa triển khai)
 
-Chỉ bắt đầu AS-012 sau khi MVP1 hoàn tất AS-011 + UI-003 (QA Android thật, balance được Huy duyệt). Art tham khảo đã chuẩn bị trong [art/mvp2](art/mvp2/README.md) nhưng chưa phải tính năng gameplay. Mỗi dòng = một task/nhánh/PR theo GIT_WORKFLOW; các phụ thuộc là gate **đã duyệt và merge**, không chạy song song nếu chồng contract hoặc file. Các mốc/giá chưa chốt phải được mô phỏng, không hardcode từ ảnh mockup.
+Chỉ bắt đầu AS-012 sau khi MVP1 hoàn tất AS-011 + UI-003 (QA Android thật, balance được Huy duyệt). Art tham khảo đã chuẩn bị trong [art/mvp2](art/mvp2/README.md) nhưng chưa phải tính năng gameplay. Mỗi dòng = một task/nhánh/PR theo GIT_WORKFLOW; các phụ thuộc là gate **đã duyệt và merge**, không chạy song song nếu chồng contract hoặc file. AS-012 duyệt công thức và giá trị cấu hình khởi điểm, kiểm an toàn/khả thi tối thiểu; mô phỏng/tuning nhịp tiến triển và cân bằng chi tiết tại AS-021/024. Không hardcode từ ảnh mockup.
 
-**QA theo giai đoạn (MVP2 trở đi):** mỗi AS thực hiện task, Godot import/start và kiểm đường chạy vừa sửa không lỗi, test hẹp các invariant critical khi đụng save/reset/tiền/reward/tick, rồi tạo PR chờ Huy duyệt. CI bắt buộc giữ nguyên. Không lặp full checklist/Android QA/mọi viewport sau từng AS. AS-021 chỉ kiểm vertical slice Huyết Ngục với các gate liên quan; AS-024 chạy toàn bộ checklist tích hợp MVP2 một lần (và retest blocker), bao gồm MVP1 regression và Android thật. Không coi gate chưa test là pass.
+**QA theo giai đoạn (MVP2 trở đi):** mỗi AS thực hiện task, Godot import/start và kiểm đường chạy vừa sửa không lỗi, test hẹp các invariant critical khi đụng save/reset/tiền/reward/tick, rồi tạo PR chờ Huy duyệt. CI bắt buộc giữ nguyên. Không lặp full checklist/Android QA/mọi viewport sau từng AS. AS-012 không sweep nhiều build hoặc tối ưu giá/cấp/DPS/thời gian farm; AS-021 kiểm và cân bằng vertical slice Huyết Ngục với các gate liên quan; AS-024 cân bằng nhịp tiến triển toàn MVP2 và chạy toàn bộ checklist tích hợp một lần (và retest blocker), bao gồm MVP1 regression và Android thật. Không coi gate chưa test là pass.
 
 | ID | Ưu tiên / task | Phụ thuộc | Acceptance gate trước PR | Model |
 |---|---|---|---|---|
-| AS-012 | P0 · Design contract MVP2 + simulator | AS-011, UI-003 và balance MVP1 | Chốt GDD + reset matrix, damage/HP/element, Thiên Phú, [Tinh Thông](MVP2_MASTERY_PLAN.md), Singularity/Lõi, kill/Gold, Di Vật, offline, save version/migration; review mốc 50/100–10–5–1, curve giá, reward và 3 vùng; fixture/simulator, đo mốc Tinh Thông 100/1e4/1e6 và mức +1/3/5% sau Siêu Việt, modifier/parity và tiêu chí QA; không code mechanics chưa duyệt. | Sol Medium cho docs/sim; Astra High review invariant |
+| AS-012 | P0 · Design contract MVP2 + kiểm an toàn tối thiểu | AS-011, UI-003 và balance MVP1 | Chốt GDD + reset matrix, damage/HP/element, Thiên Phú, [Tinh Thông](MVP2_MASTERY_PLAN.md), Dị Điểm/Lõi, kill/Gold, Di Vật, offline, save version/migration; duyệt mốc 50/100–10–5–1, công thức/curve và giá trị khởi điểm cho 3 vùng, mốc Tinh Thông 100/1e4/1e6 và tỷ lệ khởi điểm, modifier order/parity, tiêu chí QA. Chỉ fixture/rà soát nhỏ để bảo đảm ranh giới BigNumber, không mốc bất khả thi, phần thưởng trùng hay vòng reset vô hạn. Không broad simulation/tuning đa build; không code mechanics chưa duyệt. | Sol Medium cho contract/fixture hẹp; Astra High nếu invariant critical cần review |
 | AS-013 | P0 · Siêu Việt + Thiên Phú + Tinh Thông | AS-012 | Gate 10 Tái Sinh; talent points/build/respec và thưởng Tinh Thông (UI chỉ hiện sau Siêu Việt, mốc cao nhất/bonus riêng mỗi Ấn; tỷ lệ phải duyệt AS-012) theo contract, hiệu ứng đúng, không reset ngoài thiết kế; lưu/khôi phục, test unlock và UI tối thiểu. | Sol Medium; Astra nếu ảnh hưởng reset/save |
 | AS-014 | P0 · Dị Điểm + Vật Chất Tối | AS-013 | Gate/reward/reset atomic, số lớn, không thưởng trùng, keep/reset matrix đúng; migration/backups và online/offline parity có bằng chứng; UI xác nhận. | Astra High |
 | AS-015 | P0 · Lõi Vực Thẳm IV→III→II→I | AS-014 | Chuỗi sản xuất theo tick đúng thứ tự, năng lượng/buff/cost chuẩn config, save/load và parity, không đếm đôi; UI tối thiểu. | Sol Medium; Astra High nếu numerical/parity |
@@ -49,7 +49,7 @@ Chỉ bắt đầu AS-012 sau khi MVP1 hoàn tất AS-011 + UI-003 (QA Android t
 | AS-021 | P1 · Balance + QA Huyết Ngục | AS-020 | Đo thời gian 50–10–5–1, Gold/phút, DPS, tỷ lệ thắng/thua, giá mua/cap/hiến tế, progression với MVP1 và reset; parity & Android thật; duyệt tuning trước code; một vùng hoàn chỉnh chơi được. | Sol Medium; Astra High nếu phân tích economy khó |
 | AS-022 | P2 · Hàn Vực | AS-021 | Hạ Huyết Vương mở vùng II, Băng Đế, 5 Di Vật thường tiếp theo + Băng Phách lần đầu; cấu hình validated, reuse gameplay; thường có thể 100 thắng theo balance; asset/QA. | Luna/Terra Low cho data/art mapping; Sol Medium cho logic mới |
 | AS-023 | P2 · Vực Hư Không | AS-022 | Hạ Băng Đế mở vùng III, Hư Không Chi Chủ, 5 Di Vật thường cuối + Hư Vô Chi Nhãn lần đầu; 3 vùng/15 Di Vật thường, không lặp thưởng; balance và QA. | Luna/Terra Low cho data/art mapping; Sol Medium nếu logic mới |
-| AS-024 | P2 · MVP2 end-to-end QA + Android | AS-023 | Regression MVP1 + MVP2, save cũ/migration/backup, reset/offline/determinism, 3 vùng và 15 Di Vật, export JSON/TRES, Android thật + review balance, APK chờ Huy duyệt publish riêng. | Sol Medium; Astra High khi critical defect |
+| AS-024 | P2 · MVP2 end-to-end QA + Android | AS-023 | Regression MVP1 + MVP2, save cũ/migration/backup, reset/offline/determinism, 3 vùng và 15 Di Vật, export JSON/TRES, Android thật + đo/tune toàn bộ progression, DPS/Gold/giá/chờ farm và các build kết hợp (duyệt tuning trước đổi config), APK chờ Huy duyệt publish riêng. | Sol Medium; Astra High khi critical defect |
 
 **Sau MVP2 (backlog riêng, chưa gán task code):** Thử Thách, Chiều Không Gian, Khai Nguyên, thêm vùng/content. Không triển khai khi chưa duyệt thiết kế.
 
@@ -59,7 +59,7 @@ Chỉ bắt đầu AS-012 sau khi MVP1 hoàn tất AS-011 + UI-003 (QA Android t
 Mỗi task có acceptance criteria, code chạy được, test phù hợp, không regression đã biết, tài liệu cập nhật nếu thay đổi contract. Commit nhỏ theo task. Không đánh dấu done nếu chưa chạy test; ghi rõ test chưa chạy và lý do. MVP gate: chơi được toàn loop, offline không mất tiến trình, không crash khi reset, số lớn hiển thị đúng, UI dùng được trên Android. Chưa cần asset cuối cùng hoặc monetization.
 
 ## Risks
-BigNumber precision → test boundary trước gameplay. Growth runaway → simulator và playtest theo milestone. Offline lag → benchmark/chunk. Scope creep → khóa MVP. AI context drift → AGENTS.md + docs + task ID. Roadmap có thể điều chỉnh sau mỗi phase.
+BigNumber precision → test boundary trước gameplay. Growth runaway → kiểm feasibility/ranh giới tại AS-012, simulator và playtest nhịp thật tại AS-021/024. Offline lag → benchmark/chunk. Scope creep → khóa MVP. AI context drift → AGENTS.md + docs + task ID. Roadmap có thể điều chỉnh sau mỗi phase.
 
 ## UI subtask gates (part of AS-001/009/010/011, not extra phases)
 - [x] UI-001 (AS-001): Theme tokens, responsive shell, placeholder wireframe; verify reference viewports.
@@ -74,14 +74,14 @@ Use MODEL_ROUTING.md for model/effort selection and UI_DESIGN.md for acceptance.
 - For subsequent tasks, follow GIT_WORKFLOW.md: latest origin/release → correctly named task branch → implementation/tests → push → PR to release → owner approval → merge.
 - A task passing acceptance tests is implemented, not delivered until approved and merged. Report PR status separately. Never mark a task merged before remote verification.
 
-## Data subtask gates (V4; within existing tasks)
+## Data subtask gates (DATA_DESIGN.md; within existing tasks)
 - [x] DATA-001 (AS-003): JSON schemas, stable IDs, typed loader/cache, invalid config tests.
 - [x] DATA-002 (AS-006): BigNumber save roundtrip, versioned migration, backup and recovery fixtures.
 - [x] DATA-003 (AS-009): TRES theme/visual resources; gameplay remains independent.
 - [x] DATA-004 (AS-011): CI verified JSON/TRES from the Android export and Python/Godot parity. Balance measurements are in [MVP1_QA.md](MVP1_QA.md).
 No new phase; use existing task IDs and GitHub review gate.
 
-## Modular/quality gates (V5; within existing tasks)
+## Modular/quality gates (MODULAR_ARCHITECTURE.md, CODE_QUALITY.md; within existing tasks)
 - [x] MOD-001 (AS-001): canonical feature layout, thin main/bootstrap, naming/LOC/dependency checker fixtures and CI foundation.
 - [x] MOD-002 (AS-004): feature handlers + explicit injection, snapshot isolation, deterministic tick order and post-commit events.
 - [ ] MOD-003 (AS-005–010): feature ownership, tests, reset/save contracts preserved; no God Object/cycles.

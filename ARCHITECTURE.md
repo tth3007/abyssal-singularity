@@ -1,8 +1,8 @@
 # Abyssal Singularity — Technical Architecture
 
-V5 architecture; gameplay draft v0.1 unchanged. Godot 4.x / GDScript typed, Android-first, offline single-player. GDD.md là nguồn gameplay; ideal.md là vision. Không cần backend ở MVP.
+Architecture contract; gameplay draft v0.1 unchanged. Godot 4.x / GDScript typed, Android-first, offline single-player. GDD.md là nguồn gameplay; ideal.md là vision. Không cần backend ở MVP.
 
-## 1. Hybrid Feature-based architecture (V5)
+## 1. Hybrid Feature-based architecture (MODULAR_ARCHITECTURE.md)
 Canonical layout and dependency rules: MODULAR_ARCHITECTURE.md.
 ```text
 scenes/{main,shared}/
@@ -40,10 +40,10 @@ API dự kiến: buy_rune(id), buy_levels(id, mode), ascend(id), preview_rebirth
 user://save.json + save.tmp + save.bak. Serialize snapshot, ghi tmp, flush/close, validate đọc lại, giữ backup hợp lệ trước khi replace; kiểm tra lỗi rename và phục hồi backup nếu main hỏng. Không tuyên bố atomic tuyệt đối trên mọi filesystem. Autosave 30s, sau reset, khi app pause; load/migrate trước offline. Timestamp UTC Unix; clock rollback không sinh reward âm; offline cap giảm tác động clock chỉnh tay, không phải anti-cheat. Không ghi đè save version mới hơn app. Local save không chứa thông tin cá nhân.
 
 ## 7. Testing và quality
-Headless test runner (GDScript SceneTree hoặc GUT nếu được duyệt). Unit: BigNumber, cost/bulk, production, resonance, reset, migration. Integration: deterministic state với fake clock, offline vs online cùng tick, save corruption recovery, app pause/resume. UI smoke test Android portrait, safe area, touch targets, font scaling. Benchmark 10 Rune + offline 8h, theo dõi FPS và memory; mục tiêu 60 FPS thiết bị trung bình, chưa đo thực tế. Không thêm dependency nếu không có lý do rõ ràng.
+Headless test runner (GDScript SceneTree hoặc GUT nếu được duyệt). Unit: BigNumber, cost/bulk, production, resonance, reset, migration. Integration: deterministic state với fake clock, offline vs online cùng tick, save corruption recovery, app pause/resume. UI smoke test Android portrait, safe area, touch targets, font scaling. Benchmark 10 Rune + offline 8h, theo dõi FPS và memory; mục tiêu 60 FPS thiết bị trung bình, chưa đo thực tế. Từ MVP2 kiểm tra hẹp mỗi AS theo AGENTS.md; chạy benchmark và QA tích hợp ở AS-024; AS-012 chỉ kiểm contract và ranh giới an toàn/khả thi tối thiểu. Không thêm dependency nếu không có lý do rõ ràng.
 
-## 8. Data contract (V4)
+## 8. Data contract (DATA_DESIGN.md)
 Follow `DATA_DESIGN.md`: JSON gameplay/config/save; typed TRES presentation; TSCN scenes. ConfigService validates and caches typed definitions before simulation; visual repository separate from domain. Preserve existing BigNumber save format m/e and scientific string config. Include JSON and dynamically loaded resources in export; verify exported build. No per-tick file parsing.
 
-## 9. Runtime and quality (V5)
+## 9. Runtime and quality (MODULAR_ARCHITECTURE.md, CODE_QUALITY.md)
 Use the explicit start-of-tick income → cycle/power/mastery → derived stats/events order in MODULAR_ARCHITECTURE.md, identical online/offline. Events are post-commit notifications, not transaction orchestration. Do not change save schema merely because state is composed. Architecture and CI gates in CODE_QUALITY.md are required before merge, alongside owner approval per GIT_WORKFLOW.md.

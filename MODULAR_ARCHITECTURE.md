@@ -1,7 +1,7 @@
-# Abyssal Singularity — Modular Architecture (V5)
+# Abyssal Singularity — Modular Architecture
 
 ## 1. Mục tiêu và phạm vi
-Hybrid Feature-based Architecture: code thuộc một tính năng đặt cùng nhau, chỉ dùng layer chung cho runtime, toán học và hạ tầng thực sự dùng chung. Giữ nguyên công thức GDD, JSON/TRES, fixed tick, reset matrix, save schema, MVP và approval gate. V5 là quy chuẩn thiết kế, không phải code đã triển khai.
+Hybrid Feature-based Architecture: code thuộc một tính năng đặt cùng nhau, chỉ dùng layer chung cho runtime, toán học và hạ tầng thực sự dùng chung. Giữ nguyên công thức GDD, JSON/TRES, fixed tick, reset matrix, save schema, MVP và approval gate. MODULAR_ARCHITECTURE.md là quy chuẩn thiết kế cùng ARCHITECTURE.md và CODE_QUALITY.md, không phải bằng chứng code đã triển khai.
 
 ## 2. Cây thư mục canonical
 ```text
@@ -39,8 +39,8 @@ scripts/
     settings/
     # later: talent, singularity, generator, automation,
     # challenge, relic, achievement, boss, dimension, genesis
-data/                           # JSON gameplay, same V4 layout
-resources/                      # TRES visuals, theme, audio, same V4 layout
+data/                           # JSON gameplay, layout in DATA_DESIGN.md
+resources/                      # TRES visuals, theme, audio, layout in DATA_DESIGN.md
 assets/
 tools/{balancing,simulation,validation,quality}/
 tests/{unit,integration,fixtures}/
@@ -81,7 +81,7 @@ For small feature start with its state/config and one handler/system. Split calc
 - Infrastructure implements access contracts and codecs; app layer injects dependencies. Feature-owned typed models/serialization mapping may be used via explicit public contract, not arbitrary mutations.
 - Shared must not import core, infrastructure or features. Domain cross-feature dependencies use narrow public contracts, e.g. Economy reads Rune production view, never changes Rune state directly. Dependency graph acyclic; no reciprocal imports. Orchestrator assembles cross-feature calls.
 - GameManager remains sole mutation coordinator; handlers may mutate owned aggregates only during a coordinator-authorized synchronous command/tick. One operation validates all costs/reward eligibility and applies changes once, without await. Stage changes or ensure no fallible step after debit; on failure no partial mutation, no success signal. UI snapshots do not expose mutable nested references.
-- State fragments own schema fields; aggregate and SaveService compose the existing V4 save envelope, no new schema/version solely due to directory changes.
+- State fragments own schema fields; aggregate and SaveService compose the existing save envelope in ARCHITECTURE.md and DATA_DESIGN.md, no new schema/version solely due to directory changes.
 
 ## 6. Deterministic runtime and Event Bus
 Tick order is a contract, not registration order:
@@ -89,7 +89,7 @@ Tick order is a contract, not registration order:
 2. Runtime captures start-of-tick inputs and bonuses, calculates Essence income from initial Power and Speed; credits Essence exactly once.
 3. Rune production advances phases and cycles in batches, updates Power and Mastery.
 4. Update derived stats and evaluate milestones in fixed order; publish coalesced snapshot/events after successful commit. Bonus changes apply next tick per GDD.
-Offline uses same step function/order, same remainder and validated config; no automation or auto reset offline in MVP; chunk catch-up and lock commands per V4. Only tick-driven systems register; upgrade/rebirth/save are commands or lifecycle-triggered. Future systems require explicit ordering and online/offline parity review before implementation.
+Offline uses same step function/order, same remainder and validated config; no automation or auto reset offline in MVP; chunk catch-up and lock commands per ARCHITECTURE.md and GDD.md. Only tick-driven systems register; upgrade/rebirth/save are commands or lifecycle-triggered. Future systems require explicit ordering and online/offline parity review before implementation.
 
 Signals/typed domain events are notifications after successful state transition (e.g. rune_upgraded, rune_ascended, rebirth_completed, milestone_reached, state_changed). Rebirth/reset orchestration and currency changes use explicit synchronous commands, not chained events. Subscribers may refresh UI/record stats or schedule a future command; no reentrant mutation, no reliance on listener order, no per-cycle signal storm. Disconnect subscribers on teardown and avoid duplicate connections. Save from a consistent committed snapshot; failure is reported, not hidden.
 

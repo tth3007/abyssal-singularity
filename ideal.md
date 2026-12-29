@@ -28,7 +28,7 @@ Thuộc tính Rune: Level, Speed, Power, Power Gain, Ascension, Resonance, Maste
 Công thức sản xuất dự kiến:
 `Essence/s = (Product(UnlockedRune.Power) * GlobalMultiplier)^Exponent * TotalSpeed`
 
-Hỗ trợ Buy x1/x10/x100/MAX, milestone và achievement. Các công thức và thông số trong tài liệu là giả thuyết thiết kế, cần simulation và playtest.
+Hỗ trợ Buy x1/x10/x100/MAX, milestone và achievement. Các công thức và thông số trong tài liệu là giả thuyết thiết kế, cần chốt contract và giá trị ban đầu, kiểm khả thi/an toàn hẹp, sau đó đo và tune ở mốc QA/balance trong ROADMAP.md.
 
 ## 3. Progression và reset
 | Tầng | Cơ chế chính |
@@ -124,11 +124,11 @@ Free-to-play, hạn chế pay-to-win. Ưu tiên skin Rune, theme, hiệu ứng c
 
 ## 9. Nguyên tắc triển khai
 - Giữ cảm giác tăng trưởng và mở khóa liên tục của incremental game, nhưng xây dựng công thức, hình ảnh và hệ thống riêng.
-- Ưu tiên core gameplay và kiểm chứng balancing trước khi mở rộng nội dung.
+- Ưu tiên core gameplay, kiểm an toàn hợp đồng trước code; đo/tune vertical slice và cân bằng toàn MVP theo ROADMAP.md trước khi mở rộng nội dung.
 - Tài liệu này là concept, không phải GDD hoàn chỉnh. Bước tiếp theo: đặc tả công thức, progression, reset matrix, data schema và acceptance tests cho từng module.
 
-## Data convention (V4)
+## Data convention (DATA_DESIGN.md)
 JSON for gameplay/economy/save; TRES for visual/theme/audio; TSCN for scenes; typed GDScript for logic. See DATA_DESIGN.md for implementation contract.
 
-## Modular convention (V5)
+## Modular convention (MODULAR_ARCHITECTURE.md, CODE_QUALITY.md)
 Use Hybrid Feature-based Architecture; main.gd stays thin, GameManager delegates, new responsibilities get feature-owned scripts. See MODULAR_ARCHITECTURE.md and CODE_QUALITY.md.

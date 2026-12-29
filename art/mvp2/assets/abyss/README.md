@@ -38,7 +38,7 @@ All six PNGs under `assets/abyss/ui/stage_icons/` have transparent 256×256 canv
 - Vực Hư Không `regions/vuc_hu_khong/cover.png`, `regions/vuc_hu_khong/hu_khong_chi_chu_encounter.png`.
 - Hàn Vực sprites: `enemies/han_vuc/bang_ve.png` (Băng Vệ), `enemies/han_vuc/bang_ve_tinh_anh.png` (Băng Vệ Tinh Anh).
 - Vực Hư Không sprites: `enemies/vuc_hu_khong/anh_ve_hu_khong.png` (Ảnh Vệ Hư Không), `enemies/vuc_hu_khong/hu_khong_ve_tinh_anh.png` (Hư Không Vệ Tinh Anh).
-- All 15 ordinary relic icons are grouped below. Huyết Tâm, Băng Phách and Hư Vô Chi Nhãn remain separate first-clear rewards. The ordinary relic names and effects below are proposed content; final IDs, pricing, effects and balancing require the AS-012/021 contract and simulator review.
+- All 15 ordinary relic icons are grouped below. Huyết Tâm, Băng Phách and Hư Vô Chi Nhãn remain separate first-clear rewards. The ordinary relic names and effects below are proposed content; final IDs, pricing, effects and balancing require the AS-012 contract/initial values with minimal safety checks, then AS-021/024 measured balance review.
 
 | Unlock gate | Ordinary relic icons (under `relics/common/`) |
 |---|---|
