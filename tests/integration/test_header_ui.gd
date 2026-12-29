@@ -58,7 +58,8 @@ func _wallet_help() -> void:
 			await _driver._click(header.wallets[index])
 			_driver._check(popover.visible and popover._wallet_index == index
 				and popover._wallet_rows.values[0].text == header.wallet_values[index]
-				and popover._wallet_rows.values[1].text == header.wallet_details[index]
+				and popover._wallet_rows.values[1].text == (
+					_shell.tr("header.income_format") % header.wallet_details[index] if index == 0 else header.wallet_details[index])
 				and _game.snapshot() == before, "Wallet info uses current data without changing progress.")
 			await _driver._capture("wallet-%d-%s" % [index, locale])
 			if index == 1:

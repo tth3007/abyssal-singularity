@@ -2,6 +2,7 @@ class_name RunePortrait
 extends Control
 
 const SEGMENTS := 48
+const FRAME := preload("res://assets/ui/concept/medallion_rim.png")
 # Bright artwork bounds measured in the original 256 px textures.
 const SOURCE_CENTERS := {
 	"blood": Vector2(-1, -10), "flame": Vector2(-2, -8),
@@ -27,7 +28,7 @@ func _draw() -> void:
 		return
 	var art: String = texture.resource_path.get_file().get_basename()
 	var texture_offset: Vector2 = SOURCE_CENTERS.get(art, Vector2.ZERO) / 256.0
-	var radius := minf(size.x, size.y) * 0.5 - (2.0 if rim.a > 0.0 else 0.0)
+	var radius := minf(size.x, size.y) * 0.5 - (5.0 if rim.a > 0.0 else 0.0)
 	var vertices := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	for i: int in SEGMENTS:
@@ -36,5 +37,5 @@ func _draw() -> void:
 		uvs.append(Vector2(0.5, 0.5) + texture_offset + unit * 0.5)
 	draw_polygon(vertices, PackedColorArray([Color.WHITE]), uvs, texture)
 	if rim.a > 0.0:
-		draw_arc(size * 0.5, radius + 0.4, 0.0, TAU, 48, rim.lightened(0.32), 1.4, true)
-		draw_arc(size * 0.5, radius - 1.6, 0.0, TAU, 48, Color(rim, 0.8), 1.8, true)
+		var extent := Vector2.ONE * (radius + 5.0) * 2.0
+		draw_texture_rect(FRAME, Rect2((size - extent) * 0.5, extent), false, rim.lightened(0.55))

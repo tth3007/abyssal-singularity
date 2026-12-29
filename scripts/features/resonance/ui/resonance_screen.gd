@@ -23,12 +23,16 @@ func configure(catalog: Dictionary, runes: Array[Dictionary]) -> void:
 
 func _ready() -> void:
 	theme_type_variation = &"ProgressionPanel"
+	size_flags_vertical = SIZE_EXPAND_FILL
 	var body := UiParts.stack(self, 7)
 	var heading := UiParts.row(body, 8)
-	heading.add_child(UiParts.icon(preload("res://assets/ui/icons/nav_resonance.png"), 38))
+	UiParts.nebula_heading(heading)
+	heading.add_child(UiParts.icon(preload("res://assets/ui/icons/nav_resonance.png"), 68))
 	var copy := UiParts.stack(heading, 1)
 	copy.size_flags_horizontal = SIZE_EXPAND_FILL
-	_title = UiParts.wrapped("", 20)
+	copy.size_flags_vertical = SIZE_SHRINK_CENTER
+	_title = UiParts.wrapped("", 23)
+	_title.theme_type_variation = &"GildedHeading"
 	copy.add_child(_title)
 	_intro = UiParts.wrapped("", 12, true)
 	copy.add_child(_intro)

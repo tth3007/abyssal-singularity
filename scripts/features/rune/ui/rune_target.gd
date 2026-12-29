@@ -4,7 +4,7 @@ extends Button
 const HIT_SIZE := Vector2(48, 48)
 
 const GOLD := Color("#f0ce78")
-const SELECTED := Color("#f2bbdf")
+const SELECTED := Color("#ffdbed")
 const LOCKED := Color("#665a72")
 
 var entry: Dictionary
@@ -27,6 +27,7 @@ func _ready() -> void:
 	add_child(_portrait)
 	_portrait.set_anchors_and_offsets_preset(PRESET_CENTER)
 	_seal = SealOverlay.new()
+	_seal.medallion = true
 	add_child(_seal)
 	_seal.set_anchors_and_offsets_preset(PRESET_CENTER)
 	set_medallion_size(_visual_radius)
@@ -83,10 +84,12 @@ func _draw() -> void:
 	var tint: Color = entry.color if _unlocked else (GOLD if _ready_to_unlock else LOCKED)
 	draw_circle(point, _visual_radius + 2.0, Color(tint, 0.25), true, -1, true)
 	draw_circle(point, _visual_radius, Color("#10091a"), true, -1, true)
-	draw_arc(point, _visual_radius - 0.5, 0.0, TAU, 56, Color("#ded0ec"), 1.5, true)
+	var trim := Vector2.ONE * (_visual_radius + 2.0) * 2.0
+	draw_texture_rect(RunePortrait.FRAME, Rect2(point - trim * 0.5, trim), false,
+		tint.lightened(0.55) if _unlocked or _ready_to_unlock else Color("#eee3ff"))
 	draw_arc(point, _visual_radius - 2.2, 0.0, TAU, 56, tint.lightened(0.18), 2.3, true)
 	if _unlocked:
-		draw_arc(point, _visual_radius + 1.0, 0.0, TAU, 56, Color(tint, 0.6), 1.7, true)
+		draw_arc(point, _visual_radius + 1.0, 0.0, TAU, 56, Color(tint, 0.76), 2.2, true)
 	if _selected:
 		draw_arc(point, _visual_radius + 2.0, 0.0, TAU, 40, SELECTED, 2.0, true)
 		_draw_badge(point + Vector2(0.64, -0.66) * _visual_radius, SELECTED, false)

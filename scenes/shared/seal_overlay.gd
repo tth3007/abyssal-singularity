@@ -8,6 +8,7 @@ const READY := Color("#ffd794")
 const INK := Color("#241a32")
 
 var twin := false
+var medallion := false
 var _state := State.OPEN
 var _break_progress := 1.0
 var _release: Tween
@@ -58,6 +59,8 @@ func _draw_ring(center: Vector2, radius: Vector2, tint: Color, links: int) -> vo
 	var circumference := TAU * (bounds.x + bounds.y) * 0.5
 	var half_link := circumference / links * 0.59
 	for index: int in links:
+		if medallion and index in [3, 4, 5, 12, 13]:
+			continue
 		var angle := TAU * index / links - PI * 0.5
 		var unit := Vector2.from_angle(angle)
 		var tangent := (unit.orthogonal() * bounds).angle()

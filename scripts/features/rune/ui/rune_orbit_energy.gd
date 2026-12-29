@@ -1,8 +1,7 @@
 class_name RuneOrbitEnergy
 extends Control
 
-const CORE := preload("res://assets/ui/icons/rune_orbit_center.png")
-const AWAKENED := preload("res://assets/ui/icons/abyss_core_awakening.png")
+const CORE := preload("res://assets/ui/concept/core.png")
 const TRAIL_SEGMENTS := 12
 const TRAVEL_SECONDS := 4.2
 
@@ -72,23 +71,12 @@ func _draw() -> void:
 			_draw_trail(index, center, core_radius, animating)
 	for pair: Vector2i in _pairs:
 		_draw_crossing(center, pair)
+	var core_size := Vector2(2.55, 2.26) * core_radius
 	if _rebirth_ready:
-		var halo_radius := core_radius + 5.0 + pulse * 2.0
-		draw_circle(center, halo_radius + 4.0, Color(0.67, 0.55, 1.0, 0.16), true, -1, true)
-	var diameter := Vector2.ONE * core_radius * (2.4 if _rebirth_ready else 2.15)
-	draw_texture_rect(AWAKENED if _rebirth_ready else CORE, Rect2(center - diameter * 0.5, diameter), false,
-		Color(0.98, 0.91 + pulse * 0.09, 1.0))
-	_draw_core_ring(center, core_radius)
-
-
-func _draw_core_ring(center: Vector2, radius: float) -> void:
-	var dust := PackedVector2Array()
-	for sample: int in 27:
-		var angle := PI * float(sample) / 26.0
-		var oval := Vector2.from_angle(angle) * Vector2(radius * 1.14, radius * 0.31)
-		dust.append(center + oval.rotated(-0.29))
-	draw_polyline(dust, Color("#6630cc"), 4.3, true)
-	draw_polyline(dust, Color("#c689ff"), 1.4, true)
+		core_size *= 1.15
+		draw_circle(center, core_radius * 0.9, Color(0.64, 0.17, 1.0, 0.19 + pulse * 0.07), true, -1, true)
+	draw_texture_rect(CORE, Rect2(center - core_size * 0.5, core_size), false,
+		Color(1.0, 0.90 + pulse * 0.10, 1.0))
 
 
 func _draw_trail(index: int, center: Vector2, core_radius: float, animating: bool) -> void:
@@ -105,7 +93,7 @@ func _draw_trail(index: int, center: Vector2, core_radius: float, animating: boo
 			var along := float(step) / TRAIL_SEGMENTS
 			var wave := sin(along * TAU * 1.5 - phase + strand * PI) * sin(along * PI)
 			points.append(start.lerp(end, along) + transverse * wave)
-		draw_polyline(points, Color(tint, 0.28), 4.5, true)
+		draw_polyline(points, Color(tint, 0.37), 6.0, true)
 		draw_polyline(points, Color(tint.lightened(0.48), 0.86), 1.2, true)
 
 
