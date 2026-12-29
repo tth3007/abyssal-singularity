@@ -33,14 +33,13 @@ func run(tree: SceneTree) -> PackedStringArray:
 	var capture_dir: String = _capture_directory()
 	var locale := TranslationServer.get_locale()
 	var shell := tree.current_scene.get_node("MainShell") as MainShell
-	var launch_size := tree.root.size
-	var launch_scale := tree.root.content_scale_size
 	for language: String in ["en", "vi"]:
 		shell._set_language(language)
 		for viewport: Vector2i in VIEWPORTS:
 			await _check_layout(tree, viewport, capture_dir, failures)
-	tree.root.size = launch_size
-	tree.root.content_scale_size = launch_scale
+	# The headless runner starts with a 64 × 64 window unless a resolution is supplied.
+	tree.root.size = VIEWPORTS[0]
+	tree.root.content_scale_size = VIEWPORTS[0]
 	shell._set_language(locale)
 	await tree.process_frame
 	failures.append_array(await MAIN_UI_TEST.new().run(tree, manager))
