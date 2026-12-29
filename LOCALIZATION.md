@@ -83,6 +83,7 @@ The IDs below are immutable gameplay/config/save IDs. Translate the display name
 | nav.statistics | Statistics | Thống kê |
 | nav.talent | Talent | Thiên Phú |
 | nav.abyss | Abyss | Vực Thẳm |
+| nav.singularity | Singularity | Dị Điểm |
 | nav.relics | Relics | Di Vật |
 | nav.generators | Generators | Lõi Vực Thẳm |
 | nav.automation | Automation | Tự Động |
