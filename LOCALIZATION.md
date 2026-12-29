@@ -24,8 +24,8 @@ Tone: Hán Việt for lore, celestial artifacts, abilities and progression; clea
 | currency.dark_matter | Dark Matter | Vật Chất Tối |
 | stat.mastery | Mastery | Tinh Thông |
 | feature.resonance | Resonance | Cộng Hưởng |
-| stat.multiplier | Multiplier | Hệ Số Nhân |
-| stat.exponent | Exponent | Số Mũ |
+| stat.multiplier | Multiplier | Khuếch Đại |
+| stat.exponent | Exponent | Lũy Thừa |
 | stat.speed | Speed | Tốc Độ |
 | stat.income | Income | Thu nhập |
 | stat.income_per_second | Income/s | Thu nhập/giây |

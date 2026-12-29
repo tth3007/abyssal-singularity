@@ -24,6 +24,8 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		"A full set of links explains the disabled action.")
 	await _tap(rows.blood_flame.action)
 	_check(game.snapshot().resonance_links == ["frost_storm"], "Touch must disconnect a waiting link.")
+	await _tap(shell._navigation.tabs[0])
+	_check(shell._runes._orbit._energy._pairs.is_empty(), "Dormant links must not emit orbit strands.")
 	await _tap(shell._navigation.tabs[3])
 	await _tap(shell._settings._motion)
 	_check(game.snapshot().reduced_motion, "Touch must persist reduced motion.")
@@ -39,6 +41,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		"Touch unlocks must bring both linked pairs online.")
 	_check(rows.blood_flame._pulse == null and rows.blood_flame._line.scale == Vector2.ONE,
 		"Reduced motion prevents decorative link motion.")
+	await _orbit_effects(driver, game)
 	await _portraits(driver)
 	tree.root.size = viewport
 	tree.root.content_scale_size = viewport
@@ -46,11 +49,43 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	return _failures
 
 
+func _orbit_effects(driver: RefCounted, game: GameManagerNode) -> void:
+	_tree.root.size = Vector2i(360, 800)
+	_tree.root.content_scale_size = Vector2i(360, 800)
+	_shell._set_language("vi")
+	await _tap(_shell._navigation.tabs[0])
+	driver._fund("1e1000")
+	for entry: Dictionary in _shell._runes.entries:
+		if not game.snapshot().runes[entry.id].unlocked:
+			_check(game.buy_rune(entry.id).ok, "Active-pair fixture must unlock all ten Runes.")
+	await _tree.process_frame
+	var orbit := _shell._runes._orbit
+	var chips := _shell._runes._pair_chips
+	_check(orbit._energy._pairs.size() == 2 and not orbit._energy.is_processing()
+		and chips._shown.size() == 2, "Two active links remain visible and static with motion off.")
+	await driver._capture("v8-all-runes-crossed-links")
+	await _tap(chips._chips[0])
+	var popover := _shell._stat_popover
+	_check(popover.visible and popover._description.text == chips._chips[0].accessibility_description,
+		"An orbit effect chip explains its configured effect.")
+	await driver._capture("v8-resonance-effect")
+	await _tap(popover._close)
+	_check(not popover.visible, "Compact close dismisses the orbit effect tooltip.")
+	await _tap(_shell._navigation.tabs[3])
+	await driver._capture("v8-settings-off")
+	await _tap(_shell._settings._motion)
+	_check(not game.snapshot().reduced_motion, "Turning orbit effects on clears the stored reduced-motion bit.")
+	await driver._capture("v8-settings-on")
+	await _tap(_shell._navigation.tabs[0])
+	_check(orbit._energy.is_processing(), "Turning orbit effects on resumes the active paths.")
+	await driver._capture("v8-orbit-motion-on")
+
+
 func _portraits(driver: RefCounted) -> void:
 	var shell := _shell
 	for locale: String in ["en", "vi"]:
 		shell._set_language(locale)
-		for viewport: Vector2i in [Vector2i(320, 568), Vector2i(360, 800), Vector2i(412, 915)]:
+		for viewport: Vector2i in [Vector2i(320, 640), Vector2i(360, 800), Vector2i(412, 915)]:
 			_tree.root.size = viewport
 			_tree.root.content_scale_size = viewport
 			await _tap(shell._navigation.tabs[1])
@@ -68,14 +103,24 @@ func _portraits(driver: RefCounted) -> void:
 			await driver._capture("resonance-" + suffix)
 			await _tap(shell._navigation.tabs[0])
 			await _tap(shell._runes._orbit.get_node("blood") as Button)
-			var mastery := shell._runes._card._mastery
+			shell._apply_insets(Vector4(0, 24, 0, 48))
 			await _tree.process_frame
 			await _tree.process_frame
-			_check(shell._runes.get_global_rect().grow(1.0).encloses(mastery.get_global_rect()) and
-				mastery._milestones[0].text.begins_with("✓"),
-				"Mastery and its completed milestone must be readable at %s (%s)." % [viewport, locale])
-			await driver._capture("mastery-" + suffix)
-			print("Checked Resonance and Mastery at %s." % suffix)
+			var safe := Rect2(0, 24, viewport.x, viewport.y - 72).grow(0.5)
+			_check(safe.encloses(shell._navigation.get_global_rect()),
+				"Active link chips must keep the Rune footer inside the safe area at %s." % suffix)
+			for chip: Button in shell._runes._pair_chips._chips:
+				for target: RuneTarget in shell._runes._orbit._buttons:
+					_check(not chip.get_global_rect().intersects(target.get_global_rect()),
+						"Effect chip overlaps %s at %s." % [target.name, suffix])
+			if locale == "vi" and viewport.x == 320:
+				await driver._capture("v8-narrow-safe-area")
+			shell._apply_insets(Vector4.ZERO)
+			_check(not shell._runes._card.find_children("*", "Control", true, false).any(
+				func(node: Node) -> bool: return node is MasteryDetail and node.is_visible_in_tree()
+			),
+				"MVP1 must keep Mastery milestones hidden at %s (%s)." % [viewport, locale])
+			print("Checked Resonance and Rune detail at %s." % suffix)
 
 
 func _tap(button: BaseButton) -> void:

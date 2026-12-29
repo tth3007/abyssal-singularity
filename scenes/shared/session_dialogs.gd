@@ -6,6 +6,7 @@ signal modal_changed(open: bool)
 var _game: GameManagerNode
 var _dialog: PresentationDialog
 var _threshold: Dictionary
+var _rebirth_quote: Dictionary
 var _entry: Dictionary
 var _mode := ""
 var _busy := false
@@ -41,31 +42,33 @@ func preview_ascension(entry: Dictionary) -> void:
 
 
 func preview_rebirth() -> void:
-	if is_open() or not _game.preview_rebirth().ok:
+	if is_open() or not _rebirth_quote.get("ok", false):
 		return
 	_open("rebirth")
 	refresh()
 
 
-func refresh() -> void:
+func refresh(quote: Dictionary = {}) -> void:
+	if not quote.is_empty():
+		_rebirth_quote = quote
 	match _mode:
 		"ascension":
 			_render_preview(ResetPreview.ascension(_game, _entry))
 		"rebirth":
-			_render_preview(ResetPreview.rebirth(_game, _threshold))
+			_render_preview(ResetPreview.rebirth(_rebirth_quote, _threshold))
 		"reward":
 			_dialog.show_details(tr("layer.rebirth"), tr("reset.committed_reward") % UiParts.number(_gain),
-				preload("res://assets/ui/icons/soul_shards.png"), false, true)
+				preload("res://assets/ui/icons/soul_shards.png"), false, PresentationDialog.Mode.REPORT)
 		"offline":
 			_dialog.show_details(tr("offline.title"), OfflineReport.details(_seconds, _gain),
-				preload("res://assets/ui/icons/essence.png"), false, true)
+				preload("res://assets/ui/icons/essence.png"), false, PresentationDialog.Mode.OFFLINE)
 
 
 func _render_preview(quote: Dictionary) -> void:
 	var body: String = quote.body
 	if not _error.is_empty():
 		body += "\n\n" + _error
-	_dialog.show_details(quote.title, body, quote.icon, quote.ready and not _busy, false)
+	_dialog.show_details(quote.title, body, quote.icon, quote.ready and not _busy)
 
 
 func _confirm() -> void:
@@ -105,9 +108,9 @@ func _open(mode: String) -> void:
 	_mode = mode
 	_error = ""
 	if not was_open:
+		modal_changed.emit(true)
 		_quit_on_back = get_tree().is_quit_on_go_back()
 		get_tree().set_quit_on_go_back(false)
-		modal_changed.emit(true)
 
 
 func _close(restore_back: bool = true) -> void:

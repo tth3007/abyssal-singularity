@@ -15,11 +15,68 @@ func run(tree: SceneTree, game: GameManagerNode) -> PackedStringArray:
 	_shell = tree.current_scene.get_node("MainShell") as MainShell
 	_game.set_process(false)
 	_failures.append_array(await HOTFIX_LAYOUT.new().run(tree, _shell, "one-unlocked"))
+	await _languages()
+	await _header_help()
 	await _purchases()
 	await _reset_and_shop()
 	await _offline()
 	_failures.append_array(await RESONANCE_UI_TEST.new().run(self, _tree, _shell, _game))
 	return _failures
+
+
+func _header_help() -> void:
+	var header := _shell._header
+	var popover := _shell._stat_popover
+	for locale: String in ["en", "vi"]:
+		_shell._set_language(locale)
+		for index: int in header._stats.size():
+			var button := header._stats[index]
+			_check(not button.text.begins_with("×") and not button.text.begins_with("^")
+				and (index != 2 or button.text.ends_with("/s")), "Header shows an unprefixed value with the correct unit.")
+			await _click(button)
+			_check(popover.visible and popover._index == index, "Each stat opens its own explanation.")
+			_check(popover._example.text != "" and popover._formula.text == _shell.tr("stat.income_formula"),
+				"Each explanation shows a worked example and the current formula.")
+			if index == 0 and locale == "en":
+				var mastery: Dictionary = _game.snapshot().runes.blood.mastery
+				_game._process(1.0)
+				_check(popover.visible and _game.snapshot().runes.blood.mastery != mastery,
+					"Production and hidden Mastery must advance while the stat explanation is open.")
+			if index == 0 and locale == "vi":
+				await _capture("stat-popover")
+			match index:
+				0:
+					await _click(popover._close)
+				1:
+					await _click(_shell._navigation.tabs[3])
+					_check(_shell._settings.visible, "Outside tap dismisses the tooltip and reaches Settings.")
+					await _click(_shell._navigation.tabs[0])
+				2:
+					_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+			_check(not popover.visible and not _shell._dialog.is_open(), "Dismissal clears stat %d in %s immediately." % [index, locale])
+			await _tree.process_frame
+
+
+func _languages() -> void:
+	await _click(_shell._navigation.tabs[3])
+	var settings := _shell._settings
+	var initial: Dictionary = _game.snapshot()
+	_check(PresentationPreferences.supported_locale("en-US") == "en"
+		and PresentationPreferences.supported_locale("vi-VN") == "vi",
+		"Settings accepts commonly formatted regional locale codes.")
+	_check(settings._options.get_item_metadata(settings._options.selected) == "vi",
+		"Vietnamese regional startup must select Tiếng Việt.")
+	for locale: String in ["en", "vi"]:
+		for index: int in settings._options.item_count:
+			if settings._options.get_item_metadata(index) == locale:
+				settings._options.item_selected.emit(index)
+				break
+		_check(settings._options.get_item_metadata(settings._options.selected) == locale
+			and TranslationServer.get_locale() == locale and _game.snapshot() == initial,
+			"Language selection must persist the code and leave gameplay unchanged.")
+	_check(settings.get_theme_stylebox(&"panel") is StyleBoxTexture, "Settings uses the shared void frame.")
+	await _capture("settings-vietnamese")
+	await _click(_shell._navigation.tabs[0])
 
 
 func _purchases() -> void:
@@ -50,9 +107,6 @@ func _purchases() -> void:
 	_check(_shell._section == "runes", "Stale Resonance selection must fall back to Runes.")
 	await _click(_shell._navigation.tabs[0])
 	await _click(runes._orbit._buttons[0])
-	await _click(runes._orbit_toggle)
-	_check(not runes._orbit.visible and runes._orbit_toggle.text == "+"
-		and not runes._orbit._energy.is_processing(), "Collapse must keep the detail and stop particles.")
 	_game._process(10.0)
 	await _click(card._action)
 	_check(_game.snapshot().runes.blood.level == 2, "Buy x1 must buy the first Blood level.")
@@ -63,6 +117,7 @@ func _purchases() -> void:
 	await _click(runes._modes[2])
 	await _click(card._action)
 	_check(_game.snapshot().runes.blood.level == 100, "Buy x100 must stop at the cap.")
+	_check(card._action.disabled and not card._ascend.disabled, "At the cap, only Ascension is enabled.")
 	await _capture("runes-maxed-ascend")
 	await _ascension(card)
 	_fund("1e12")
@@ -75,17 +130,18 @@ func _purchases() -> void:
 func _ascension(card: RuneCard) -> void:
 	var modal := _shell._dialog
 	var before := _game.snapshot()
-	await _click(card._action)
+	await _click(card._ascend)
 	_check(modal._mode == "ascension", "A maxed Rune should open Ascension confirmation.")
 	_check_dialog()
+	_check(not modal._dialog._body.text.contains(_shell.tr("stat.mastery")), "Ascension hides Mastery copy.")
 	await _capture("ascension")
 	_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _tree.process_frame
 	_check(not modal.is_open() and _game.snapshot() == before, "Android Back must dismiss without Ascending.")
-	await _click(card._action)
+	await _click(card._ascend)
 	await _click(modal._dialog._cancel)
 	_check(not modal.is_open() and _game.snapshot() == before, "Cancel must leave the capped Rune as it was.")
-	await _click(card._action)
+	await _click(card._ascend)
 	await _click(modal._dialog._confirm)
 	_check(_game.snapshot().runes.blood.ascension == 1 and not modal.is_open(),
 		"Confirm must commit Ascension exactly once.")
@@ -93,7 +149,6 @@ func _ascension(card: RuneCard) -> void:
 
 func _unlock_and_check_cycles() -> void:
 	var runes := _shell._runes
-	await _click(runes._orbit_toggle)
 	_fund("1e100")
 	for index: int in runes.entries.size():
 		var id: String = runes.entries[index].id
@@ -139,11 +194,14 @@ func _check_energy_and_large_values() -> void:
 	selected.mastery = BigNumber.parse("9.876e900")
 	_fund("1e1000")
 	var card := runes._card
-	_check(card._power.text.contains("e1000") and card._mastery._total.text.contains("e900"),
-		"The selected card must read massive Power and Mastery values.")
+	_check(card._power.text.contains("e1000") and not card.find_children("*", "Control", true, false).any(
+		func(node: Node) -> bool: return node is MasteryDetail and node.is_visible_in_tree()
+	)
+		and selected.mastery.compare(BigNumber.parse("9.876e900")) == 0,
+		"The card shows large Power while hidden Mastery remains available to the runtime.")
 	var quote: Dictionary = _game.ui_snapshot("max", "runes").rune_actions[card.entry.id]
 	var displayed := _shell.tr("rune.buy_format") % [quote.count, UiParts.localized_number(quote.cost)]
-	_check(card._action.text == displayed, "The sole buy button must show the live quote count and cost.")
+	_check(card._action.text == displayed, "Buy must show the live quote count and cost.")
 	_failures.append_array(await HOTFIX_LAYOUT.new().run(_tree, _shell, "ten-unlocked"))
 	selected.power = original_power
 	selected.mastery = original_mastery
@@ -178,10 +236,20 @@ func _reset_and_shop() -> void:
 	await _click(_shell._navigation.tabs[0])
 	_fund("1e11")
 	var runes := _shell._runes
-	_check(not runes._card._rebirth.visible and not _game.preview_rebirth().ok, "Ineligible Rebirth must not offer an action.")
+	_check(not runes._orbit._core.visible and not _game.preview_rebirth().ok
+		and _shell._header._rebirth_reward.text.is_empty(),
+		"Ineligible Rebirth leaves the reward line empty.")
+	await _capture("runes-rebirth-not-ready")
+	_game._state.economy.essence = BigNumber.deserialize(_game.ui_catalog().rebirth_threshold)
+	_game.state_changed.emit()
+	_check(runes._orbit._core.visible and _game.preview_rebirth().ok, "Rebirth is offered at the exact threshold.")
 	_fund("1e1000")
+	await _capture("runes-rebirth-ready")
 	var dialog := _shell._dialog._dialog
-	await _click(runes._card._rebirth)
+	var before_preview := _game.snapshot()
+	await _click(runes._orbit._core)
+	_check(_game.snapshot() == before_preview and not dialog._body.text.contains(_shell.tr("stat.mastery")),
+		"Core opens a preview without granting reward or naming Mastery.")
 	_check(not dialog._confirm.disabled and _shell._header._essence.text == "1e1000", "Show eligible Rebirth and long values.")
 	_check_dialog()
 	await _capture("rebirth")
@@ -191,11 +259,18 @@ func _reset_and_shop() -> void:
 	var before := _game.snapshot()
 	await _click(dialog._cancel)
 	_check(_game.snapshot() == before and not _shell._dialog.is_open(), "Rebirth Cancel must preserve all progress.")
-	await _click(runes._card._rebirth)
+	await _click(runes._orbit._core)
 	var quoted := _game.preview_rebirth().reward.serialize()
+	_check(_shell._header._rebirth_reward.text == (_shell.tr("header.rebirth_reward") % UiParts.localized_number(quoted))
+		and dialog._body.text.contains(UiParts.localized_number(quoted)), "Wallet and modal display the same quote.")
+	_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(not _shell._dialog.is_open() and _game.snapshot() == before, "Back dismisses Rebirth and preserves progress.")
+	await _click(runes._orbit._core)
 	await _click(dialog._confirm)
 	_check(_shell._dialog._mode == "reward" and _shell._dialog._gain == quoted,
 		"The report must show the committed reward.")
+	_check(_game.snapshot().runes.blood.mastery == before.runes.blood.mastery,
+		"Rebirth must retain the hidden Mastery counter.")
 	dialog.confirmed.emit()
 	_check(_game.snapshot().rebirth_count == 1, "A duplicate confirmation must be ignored.")
 	await _click(dialog._cancel)
@@ -203,14 +278,17 @@ func _reset_and_shop() -> void:
 	_check(_shell._shop._upgrades.visible and _shell._shop._rows.size() == 4, "First Rebirth opens four Soul upgrades.")
 	await _click(_shell._shop._rows.multiplier.action)
 	_check(_game.snapshot().soul_upgrades.get("multiplier") == 1, "Soul Shop must commit a permanent upgrade.")
+	await _click(_shell._navigation.tabs[0])
 
 
 func _offline() -> void:
+	await _click(_shell._runes._orbit._buttons[0])
+	var selected := _shell._runes._orbit._buttons[0]
 	var clock := _game._clock
 	clock.checkpoint = clock.now() - 120
 	_game._begin_offline()
 	_shell._refresh()
-	_check(_game.is_catching_up() and _shell._shop._rows.multiplier.action.disabled, "Catch-up must disable game actions.")
+	_check(_game.is_catching_up() and _shell._runes._card._action.disabled, "Catch-up must disable game actions.")
 	while _game.is_catching_up():
 		_game._process(0.0)
 	_check(_shell._dialog._mode == "offline", "Committed catch-up must open its report.")
@@ -218,10 +296,26 @@ func _offline() -> void:
 	await _tree.process_frame
 	_check_dialog()
 	var committed: Dictionary = _game.snapshot().economy.essence
-	await _capture("offline")
-	await _click(_shell._dialog._dialog._cancel)
-	_check(not _shell._dialog.is_open() and committed == _game.snapshot().economy.essence,
-		"Offline acknowledgement must leave the already-applied balance intact.")
+	var dialog := _shell._dialog._dialog
+	for locale: String in ["en", "vi"]:
+		_shell._set_language(locale)
+		await _tree.process_frame
+		_check(dialog._panel.size.y < 230.0 and not dialog._scroll.get_v_scroll_bar().visible
+			and not dialog._body.text.contains(_shell.tr("offline.claimed")),
+			"Offline report must fit its two localized lines without redundant copy or an empty body.")
+		_check(dialog._body.text.contains(UiParts.localized_number(_shell._dialog._gain))
+			and dialog._cancel.get_theme_stylebox(&"focus") is StyleBoxFlat,
+			"The compact report includes the credited Essence and a themed Close focus.")
+		await _capture("offline-" + locale)
+	await _click(dialog._cancel)
+	dialog.dismissed.emit()
+	_check(not _shell._dialog.is_open() and not dialog.visible and committed == _game.snapshot().economy.essence,
+		"Repeated offline acknowledgement leaves the already-applied balance intact and clears the overlay.")
+	_check(selected.has_focus() and selected.get_theme_stylebox(&"focus") is StyleBoxEmpty,
+		"Focus returns to the Rune with its custom circular indicator.")
+	await _capture("offline-dismissed")
+	await _click(_shell._navigation.tabs[3])
+	await _click(_shell._navigation.tabs[0])
 
 
 func _check_dialog() -> void:

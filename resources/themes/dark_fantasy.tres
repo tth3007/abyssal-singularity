@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=26 format=3]
+[gd_resource type="Theme" load_steps=29 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/frames/rune_void_trim.svg" id="1_void_trim"]
 
@@ -342,7 +342,53 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.89, 0.80, 1, 1)
 
+[sub_resource type="StyleBoxFlat" id="core_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.57, 0.91, 0.82)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_left = 32
+corner_radius_bottom_right = 32
+
+[sub_resource type="StyleBoxTexture" id="compact_dismiss"]
+texture = ExtResource("1_void_trim")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+expand_margin_left = -12.0
+expand_margin_top = -12.0
+expand_margin_right = -12.0
+expand_margin_bottom = -12.0
+modulate_color = Color(0.69, 0.62, 0.87, 1)
+
+[sub_resource type="StyleBoxFlat" id="compact_dismiss_focus"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.71, 1.0, 1.0)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+expand_margin_left = -11.0
+expand_margin_top = -11.0
+expand_margin_right = -11.0
+expand_margin_bottom = -11.0
+
 [resource]
+CompactDismiss/base_type = &"Button"
+CompactDismiss/font_sizes/font_size = 15
+CompactDismiss/styles/normal = SubResource("compact_dismiss")
+CompactDismiss/styles/hover = SubResource("compact_dismiss")
+CompactDismiss/styles/pressed = SubResource("compact_dismiss")
+CompactDismiss/styles/focus = SubResource("compact_dismiss_focus")
 default_font_size = 16
 CoreLabel/base_type = &"Label"
 CoreLabel/colors/font_color = Color(0.886275, 0.792157, 0.588235, 1)
@@ -408,6 +454,22 @@ RuneBuyMode/styles/hover = SubResource("void_mode")
 RuneBuyMode/styles/pressed = SubResource("void_mode_active")
 RuneBuyMode/styles/hover_pressed = SubResource("void_mode_active")
 RuneBuyMode/styles/focus = SubResource("void_mode_focus")
+SettingsPanel/base_type = &"PanelContainer"
+SettingsPanel/styles/panel = SubResource("void_panel")
+SettingsOption/base_type = &"OptionButton"
+SettingsOption/styles/normal = SubResource("void_action")
+SettingsOption/styles/hover = SubResource("void_action_hover")
+SettingsOption/styles/pressed = SubResource("void_action_hover")
+SettingsOption/styles/focus = SubResource("void_action_focus")
+SettingsToggle/base_type = &"CheckButton"
+SettingsToggle/styles/normal = SubResource("void_action")
+SettingsToggle/styles/hover = SubResource("void_action_hover")
+SettingsToggle/styles/pressed = SubResource("void_action_hover")
+SettingsToggle/styles/hover_pressed = SubResource("void_action_hover")
+SettingsToggle/styles/disabled = SubResource("void_action_disabled")
+SettingsToggle/styles/focus = SubResource("void_action_focus")
+RuneCoreAction/base_type = &"Button"
+RuneCoreAction/styles/focus = SubResource("core_focus")
 RuneDetailAction/base_type = &"Button"
 RuneDetailAction/styles/normal = SubResource("void_action")
 RuneDetailAction/styles/hover = SubResource("void_action_hover")

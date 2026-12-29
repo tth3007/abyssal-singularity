@@ -147,17 +147,11 @@ msgstr "%dh %dm %ds"
 msgid "offline.title"
 msgstr "Offline Reward"
 
-msgid "orbit.hide"
-msgstr "Hide Rune orbit"
-
-msgid "orbit.show"
-msgstr "Show Rune orbit"
-
 msgid "reset.ascend_format"
 msgstr "Ascension %d · New cap %d\nSpeed %s → %s\nGain per cycle %s → %s"
 
 msgid "reset.ascend_info"
-msgstr "This Rune returns to level 1 and resets its power and cycle. You keep Essence, Mastery and unlocked Runes."
+msgstr "This Rune returns to level 1 and resets its power and cycle. You keep Essence and unlocked Runes."
 
 msgid "reset.below_cap"
 msgstr "Reach this Rune’s level cap to Ascend."
@@ -166,7 +160,7 @@ msgid "reset.committed_reward"
 msgstr "Received +%s Soul Stones."
 
 msgid "reset.rebirth_info"
-msgstr "Essence and Rune progress reset, including unlocks and Ascension. You keep Mastery, Soul Stones, permanent upgrades and Resonance settings."
+msgstr "Essence and Rune progress reset, including unlocks and Ascension. You keep Soul Stones, permanent upgrades and Resonance settings."
 
 msgid "reset.rebirth_preview"
 msgstr "Confirm Rebirth"
@@ -403,7 +397,7 @@ msgid "mastery.remaining"
 msgstr "Milestone locked · %s cycles"
 
 msgid "settings.reduced_motion_help"
-msgstr "Disable decorative link animation."
+msgstr "Turn off to reduce motion in the Rune orbit and Resonance links. Rune cycles and stats continue unchanged."
 
 msgid "resonance.dormant"
 msgstr "Linked · waiting for both Runes"
@@ -419,3 +413,45 @@ msgstr "%ss"
 
 msgid "mastery.total_compact"
 msgstr "Mastery: %s"
+
+msgid "header.rebirth_reward"
+msgstr "+%s on Rebirth"
+
+msgid "stat.multiplier_help"
+msgstr "Multiplies the product of unlocked Rune Power before applying the Exponent."
+
+msgid "stat.multiplier_example"
+msgstr "Example: 100 × 2 = 200."
+
+msgid "stat.multiplier_source"
+msgstr "Source: Soul Shop."
+
+msgid "stat.exponent_help"
+msgstr "Raises the multiplied Rune Power to this Exponent before applying Speed."
+
+msgid "stat.exponent_example"
+msgstr "Example: 100^1.10 ≈ 158.49 before Speed."
+
+msgid "stat.exponent_source"
+msgstr "Sources: Soul Shop and Resonance."
+
+msgid "stat.speed_help"
+msgstr "Adds the cycles per second of unlocked Runes. Income scales directly with this total."
+
+msgid "stat.speed_example"
+msgstr "Example: 2 → 4 cycles/s doubles the Speed factor with other values fixed."
+
+msgid "stat.speed_source"
+msgstr "Sources: Rune levels, Soul Shop and Resonance."
+
+msgid "stat.income_formula"
+msgstr "Income = (product of unlocked Rune Power × Multiplier)^Exponent × total Speed"
+
+msgid "settings.orbit_effects"
+msgstr "Rune Orbit Effects"
+
+msgid "settings.effects_on"
+msgstr "On"
+
+msgid "settings.effects_off"
+msgstr "Off"

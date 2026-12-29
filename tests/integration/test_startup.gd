@@ -11,10 +11,13 @@ func run(tree: SceneTree) -> PackedStringArray:
 	var manager: GameManagerNode = tree.root.get_node_or_null("GameManager") as GameManagerNode
 	if manager == null or manager.is_started():
 		return ["Expected an unstarted GameManager Autoload."]
+	TranslationServer.set_locale("vi_VN")
 	var scene_path: String = ProjectSettings.get_setting("application/run/main_scene")
 	if tree.change_scene_to_file(scene_path) != OK:
 		return ["Could not open the configured main scene."]
 	await tree.scene_changed
+	if TranslationServer.get_locale() != "vi":
+		failures.append("Fresh startup must resolve vi_VN to the supported Vietnamese locale.")
 	if not manager.is_started():
 		return ["The main scene did not start GameManager."]
 	var deadline := tree.create_timer(2.0)
@@ -34,15 +37,26 @@ func run(tree: SceneTree) -> PackedStringArray:
 		shell._set_language(language)
 		for viewport: Vector2i in VIEWPORTS:
 			await _check_layout(tree, viewport, capture_dir, failures)
+	# The headless runner starts with a 64 × 64 window unless a resolution is supplied.
+	tree.root.size = VIEWPORTS[0]
+	tree.root.content_scale_size = VIEWPORTS[0]
 	shell._set_language(locale)
+	await tree.process_frame
 	failures.append_array(await MAIN_UI_TEST.new().run(tree, manager))
 	if manager.snapshot().runes.blood.level != 1 or manager.snapshot().rebirth_count != 1:
 		failures.append("The UI loop did not return Blood to its initial level after Rebirth.")
 	var before_reload := _essence(manager)
+	# Simulate a system language different from the last choice before rebuilding the scene.
+	TranslationServer.set_locale("en_GB")
 	if tree.reload_current_scene() != OK:
 		failures.append("Could not reload the main scene.")
 	else:
 		await tree.scene_changed
+		var restored_shell := tree.current_scene.get_node("MainShell") as MainShell
+		restored_shell._open("settings")
+		var option := restored_shell._settings._options
+		if TranslationServer.get_locale() != "vi" or option.get_item_metadata(option.selected) != "vi":
+			failures.append("Restart must restore saved Vietnamese in both game text and Settings.")
 		if tree.root.get_node_or_null("GameManager") != manager or not manager.is_started():
 			failures.append("Reloading the main scene lost the started GameManager.")
 		else:
@@ -92,8 +106,9 @@ func _check_layout(
 		return tab.text.is_empty() and tab.icon != null and not tab.accessibility_name.is_empty()
 	):
 		failures.append("Three accessible icon-only tabs must be available.")
+	# The interactive stat strip reserves a full 48 px touch row.
 	var header_height := resource.get_global_rect().end.y - bounds.position.y
-	if viewport.x == 360 and (header_height < 100.0 or header_height > 116.0):
+	if viewport.x == 360 and (header_height < 100.0 or header_height > 138.0):
 		failures.append("Expected a compact header at 360px, got %.1f logical pixels." % header_height)
 	if tree.root.size != viewport:
 		failures.append("Requested %s, got %s." % [viewport, tree.root.size])
