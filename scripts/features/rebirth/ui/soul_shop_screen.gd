@@ -29,7 +29,7 @@ func _ready() -> void:
 	size_flags_vertical = SIZE_EXPAND_FILL
 	_body = UiParts.stack(self, GAP)
 	_intro = UiParts.row(_body, 8)
-	_intro.add_child(UiParts.icon(preload("res://assets/ui/icons/soul_shop.png"), 42))
+	_intro.add_child(UiParts.icon(preload("res://assets/ui/icons/nav_soul_hall.png"), 42))
 	var headings := UiParts.stack(_intro, 1)
 	headings.size_flags_horizontal = SIZE_EXPAND_FILL
 	_heading = UiParts.wrapped("", 20)

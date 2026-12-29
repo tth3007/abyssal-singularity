@@ -128,6 +128,10 @@ func _check_header(label: String) -> void:
 	var second := header._amounts[1]
 	if not is_equal_approx(first.global_position.y, second.global_position.y) or first.get_theme_font_size(&"font_size") != second.get_theme_font_size(&"font_size"):
 		_failures.append("%s: wallets must share the amount baseline and font size." % label)
+	var first_crystal := header._crystals[0].get_global_rect()
+	var second_crystal := header._crystals[1].get_global_rect()
+	if not first_crystal.size.is_equal_approx(second_crystal.size) or not is_equal_approx(first_crystal.get_center().y, second_crystal.get_center().y):
+		_failures.append("%s: wallet crystals must share their size and vertical center." % label)
 	var income := header._secondary[0].get_global_rect()
 	var reward := header._secondary[1].get_global_rect()
 	if not is_equal_approx(reward.position.y, income.position.y) or not is_equal_approx(reward.size.y, income.size.y) or reward.size.y <= 0.0:

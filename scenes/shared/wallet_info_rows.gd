@@ -10,8 +10,12 @@ var _labels: Array[Label] = []
 
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 5)
+	var values_frame := PanelContainer.new()
+	values_frame.theme_type_variation = &"ShortRunePanel"
+	add_child(values_frame)
+	var data := UiParts.stack(values_frame, 3)
 	for index: int in 2:
-		var row := UiParts.row(self)
+		var row := UiParts.row(data)
 		var name_label := UiParts.wrapped("", 13, true)
 		var value := UiParts.wrapped("", 14)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -21,6 +25,8 @@ func _ready() -> void:
 		values.append(value)
 	close = UiParts.button("")
 	close.theme_type_variation = &"RuneDetailAction"
+	close.size_flags_horizontal = SIZE_SHRINK_CENTER
+	close.custom_minimum_size.x = 130
 	close.pressed.connect(dismissed.emit)
 	add_child(close)
 

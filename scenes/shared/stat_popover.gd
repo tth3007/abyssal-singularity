@@ -33,6 +33,7 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_panel = Panel.new()
 	add_child(_panel)
+	UiParts.trim_gem(_panel)
 	var margins := MarginContainer.new()
 	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
 		margins.add_theme_constant_override(side, 10)
@@ -117,6 +118,7 @@ func open_wallet(index: int, anchor: Button, currency: Dictionary) -> void:
 	_wallet_index = index
 	_wallet_key = currency.key
 	_prepare(anchor, currency.icon, currency.accent)
+	UiParts.set_crystal(_icon, currency.icon)
 	for label: Label in [_value, _example, _source, _formula]:
 		label.hide()
 	_wallet_rows.show()
@@ -142,6 +144,7 @@ func _prepare(anchor: Button, icon: Texture2D, color: Color) -> void:
 	var frame := get_theme_stylebox(&"panel", &"RuneDetailPanel").duplicate() as StyleBoxTexture
 	frame.modulate_color = color
 	_panel.add_theme_stylebox_override(&"panel", frame)
+	_icon.material = null
 	_icon.texture = icon
 	_name.add_theme_color_override(&"font_color", color)
 	_example.add_theme_color_override(&"font_color", color)

@@ -39,16 +39,19 @@ func _ready() -> void:
 
 
 func _build_controls() -> void:
-	var controls := UiParts.row(self, 3)
+	var trim := PanelContainer.new()
+	trim.theme_type_variation = &"OrbitStrip"
+	add_child(trim)
+	var controls := UiParts.row(trim, 3)
 	_orbit_summary = UiParts.stack(controls, 0)
 	_orbit_summary.size_flags_horizontal = SIZE_EXPAND_FILL
 	_orbit_summary.size_flags_vertical = SIZE_SHRINK_CENTER
-	_orbit_title = UiParts.label("", 13)
+	_orbit_title = UiParts.label("", 15)
 	_orbit_title.clip_text = true
 	_orbit_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_orbit_title.add_theme_constant_override(&"line_spacing", -3)
 	_orbit_summary.add_child(_orbit_title)
-	_orbit_title.resized.connect(func() -> void: UiParts.fit_text(_orbit_title, _orbit_title.text, 13))
+	_orbit_title.resized.connect(func() -> void: UiParts.fit_text(_orbit_title, _orbit_title.text, 15))
 	_pair_chips = RuneOrbitPairs.new()
 	_orbit_summary.add_child(_pair_chips)
 	_pair_chips.configure(pair_definitions, entries, pair_capacity)
@@ -73,7 +76,7 @@ func refresh(view: Dictionary, mode: String, rebirth_ready: bool) -> void:
 	var unlocked := 0
 	for state: Dictionary in view.runes.values():
 		unlocked += int(state.unlocked)
-	UiParts.fit_text(_orbit_title, tr("orbit.title") % [unlocked, entries.size()], 13)
+	UiParts.fit_text(_orbit_title, tr("orbit.title") % [unlocked, entries.size()], 15)
 	for index: int in MODES.size():
 		_modes[index].set_pressed_no_signal(MODES[index] == mode)
 	_active_pairs = _pair_chips.refresh(view.get("pair_states", {}))

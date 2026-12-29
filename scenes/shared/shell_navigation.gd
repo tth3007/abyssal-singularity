@@ -15,11 +15,12 @@ var tabs: Array[Button] = []
 
 
 func _ready() -> void:
-	add_theme_constant_override(&"separation", 4)
+	add_theme_constant_override(&"separation", 1)
 	var group := ButtonGroup.new()
 	for section: String in SECTIONS:
 		var button := FooterTab.new()
 		button.custom_minimum_size = Vector2(48, 48)
+		button.theme_type_variation = &"VaultTab"
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.toggle_mode = true
 		button.button_group = group

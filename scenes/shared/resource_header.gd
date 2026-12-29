@@ -10,10 +10,11 @@ const ICONS := [
 	preload("res://assets/ui/icons/soul_shards.png"),
 ]
 const ACCENTS := [Color("#eec980"), Color("#bdeafd")]
-const AMOUNT_SIZE := 16
+const AMOUNT_SIZE := 18
 const SECONDARY_SIZE := 10
 
 var wallets: Array[Button] = []
+var _crystals: Array[TextureRect] = []
 var _amounts: Array[Label] = []
 var _secondary: Array[Label] = []
 var _stats: Array[Button] = []
@@ -41,9 +42,10 @@ func _build_wallet(index: int) -> void:
 	var row := UiParts.row(button, 4)
 	row.mouse_filter = MOUSE_FILTER_IGNORE
 	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	row.offset_left = 5
-	row.offset_right = -5
-	var image := UiParts.icon(ICONS[index], 24)
+	row.offset_left = 6
+	row.offset_right = -6
+	var image := UiParts.crystal(ICONS[index], 34)
+	_crystals.append(image)
 	image.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(image)
 	var values := UiParts.stack(row, 0)
@@ -54,22 +56,21 @@ func _build_wallet(index: int) -> void:
 	var secondary := _value(values, SECONDARY_SIZE, Color("#a4dec2"))
 	secondary.custom_minimum_size.y = ceilf(secondary.get_theme_font(&"font").get_height(SECONDARY_SIZE))
 	_secondary.append(secondary)
+	UiParts.trim_gem(button)
 
 
 func _build_stats() -> void:
-	var column := UiParts.stack(self, 1)
-	column.size_flags_horizontal = SIZE_EXPAND_FILL
-	column.size_flags_stretch_ratio = 0.83
+	var case := PanelContainer.new()
+	case.theme_type_variation = &"StatCase"
+	case.size_flags_horizontal = SIZE_EXPAND_FILL
+	case.size_flags_stretch_ratio = 0.83
+	add_child(case)
+	var column := UiParts.stack(case, 0)
 	for index: int in StatPopover.KEYS.size():
 		var button := UiParts.button("")
 		button.custom_minimum_size = Vector2(48, 23)
-		button.theme_type_variation = &"ResourceWallet"
+		button.theme_type_variation = &"StatRow"
 		column.add_child(button)
-		for style: StringName in [&"normal", &"hover", &"pressed"]:
-			var frame := button.get_theme_stylebox(style).duplicate() as StyleBoxFlat
-			frame.content_margin_top = 0
-			frame.content_margin_bottom = 0
-			button.add_theme_stylebox_override(style, frame)
 		button.icon = StatPopover.ICONS[index]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.add_theme_constant_override(&"icon_max_width", 17)
@@ -78,6 +79,10 @@ func _build_stats() -> void:
 		button.clip_text = true
 		button.pressed.connect(stat_requested.emit.bind(index))
 		_stats.append(button)
+	var ornament := Control.new()
+	ornament.mouse_filter = MOUSE_FILTER_IGNORE
+	case.add_child(ornament)
+	UiParts.trim_gem(ornament)
 
 
 func refresh(view: Dictionary, quote: Dictionary) -> void:
@@ -137,6 +142,8 @@ func open_wallet(index: int, popover: StatPopover) -> void:
 
 
 func set_compact(compact: bool) -> void:
+	for crystal: TextureRect in _crystals:
+		crystal.custom_minimum_size = Vector2.ONE * (29 if compact else 34)
 	for button: Button in _stats:
 		button.custom_minimum_size.y = 18 if compact else 23
 		button.add_theme_constant_override(&"icon_max_width", 15 if compact else 17)

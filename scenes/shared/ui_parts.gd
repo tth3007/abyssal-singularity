@@ -47,6 +47,33 @@ static func icon(texture: Texture2D, side: float) -> TextureRect:
 	return node
 
 
+static func crystal(texture: Texture2D, side: float) -> TextureRect:
+	var portrait := icon(null, side)
+	set_crystal(portrait, texture)
+	return portrait
+
+
+static func set_crystal(portrait: TextureRect, texture: Texture2D) -> void:
+	var crop := AtlasTexture.new()
+	crop.atlas = texture
+	crop.region = Rect2(37, 34, 182, 190)
+	crop.filter_clip = true
+	portrait.texture = crop
+	var cutout := ShaderMaterial.new()
+	cutout.shader = preload("res://assets/ui/frames/crystal_cutout.gdshader")
+	portrait.material = cutout
+
+
+static func trim_gem(parent: Control) -> void:
+	var gem := icon(preload("res://assets/ui/frames/trim_gem.svg"), 0)
+	parent.add_child(gem)
+	gem.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	gem.offset_left = -8
+	gem.offset_right = 8
+	gem.offset_top = -4
+	gem.offset_bottom = 6
+
+
 static func art(parent: Control, texture: Texture2D, opacity: float) -> TextureRect:
 	var node := icon(texture, 0)
 	parent.add_child(node, false, Node.INTERNAL_MODE_FRONT)

@@ -26,7 +26,10 @@ var _prior_focus: Control
 
 
 func _ready() -> void:
-	%Background.color = get_theme_color(&"background", &"ShellTokens")
+	%Background.color = Color("#10091a")
+	var backdrop := UiParts.art(%Background, preload("res://assets/ui/backgrounds/rune_orbit_nebula.png"), 0.58)
+	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
+	backdrop.self_modulate = Color("#b98de9")
 	resized.connect(_refresh_safe_area)
 	_refresh_safe_area()
 	if OS.has_feature("android"):
@@ -270,7 +273,7 @@ func _apply_insets(insets: Vector4) -> void:
 	_insets = insets
 	var padding: int = get_theme_constant(&"spacing_8", &"ShellTokens")
 	_content.add_theme_constant_override(&"margin_left", padding + ceili(insets.x))
-	_content.add_theme_constant_override(&"margin_top", 4 + ceili(insets.y))
+	_content.add_theme_constant_override(&"margin_top", 6 + ceili(insets.y))
 	_content.add_theme_constant_override(&"margin_right", padding + ceili(insets.z))
 	_content.add_theme_constant_override(&"margin_bottom", padding + ceili(insets.w))
 	if _dialog != null:

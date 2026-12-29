@@ -38,6 +38,7 @@ func _ready() -> void:
 	_panel = Panel.new()
 	_panel.add_theme_stylebox_override(&"panel", get_theme_stylebox(&"panel", &"RuneDetailPanel"))
 	add_child(_panel)
+	UiParts.trim_gem(_panel)
 	var margins := MarginContainer.new()
 	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
 		margins.add_theme_constant_override(side, PADDING)
@@ -84,8 +85,11 @@ func _build_content(stack: VBoxContainer) -> void:
 	_body = UiParts.wrapped("", 14)
 	_copy.add_child(_body)
 	_reward_row = UiParts.row(_copy, 5)
-	_reward_row.add_child(UiParts.icon(preload("res://assets/ui/icons/essence.png"), 20))
-	_reward_value = UiParts.wrapped("", 15)
+	_reward_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_reward_row.add_child(UiParts.crystal(preload("res://assets/ui/icons/essence.png"), 25))
+	_reward_value = UiParts.label("", 16)
+	_reward_value.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_reward_value.add_theme_color_override(&"font_color", Color("#c7eeab"))
 	_reward_row.add_child(_reward_value)
 	_reward_row.hide()
 
@@ -120,6 +124,8 @@ func show_details(title: String, body: String, icon: Texture2D, allow_confirm: b
 	var report := mode != Mode.CONFIRMATION
 	_compact_report = mode == Mode.OFFLINE
 	_reward_row.visible = _compact_report
+	_top.alignment = BoxContainer.ALIGNMENT_CENTER if _compact_report else BoxContainer.ALIGNMENT_BEGIN
+	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if _compact_report else HORIZONTAL_ALIGNMENT_LEFT
 	_cancel.text = tr("action.close" if report else "action.cancel")
 	_confirm.text = tr("action.confirm")
 	_confirm.visible = not report
@@ -143,6 +149,8 @@ func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
 	_comparison = true
 	_compact_report = false
 	_reward_row.hide()
+	_top.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_heading.text = quote.title
 	_icon.texture = quote.icon
 	_intro.text = quote.intro

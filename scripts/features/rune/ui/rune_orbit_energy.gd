@@ -10,6 +10,7 @@ var _colors: Array[Color] = []
 var _producing := PackedByteArray()
 var _pairs: Array[Vector2i] = []
 var _radius := 0.0
+var _portrait_radius := 0.0
 var _elapsed := 0.0
 var _motion := false
 var _paused := false
@@ -22,8 +23,9 @@ func _ready() -> void:
 	set_process(false)
 
 
-func set_orbit(radius: float) -> void:
+func set_orbit(radius: float, portrait_radius: float) -> void:
 	_radius = radius
+	_portrait_radius = portrait_radius
 	queue_redraw()
 
 
@@ -60,12 +62,11 @@ func _draw() -> void:
 	if _radius <= 0.0:
 		return
 	var center := size * 0.5
-	var core_radius := clampf(_radius * 0.29, 22.0, 32.0)
+	var core_radius := clampf(_radius * 0.34, 23.0, 48.0)
 	var animating := is_processing() and not get_tree().paused
 	var pulse := 0.5
 	if animating:
 		pulse += sin(TAU * _elapsed / TRAVEL_SECONDS) * 0.5
-	draw_circle(center, core_radius + 4.0 + pulse * 2, Color(0.49, 0.28, 0.8, 0.13), true, -1, true)
 	for index: int in _producing.size():
 		if _producing[index] != 0:
 			_draw_trail(index, center, core_radius, animating)
@@ -74,16 +75,27 @@ func _draw() -> void:
 	if _rebirth_ready:
 		var halo_radius := core_radius + 5.0 + pulse * 2.0
 		draw_circle(center, halo_radius + 4.0, Color(0.67, 0.55, 1.0, 0.16), true, -1, true)
-	var diameter := Vector2.ONE * core_radius * (2.55 if _rebirth_ready else 2.0)
+	var diameter := Vector2.ONE * core_radius * (2.4 if _rebirth_ready else 2.15)
 	draw_texture_rect(AWAKENED if _rebirth_ready else CORE, Rect2(center - diameter * 0.5, diameter), false,
-		Color(0.93 + pulse * 0.07, 0.9 + pulse * 0.1, 1.0))
+		Color(0.98, 0.91 + pulse * 0.09, 1.0))
+	_draw_core_ring(center, core_radius)
+
+
+func _draw_core_ring(center: Vector2, radius: float) -> void:
+	var dust := PackedVector2Array()
+	for sample: int in 27:
+		var angle := PI * float(sample) / 26.0
+		var oval := Vector2.from_angle(angle) * Vector2(radius * 1.14, radius * 0.31)
+		dust.append(center + oval.rotated(-0.29))
+	draw_polyline(dust, Color("#6630cc"), 4.3, true)
+	draw_polyline(dust, Color("#c689ff"), 1.4, true)
 
 
 func _draw_trail(index: int, center: Vector2, core_radius: float, animating: bool) -> void:
 	var offset := _rune_offset(index)
 	var direction := offset.normalized()
-	var start := center + offset - direction * 23.0
-	var end := center + direction * (core_radius + 5.0)
+	var start := center + offset - direction * (_portrait_radius + 1.0)
+	var end := center + direction * (core_radius * 0.83)
 	var tint := _colors[index]
 	var phase := TAU * _elapsed / TRAVEL_SECONDS if animating else 0.0
 	var transverse := direction.orthogonal() * 3.4
@@ -93,8 +105,8 @@ func _draw_trail(index: int, center: Vector2, core_radius: float, animating: boo
 			var along := float(step) / TRAIL_SEGMENTS
 			var wave := sin(along * TAU * 1.5 - phase + strand * PI) * sin(along * PI)
 			points.append(start.lerp(end, along) + transverse * wave)
-		draw_polyline(points, Color(tint, 0.22), 3.6, true)
-		draw_polyline(points, Color(tint.lightened(0.3), 0.73), 1.1, true)
+		draw_polyline(points, Color(tint, 0.28), 4.5, true)
+		draw_polyline(points, Color(tint.lightened(0.48), 0.86), 1.2, true)
 
 
 func _rune_offset(index: int) -> Vector2:
@@ -105,8 +117,8 @@ func _draw_crossing(center: Vector2, pair: Vector2i) -> void:
 	var first := center + _rune_offset(pair.x)
 	var second := center + _rune_offset(pair.y)
 	var direction := (second - first).normalized()
-	var start := first + direction * 20.5
-	var end := second - direction * 20.5
+	var start := first + direction * (_portrait_radius + 1.0)
+	var end := second - direction * (_portrait_radius + 1.0)
 	var transverse := direction.orthogonal() * clampf(start.distance_to(end) * 0.21, 3.0, 8.0)
 	_draw_strand(start, end, transverse, _colors[pair.x])
 	_draw_strand(end, start, transverse, _colors[pair.y])

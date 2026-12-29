@@ -38,7 +38,7 @@ The approved V2 transparent center image is `icons/rune_orbit_center.png` (256×
 
 `frames/rune_void_trim.svg` is a handcrafted nine-slice frame based on the approved kit’s angular corners and silver-violet metal. The Rune controls use it at compact sizes with live labels.
 
-The V9 footer uses borderless alpha-masked derivatives of the existing rune, chest and gear artwork, with the originals retained. The Resonance footer uses the approved A artwork, resized with alpha preserved. The common Phong Ấn overlay draws rim chain links and an arcane seal independently of the source art. Future features reuse the overlay and provide localized sealed and ready-to-open states. The offline reward uses a separate crescent and hourglass SVG.
+The V9 footer uses borderless alpha-masked derivatives of the existing rune, chest and gear artwork, with the originals retained. The Resonance footer uses the approved A artwork, resized with alpha preserved. The common Phong Ấn overlay draws overlapping metallic rim links and an arcane seal independently of the source art. A cropped canvas treatment reveals the Essence and Soul Stones silhouettes without their baked square frames. The original artwork stays available for other placements. The chamfered trim and standalone gem provide a scalable frame for wallets, navigation and dialogs. Future features reuse the overlay and provide localized sealed and ready-to-open states. The offline reward uses a separate crescent and hourglass SVG.
 
 ## Approved MVP1 V7 additions
 

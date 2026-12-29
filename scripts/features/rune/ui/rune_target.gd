@@ -2,12 +2,13 @@ class_name RuneTarget
 extends Button
 
 const HIT_SIZE := Vector2(48, 48)
-const VISUAL_RADIUS := 19.0
+
 const GOLD := Color("#f0ce78")
-const SELECTED := Color("#f294b4")
+const SELECTED := Color("#f2bbdf")
 const LOCKED := Color("#665a72")
 
 var entry: Dictionary
+var _visual_radius := 18.0
 var _portrait: RunePortrait
 var _seal: SealOverlay
 var _unlocked := false
@@ -25,16 +26,29 @@ func _ready() -> void:
 	_portrait.texture = entry.icon
 	add_child(_portrait)
 	_portrait.set_anchors_and_offsets_preset(PRESET_CENTER)
-	_portrait.offset_left = -17.5
-	_portrait.offset_top = -17.5
-	_portrait.offset_right = 17.5
-	_portrait.offset_bottom = 17.5
 	_seal = SealOverlay.new()
 	add_child(_seal)
-	_seal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_seal.set_anchors_and_offsets_preset(PRESET_CENTER)
+	set_medallion_size(_visual_radius)
 	resized.connect(queue_redraw)
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
+
+
+func set_medallion_size(radius: float) -> void:
+	_visual_radius = radius
+	var hit_side := maxf(HIT_SIZE.x, 2.0 * (radius + 3.0))
+	size = Vector2.ONE * hit_side
+	_set_insets(_portrait, radius - 2.0)
+	_set_insets(_seal, hit_side * 0.5 - 0.5)
+	queue_redraw()
+
+
+func _set_insets(control: Control, radius: float) -> void:
+	control.offset_left = -radius
+	control.offset_top = -radius
+	control.offset_right = radius
+	control.offset_bottom = radius
 
 
 func refresh(state: Dictionary, action: Dictionary, selected: bool, reduced_motion: bool) -> void:
@@ -49,7 +63,7 @@ func refresh(state: Dictionary, action: Dictionary, selected: bool, reduced_moti
 	if ready_to_unlock:
 		seal = SealOverlay.State.READY
 	_seal.display(seal, reduced_motion)
-	_portrait.modulate = Color.WHITE if unlocked or ready_to_unlock else Color("#b1a3bb")
+	_portrait.modulate = Color.WHITE if unlocked or ready_to_unlock else Color("#c7b9d1")
 	var status := "status.unlocked" if unlocked else (
 		"status.unlock_ready" if ready_to_unlock else "status.sealed"
 	)
@@ -67,15 +81,19 @@ func _has_point(point: Vector2) -> bool:
 func _draw() -> void:
 	var point := size * 0.5
 	var tint: Color = entry.color if _unlocked else (GOLD if _ready_to_unlock else LOCKED)
-	draw_circle(point, VISUAL_RADIUS, Color("#0c0a13"), true, -1, true)
-	draw_arc(point, VISUAL_RADIUS, 0.0, TAU, 40, tint, 1.5, true)
+	draw_circle(point, _visual_radius + 2.0, Color(tint, 0.25), true, -1, true)
+	draw_circle(point, _visual_radius, Color("#10091a"), true, -1, true)
+	draw_arc(point, _visual_radius - 0.5, 0.0, TAU, 56, Color("#ded0ec"), 1.5, true)
+	draw_arc(point, _visual_radius - 2.2, 0.0, TAU, 56, tint.lightened(0.18), 2.3, true)
+	if _unlocked:
+		draw_arc(point, _visual_radius + 1.0, 0.0, TAU, 56, Color(tint, 0.6), 1.7, true)
 	if _selected:
-		draw_arc(point, VISUAL_RADIUS + 2.0, 0.0, TAU, 40, SELECTED, 2.0, true)
-		_draw_badge(point + Vector2(16, -15), SELECTED, false)
+		draw_arc(point, _visual_radius + 2.0, 0.0, TAU, 40, SELECTED, 2.0, true)
+		_draw_badge(point + Vector2(0.64, -0.66) * _visual_radius, SELECTED, false)
 	if has_focus():
-		draw_arc(point, VISUAL_RADIUS - 2.5, 0.0, TAU, 40, Color("#c0a2ef"), 1.4, true)
+		draw_arc(point, _visual_radius - 3.5, 0.0, TAU, 40, Color("#c0a2ef"), 1.4, true)
 	if _ready_to_unlock:
-		_draw_badge(point + Vector2(16, 15), GOLD, true)
+		_draw_badge(point + Vector2(0.62, 0.63) * _visual_radius, GOLD, true)
 
 
 func _draw_badge(point: Vector2, color: Color, plus: bool) -> void:

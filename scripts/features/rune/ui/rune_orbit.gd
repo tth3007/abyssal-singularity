@@ -65,15 +65,21 @@ func _radius() -> float:
 func _position_runes() -> void:
 	var radius := _radius()
 	var center := size * 0.5
+	var portrait_radius := roundf(lerpf(18.0, 25.0, clampf((radius - 79.0) / 60.0, 0.0, 1.0)))
 	for index: int in _buttons.size():
 		var point := center + RuneOrbitEnergy.radial_direction(index, _buttons.size()) * radius
-		_buttons[index].size = RuneTarget.HIT_SIZE
-		_buttons[index].position = point - RuneTarget.HIT_SIZE * 0.5
+		var target := _buttons[index]
+		target.set_medallion_size(portrait_radius)
+		target.position = point - target.size * 0.5
 	_core.position = center - CORE_HIT_SIZE * 0.5
-	_energy.set_orbit(radius)
+	_energy.set_orbit(radius, portrait_radius)
 	queue_redraw()
 
 
 func _draw() -> void:
-	var artwork_size := size.min(Vector2(342, 342))
-	draw_texture_rect(NEBULA, Rect2((size - artwork_size) * 0.5, artwork_size), false)
+	draw_texture_rect(NEBULA, Rect2(Vector2.ZERO, size), false, Color("#db9ff0"))
+	var radius := _radius()
+	var center := size * 0.5
+	if radius > 1.0:
+		draw_arc(center, radius, 0.0, TAU, 90, Color(0.70, 0.39, 0.97, 0.20), 3.0, true)
+		draw_arc(center, radius, 0.0, TAU, 90, Color(0.93, 0.71, 1.0, 0.45), 0.85, true)
