@@ -12,6 +12,8 @@ var _options: OptionButton
 var _motion_label: Label
 var _motion: CheckButton
 var _motion_help: Label
+var _version_label: Label
+var _version: Label
 
 
 func _ready() -> void:
@@ -43,10 +45,17 @@ func _ready() -> void:
 	motion.add_child(_motion)
 	_motion_help = UiParts.wrapped("", 13, true)
 	content.add_child(_motion_help)
+	content.add_child(HSeparator.new())
+	var version_row := UiParts.row(content)
+	_version_label = _row_label(version_row)
+	_version = UiParts.label(str(ProjectSettings.get_setting("application/config/version")), 14)
+	version_row.add_child(_version)
 
 
 func refresh(reduced_motion: bool, active: bool) -> void:
 	_title.text = tr("nav.settings")
+	_version_label.text = tr("settings.version")
+	_version.accessibility_name = "%s %s" % [_version_label.text, _version.text]
 	_language.text = tr("settings.language")
 	_options.accessibility_name = _language.text
 	var effective := PresentationPreferences.supported_locale(TranslationServer.get_locale())

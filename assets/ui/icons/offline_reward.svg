@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+  <defs>
+    <linearGradient id="moon" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#e8d6fe"/><stop offset="1" stop-color="#6e4aa3"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#62449d"/><stop offset="1" stop-color="#1c1338"/>
+    </linearGradient>
+  </defs>
+  <path d="M39 8a27 27 0 1 0 23 42A31 31 0 0 1 39 8Z" fill="url(#moon)" stroke="#c8a9f0" stroke-width="1.5"/>
+  <path d="M42 24h20c0 11-4 14-9 18 5 4 9 7 9 17H42c0-10 4-13 9-17-5-4-9-7-9-18Z" fill="url(#glass)" stroke="#d9a961" stroke-width="1.7"/>
+  <path d="M46 31h12c-1 4-3 6-6 8-3-2-5-4-6-8Zm6 17 6 8H46Z" fill="#f0ca82"/>
+  <path d="M39 24h26M39 59h26" fill="none" stroke="#f6d798" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

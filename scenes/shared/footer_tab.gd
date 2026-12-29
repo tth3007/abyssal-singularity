@@ -1,22 +1,43 @@
 class_name FooterTab
 extends Button
 
-var _badge: ShieldLockBadge
+var artwork: Texture2D
+var twin_seal := false
+var _image: TextureRect
+var _seal: SealOverlay
 
 
 func _ready() -> void:
-	_badge = ShieldLockBadge.new()
-	_badge.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(_badge)
-	_badge.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
-	_badge.offset_left = -20.0
-	_badge.offset_top = 2.0
-	_badge.offset_right = -3.0
-	_badge.offset_bottom = 20.0
-	_badge.hide()
-	add_theme_color_override(&"icon_disabled_color", Color(1.0, 1.0, 1.0, 0.82))
+	_image = UiParts.icon(artwork, 0)
+	if twin_seal:
+		var crop := AtlasTexture.new()
+		crop.atlas = artwork
+		crop.region = Rect2(0, 46, 256, 161)
+		crop.filter_clip = true
+		_image.texture = crop
+	else:
+		var cutout := ShaderMaterial.new()
+		cutout.shader = preload("res://assets/ui/frames/crystal_cutout.gdshader")
+		cutout.set_shader_parameter("use_chroma", false)
+		_image.material = cutout
+	add_child(_image)
+	_center(_image, Vector2(64, 45) if twin_seal else Vector2(46, 46))
+	_seal = SealOverlay.new()
+	_seal.twin = twin_seal
+	add_child(_seal)
+	_center(_seal, Vector2(62, 46) if twin_seal else Vector2(47, 47))
+	UiParts.trim_gem(self)
 
 
-func set_locked(locked: bool) -> void:
+func set_locked(locked: bool, reduced_motion: bool) -> void:
 	disabled = locked
-	_badge.visible = locked
+	_image.modulate = Color(0.90, 0.87, 0.95) if locked else Color.WHITE
+	_seal.display(SealOverlay.State.SEALED if locked else SealOverlay.State.OPEN, reduced_motion)
+
+
+func _center(node: Control, diameter: Vector2) -> void:
+	node.set_anchors_and_offsets_preset(PRESET_CENTER)
+	node.offset_left = -diameter.x * 0.5
+	node.offset_top = -diameter.y * 0.5
+	node.offset_right = diameter.x * 0.5
+	node.offset_bottom = diameter.y * 0.5

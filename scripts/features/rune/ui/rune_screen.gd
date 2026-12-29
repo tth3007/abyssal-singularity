@@ -15,7 +15,6 @@ var _pair_chips: RuneOrbitPairs
 var _active_pairs: Array[Vector2i] = []
 var _orbit: RuneOrbit
 var _orbit_title: Label
-var _orbit_count: Label
 var _orbit_summary: VBoxContainer
 var _rebirth_ready := false
 var _compact := false
@@ -40,24 +39,29 @@ func _ready() -> void:
 
 
 func _build_controls() -> void:
-	var controls := UiParts.row(self, 3)
+	var trim := PanelContainer.new()
+	trim.theme_type_variation = &"OrbitStrip"
+	add_child(trim)
+	var controls := UiParts.row(trim, 3)
 	_orbit_summary = UiParts.stack(controls, 0)
 	_orbit_summary.size_flags_horizontal = SIZE_EXPAND_FILL
 	_orbit_summary.size_flags_vertical = SIZE_SHRINK_CENTER
-	_orbit_title = UiParts.wrapped("", 12)
+	_orbit_title = UiParts.label("", 15)
+	_orbit_title.clip_text = true
+	_orbit_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_orbit_title.add_theme_constant_override(&"line_spacing", -3)
 	_orbit_summary.add_child(_orbit_title)
-	_orbit_count = UiParts.label("", 11, true)
-	_orbit_summary.add_child(_orbit_count)
+	_orbit_title.resized.connect(func() -> void: UiParts.fit_text(_orbit_title, _orbit_title.text, 15))
 	_pair_chips = RuneOrbitPairs.new()
 	_orbit_summary.add_child(_pair_chips)
 	_pair_chips.configure(pair_definitions, entries, pair_capacity)
 	_pair_chips.effect_requested.connect(resonance_effect_requested.emit)
 	var group := ButtonGroup.new()
 	for mode: String in MODES:
-		var label := "MAX" if mode == "max" else "×" + mode.substr(1)
+		var label := "MAX" if mode == "max" else mode
 		var button := UiParts.button(label)
 		button.theme_type_variation = &"RuneBuyMode"
+		button.custom_minimum_size.x = 48
 		button.size_flags_vertical = SIZE_SHRINK_CENTER
 		button.add_theme_font_size_override(&"font_size", 12)
 		button.toggle_mode = true
@@ -69,11 +73,10 @@ func _build_controls() -> void:
 
 func refresh(view: Dictionary, mode: String, rebirth_ready: bool) -> void:
 	_view = view
-	_orbit_title.text = tr("orbit.title")
 	var unlocked := 0
 	for state: Dictionary in view.runes.values():
 		unlocked += int(state.unlocked)
-	_orbit_count.text = "%d/%d" % [unlocked, entries.size()]
+	UiParts.fit_text(_orbit_title, tr("orbit.title") % [unlocked, entries.size()], 15)
 	for index: int in MODES.size():
 		_modes[index].set_pressed_no_signal(MODES[index] == mode)
 	_active_pairs = _pair_chips.refresh(view.get("pair_states", {}))
@@ -85,17 +88,16 @@ func set_compact(compact: bool) -> void:
 	if _compact == compact:
 		return
 	_compact = compact
-	_orbit.custom_minimum_size.y = 192.0 if compact else RuneOrbit.MINIMUM_HEIGHT
+	add_theme_constant_override(&"separation", 1 if compact else 3)
+	for button: Button in _modes:
+		button.custom_minimum_size.y = 36 if compact else 48
 	_card.set_compact(compact)
 	# The gaps at the orbit’s upper-left leave room for the compact effect column.
 	_pair_chips.reparent(_orbit if compact else _orbit_summary, false)
 	_pair_chips.set_compact(compact)
 	if compact:
-		_orbit_summary.size_flags_vertical = SIZE_SHRINK_BEGIN
 		_pair_chips.set_anchors_and_offsets_preset(PRESET_TOP_LEFT)
-		_pair_chips.position = Vector2(0, -15)
-	else:
-		_orbit_summary.size_flags_vertical = SIZE_SHRINK_CENTER
+		_pair_chips.position = Vector2(0, 1)
 
 
 func _select(index: int) -> void:

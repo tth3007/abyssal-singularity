@@ -15,9 +15,9 @@ func _ready() -> void:
 	bar.custom_minimum_size.y = 12
 	bar.size_flags_horizontal = SIZE_EXPAND_FILL
 	bar.size_flags_vertical = SIZE_SHRINK_CENTER
+	add_child(bar)
 	_fill = bar.get_theme_stylebox(&"fill").duplicate() as StyleBoxFlat
 	bar.add_theme_stylebox_override(&"fill", _fill)
-	add_child(bar)
 	bar.draw.connect(_draw_end_caps)
 	remaining = UiParts.label("", 13)
 	remaining.custom_minimum_size.x = 48
@@ -27,7 +27,8 @@ func _ready() -> void:
 
 func refresh(phase: float, seconds: float, tint: Color) -> void:
 	bar.value = phase
-	_fill.bg_color = tint.lightened(0.2)
+	_fill.bg_color = tint.lightened(0.21)
+	_fill.border_color = tint.lightened(0.54)
 	var full := tr("status.not_producing")
 	remaining.text = full
 	if seconds >= 0.0:
@@ -41,6 +42,10 @@ func refresh(phase: float, seconds: float, tint: Color) -> void:
 
 func _draw_end_caps() -> void:
 	var y := bar.size.y * 0.5
+	if bar.value > 0.03:
+		var start := Vector2(4.0, y - 2.0)
+		var end := Vector2(maxf(4.0, (bar.size.x - 4.0) * bar.value), y - 2.0)
+		bar.draw_line(start, end, Color(_fill.border_color, 0.82), 1.0, true)
 	for x: float in [2.0, bar.size.x - 2.0]:
 		var center := Vector2(x, y)
 		bar.draw_colored_polygon(PackedVector2Array([

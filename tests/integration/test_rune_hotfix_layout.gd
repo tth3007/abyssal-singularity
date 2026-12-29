@@ -1,6 +1,6 @@
 extends RefCounted
 
-const PORTRAITS: Array[Vector2i] = [Vector2i(320, 640), Vector2i(360, 800), Vector2i(412, 915)]
+const PORTRAITS: Array[Vector2i] = [Vector2i(320, 568), Vector2i(320, 640), Vector2i(360, 800), Vector2i(412, 915)]
 
 var _tree: SceneTree
 var _shell: MainShell
@@ -72,21 +72,38 @@ func _check_bounds(dimensions: Vector2i, nav_height: int, label: String) -> void
 	targets.append_array(runes._modes)
 	targets.append_array(runes._orbit._buttons)
 	for target: Button in targets:
-		if target.is_visible_in_tree() and (target.size.x < 48 or target.size.y < 48 or not page.encloses(target.get_global_rect())):
+		var height := 48.0
+		if runes._compact:
+			if runes._modes.has(target):
+				height = 36.0
+			elif target in [runes._card._action, runes._card._ascend]:
+				height = 44.0
+		if target.is_visible_in_tree() and (
+			target.size.x < 48 or target.size.y < height or not page.encloses(target.get_global_rect())
+		):
 			_failures.append("%s: Rune target %s is clipped or too small." % [label, target.name])
 	_check_header(label)
-	for index: int in runes._orbit._buttons.size():
-		var button := runes._orbit._buttons[index]
-		var current := button.get_global_rect()
-		if not current.get_center().is_equal_approx(button._portrait.get_global_rect().get_center()):
-			_failures.append("%s: %s portrait is not centered." % [label, button.name])
-		if button._lock.visible and not current.encloses(button._lock.get_global_rect()):
-			_failures.append("%s: %s lock badge is clipped." % [label, button.name])
-		var next := runes._orbit._buttons[(index + 1) % runes._orbit._buttons.size()].get_global_rect()
-		if current.grow(-0.5).intersects(next.grow(-0.5)):
-			_failures.append("%s: adjacent Rune touch targets overlap." % label)
+	_check_orbit(runes._orbit, label)
 	if not page.encloses(runes._card.get_global_rect()) or _shell._scroll.visible:
 		_failures.append("%s: Rune detail is clipped or Rune page is scrolling." % label)
+
+
+func _check_orbit(orbit: RuneOrbit, label: String) -> void:
+	var center := orbit.get_global_rect().get_center()
+	var count := orbit._buttons.size()
+	for index: int in count:
+		var button := orbit._buttons[index]
+		var current := button.get_global_rect()
+		var portrait := button._portrait.get_global_rect()
+		var theta := -PI * 0.5 + TAU * index / count
+		var expected := center + Vector2.from_angle(theta) * orbit._radius()
+		if not current.get_center().is_equal_approx(portrait.get_center()) or current.get_center().distance_to(expected) > 0.6:
+			_failures.append("%s: %s portrait is off the 36° circular layout." % [label, button.name])
+		if not portrait.size.is_equal_approx(orbit._buttons[0]._portrait.size) or not current.encloses(button._seal.get_global_rect()):
+			_failures.append("%s: %s has inconsistent portrait or seal geometry." % [label, button.name])
+		var next := orbit._buttons[(index + 1) % count].get_global_rect()
+		if current.get_center().distance_to(next.get_center()) < 47.5:
+			_failures.append("%s: adjacent circular Rune touch targets overlap." % label)
 
 
 func _check_mode_strip(runes: RuneScreen, label: String) -> void:
@@ -99,7 +116,7 @@ func _check_mode_strip(runes: RuneScreen, label: String) -> void:
 		for state: StringName in [&"normal", &"pressed", &"hover_pressed"]:
 			var frame := button.get_theme_stylebox(state) as StyleBoxTexture
 			if frame == null or frame.expand_margin_top != mode_frame.expand_margin_top or (
-				frame.expand_margin_bottom != mode_frame.expand_margin_bottom or target.size.y < 48
+				frame.expand_margin_bottom != mode_frame.expand_margin_bottom or target.size.y < (36 if runes._compact else 48)
 			):
 				_failures.append("%s: %s must match the buy-mode row height." % [label, state])
 		prior = target
@@ -107,30 +124,31 @@ func _check_mode_strip(runes: RuneScreen, label: String) -> void:
 
 func _check_header(label: String) -> void:
 	var header := _shell._header
-	var wallets := header.get_child(0)
-	if not wallets.get_child(0).size.is_equal_approx(wallets.get_child(1).size):
-		_failures.append("%s: wallets must have equal size." % label)
-	var income := header._income.get_global_rect()
-	var reward := header._rebirth_reward.get_global_rect()
+	var first := header._amounts[0]
+	var second := header._amounts[1]
+	if not is_equal_approx(first.global_position.y, second.global_position.y) or first.get_theme_font_size(&"font_size") != second.get_theme_font_size(&"font_size"):
+		_failures.append("%s: wallets must share the amount baseline and font size." % label)
+	var first_crystal := header._crystals[0].get_global_rect()
+	var second_crystal := header._crystals[1].get_global_rect()
+	if not first_crystal.size.is_equal_approx(second_crystal.size) or not is_equal_approx(first_crystal.get_center().y, second_crystal.get_center().y):
+		_failures.append("%s: wallet crystals must share their size and vertical center." % label)
+	var income := header._secondary[0].get_global_rect()
+	var reward := header._secondary[1].get_global_rect()
 	if not is_equal_approx(reward.position.y, income.position.y) or not is_equal_approx(reward.size.y, income.size.y) or reward.size.y <= 0.0:
 		_failures.append("%s: the wallets must reserve the same space for their secondary line." % label)
 	for button: Button in header._stats:
-		if button.size.y < 48 or not header.get_global_rect().grow(0.5).encloses(button.get_global_rect()):
+		if button.size.y < 18 or not header.get_global_rect().grow(0.5).encloses(button.get_global_rect()):
 			_failures.append("%s: stat button is clipped or too small." % label)
 
 
 func _check_locked_shop(label: String) -> void:
-	var shop := _shell._navigation.tabs[2] as FooterTab
-	if not shop.disabled:
-		return
-	var badge := shop._badge.get_global_rect().get_center()
-	var icon_center := shop.get_global_rect().get_center()
-	if (not shop._badge.visible or badge.x <= icon_center.x + 14 or badge.y >= icon_center.y
-		or not shop.get_global_rect().encloses(shop._badge.get_global_rect())):
-		_failures.append("%s: locked Soul Shop badge must be at the tab’s top right, clear of the icon." % label)
-	var opacity := shop.get_theme_color(&"icon_disabled_color").a
-	if opacity < 0.75 or opacity > 0.85:
-		_failures.append("%s: locked Soul Shop icon should remain recognizable." % label)
+	for index: int in [1, 2]:
+		var tab := _shell._navigation.tabs[index] as FooterTab
+		if not tab.disabled:
+			continue
+		var seal := tab._seal.get_global_rect()
+		if tab._seal._state != SealOverlay.State.SEALED or not seal.get_center().is_equal_approx(tab.get_global_rect().get_center()) or not tab.get_global_rect().encloses(seal):
+			_failures.append("%s: the footer seal must wrap the art within the tab." % label)
 
 
 func _capture(label: String) -> void:

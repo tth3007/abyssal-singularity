@@ -29,7 +29,7 @@ func _ready() -> void:
 	size_flags_vertical = SIZE_EXPAND_FILL
 	_body = UiParts.stack(self, GAP)
 	_intro = UiParts.row(_body, 8)
-	_intro.add_child(UiParts.icon(preload("res://assets/ui/icons/soul_shop.png"), 42))
+	_intro.add_child(UiParts.icon(preload("res://assets/ui/icons/nav_soul_hall.png"), 42))
 	var headings := UiParts.stack(_intro, 1)
 	headings.size_flags_horizontal = SIZE_EXPAND_FILL
 	_heading = UiParts.wrapped("", 20)
@@ -66,7 +66,6 @@ func _build_pager() -> void:
 	_pager.add_child(_previous)
 	_pager.add_child(_page_label)
 	_pager.add_child(_next)
-	_pager.hide()
 
 
 func refresh(view: Dictionary) -> void:
@@ -111,12 +110,9 @@ func _queue_layout() -> void:
 func _update_layout() -> void:
 	if not is_visible_in_tree() or _body.size.y <= 0.0:
 		return
-	var height := _body.size.y - _intro.get_combined_minimum_size().y - GAP
-	var without_pager := _capacity(height)
+	var height := _body.size.y - _intro.get_combined_minimum_size().y - _pager.get_combined_minimum_size().y - 2 * GAP
 	var first := _page * _page_size
-	_page_size = without_pager
-	if _ids.size() > without_pager:
-		_page_size = _capacity(height - _pager.get_combined_minimum_size().y - GAP)
+	_page_size = _capacity(height)
 	_page_count = maxi(1, ceili(float(_ids.size()) / _page_size))
 	_page = mini(floori(float(first) / _page_size), _page_count - 1)
 	_show_page()
@@ -144,7 +140,6 @@ func _show_page() -> void:
 		var card := _rows[_ids[index]]
 		card.visible = index >= first and index < first + _page_size
 		card.size_flags_vertical = SIZE_EXPAND_FILL if fill else SIZE_FILL
-	_pager.visible = _page_count > 1
 	_previous.disabled = _page == 0
 	_next.disabled = _page == _page_count - 1
-	_page_label.text = "%d / %d" % [_page + 1, _page_count]
+	_page_label.text = "%d/%d" % [_page + 1, _page_count]

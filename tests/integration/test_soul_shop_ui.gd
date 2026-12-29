@@ -36,8 +36,9 @@ func _portraits(driver: RefCounted, game: GameManagerNode) -> void:
 	for locale: String in ["en", "vi"]:
 		_shell._set_language(locale)
 		await _resize(Vector2i(360, 800), Vector4.ZERO)
-		_check(_visible_ids().size() == 4 and not _shop._pager.visible,
-			"Exactly four upgrades fit at 360x800 with no pager. Body %s, intro %s, page %s/%s." %
+		_check(_visible_ids().size() == 4 and _shop._pager.visible and _shop._page_label.text == "1/1"
+			and _shop._previous.disabled and _shop._next.disabled,
+			"Exactly four upgrades fit at 360x800 with a disabled one-page pager. Body %s, intro %s, page %s/%s." %
 			[_shop._body.size, _shop._intro.get_combined_minimum_size(), _shop._page_size, _shop._page_count])
 		_check_quotes(game)
 		_check_bounds()
@@ -104,11 +105,11 @@ func _pagination(driver: RefCounted, game: GameManagerNode) -> void:
 	await _tree.process_frame
 	await _tree.process_frame
 	var pager_rect := _shop._pager.get_global_rect()
-	_check(_shop._page_label.text == "1 / 2" and _shop._previous.disabled and _visible_ids().size() == 4,
+	_check(_shop._page_label.text == "1/2" and _shop._previous.disabled and _visible_ids().size() == 4,
 		"A five-item fixture shows four cards and a centered first-page pager.")
 	await driver._capture("soul-shop-pagination-fixture")
 	await driver._click(_shop._next)
-	_check(_visible_ids() == ["pagination_fixture"] and _shop._page_label.text == "2 / 2"
+	_check(_visible_ids() == ["pagination_fixture"] and _shop._page_label.text == "2/2"
 		and _shop._next.disabled and _shop._pager.get_global_rect() == pager_rect,
 		"The last page has the final upgrade and the pager stays fixed.")
 	await driver._click(_shop._previous)
@@ -158,11 +159,11 @@ static func check_locked_tabs(driver: RefCounted, shell: MainShell) -> void:
 		var tab := shell._navigation.tabs[index] as FooterTab
 		await driver._click(tab)
 		var lock_key := "resonance.locked" if index == 1 else "shop.locked"
-		driver._check(tab.visible and tab.disabled and tab._badge.visible
+		driver._check(tab.visible and tab.disabled and tab._seal._state == SealOverlay.State.SEALED
 			and shell._runes.visible and not shell._shop.visible and not shell._resonance.visible
-			and tab.get_global_rect().encloses(tab._badge.get_global_rect())
-			and tab._badge.get_global_rect().position.x > tab.get_global_rect().get_center().x + 15
-			and tab.accessibility_description == shell.tr(lock_key),
+			and tab.get_global_rect().encloses(tab._seal.get_global_rect())
+			and tab.accessibility_description.contains(shell.tr(lock_key))
+			and tab.accessibility_description.contains(shell.tr("status.sealed")),
 			"Both locked footer tabs must remain visible, explain the gate and keep Runes open.")
 
 	for destination: String in ["soul_shop", "resonance"]:
@@ -182,5 +183,5 @@ static func footer_rects(shell: MainShell) -> Array[Rect2]:
 static func check_unlocked_tabs(driver: RefCounted, shell: MainShell, locked_rects: Array[Rect2]) -> void:
 	for index: int in locked_rects.size():
 		var tab := shell._navigation.tabs[index] as FooterTab
-		driver._check(not tab.disabled and not tab._badge.visible and tab.get_global_rect() == locked_rects[index],
+		driver._check(not tab.disabled and tab._seal._state == SealOverlay.State.OPEN and tab.get_global_rect() == locked_rects[index],
 			"First Rebirth must unlock the footer in place.")

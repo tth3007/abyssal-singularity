@@ -42,7 +42,7 @@ gh pr create --base release --head features/new-rune-system --title "feat(runes)
 ```
 
 Use connector equivalents when available; commands are examples, not a requirement to install gh. PR body may be supplied inline; do not commit temporary PR files.
-7. Send owner PR URL, branch/base, commit SHA, task summary, changed modules, tests/results, screenshots for UI if available, known limitations, model used if known, and explicit request for approval. Stop and wait. Failed/unrun required checks block merge; draft PR may be used for review.
+7. Send owner PR URL, branch/base, commit SHA, task summary, changed modules, tests/results, mandatory side-by-side approved-concept vs actual Godot screenshots for directly changed UI screens/states, known limitations, model used if known, and explicit request for approval. Stop and wait. Failed/unrun required checks block merge; draft PR may be used for review.
 
 ## 5. Approval and merge gate
 - Status: IMPLEMENTING → TESTING → PR_OPEN → AWAITING_APPROVAL → APPROVED → MERGED.
@@ -73,3 +73,7 @@ Each task starts from latest remote release at creation time. Do not stack task 
 
 ## 8. Architecture quality gate (MODULAR_ARCHITECTURE.md, CODE_QUALITY.md)
 Follow CODE_QUALITY.md and MODULAR_ARCHITECTURE.md. Before PR attach changed modules/dependency summary, size/complexity findings, validation and actual test status. Required failures or unavailable checks block merge; draft PR allowed. Owner-approved exceptions for >400 LOC or cross-module refactor must be documented (not a bypass of required tests). CI checks do not constitute approval. No auto-merge; all original branch naming, base, SHA-specific approval and verification rules remain unchanged. Standalone refactor uses features/update-<english-slug> unless primary task is bug/test.
+
+## UI PR visual approval gate
+
+Apply the approved-concept baseline in `UI_DESIGN.md` and `CODE_QUALITY.md`. No UI PR is ready for approval on CI alone. Supply actual Godot captures and matching concept reference for affected states, correct material artwork/layout deviations, and ask the owner to approve the exact head and visual results. If the concept is unavailable or a difference cannot be resolved, keep the PR as work-in-progress until the owner decides. Do not merge rejected visuals, even with green CI.

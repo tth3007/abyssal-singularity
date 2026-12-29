@@ -1,5 +1,6 @@
 extends RefCounted
 
+const HEADER_UI = preload("res://tests/integration/test_header_ui.gd")
 const HOTFIX_LAYOUT = preload("res://tests/integration/test_rune_hotfix_layout.gd")
 const SOUL_SHOP_UI_TEST = preload("res://tests/integration/test_soul_shop_ui.gd")
 const RESONANCE_UI_TEST = preload("res://tests/integration/test_resonance_ui.gd")
@@ -17,45 +18,12 @@ func run(tree: SceneTree, game: GameManagerNode) -> PackedStringArray:
 	_game.set_process(false)
 	_failures.append_array(await HOTFIX_LAYOUT.new().run(tree, _shell, "one-unlocked"))
 	await _languages()
-	await _header_help()
+	await HEADER_UI.new().run(self, _tree, _shell, _game)
 	await _purchases()
 	await _reset_and_shop()
 	await _offline()
 	_failures.append_array(await RESONANCE_UI_TEST.new().run(self, _tree, _shell, _game))
 	return _failures
-
-
-func _header_help() -> void:
-	var header := _shell._header
-	var popover := _shell._stat_popover
-	for locale: String in ["en", "vi"]:
-		_shell._set_language(locale)
-		for index: int in header._stats.size():
-			var button := header._stats[index]
-			_check(not button.text.begins_with("×") and not button.text.begins_with("^")
-				and (index != 2 or button.text.ends_with("/s")), "Header shows an unprefixed value with the correct unit.")
-			await _click(button)
-			_check(popover.visible and popover._index == index, "Each stat opens its own explanation.")
-			_check(popover._example.text != "" and popover._formula.text == _shell.tr("stat.income_formula"),
-				"Each explanation shows a worked example and the current formula.")
-			if index == 0 and locale == "en":
-				var mastery: Dictionary = _game.snapshot().runes.blood.mastery
-				_game._process(1.0)
-				_check(popover.visible and _game.snapshot().runes.blood.mastery != mastery,
-					"Production and hidden Mastery must advance while the stat explanation is open.")
-			if index == 0 and locale == "vi":
-				await _capture("stat-popover")
-			match index:
-				0:
-					await _click(popover._close)
-				1:
-					await _click(_shell._navigation.tabs[3])
-					_check(_shell._settings.visible, "Outside tap dismisses the tooltip and reaches Settings.")
-					await _click(_shell._navigation.tabs[0])
-				2:
-					_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-			_check(not popover.visible and not _shell._dialog.is_open(), "Dismissal clears stat %d in %s immediately." % [index, locale])
-			await _tree.process_frame
 
 
 func _languages() -> void:
@@ -76,6 +44,7 @@ func _languages() -> void:
 			and TranslationServer.get_locale() == locale and _game.snapshot() == initial,
 			"Language selection must persist the code and leave gameplay unchanged.")
 	_check(settings.get_theme_stylebox(&"panel") is StyleBoxTexture, "Settings uses the shared void frame.")
+	_check(settings._version.text == str(ProjectSettings.get_setting("application/config/version")), "Settings displays the real version.")
 	await _capture("settings-vietnamese")
 	await _click(_shell._navigation.tabs[0])
 
@@ -225,7 +194,7 @@ func _check_cycle_projection() -> void:
 func _reset_and_shop() -> void:
 	await _click(_shell._navigation.tabs[3])
 	_shell._settings._options.item_selected.emit(1)
-	_check(_shell._title.text == "Vực Thẳm Vô Tận", "Settings must apply Vietnamese.")
+	_check(_shell._settings._version_label.text == "Phiên bản:" and not _shell._stack.has_node("Title"), "Settings must apply Vietnamese.")
 	TranslationServer.set_locale("fr")
 	_check(TranslationServer.translate("game.title") == "Abyssal Singularity", "Unknown locales fall back to English.")
 	_shell._settings._options.item_selected.emit(1)
@@ -233,7 +202,7 @@ func _reset_and_shop() -> void:
 	_fund("1e11")
 	var runes := _shell._runes
 	_check(not runes._orbit._core.visible and not _game.preview_rebirth().ok
-		and _shell._header._rebirth_reward.text.is_empty(),
+		and _shell._header._secondary[1].text.is_empty(),
 		"Ineligible Rebirth leaves the reward line empty.")
 	await _capture("runes-rebirth-not-ready")
 	_game._state.economy.essence = BigNumber.deserialize(_game.ui_catalog().rebirth_threshold)
@@ -241,12 +210,17 @@ func _reset_and_shop() -> void:
 	_check(runes._orbit._core.visible and _game.preview_rebirth().ok, "Rebirth is offered at the exact threshold.")
 	_fund("1e1000")
 	await _capture("runes-rebirth-ready")
+	await _click(_shell._header.wallets[1])
+	_check(_shell._stat_popover._wallet_rows.values[1].text == UiParts.localized_number(_game.preview_rebirth().reward.serialize()),
+		"Eligible Soul Stones info shows the actual quote.")
+	await _capture("wallet-soul-rebirth-eligible")
+	await _click(_shell._stat_popover._close)
 	var dialog := _shell._dialog._dialog
 	var before_preview := _game.snapshot()
 	await _click(runes._orbit._core)
 	_check(_game.snapshot() == before_preview and not dialog._body.text.contains(_shell.tr("stat.mastery")),
 		"Core opens a preview without granting reward or naming Mastery.")
-	_check(not dialog._confirm.disabled and _shell._header._essence.text == "1e1000", "Show eligible Rebirth and long values.")
+	_check(not dialog._confirm.disabled and _shell._header._amounts[0].text == "1e1000", "Show eligible Rebirth and long values.")
 	var essence_row: Array = dialog._table._rows[0]
 	_check(essence_row[1] == "1e1000" and essence_row[2] == "0" and essence_row[3] == -1,
 		"Rebirth marks a large BigNumber reset as a decrease.")
@@ -260,7 +234,7 @@ func _reset_and_shop() -> void:
 	_check(_game.snapshot() == before and not _shell._dialog.is_open(), "Rebirth Cancel must preserve all progress.")
 	await _click(runes._orbit._core)
 	var quoted := _game.preview_rebirth().reward.serialize()
-	_check(_shell._header._rebirth_reward.text == (_shell.tr("header.rebirth_reward") % UiParts.localized_number(quoted))
+	_check(_shell._header._secondary[1].text == (_shell.tr("header.rebirth_reward") % UiParts.localized_number(quoted))
 		and dialog._body.text.contains(UiParts.localized_number(quoted)), "Wallet and modal display the same quote.")
 	_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	_check(not _shell._dialog.is_open() and _game.snapshot() == before, "Back dismisses Rebirth and preserves progress.")
@@ -303,7 +277,8 @@ func _offline() -> void:
 		_check(dialog._panel.size.y < 230.0 and not dialog._scroll.get_v_scroll_bar().visible
 			and not dialog._body.text.contains(_shell.tr("offline.claimed")),
 			"Offline report must fit its two localized lines without redundant copy or an empty body.")
-		_check(dialog._body.text.contains(UiParts.localized_number(_shell._dialog._gain))
+		_check(dialog._body.text == OfflineReport.duration(_shell._dialog._seconds)
+			and dialog._reward_value.text == "+" + UiParts.localized_number(_shell._dialog._gain)
 			and dialog._cancel.get_theme_stylebox(&"focus") is StyleBoxFlat,
 			"The compact report includes the credited Essence and a themed Close focus.")
 		await _capture("offline-" + locale)

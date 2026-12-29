@@ -1,17 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
   <defs>
-    <linearGradient id="well" x2="0" y2="1">
-      <stop stop-color="#30244c"/>
-      <stop offset=".52" stop-color="#211a36"/>
-      <stop offset="1" stop-color="#141329"/>
+    <linearGradient id="well" x1="0%" x2="0%" y1="0%" y2="100%">
+      <stop stop-color="#241332"/>
+      <stop offset=".52" stop-color="#150e25" stop-opacity=".93"/>
+      <stop offset="1" stop-color="#100c1d"/>
     </linearGradient>
-    <linearGradient id="metal" x2="0" y2="1">
-      <stop stop-color="#b9a7d6"/>
-      <stop offset=".40" stop-color="#84739e"/>
-      <stop offset="1" stop-color="#65527f"/>
+    <linearGradient id="metal" x1="0%" x2="0%" y1="0%" y2="100%">
+      <stop stop-color="#ead7ff"/>
+      <stop offset=".40" stop-color="#b08aca"/>
+      <stop offset="1" stop-color="#725382"/>
     </linearGradient>
   </defs>
   <path d="M6 .5h36l5.5 5.5v36L42 47.5H6L.5 42V6z" fill="url(#well)" stroke="url(#metal)"/>
+  <path d="M6 1.7h36l4.3 4.3v36L42 46.3H6L1.7 42V6z" fill="none" stroke="#160e24" stroke-opacity=".8"/>
   <path d="M10 2.5h28M10 45.5h28" fill="none" stroke="#a78ac8" stroke-opacity=".38"/>
   <path d="M2.5 10V7L7 2.5h3m28 0h3L45.5 7v3m0 28v3L41 45.5h-3m-28 0H7L2.5 41v-3" fill="none" stroke="#c3afd9" stroke-opacity=".72"/>
   <path d="m5 8 3-3m32 0 3 3m0 32-3 3M8 43l-3-3" fill="none" stroke="#9074b6" stroke-opacity=".68"/>

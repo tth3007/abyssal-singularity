@@ -112,7 +112,7 @@ func _describe_purchase(upgrade: Dictionary, enabled: bool) -> void:
 		status = "status.maxed"
 	elif not upgrade.allowed and not upgrade.cost.is_empty():
 		status = "status.insufficient_soul_shards"
-	action.accessibility_name = _title.text
+	action.accessibility_name = "%s · %s" % [tr("action.upgrade"), _title.text]
 	var details := PackedStringArray([_level.text, _effect.accessibility_name])
 	if not upgrade.cost.is_empty():
 		details.append("%s %s" % [_price.text, tr("currency.soul_shards")])

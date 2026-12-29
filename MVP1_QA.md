@@ -20,7 +20,7 @@ godot --headless --script res://tools/simulation/check_mvp1_balance.gd -- /tmp/m
 python tools/simulation/mvp1_balance.py --all-candidates
 ```
 
-Để chụp ảnh, chạy lại hai suite `--ui-only` và `--playtest-save` với cửa sổ Godot, thêm `--capture-dir=/đường/dẫn/đã/tạo` sau `--`. CI dùng màn hình desktop ảo. Suite đầu đi qua main scene, click mua/mở cả 10 Ấn, kiểm đủ x1/x10/x100/MAX, Thăng Hoa/Tái Sinh, Tiệm Linh Hồn, Cộng Hưởng, Tinh Thông, chu kỳ theo tick, thiết lập và footer. Nó kiểm bố cục EN/VI ở 320×568, 360×800 và 412×915. Suite thứ hai khởi động từ fixture có Huyết Ấn 100/100, nhận báo cáo offline, thử Back/Cancel/Confirm và pause/resume, xác nhận input sau khi đóng. Các bài persistence mô phỏng save lỗi, backup/recovery, phiên bản save mới hơn và offline bị ngắt. Fixture chỉ chứa dữ liệu tổng hợp.
+Để chụp ảnh, chạy lại hai suite `--ui-only` và `--playtest-save` với cửa sổ Godot, thêm `--capture-dir=/đường/dẫn/đã/tạo` sau `--`. CI dùng màn hình desktop ảo. Suite đầu đi qua main scene, click mua/mở cả 10 Ấn, kiểm đủ x1/x10/x100/MAX, Thăng Hoa/Tái Sinh, Hồn Điện, Cộng Hưởng, Tinh Thông, chu kỳ theo tick, thiết lập và footer. Nó kiểm bố cục EN/VI ở 320×568, 360×800 và 412×915. Suite thứ hai khởi động từ fixture có Huyết Ấn 100/100, nhận báo cáo offline, thử Back/Cancel/Confirm và pause/resume, xác nhận input sau khi đóng. Các bài persistence mô phỏng save lỗi, backup/recovery, phiên bản save mới hơn và offline bị ngắt. Fixture chỉ chứa dữ liệu tổng hợp.
 
 Kiến trúc AS-011 thêm công cụ QA, CI, cấu hình export và phép đo trong test offline sẵn có. Lớp production giữ hợp đồng cũ về simulation, UI và save. Checker ghi 0 lỗi và 6 cảnh báo kích thước có từ baseline ở MainShell, GameBootstrap, GameManager, BigNumber và hai suite UI/progression.
 
@@ -28,7 +28,7 @@ Kiến trúc AS-011 thêm công cụ QA, CI, cấu hình export và phép đo tr
 
 Huy ghi nhận số tăng nhanh trong playtest 0.1.0 và báo Huyết Ấn 100/100 ở khoảng 3.751e10 Tinh Hoa lúc gặp lỗi hộp thoại. Handoff không ghi thời gian hoặc lịch mua của lượt đó. Các thời điểm dưới đây đo từ save mới của simulator, không phải thời gian chơi trên máy Huy.
 
-Mỗi tick 0,25 giây cộng income từ snapshot đầu tick rồi mới cộng Power và Tinh Thông. Mỗi lần thao tác, mở các Ấn đủ tiền theo thứ tự hiển thị rồi mua MAX từng Ấn theo thứ tự đó. Active làm mỗi 2 giây, check-in mỗi 30 giây. Blood-first làm mỗi 5 giây và dồn tiền vào Huyết Ấn đến cấp 100 rồi bắt đầu mua các Ấn khác. Mỗi lượt Thăng Hoa Huyết Ấn một lần ngay khi đạt cap. Ghi thời điểm Tái Sinh đầu tiên khả dụng trước lượt mua tiếp theo. Phép thử Godot thực hiện Tái Sinh trên bản sao trạng thái ở tick đó để xác nhận thưởng. Lượt đo unlock giữ tiến độ trước Tái Sinh đến 60 phút, vì Tái Sinh thật đặt lại các Ấn. Không dùng Soul Shop, Cộng Hưởng hay offline trong các lượt đo.
+Mỗi tick 0,25 giây cộng income từ snapshot đầu tick rồi mới cộng Power và Tinh Thông. Mỗi lần thao tác, mở các Ấn đủ tiền theo thứ tự hiển thị rồi mua MAX từng Ấn theo thứ tự đó. Active làm mỗi 2 giây, check-in mỗi 30 giây. Blood-first làm mỗi 5 giây và dồn tiền vào Huyết Ấn đến cấp 100 rồi bắt đầu mua các Ấn khác. Mỗi lượt Thăng Hoa Huyết Ấn một lần ngay khi đạt cap. Ghi thời điểm Tái Sinh đầu tiên khả dụng trước lượt mua tiếp theo. Phép thử Godot thực hiện Tái Sinh trên bản sao trạng thái ở tick đó để xác nhận thưởng. Lượt đo unlock giữ tiến độ trước Tái Sinh đến 60 phút, vì Tái Sinh thật đặt lại các Ấn. Không dùng Soul Hall, Cộng Hưởng hay offline trong các lượt đo.
 
 | Mốc (giây) | Active | Check-in | Blood-first |
 |---|---:|---:|---:|
@@ -204,7 +204,7 @@ Giữ pin và khóa ổn định qua các bản QA. Tăng `version/code` trong `
      fi
      ```
 3. Trên ARM64, kiểm launcher Void Rune, cold start, thanh trạng thái, camera cutout, điều hướng cử chỉ và ba nút. Kiểm EN/VI ở cỡ chữ hệ thống mặc định, lớn và lớn nhất. Kiểm header, vùng cuộn, footer bốn icon sau Tái Sinh, tooltip và TalkBack đọc đúng tên/trạng thái đích. Chạm gần rìa icon, kéo từ vùng nội dung, cuộn đến chi tiết và xác nhận không chạm nhầm.
-4. Mở save cũ có Huyết Ấn cấp 100 trong môi trường thử đã bảo toàn dữ liệu. Thử Thăng Hoa bằng Back, Cancel, mở lại và Confirm. Tại Tái Sinh, kiểm preview, reward đúng một lần, đóng report rồi mua trong Tiệm Linh Hồn. Kiểm chu kỳ sau buff Cộng Hưởng, Tinh Thông, thay ngôn ngữ và tắt/bật giảm chuyển động.
+4. Mở save cũ có Huyết Ấn cấp 100 trong môi trường thử đã bảo toàn dữ liệu. Thử Thăng Hoa bằng Back, Cancel, mở lại và Confirm. Tại Tái Sinh, kiểm preview, reward đúng một lần, đóng report rồi mua trong Hồn Điện. Kiểm chu kỳ sau buff Cộng Hưởng, Tinh Thông, thay ngôn ngữ và tắt/bật giảm chuyển động.
 5. Đưa game về nền 1–5 phút, mở lại, đóng báo cáo và kill/relaunch. Xác nhận một lần thưởng, giá trị và tiến độ còn đúng. Đo catch-up dài với save thử 10 Ấn (tối đa 8 giờ), ghi thời gian đến khi bấm lại được, progress còn cập nhật, và FPS/giật ở màn Ấn khi 10 Ấn đang chạy. Báo model máy, phiên bản Android, font scale, chế độ điều hướng, cùng screenshot/ghi chú nếu có cắt chữ hay input bị chặn.
 6. Khi playtest balance, ghi giờ nâng cấp đầu, Huyết Ấn 100, xác nhận Thăng Hoa, Tái Sinh và từng mốc Ấn, cùng buy mode, lần nghỉ và Essence ngay trước reset. Dùng lượt mới để so với cột cấu hình tương ứng ở phần cân bằng AS-011.
 

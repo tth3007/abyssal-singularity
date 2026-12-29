@@ -16,6 +16,7 @@ var _status: Label
 var _line: Control
 var _first_icon: TextureRect
 var _second_icon: TextureRect
+var _seals: Array[SealOverlay] = []
 var _pulse: Tween
 var _active_frame: StyleBoxTexture
 var _was_active := false
@@ -52,6 +53,11 @@ func _build_pair(parent: VBoxContainer) -> void:
 	portraits.add_child(_line)
 	_second_icon = UiParts.icon(second.icon, 30)
 	portraits.add_child(_second_icon)
+	for icon: TextureRect in [_first_icon, _second_icon]:
+		var seal := SealOverlay.new()
+		icon.add_child(seal)
+		seal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		_seals.append(seal)
 	var details := UiParts.stack(top, 1)
 	details.size_flags_horizontal = SIZE_EXPAND_FILL
 	_names = UiParts.wrapped("", 15)
@@ -60,7 +66,7 @@ func _build_pair(parent: VBoxContainer) -> void:
 	details.add_child(_effect)
 
 
-func refresh(view: Dictionary, enabled: bool, reduced_motion: bool) -> void:
+func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dictionary) -> void:
 	_names.text = "%s · %s" % [UiParts.rune_name(first), UiParts.rune_name(second)]
 	_effect.text = tr("resonance.effect." + pair.effect) % UiParts.localized_decimal(String.num(pair.value, 4))
 	_linked = view.linked
@@ -69,8 +75,11 @@ func refresh(view: Dictionary, enabled: bool, reduced_motion: bool) -> void:
 	_effect.add_theme_color_override(&"font_color", LEAF if active else accent)
 	_status.text = tr(_status_key(view))
 	_status.add_theme_color_override(&"font_color", LEAF if active else Color("#b1a6bf"))
-	for icon: TextureRect in [_first_icon, _second_icon]:
-		icon.modulate.a = 1.0 if view.ready else 0.72
+	for index: int in _seals.size():
+		var unlocked: bool = runes[pair.rune_ids[index]].unlocked
+		var icon := _seals[index].get_parent() as TextureRect
+		icon.self_modulate.a = 1.0 if unlocked else 0.79
+		_seals[index].display(SealOverlay.State.OPEN if unlocked else SealOverlay.State.SEALED, reduced_motion)
 	action.text = tr("action.disconnect" if view.linked else "action.connect")
 	action.disabled = not enabled or not view.available
 	action.accessibility_name = "%s · %s" % [action.text, _names.text]

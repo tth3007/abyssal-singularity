@@ -76,8 +76,7 @@ func refresh(quote: Dictionary = {}, view: Dictionary = {}) -> void:
 			_dialog.show_details(tr("layer.rebirth"), tr("reset.committed_reward") % UiParts.number(_gain),
 				preload("res://assets/ui/icons/soul_shards.png"), false, PresentationDialog.Mode.REPORT)
 		"offline":
-			_dialog.show_details(tr("offline.title"), OfflineReport.details(_seconds, _gain),
-				preload("res://assets/ui/icons/essence.png"), false, PresentationDialog.Mode.OFFLINE)
+			_dialog.show_offline(OfflineReport.duration(_seconds), UiParts.localized_number(_gain))
 
 
 func _shop_action(id: String) -> Dictionary:

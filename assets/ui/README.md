@@ -9,11 +9,11 @@ Each PNG is 256 × 256. Use scalable TextureRect/Texture2D alongside the live co
 | File under assets/ui/icons/ | English | Vietnamese | Use |
 |---|---|---|---|
 | essence.png | Essence | Tinh Hoa | Resource header |
-| soul_shards.png | Soul Stones | Hồn Thạch | Resource header, Soul Shop and Rebirth preview |
+| soul_shards.png | Soul Stones | Hồn Thạch | Resource header, Soul Hall and Rebirth preview |
 | ascension.png | Ascend | Thăng Hoa | Ascension action and preview |
 | rebirth.png | Rebirth | Tái Sinh | Rebirth action and confirmation |
-| soul_shop.png | Soul Shop | Tiệm Linh Hồn | Navigation and shop header |
-| resonance.png | Resonance | Cộng Hưởng | Navigation; interaction per AS-010 |
+| soul_shop.png | Soul Hall | Hồn Điện | Navigation and shop header |
+| nav_resonance.png | Resonance | Cộng Hưởng | Footer and Resonance heading |
 
 Rune icons are already mapped through RuneVisualRepository under assets/runes/icons/; do not duplicate or redraw them.
 
@@ -38,7 +38,7 @@ The approved V2 transparent center image is `icons/rune_orbit_center.png` (256×
 
 `frames/rune_void_trim.svg` is a handcrafted nine-slice frame based on the approved kit’s angular corners and silver-violet metal. The Rune controls use it at compact sizes with live labels.
 
-The footer uses the approved transparent 256×256 `icons/nav_runes_fantasy.png` and `icons/nav_settings_fantasy.png` alongside the existing Soul Shop and Resonance artwork.
+The V9 footer uses borderless alpha-masked derivatives of the existing rune, chest and gear artwork, with the originals retained. The Resonance footer uses the approved A artwork, resized with alpha preserved. The common Phong Ấn overlay draws overlapping metallic rim links and an arcane seal independently of the source art. A cropped canvas treatment reveals the Essence and Soul Stones silhouettes without their baked square frames. The original artwork stays available for other placements. The chamfered trim and standalone gem provide a scalable frame for wallets, navigation and dialogs. Future features reuse the overlay and provide localized sealed and ready-to-open states. The offline reward uses a separate crescent and hourglass SVG.
 
 ## Approved MVP1 V7 additions
 

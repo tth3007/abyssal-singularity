@@ -76,7 +76,8 @@ The IDs below are immutable gameplay/config/save IDs. Translate the display name
 | Stable key | English | Vietnamese |
 |---|---|---|
 | nav.runes | Runes | Ấn |
-| nav.soul_shop | Soul Shop | Tiệm Linh Hồn |
+| orbit.title | Rune Array (%d/%d) | Ấn Đồ (%d/%d) |
+| nav.soul_shop | Soul Hall | Hồn Điện |
 | nav.resonance | Resonance | Cộng Hưởng |
 | nav.more | More | Thêm |
 | nav.settings | Settings | Cài đặt |
@@ -99,7 +100,7 @@ The IDs below are immutable gameplay/config/save IDs. Translate the display name
 | warning.do_not_show_again | Do not show this warning again | Không hiện lại cảnh báo này |
 | nav.challenges | Challenges | Thử Thách |
 | action.buy | Buy | Mua |
-| action.upgrade | Upgrade | Nâng cấp |
+| action.upgrade | Upgrade | Nâng |
 | action.unlock | Unlock | Mở khóa |
 | action.buy_max | Buy Max | Mua tối đa |
 | action.ascend | Ascend | Thăng Hoa |
@@ -111,6 +112,7 @@ The IDs below are immutable gameplay/config/save IDs. Translate the display name
 | action.disconnect | Disconnect | Ngắt kết nối |
 | action.save | Save | Lưu |
 | action.load | Load | Tải |
+| status.sealed | Sealed | Phong Ấn |
 | status.locked | Locked | Đã khóa |
 | status.unlocked | Unlocked | Đã mở |
 | status.maxed | Maxed | Đạt tối đa |
@@ -119,10 +121,13 @@ The IDs below are immutable gameplay/config/save IDs. Translate the display name
 | offline.title | Offline Reward | Thưởng ngoại tuyến |
 | offline.duration | Time away | Thời gian vắng mặt |
 | offline.claimed | Reward received | Đã nhận thưởng |
+| settings.version | Version | Phiên bản |
 | settings.language | Language | Ngôn ngữ |
 | settings.sound | Sound | Âm thanh |
 | settings.reduced_motion | Reduced motion | Giảm chuyển động |
 | settings.notation | Number format | Định dạng số |
+
+Use Phong Ấn / Sealed for the shared rim-chain and rune seal state. Explain the actual unlock requirement in accessibility copy and distinguish ready-to-open states. Use Nâng for already-owned levels and permanent Hồn Điện upgrades, Mở for unlocking Runes, and Mua for acquiring new items.
 
 The buy modes x1, x10, x100 and MAX remain concise numeric controls (the full action label is Mua tối đa). Example: `Huyết Ấn • Cấp 84/100`, `+3.84e119/giây`. Do not localize decimal exponent syntax or reinterpret scientific notation.
 

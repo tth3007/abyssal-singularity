@@ -21,8 +21,16 @@ var _info: HBoxContainer
 func _ready() -> void:
 	theme_type_variation = &"RuneDetailPanel"
 	_stack = UiParts.stack(self, 3)
-	_build_title_row(_stack)
-	_info = UiParts.row(_stack, 5)
+	var medallion_row := UiParts.row(_stack, 8)
+	_icon = RunePortrait.new()
+	_icon.custom_minimum_size = Vector2(50, 50)
+	_icon.size_flags_vertical = SIZE_SHRINK_CENTER
+	medallion_row.add_child(_icon)
+	var details := UiParts.stack(medallion_row, 2)
+	details.size_flags_horizontal = SIZE_EXPAND_FILL
+	details.size_flags_vertical = SIZE_SHRINK_CENTER
+	_build_title_row(details)
+	_info = UiParts.row(details, 5)
 	_power = UiParts.wrapped("", 14)
 	_info.add_child(_power)
 	_status = UiParts.wrapped("", 12, true)
@@ -32,6 +40,10 @@ func _ready() -> void:
 	_cycle_bar = RuneCycleBar.new()
 	_stack.add_child(_cycle_bar)
 	_build_actions()
+	var ornament := Control.new()
+	ornament.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(ornament)
+	UiParts.trim_gem(ornament)
 
 
 func _build_actions() -> void:
@@ -54,18 +66,17 @@ func _build_actions() -> void:
 
 func set_compact(compact: bool) -> void:
 	theme_type_variation = &"ShortRunePanel" if compact else &"RuneDetailPanel"
-	_icon.custom_minimum_size = Vector2.ONE * (30 if compact else 34)
-	_stack.add_theme_constant_override(&"separation", 1 if compact else 3)
+	_icon.custom_minimum_size = Vector2.ONE * (32 if compact else 50)
+	_title.add_theme_font_size_override(&"font_size", 15 if compact else 18)
+	_stack.add_theme_constant_override(&"separation", 1 if compact else 4)
 	_power.add_theme_font_size_override(&"font_size", 12 if compact else 14)
+	_action.custom_minimum_size.y = 44 if compact else 48
+	_ascend.custom_minimum_size.y = 44 if compact else 48
 
 
 func _build_title_row(stack: VBoxContainer) -> void:
 	var top := UiParts.row(stack, 5)
-	_icon = RunePortrait.new()
-	_icon.custom_minimum_size = Vector2(34, 34)
-	_icon.size_flags_vertical = SIZE_SHRINK_CENTER
-	top.add_child(_icon)
-	_title = UiParts.wrapped("", 16)
+	_title = UiParts.wrapped("", 18)
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	top.add_child(_title)
@@ -92,6 +103,8 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	var tint: Color = entry.color
 	_title.text = UiParts.rune_name(entry)
 	_icon.texture = entry.icon
+	_icon.rim = tint
+	_icon.queue_redraw()
 	_icon.modulate = Color.WHITE if state.unlocked or quote.allowed else Color("#817388")
 	_kind = "buy" if state.unlocked else "unlock"
 	_refresh_stats(state, quote)

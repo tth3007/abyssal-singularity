@@ -47,9 +47,11 @@ MVP1 ends at Rebirth + Soul shop + Resonance + mastery tracking + save/offline +
 Task ID; changed files; behavior; tests run and results; limitations; next recommended task. Keep concise. For a new project, begin AS-001, then AS-002, not all phases at once.
 
 ## UI and model routing (mandatory)
+
+- The latest owner-approved concept is the mandatory visual specification. Read the actual image; use the checklist in `UI_DESIGN.md` and `CODE_QUALITY.md`. Match icons, colors, frames, typography, spacing, and layout; compare real Godot screenshots side by side before UI PR handoff. If materially different, fix it or obtain owner approval of the deviation. CI green alone is insufficient.
 - Read `MODEL_ROUTING.md` before choosing execution strategy; read `UI_DESIGN.md` for UI, screenshots, animation or assets, including shared three-column comparison tables and semantic delta colors. These documents supplement GDD/architecture, not override gameplay contracts.
 - Before work, report one compact line: task ID | class | score | recommended model/effort | actual model if known. Follow routing and escalation rules; never claim automatic switching unless runtime confirms it.
-- Prefer existing components and procedural assets; do not generate images for routine UI changes. Do not use premium reasoning for routine tasks by default. Record usage only when exposed.
+- Prefer existing components and approved assets only where they match the latest approved concept. Follow the mandatory visual acceptance gate in `UI_DESIGN.md`; do not substitute a generic procedural skin for approved art. Generate new matching standalone assets only when necessary for approved design fidelity. Do not use premium reasoning for routine tasks by default. Record usage only when exposed.
 - From MVP2 onward, routine AS UI work checks the changed entry path and responsive smoke where warranted; full viewport/screenshot/device/accessibility matrix is an integrated end-of-MVP checklist. Report limitations and keep deferred gates open. Update ROADMAP only after the applicable acceptance gate passes.
 
 ## GitHub delivery (mandatory)
