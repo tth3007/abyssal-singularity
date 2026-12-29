@@ -53,6 +53,7 @@ func _check_portrait(dimensions: Vector2i, state_name: String, locale: String) -
 		await _tree.process_frame
 		var label := "%s-%dx%d-%s-nav%d" % [state_name, dimensions.x, dimensions.y, locale, nav_height]
 		_check_bounds(dimensions, nav_height, label)
+		_check_locked_shop(label)
 		if nav_height == 48 or dimensions == Vector2i(360, 800):
 			await _capture("runes-" + label)
 		print("Checked compact Rune layout at " + label)
@@ -62,6 +63,7 @@ func _check_bounds(dimensions: Vector2i, nav_height: int, label: String) -> void
 	var runes := _shell._runes
 	var available := Rect2(0, 24, dimensions.x, dimensions.y - 24 - nav_height).grow(0.5)
 	var page := runes.get_global_rect().grow(0.5)
+	_check_mode_strip(runes, label)
 	var tabs: Array[Button] = _shell._navigation.tabs.filter(func(tab: Button) -> bool: return tab.visible)
 	for control: Control in [_shell._header, runes] + tabs:
 		if not available.encloses(control.get_global_rect()):
@@ -76,6 +78,38 @@ func _check_bounds(dimensions: Vector2i, nav_height: int, label: String) -> void
 			_failures.append("%s: adjacent Rune touch targets overlap." % label)
 	if not page.encloses(runes._card._mastery.get_global_rect()) or _shell._scroll.visible:
 		_failures.append("%s: mastery is clipped or Rune page is scrolling." % label)
+
+
+func _check_mode_strip(runes: RuneScreen, label: String) -> void:
+	var prior := runes._orbit_toggle.get_global_rect()
+	var toggle_frame := runes._orbit_toggle.get_theme_stylebox(&"normal") as StyleBoxTexture
+	if toggle_frame == null:
+		_failures.append("%s: missing compact orbit toggle frame." % label)
+		return
+	for button: Button in runes._modes:
+		var target := button.get_global_rect()
+		if not is_equal_approx(target.get_center().y, prior.get_center().y) or target.intersects(prior):
+			_failures.append("%s: buy-mode targets must align without overlap." % label)
+		for state: StringName in [&"normal", &"pressed", &"hover_pressed"]:
+			var frame := button.get_theme_stylebox(state) as StyleBoxTexture
+			if frame == null or frame.expand_margin_top != toggle_frame.expand_margin_top or (
+				frame.expand_margin_bottom != toggle_frame.expand_margin_bottom or target.size.y != prior.size.y
+			):
+				_failures.append("%s: %s must match the orbit toggle’s visible height." % [label, state])
+		prior = target
+
+
+func _check_locked_shop(label: String) -> void:
+	var shop := _shell._navigation.tabs[2] as FooterTab
+	if not shop.disabled:
+		return
+	var badge := shop._badge.get_global_rect().get_center()
+	var icon_center := shop.get_global_rect().get_center()
+	if not shop._badge.visible or badge.x >= icon_center.x or badge.y >= icon_center.y:
+		_failures.append("%s: locked Soul Shop badge must be at the icon’s top left." % label)
+	var opacity := shop.get_theme_color(&"icon_disabled_color").a
+	if opacity < 0.75 or opacity > 0.85:
+		_failures.append("%s: locked Soul Shop icon should remain recognizable." % label)
 
 
 func _capture(label: String) -> void:

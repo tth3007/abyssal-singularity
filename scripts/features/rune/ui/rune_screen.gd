@@ -53,6 +53,7 @@ func _build_controls() -> void:
 	summary.add_child(_orbit_count)
 	_orbit_toggle = UiParts.button("")
 	_orbit_toggle.theme_type_variation = &"OrbitToggle"
+	_orbit_toggle.size_flags_vertical = SIZE_SHRINK_CENTER
 	_orbit_toggle.add_theme_font_size_override(&"font_size", 19)
 	_orbit_toggle.pressed.connect(_toggle_orbit)
 	controls.add_child(_orbit_toggle)
@@ -60,6 +61,8 @@ func _build_controls() -> void:
 	for mode: String in MODES:
 		var label := "MAX" if mode == "max" else "×" + mode.substr(1)
 		var button := UiParts.button(label)
+		button.theme_type_variation = &"RuneBuyMode"
+		button.size_flags_vertical = SIZE_SHRINK_CENTER
 		button.add_theme_font_size_override(&"font_size", 12)
 		button.toggle_mode = true
 		button.button_group = group

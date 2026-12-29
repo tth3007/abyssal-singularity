@@ -5,10 +5,10 @@ signal section_requested(section: String)
 
 const SECTIONS := ["runes", "resonance", "soul_shop", "settings"]
 const ICONS: Array[Texture2D] = [
-	preload("res://assets/ui/icons/nav_runes.svg"),
+	preload("res://assets/ui/icons/nav_runes_fantasy.png"),
 	preload("res://assets/ui/icons/resonance.png"),
 	preload("res://assets/ui/icons/soul_shop.png"),
-	preload("res://assets/ui/icons/nav_settings.svg"),
+	preload("res://assets/ui/icons/nav_settings_fantasy.png"),
 ]
 
 var tabs: Array[Button] = []
@@ -26,7 +26,7 @@ func _ready() -> void:
 		button.pressed.connect(func() -> void: section_requested.emit(section))
 		button.icon = ICONS[tabs.size()]
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.add_theme_constant_override(&"icon_max_width", 28)
+		button.add_theme_constant_override(&"icon_max_width", 32)
 		add_child(button)
 		tabs.append(button)
 

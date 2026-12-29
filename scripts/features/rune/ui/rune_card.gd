@@ -22,7 +22,7 @@ var _info: HBoxContainer
 
 
 func _ready() -> void:
-	theme_type_variation = &"CompactPanel"
+	theme_type_variation = &"RuneDetailPanel"
 	_stack = UiParts.stack(self, 3)
 	_build_title_row(_stack)
 	_info = UiParts.row(_stack, 5)
@@ -55,7 +55,7 @@ func _build_actions() -> void:
 
 
 func set_compact(compact: bool) -> void:
-	theme_type_variation = &"ShortRunePanel" if compact else &"CompactPanel"
+	theme_type_variation = &"ShortRunePanel" if compact else &"RuneDetailPanel"
 	_icon.custom_minimum_size = Vector2.ONE * (30 if compact else 34)
 	_stack.add_theme_constant_override(&"separation", 1 if compact else 3)
 	_power.add_theme_font_size_override(&"font_size", 12 if compact else 14)
@@ -112,7 +112,7 @@ func refresh(rune: Dictionary, view: Dictionary, rebirth_ready: bool) -> void:
 	_action.text = _action_text(quote)
 	_action.tooltip_text = _status.text
 	_action.accessibility_description = _status.text
-	_action.theme_type_variation = &"GoldAction" if quote.maxed else &"PrimaryAction"
+	_action.theme_type_variation = &"RuneAscendAction" if quote.maxed else &"RuneDetailAction"
 	_action.disabled = not view.active or (not quote.allowed and not quote.maxed)
 
 

@@ -35,3 +35,7 @@ Maintain near-black background, silver antique metal, violet accents; use gold s
 ## AS-009/011 compact Rune orbit
 
 The approved V2 transparent center image is `icons/rune_orbit_center.png` (256×256, original asset supplied with the Xiaomi UX review). The Rune screen uses it for presentation. `icons/rune_level.svg` is an original interface glyph for the level label.
+
+`frames/rune_void_trim.svg` is a handcrafted nine-slice frame based on the approved kit’s angular corners and silver-violet metal. The Rune controls use it at compact sizes with live labels.
+
+The footer uses the approved transparent 256×256 `icons/nav_runes_fantasy.png` and `icons/nav_settings_fantasy.png` alongside the existing Soul Shop and Resonance artwork.
