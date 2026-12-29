@@ -36,8 +36,11 @@ func _check_visuals(catalog: ConfigCatalog) -> void:
 			continue
 		_expect(mapped.icon != null, "Load icon for " + id)
 		if mapped.icon != null:
-			_expect(mapped.icon.resource_path == "res://assets/runes/icons/%s.png" % id, "Map correct icon for " + id)
-			_expect(mapped.icon.get_width() == 256 and mapped.icon.get_height() == 256, "Icon size for " + id)
+			var path := "res://assets/ui/concept/rune_%s.png" % id
+			_expect(mapped.icon.resource_path == path, "Map approved concept portrait for " + id)
+			var dimensions := mapped.icon.get_size()
+			_expect(dimensions.x == dimensions.y and dimensions.x >= 128 and dimensions.x <= 256,
+				"Concept portrait must be square and 128–256px for " + id)
 	var visual := repository.lookup("blood", "blood_visual")
 	if visual != null:
 		visual.rune_id = "flame"
