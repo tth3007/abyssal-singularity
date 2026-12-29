@@ -2,7 +2,7 @@
 
 ## Phạm vi và cách chạy lại
 
-Godot 4.7.2, JDK 17 và Android SDK build-tools 35.0.1. Workflow **Android debug export** dùng source của PR vào `release` hoặc commit mới trên `release`, với quyền đọc repository. Dùng Godot template debug, package `org.abyssalsingularity.game`, versionName `0.1.0`, versionCode `1` và native ARM64 như APK playtest. Manifest của template yêu cầu Android API 24 trở lên và nhắm API 36. Project bật ETC2/ASTC và dùng Void Rune launcher đã duyệt. Build dùng debug key dùng một lần trên runner. Artifact chứa `Abyssal-Singularity-debug-0.1.0.apk`, checksum, kích thước, metadata, chữ ký, phép so sánh với bản AS-009 và kết quả kiểm tra tài nguyên.
+Godot 4.7.2, JDK 17 và Android SDK build-tools 35.0.1. Workflow **Android debug export** xuất APK ARM64 với Godot template debug, package `org.abyssalsingularity.game`, versionName `0.1.0` và versionCode `2` cho bản QA ổn định đầu tiên. APK cũ dùng versionCode `1`. Manifest của template yêu cầu Android API 24 trở lên và nhắm API 36. Project bật ETC2/ASTC và dùng Void Rune launcher đã duyệt. Artifact `Abyssal-Singularity-disposable-non-upgradeable-0.1.0` dùng khóa mới cho mỗi lần export. Artifact `Abyssal-Singularity-qa-0.1.0` chỉ được tạo khi job ký QA thành công sau push lên `release`. Cả hai có checksum, kích thước, metadata, chữ ký, đối chiếu với AS-009 và kết quả smoke tài nguyên.
 
 CI kiểm tính toàn vẹn ZIP, alignment, metadata, chữ ký, ELF AArch64, chín JSON khớp source và ảnh launcher gốc ở các mật độ của bản đã duyệt. Bài smoke dùng byte trong `assets/` của APK qua Godot desktop cùng phiên bản. Nó nạp catalog theo schema, 10 RuneVisual và texture, theme, bản dịch VI và main scene đến GameManager khởi động. Kiểm tra này xác nhận tài nguyên export. Phần lifecycle và phần cứng Android cần thiết bị thật.
 
@@ -112,10 +112,97 @@ Trên GitHub Actions, cùng fixture mất 11,36 giây cho batch online và 11,36
 
 Đối chiếu ba policy của baseline PR #18 ở 533 checkpoint. Engine xác nhận đúng số level mua, trạng thái Ấn, phase, Tinh Thông và tick Tái Sinh đầu (495 / 919 / 6936). Sai khác log10 lớn nhất là 1,09e-9, dưới ngưỡng 1e-7. Các biến thể chỉ đo bằng Python.
 
+## Thiết lập khóa QA ổn định · Huy
+
+Khóa này dành riêng cho APK QA sideload. Tạo khóa một lần trên máy Huy quản lý, chạy trong Bash hoặc Git Bash với JDK 17 và gh đã đăng nhập bằng tài khoản có quyền quản trị repo. Trong **Settings → Environments**, tạo môi trường `qa-signing` và chọn **Selected branches and tags**. Thêm đúng một rule **Branch** tên `release`. Kiểm tra lại rule trước khi thêm secret. Lưu cả hai secret ở cấp environment. [GitHub Environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
+
+Đặt `key` bên dưới thành đường dẫn tuyệt đối trong thư mục riêng ngoài repo. Lưu mật khẩu mạnh trong trình quản lý mật khẩu. JDK sẽ hỏi mật khẩu ẩn khi tạo khóa. Sau khi tạo, lưu bản sao keystore trong kho mã hóa do Huy quản lý và kiểm tra đọc được certificate từ bản sao bằng lệnh `keytool -exportcert` bên dưới. Với các lần chạy sau, dùng keystore đã tạo.
+
+```bash
+(
+  set +x
+  set -euo pipefail
+  umask 077
+  key='/duong-dan-thu-muc-rieng/abyssal-qa.p12'
+  test ! -e "$key"
+  keytool -genkeypair -storetype PKCS12 -keyalg RSA -keysize 3072 -validity 10000 \
+    -keystore "$key" -alias abyssal-qa -dname "CN=Abyssal Singularity QA"
+)
+```
+
+Sau khi kiểm tra bản sao, dùng cùng đường dẫn keystore trong khối sau. Lệnh xác thực mật khẩu và in duy nhất fingerprint công khai trước khi chuyển hai secret qua stdin của gh. Chỉ đưa fingerprint công khai vào `.github/qa-signing-cert.sha256` trên PR, thay dòng `UNCONFIGURED` bằng 64 ký tự hex viết thường. Huy duyệt SHA mới của PR sau khi pin và thiết lập sẵn sàng. Giữ file `.p12`, mật khẩu và base64 trong các kênh riêng đã nêu.
+
+```bash
+(
+  set +x
+  set -euo pipefail
+  key='/duong-dan-thu-muc-rieng/abyssal-qa.p12'
+  repo='tth3007/abyssal-singularity'
+  read -r -s -p 'QA keystore password: ' ABYSSAL_QA_KEYSTORE_PASSWORD
+  printf '\n' >&2
+  export ABYSSAL_QA_KEYSTORE_PASSWORD
+  keytool -exportcert -storetype PKCS12 -keystore "$key" -alias abyssal-qa \
+    -storepass:env ABYSSAL_QA_KEYSTORE_PASSWORD | sha256sum | cut -d ' ' -f 1
+  export -n ABYSSAL_QA_KEYSTORE_PASSWORD
+  base64 -w 0 "$key" | gh secret set ABYSSAL_QA_KEYSTORE_BASE64 --repo "$repo" --env qa-signing
+  printf '%s' "$ABYSSAL_QA_KEYSTORE_PASSWORD" |
+    gh secret set ABYSSAL_QA_KEYSTORE_PASSWORD --repo "$repo" --env qa-signing
+)
+```
+
+Giữ pin và khóa ổn định qua các bản QA. Tăng `version/code` trong `export_presets.cfg` cho mỗi bản QA mới được giao cho người thử. CI so với commit đích của PR hoặc commit trước push và chặn giá trị giảm. Khi lấy APK, dùng artifact của commit mới được duyệt trên `release`. Kiểm tra checksum, package, versionCode và pin bằng `apksigner verify --print-certs`. Từ bản QA ổn định thứ hai, dùng `adb install -r <APK>` để kiểm thử update và mở game kiểm tra tiến độ trên thiết bị. [Android apksigner](https://developer.android.com/tools/apksigner).
+
 ## Checklist trên thiết bị Android thật · Huy
 
-1. Dùng APK và checksum của CI theo đúng commit trong PR. Đối chiếu `update-compatibility.txt`. Nếu certificate AS-009 và AS-011 khác, dùng máy phụ hoặc thiết bị Android sẵn sàng cho bản debug mới. Giữ bản cũ và tiến độ đang có cho đến khi có bản sao save đã kiểm tra. Android so chữ ký khi cập nhật ứng dụng. [Android Developers](https://developer.android.com/studio/publish/app-signing#considerations).
-2. Nếu cần sao lưu bản debug cũ, dùng ADB đã được Huy cho phép trên máy đó. Đưa game về nền để lưu, rồi kiểm tra `adb shell run-as org.abyssalsingularity.game ls -l files`. Khi đã xác định đúng vị trí, dùng `adb exec-out run-as org.abyssalsingularity.game cat files/save.json > abyssal-as009-save.json` và sao lưu `save.bak` nếu tồn tại. Mở bản sao trên máy tính, kiểm tra JSON, schema, Rune và tiến độ. Nếu `run-as`, đường dẫn hoặc kiểm tra bản sao thất bại, giữ nguyên bản đã cài và dùng thiết bị khác. Thử update tại chỗ chỉ khi APK có chứng chỉ tương thích và đã xác nhận bản sao save.
+1. Dùng APK và checksum từ CI theo đúng commit đã duyệt. Đối chiếu `update-compatibility.txt` và `signature.txt`. Bản QA đầu tiên với khóa mới cần cài mới nếu máy đang dùng bản debug cũ ký bằng certificate khác. Ưu tiên thiết bị phụ nếu chưa xác minh bản sao save. [Android Developers](https://developer.android.com/studio/publish/app-signing#considerations).
+2. Nếu Huy chọn chuyển save từ APK debug cũ, dùng các bước sau trên thiết bị đã cho phép ADB. Chỉ gỡ bản cũ sau khi bản sao đã được kiểm tra và Huy quyết định chuyển.
+
+   - Đưa game về nền để lưu. Trong Bash hoặc Git Bash, dùng `adb devices` để chọn thiết bị và `export ANDROID_SERIAL=<serial>` nếu có nhiều thiết bị. Tìm đường dẫn tương đối của save trong sandbox.
+
+     ```bash
+     export MSYS2_ARG_CONV_EXCL='*'
+     pkg=org.abyssalsingularity.game
+     adb shell am force-stop "$pkg"
+     adb shell run-as "$pkg" find files -type f
+     ```
+
+   - Đặt `save_path` theo đúng kết quả. Ví dụ `files/save.json` nếu kết quả đúng là vậy. Chọn thư mục mới, riêng tư ngoài repo và giữ bản sao của cả `save.bak` nếu có. Dùng Bash để giữ nguyên byte khi chuyển hướng output ADB.
+
+     ```bash
+     set -euo pipefail
+     save_path=files/save.json
+     backup_path="${save_path%/*}/save.bak"
+     backup_dir='/duong-dan-rieng/abyssal-legacy-save'
+     mkdir "$backup_dir"
+     adb exec-out run-as "$pkg" cat "$save_path" > "$backup_dir/save.json"
+     test -s "$backup_dir/save.json"
+     cmp "$backup_dir/save.json" <(adb exec-out run-as "$pkg" cat "$save_path")
+     python -m json.tool "$backup_dir/save.json" >/dev/null
+     adb shell run-as "$pkg" ls -l "${save_path%/*}"
+     ```
+
+   - Nếu danh sách có `save.bak`, chạy các lệnh sau. Mở bản sao JSON trên máy tính, kiểm tra schema, Rune và tiến độ. Nếu `run-as`, xác định đường dẫn hoặc kiểm tra bản sao thất bại, giữ bản cài cũ và dùng máy phụ cho QA.
+
+     ```bash
+     adb exec-out run-as "$pkg" cat "$backup_path" > "$backup_dir/save.bak"
+     test -s "$backup_dir/save.bak"
+     cmp "$backup_dir/save.bak" <(adb exec-out run-as "$pkg" cat "$backup_path")
+     python -m json.tool "$backup_dir/save.bak" >/dev/null
+     ```
+
+   - Sau khi lưu bản sao đã kiểm tra, xác minh checksum và certificate của APK QA. Khi Huy sẵn sàng gỡ bản cũ, chạy `adb uninstall "$pkg"` và `adb install "/đường/dẫn/Abyssal-Singularity-qa-0.1.0.apk"`. Mở game một lần để tạo thư mục dữ liệu, đưa về nền, rồi chạy khối sau khi đã xác nhận đường dẫn bằng `run-as`. Mở lại và xác nhận tiến độ. Giữ bản sao trên máy tính đến khi kiểm tra xong.
+
+     ```bash
+     adb shell am force-stop "$pkg"
+     adb shell run-as "$pkg" find files -type f
+     # Confirm save_path and backup_path against this listing before restoring.
+     adb shell -T "run-as $pkg sh -c 'cat > \"$save_path\"'" < "$backup_dir/save.json"
+     cmp "$backup_dir/save.json" <(adb exec-out run-as "$pkg" cat "$save_path")
+     if [[ -f "$backup_dir/save.bak" ]]; then
+       adb shell -T "run-as $pkg sh -c 'cat > \"$backup_path\"'" < "$backup_dir/save.bak"
+       cmp "$backup_dir/save.bak" <(adb exec-out run-as "$pkg" cat "$backup_path")
+     fi
+     ```
 3. Trên ARM64, kiểm launcher Void Rune, cold start, thanh trạng thái, camera cutout, điều hướng cử chỉ và ba nút. Kiểm EN/VI ở cỡ chữ hệ thống mặc định, lớn và lớn nhất. Kiểm header, vùng cuộn, footer bốn icon sau Tái Sinh, tooltip và TalkBack đọc đúng tên/trạng thái đích. Chạm gần rìa icon, kéo từ vùng nội dung, cuộn đến chi tiết và xác nhận không chạm nhầm.
 4. Mở save cũ có Huyết Ấn cấp 100 trong môi trường thử đã bảo toàn dữ liệu. Thử Thăng Hoa bằng Back, Cancel, mở lại và Confirm. Tại Tái Sinh, kiểm preview, reward đúng một lần, đóng report rồi mua trong Tiệm Linh Hồn. Kiểm chu kỳ sau buff Cộng Hưởng, Tinh Thông, thay ngôn ngữ và tắt/bật giảm chuyển động.
 5. Đưa game về nền 1–5 phút, mở lại, đóng báo cáo và kill/relaunch. Xác nhận một lần thưởng, giá trị và tiến độ còn đúng. Đo catch-up dài với save thử 10 Ấn (tối đa 8 giờ), ghi thời gian đến khi bấm lại được, progress còn cập nhật, và FPS/giật ở màn Ấn khi 10 Ấn đang chạy. Báo model máy, phiên bản Android, font scale, chế độ điều hướng, cùng screenshot/ghi chú nếu có cắt chữ hay input bị chặn.
