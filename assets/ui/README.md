@@ -42,7 +42,7 @@ The V9 footer uses borderless alpha-masked derivatives of the existing rune, che
 
 ## Approved MVP1 V7 additions
 
-`icons/stat_multiplier.png`, `icons/stat_exponent.png` and `icons/stat_speed.png` are the approved transparent 256 × 256 stat icons. Use the purple branching crystal for Khuếch Đại, gold rising crystal for Lũy Thừa and cyan hourglass for Tốc Độ. Keep values and explanations as live, localized text. `backgrounds/rune_orbit_nebula.png` is the approved 512 × 512 RGBA nebula, drawn once behind the orbit. It carries no UI labels or state.
+`icons/stat_multiplier.png`, `icons/stat_exponent.png` and `icons/stat_speed.png` are the approved transparent 256 × 256 stat icons. Use the purple branching crystal for Khuếch Đại, gold rising crystal for Lũy Thừa and cyan hourglass for Tốc Độ. Keep values and explanations as live, localized text. `backgrounds/rune_orbit_nebula.png` is the approved 512 × 512 RGBA nebula, used by the centered [cover atlas](backgrounds/rune_nebula_cover.tres). The orbit and shell cover their full drawable rectangles with an aspect-preserving crop of the interior clouds. The source artwork carries no UI labels or state.
 
 Use `frames/rune_void_trim.svg` and `res://resources/themes/dark_fantasy.tres` for the shared silver-violet chamfer and corner etching. Preserve the NinePatch corners and stretch the center field. The dark indigo/navy backdrop, understated glow and icon family carry through to future panels, buttons and confirmations. See the [V7 visual direction](../../UI_DESIGN.md#approved-v7-visual-direction) for portrait sizing, safe areas and accessible states.
 

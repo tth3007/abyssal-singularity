@@ -27,8 +27,8 @@ var _prior_focus: Control
 
 func _ready() -> void:
 	%Background.color = Color("#10091a")
-	var backdrop := UiParts.art(%Background, preload("res://assets/ui/concept/nebula.png"), 0.74)
-	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
+	var backdrop := UiParts.art(%Background, preload("res://assets/ui/backgrounds/rune_nebula_cover.tres"), 0.74)
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	backdrop.self_modulate = Color("#b182d9")
 	resized.connect(_refresh_safe_area)
 	_refresh_safe_area()

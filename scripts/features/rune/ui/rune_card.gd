@@ -107,6 +107,7 @@ func _build_title_row(stack: VBoxContainer) -> void:
 	_title = UiParts.wrapped("", 21)
 	_title.theme_type_variation = &"GildedHeading"
 	_title_row = UiParts.row(stack, 3)
+	_title_row.draw.connect(_draw_title_rule)
 	_title_row.add_child(_title)
 	_stat_row = UiParts.row(stack, 8)
 	_level = _stat_chip(_stat_row, preload("res://assets/ui/icons/rune_level.svg"))
@@ -125,7 +126,15 @@ func _stat_chip(parent: HBoxContainer, texture: Texture2D) -> Label:
 	return value
 
 
+func _draw_title_rule() -> void:
+	var y := _title_row.size.y - 0.5
+	_title_row.draw_line(Vector2(0.0, y), Vector2(_title_row.size.x * 0.72, y),
+		Color(entry.get("color", Color("#865aab")), 0.43), 1.0, true)
+
+
 func refresh(rune: Dictionary, view: Dictionary) -> void:
+	if entry.get("id") != rune.id:
+		_title_row.queue_redraw()
 	entry = rune
 	var state: Dictionary = view.runes[entry.id]
 	var quote: Dictionary = view.rune_actions[entry.id]

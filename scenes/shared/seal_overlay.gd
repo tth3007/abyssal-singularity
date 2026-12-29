@@ -80,7 +80,7 @@ func _draw_link(half_link: float, height: float, tint: Color) -> void:
 		points.append(unit * Vector2(half_link, height))
 	draw_polyline(points, Color(INK, tint.a), 2.6, true)
 	draw_polyline(points, Color(tint.darkened(0.18), tint.a), 1.45, true)
-	draw_line(Vector2(-half_link * 0.53, -height), Vector2(half_link * 0.53, -height), tint, 0.85, true)
+	draw_polyline(points.slice(5, 8), Color(tint.lightened(0.16), tint.a), 0.95, true)
 
 
 func _draw_sigil(point: Vector2, tint: Color) -> void:
