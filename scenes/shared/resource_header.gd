@@ -27,8 +27,10 @@ func _ready() -> void:
 	_shards = _value(stones, 16)
 	_shards.add_theme_color_override(&"font_color", Color("#bdeafd"))
 	_income = _value(essence, 10)
-	_income.add_theme_color_override(&"font_color", Color("#a4dec2"))
-	_rebirth_reward = _value(stones, 10, true)
+	_rebirth_reward = _value(stones, 10)
+	for secondary_line: Label in [_income, _rebirth_reward]:
+		secondary_line.custom_minimum_size.y = ceilf(secondary_line.get_theme_font(&"font").get_height(10))
+		secondary_line.add_theme_color_override(&"font_color", Color("#a4dec2"))
 	_build_stats()
 
 
@@ -60,12 +62,9 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 	UiParts.fit_text(_essence, UiParts.localized_number(view.economy.essence), 16)
 	UiParts.fit_text(_shards, UiParts.localized_number(view.economy.soul_shards), 16)
 	UiParts.fit_text(_income, tr("header.income_format") % UiParts.localized_number(view.stats.income), 10)
-	var reward := tr("header.rebirth_unavailable")
+	var reward := ""
 	if quote.ok:
 		reward = tr("header.rebirth_reward") % UiParts.localized_number(quote.reward)
-		_rebirth_reward.add_theme_color_override(&"font_color", Color("#a4dec2"))
-	else:
-		_rebirth_reward.remove_theme_color_override(&"font_color")
 	UiParts.fit_text(_rebirth_reward, reward, 10)
 	stat_values = [
 		UiParts.localized_number(view.stats.multiplier),

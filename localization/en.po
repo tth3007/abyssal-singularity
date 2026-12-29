@@ -414,9 +414,6 @@ msgstr "%ss"
 msgid "mastery.total_compact"
 msgstr "Mastery: %s"
 
-msgid "header.rebirth_unavailable"
-msgstr "Not ready"
-
 msgid "header.rebirth_reward"
 msgstr "+%s on Rebirth"
 

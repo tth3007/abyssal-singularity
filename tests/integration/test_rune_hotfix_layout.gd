@@ -105,6 +105,10 @@ func _check_header(label: String) -> void:
 	var wallets := header.get_child(0)
 	if not wallets.get_child(0).size.is_equal_approx(wallets.get_child(1).size):
 		_failures.append("%s: wallets must have equal size." % label)
+	var income := header._income.get_global_rect()
+	var reward := header._rebirth_reward.get_global_rect()
+	if not is_equal_approx(reward.position.y, income.position.y) or not is_equal_approx(reward.size.y, income.size.y) or reward.size.y <= 0.0:
+		_failures.append("%s: the wallets must reserve the same space for their secondary line." % label)
 	for button: Button in header._stats:
 		if button.size.y < 48 or not header.get_global_rect().grow(0.5).encloses(button.get_global_rect()):
 			_failures.append("%s: stat button is clipped or too small." % label)

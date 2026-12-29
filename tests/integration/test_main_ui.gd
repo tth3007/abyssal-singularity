@@ -237,8 +237,9 @@ func _reset_and_shop() -> void:
 	_fund("1e11")
 	var runes := _shell._runes
 	_check(not runes._orbit._core.visible and not _game.preview_rebirth().ok
-		and _shell._header._rebirth_reward.text == _shell.tr("header.rebirth_unavailable"),
-		"Ineligible Rebirth shows no core action and no passive reward.")
+		and _shell._header._rebirth_reward.text.is_empty(),
+		"Ineligible Rebirth leaves the reward line empty.")
+	await _capture("runes-rebirth-not-ready")
 	_game._state.economy.essence = BigNumber.deserialize(_game.ui_catalog().rebirth_threshold)
 	_game.state_changed.emit()
 	_check(runes._orbit._core.visible and _game.preview_rebirth().ok, "Rebirth is offered at the exact threshold.")

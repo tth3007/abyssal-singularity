@@ -414,9 +414,6 @@ msgstr "%ss"
 msgid "mastery.total_compact"
 msgstr "Tinh Thông: %s"
 
-msgid "header.rebirth_unavailable"
-msgstr "Chưa sẵn sàng"
-
 msgid "header.rebirth_reward"
 msgstr "+%s khi Tái Sinh"
 
