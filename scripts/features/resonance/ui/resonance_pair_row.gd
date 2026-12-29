@@ -12,7 +12,7 @@ var second: Dictionary
 var action: Button
 var _names: Label
 var _effect: Label
-var _status: Label
+var _status := ""
 var _line: Control
 var _first_icon: TextureRect
 var _second_icon: TextureRect
@@ -27,31 +27,28 @@ func _ready() -> void:
 	theme_type_variation = &"ProgressionPair"
 	_active_frame = get_theme_stylebox(&"panel").duplicate() as StyleBoxTexture
 	_active_frame.modulate_color = Color("#abedd8")
-	var stack := UiParts.stack(self, 0)
-	_build_pair(stack)
-	var footer := UiParts.row(stack, 5)
-	_status = UiParts.wrapped("", 12, true)
-	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	footer.add_child(_status)
+	var row := UiParts.row(self, 5)
+	_build_pair(row)
 	action = UiParts.button("")
 	action.theme_type_variation = &"ProgressionAction"
-	action.custom_minimum_size.x = 88
+	action.custom_minimum_size = Vector2(44, 44)
+	action.size_flags_vertical = SIZE_SHRINK_CENTER
+	action.draw.connect(_draw_action)
 	action.pressed.connect(func() -> void: pressed.emit())
-	footer.add_child(action)
+	row.add_child(action)
 
 
-func _build_pair(parent: VBoxContainer) -> void:
-	var top := UiParts.row(parent, 7)
+func _build_pair(top: HBoxContainer) -> void:
 	var portraits := UiParts.row(top, 1)
 	portraits.size_flags_vertical = SIZE_SHRINK_CENTER
-	_first_icon = UiParts.icon(first.icon, 30)
+	_first_icon = UiParts.icon(first.icon, 29)
 	portraits.add_child(_first_icon)
 	_line = Control.new()
-	_line.custom_minimum_size = Vector2(16, 18)
+	_line.custom_minimum_size = Vector2(13, 18)
 	_line.mouse_filter = MOUSE_FILTER_IGNORE
 	_line.draw.connect(_draw_link)
 	portraits.add_child(_line)
-	_second_icon = UiParts.icon(second.icon, 30)
+	_second_icon = UiParts.icon(second.icon, 29)
 	portraits.add_child(_second_icon)
 	for icon: TextureRect in [_first_icon, _second_icon]:
 		var seal := SealOverlay.new()
@@ -60,9 +57,14 @@ func _build_pair(parent: VBoxContainer) -> void:
 		_seals.append(seal)
 	var details := UiParts.stack(top, 1)
 	details.size_flags_horizontal = SIZE_EXPAND_FILL
-	_names = UiParts.wrapped("", 15)
+	details.size_flags_vertical = SIZE_SHRINK_CENTER
+	_names = UiParts.label("", 14)
+	_names.clip_text = true
+	_names.resized.connect(func() -> void: UiParts.fit_text(_names, _names.text, 14))
 	details.add_child(_names)
-	_effect = UiParts.wrapped("", 13)
+	_effect = UiParts.label("", 12)
+	_effect.clip_text = true
+	_effect.resized.connect(func() -> void: UiParts.fit_text(_effect, _effect.text, 12))
 	details.add_child(_effect)
 
 
@@ -73,18 +75,20 @@ func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dicti
 	var active: bool = view.linked and view.ready
 	var accent: Color = second.color.lightened(0.26)
 	_effect.add_theme_color_override(&"font_color", LEAF if active else accent)
-	_status.text = tr(_status_key(view))
-	_status.add_theme_color_override(&"font_color", LEAF if active else Color("#b1a6bf"))
+	UiParts.fit_text(_names, _names.text, 14)
+	UiParts.fit_text(_effect, _effect.text, 12)
+	_status = tr(_status_key(view))
 	for index: int in _seals.size():
 		var unlocked: bool = runes[pair.rune_ids[index]].unlocked
 		var icon := _seals[index].get_parent() as TextureRect
 		icon.self_modulate.a = 1.0 if unlocked else 0.79
 		_seals[index].display(SealOverlay.State.OPEN if unlocked else SealOverlay.State.SEALED, reduced_motion)
-	action.text = tr("action.disconnect" if view.linked else "action.connect")
-	action.disabled = not enabled or not view.available
-	action.accessibility_name = "%s · %s" % [action.text, _names.text]
-	action.accessibility_description = "%s · %s" % [_effect.text, _status.text]
+	var verb := tr("action.disconnect" if view.linked else "action.connect")
+	action.disabled = not enabled or not view.available or (not view.linked and not view.ready)
+	action.accessibility_name = "%s · %s" % [verb, _names.text]
+	action.accessibility_description = "%s · %s" % [_effect.text, _status]
 	action.tooltip_text = action.accessibility_description
+	action.queue_redraw()
 	_refresh_link(active, reduced_motion)
 
 
@@ -120,9 +124,29 @@ func _draw_link() -> void:
 	var start := Vector2(0, center.y)
 	var end := Vector2(_line.size.x, center.y)
 	if _was_active:
-		_line.draw_line(start, end, LEAF, 2.0, true)
-		_line.draw_circle(center, 3.2, LEAF, true, -1.0, true)
+		for strand: int in 2:
+			var points := PackedVector2Array()
+			for index: int in 13:
+				var fraction := index / 12.0
+				points.append(Vector2(_line.size.x * fraction,
+					center.y + sin(fraction * TAU + strand * PI) * 4.0))
+			_line.draw_polyline(points, first.color.lightened(0.4) if strand == 0 else second.color.lightened(0.4), 1.8, true)
 	elif _linked:
 		_line.draw_line(start, end, QUIET.lightened(0.3), 2.0, true)
 	else:
 		_line.draw_dashed_line(start, end, QUIET, 1.0, 3.0, true, true)
+
+
+func _draw_action() -> void:
+	var center := action.size * 0.5
+	var tint := Color("#736583") if action.disabled else Color("#dabeff")
+	for side: float in [-1.0, 1.0]:
+		var link := center + Vector2(side * (6.0 if _linked else 4.0), side * -2.0)
+		action.draw_set_transform(link, -0.48)
+		var arc := 0.60 if _linked else 0.0
+		var facing := PI if side > 0 else 0.0
+		action.draw_arc(Vector2.ZERO, 4.7, facing + arc, facing + TAU - arc, 20, tint, 1.6, true)
+	action.draw_set_transform(Vector2.ZERO)
+	if _linked:
+		action.draw_line(center + Vector2(-2, -5), center + Vector2(-4, -8), tint, 1.0, true)
+		action.draw_line(center + Vector2(2, 5), center + Vector2(4, 8), tint, 1.0, true)

@@ -104,7 +104,7 @@ func _check_layout(
 	):
 		failures.append("Four accessible icon-only tabs must be visible at launch.")
 	var header_height := resource.get_global_rect().end.y - bounds.position.y
-	if viewport.x == 360 and (header_height < 65.0 or header_height > 82.0):
+	if viewport.x == 360 and (header_height < 89.0 or header_height > 108.0):
 		failures.append("Expected a compact header at 360px, got %.1f logical pixels." % header_height)
 	if tree.root.size != viewport:
 		failures.append("Requested %s, got %s." % [viewport, tree.root.size])

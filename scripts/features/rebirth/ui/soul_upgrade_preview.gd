@@ -14,15 +14,16 @@ static func details(upgrade: Dictionary, wallet: Dictionary, active: bool) -> Di
 		ComparisonTable.row("currency.soul_shards", BigNumber.deserialize(wallet),
 			BigNumber.deserialize(upgrade.balance_after) if ready else null),
 	]
-	var body := ""
-	if has_offer:
-		body = TranslationServer.translate("comparison.soul_cost") % UiParts.localized_number(upgrade.cost)
+	var chip := UiParts.localized_number(upgrade.cost) if has_offer else ComparisonTable.EMPTY_VALUE
+	var body := String(TranslationServer.translate("shop.subtitle"))
 	if not ready:
 		var code: ProgressionResult.Code = upgrade.error_code if active else ProgressionResult.Code.UNAVAILABLE
 		var status := ResetPreview.error_text(ProgressionResult.new(code))
-		body = body + "\n" + status if has_offer else status
+		body += "\n" + status
 	return {
 		"title": TranslationServer.translate("comparison.shop_title") % TranslationServer.translate(key),
-		"intro": TranslationServer.translate("shop.subtitle"), "body": body, "rows": rows,
-		"icon": SoulUpgradeCard.ART.get(id, SoulUpgradeCard.STONES), "ready": ready, "action": "action.upgrade",
+		"intro": "", "body": body, "rows": rows, "chip": chip,
+		"layout_note": "%s\n%s" % [TranslationServer.translate("shop.subtitle"),
+			TranslationServer.translate("status.insufficient_soul_shards")],
+		"icon": SoulUpgradeCard.ART.get(id, SoulUpgradeCard.STONES), "ready": false, "action": "",
 	}

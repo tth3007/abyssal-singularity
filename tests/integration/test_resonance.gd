@@ -43,14 +43,17 @@ func _validate_links() -> void:
 	_check(ResonanceHandler.new(pairs, 2).validate(["blood_flame", "blood_frost"], 1)
 		== ProgressionResult.Code.RESONANCE_OVERLAP, "Different links cannot share an endpoint.")
 	var links: Array[String] = ["blood_flame", "frost_storm"]
-	_check(_game.set_resonance(links).ok, "Two disjoint pairs may be connected.")
-	links.clear()
-	_check(_game.snapshot().resonance_links.size() == 2, "The input and snapshot cannot mutate saved links.")
-	_check(_game._runtime.resonance_bonuses().gain_by_rune.is_empty(), "Locked Flame disables Blood–Flame.")
+	_check(_game.set_resonance(["frost_storm"]).error_code == ProgressionResult.Code.LOCKED,
+		"Two sealed endpoints prevent a new link.")
+	_check(_game.set_resonance(["blood_flame"]).error_code == ProgressionResult.Code.LOCKED
+		and _game.snapshot() == before, "One sealed endpoint prevents a new link without mutating state.")
 	_state.economy.essence = BigNumber.parse("1e100")
 	for id: String in _state.runes:
 		if not _state.runes[id].unlocked:
 			_check(_game.buy_rune(id).ok, "Unlock %s through GameManager." % id)
+	_check(_game.set_resonance(links).ok, "Two disjoint open pairs may be connected.")
+	links.clear()
+	_check(_game.snapshot().resonance_links.size() == 2, "The input and snapshot cannot mutate saved links.")
 
 
 func _production() -> void:
@@ -163,6 +166,16 @@ func _persistence(directory: String) -> void:
 		"Rebirth retains links and Mastery while links become dormant.")
 	_check(saves.save_game(_state, 1017, remainder) == SaveResult.Code.SAVED and
 		saves.load_game().state.snapshot() == _game.snapshot(), "Dormant links survive a schema-v1 round trip.")
+	_check(_game.set_resonance(["shadow_soul"]).ok and _state.resonance_links == ["shadow_soul"],
+		"A dormant pair may be retained while another dormant pair is removed.")
+	_check(_game.set_resonance(["shadow_soul", "frost_storm"]).error_code == ProgressionResult.Code.LOCKED,
+		"A removed pair cannot be rebooked while sealed.")
+	_state.economy.essence = BigNumber.parse("1e100")
+	for id: String in ["frost", "storm", "shadow", "soul"]:
+		_check(_game.buy_rune(id).ok, "Reopen %s after Rebirth." % id)
+	_check(_game._runtime.resonance_bonuses().soul_reward == 4.0
+		and _game.set_resonance(["shadow_soul", "frost_storm"]).ok,
+		"A dormant link reactivates automatically and the removed pair can be linked after reopening.")
 	for name: String in [SaveService.MAIN, SaveService.BACKUP, SaveService.TEMP]:
 		var path := directory.path_join(name)
 		if FileAccess.file_exists(path):

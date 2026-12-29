@@ -121,8 +121,8 @@ func _refresh() -> void:
 		view = _game.ui_snapshot(_mode, _section)
 	var rebirth_quote := ResetPreview.rebirth_snapshot(_game)
 	_header.refresh(view, rebirth_quote)
-	_stat_popover.refresh(_header.stat_values)
-	_stat_popover.refresh_wallet(_header.wallet_values, _header.wallet_details)
+	_stat_popover.refresh(_header.full_stat_values)
+	_stat_popover.refresh_wallet(_header._full_wallet_values, _header._full_wallet_details)
 	_banner.visible = _game.is_catching_up() or not _notice.is_empty() or not view.active
 	_banner.text = tr("offline.catching_up" if _game.is_catching_up() else (
 		_notice if not _notice.is_empty() else "status.unavailable"
@@ -151,7 +151,7 @@ func _modal_changed(open: bool) -> void:
 		_prior_focus = get_viewport().gui_get_focus_owner()
 	_stack.focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if open else FOCUS_BEHAVIOR_INHERITED
 	if not open and is_instance_valid(_prior_focus) and _prior_focus.is_visible_in_tree():
-		_prior_focus.grab_focus()
+		UiParts.grab_navigation_focus(_prior_focus)
 
 
 func _open_resonance_effect(anchor: Button, title: String, effect: String, color: Color) -> void:
@@ -161,7 +161,7 @@ func _open_resonance_effect(anchor: Button, title: String, effect: String, color
 
 func _open_stat(index: int) -> void:
 	if not _dialog.is_open():
-		_stat_popover.open(index, _header._stats[index], _header.stat_values)
+		_stat_popover.open(index, _header._stats[index], _header.full_stat_values)
 
 
 func _open_wallet(index: int) -> void:
@@ -283,3 +283,19 @@ func _apply_insets(insets: Vector4) -> void:
 		_dialog.set_insets(insets)
 	if _stat_popover != null:
 		_stat_popover.set_insets(insets)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventMouseButton:
+		get_viewport().set_meta(&"pointer_input", true)
+		if not event.is_pressed():
+			_release_pointer_focus.call_deferred()
+	elif event is InputEventKey or event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
+		get_viewport().set_meta(&"pointer_input", false)
+
+
+func _release_pointer_focus() -> void:
+	var viewport := get_viewport()
+	var owner := viewport.gui_get_focus_owner()
+	if owner != null and viewport.get_meta(&"pointer_input", false):
+		owner.release_focus()

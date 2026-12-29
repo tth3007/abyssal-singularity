@@ -36,6 +36,21 @@ func validate(links: Array[String], rebirth_count: int) -> ProgressionResult.Cod
 	return ProgressionResult.Code.OK
 
 
+func validate_change(links: Array[String], current: Array[String],
+		unlocked: Dictionary[String, bool], rebirth_count: int) -> ProgressionResult.Code:
+	var status := validate(links, rebirth_count)
+	if status != ProgressionResult.Code.OK:
+		return status
+	for id: String in links:
+		if not current.has(id) and not _is_ready(_pairs[id], unlocked):
+			return ProgressionResult.Code.LOCKED
+	return ProgressionResult.Code.OK
+
+
+func _is_ready(pair: ResonancePairConfig, unlocked: Dictionary[String, bool]) -> bool:
+	return unlocked.has(pair.rune_ids[0]) and unlocked.has(pair.rune_ids[1])
+
+
 func effects(links: Array[String], unlocked: Dictionary[String, bool], rebirth_count: int) -> Effects:
 	var result := Effects.new()
 	if links.is_empty() or validate(links, rebirth_count) != ProgressionResult.Code.OK:
@@ -43,7 +58,7 @@ func effects(links: Array[String], unlocked: Dictionary[String, bool], rebirth_c
 	for id: String in links:
 		var pair := _pairs[id]
 		var ids := pair.rune_ids
-		if not unlocked.has(ids[0]) or not unlocked.has(ids[1]):
+		if not _is_ready(pair, unlocked):
 			continue
 		match pair.effect_type:
 			"speed_multiplier":
@@ -64,12 +79,12 @@ func effects(links: Array[String], unlocked: Dictionary[String, bool], rebirth_c
 func pair_states(links: Array[String], unlocked: Dictionary[String, bool]) -> Dictionary:
 	var states := {}
 	for id: String in _pairs:
-		var ids := _pairs[id].rune_ids
+		var ready := _is_ready(_pairs[id], unlocked)
 		var linked := links.has(id)
 		var proposed := links.duplicate()
 		proposed.append(id)
 		states[id] = {
-			"linked": linked, "ready": unlocked.has(ids[0]) and unlocked.has(ids[1]),
+			"linked": linked, "ready": ready,
 			"available": linked or validate(proposed, 1) == ProgressionResult.Code.OK,
 		}
 	return states

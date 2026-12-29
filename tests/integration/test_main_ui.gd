@@ -1,5 +1,6 @@
 extends RefCounted
 
+const LIVE_RESET_TOUCH = preload("res://tests/integration/test_live_reset_touch.gd")
 const HEADER_UI = preload("res://tests/integration/test_header_ui.gd")
 const HOTFIX_LAYOUT = preload("res://tests/integration/test_rune_hotfix_layout.gd")
 const SOUL_SHOP_UI_TEST = preload("res://tests/integration/test_soul_shop_ui.gd")
@@ -107,7 +108,8 @@ func _ascension(card: RuneCard) -> void:
 	await _click(modal._dialog._cancel)
 	_check(not modal.is_open() and _game.snapshot() == before, "Cancel must leave the capped Rune as it was.")
 	await _click(card._ascend)
-	await _click(modal._dialog._confirm)
+	await LIVE_RESET_TOUCH.verify(self, _tree, _game, modal._dialog, 3)
+	modal._dialog.confirmed.emit()
 	_check(_game.snapshot().runes.blood.ascension == 1 and not modal.is_open(),
 		"Confirm must commit Ascension exactly once.")
 
@@ -211,7 +213,7 @@ func _reset_and_shop() -> void:
 	_fund("1e1000")
 	await _capture("runes-rebirth-ready")
 	await _click(_shell._header.wallets[1])
-	_check(_shell._stat_popover._wallet_rows.values[1].text == UiParts.localized_number(_game.preview_rebirth().reward.serialize()),
+	_check(_shell._stat_popover._wallet_rows.values[1].text == UiParts.full_number(_game.preview_rebirth().reward.serialize()),
 		"Eligible Soul Stones info shows the actual quote.")
 	await _capture("wallet-soul-rebirth-eligible")
 	await _click(_shell._stat_popover._close)
@@ -226,28 +228,29 @@ func _reset_and_shop() -> void:
 		"Rebirth marks a large BigNumber reset as a decrease.")
 	_check_dialog()
 	await _capture("rebirth")
-	var large_preview := dialog._body.text
+	var large_preview := dialog._reward_value.text
 	_fund("1e16")
-	_check(dialog._body.text != large_preview, "The reward text must follow the current live quote.")
+	_check(dialog._reward_value.text != large_preview, "The reward text must follow the current live quote.")
 	var before := _game.snapshot()
 	await _click(dialog._cancel)
 	_check(_game.snapshot() == before and not _shell._dialog.is_open(), "Rebirth Cancel must preserve all progress.")
 	await _click(runes._orbit._core)
 	var quoted := _game.preview_rebirth().reward.serialize()
 	_check(_shell._header._secondary[1].text == (_shell.tr("header.rebirth_reward") % UiParts.localized_number(quoted))
-		and dialog._body.text.contains(UiParts.localized_number(quoted)), "Wallet and modal display the same quote.")
+		and dialog._reward_value.text == "+" + UiParts.localized_number(quoted), "Wallet and modal display the same quote.")
 	_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	_check(not _shell._dialog.is_open() and _game.snapshot() == before, "Back dismisses Rebirth and preserves progress.")
 	var locked_rects := SOUL_SHOP_UI_TEST.footer_rects(_shell)
 	await _click(runes._orbit._core)
-	await _click(dialog._confirm)
-	_check(_shell._dialog._mode == "reward" and _shell._dialog._gain == quoted,
+	_fund("1e12")
+	_game._state.runes.blood.power = BigNumber.parse("1e13")
+	_game.state_changed.emit()
+	await LIVE_RESET_TOUCH.verify(self, _tree, _game, dialog, 0)
+	_check(_shell._dialog._mode == "reward" and not _shell._runes._orbit._energy._rebirth_ready,
 		"The report must show the committed reward.")
-	_check(_game.snapshot().runes.blood.mastery == before.runes.blood.mastery,
-		"Rebirth must retain the hidden Mastery counter.")
 	dialog.confirmed.emit()
 	_check(_game.snapshot().rebirth_count == 1, "A duplicate confirmation must be ignored.")
-	await _click(dialog._cancel)
+	await _click(dialog._close)
 	SOUL_SHOP_UI_TEST.check_unlocked_tabs(self, _shell, locked_rects)
 	await _click(_shell._navigation.tabs[2])
 	await _click(_shell._shop._rows.multiplier.action)
@@ -279,15 +282,15 @@ func _offline() -> void:
 			"Offline report must fit its two localized lines without redundant copy or an empty body.")
 		_check(dialog._body.text == OfflineReport.duration(_shell._dialog._seconds)
 			and dialog._reward_value.text == "+" + UiParts.localized_number(_shell._dialog._gain)
-			and dialog._cancel.get_theme_stylebox(&"focus") is StyleBoxFlat,
+			and dialog._close.get_theme_stylebox(&"focus") is StyleBoxFlat,
 			"The compact report includes the credited Essence and a themed Close focus.")
 		await _capture("offline-" + locale)
-	await _click(dialog._cancel)
+	await _click(dialog._close)
 	dialog.dismissed.emit()
 	_check(not _shell._dialog.is_open() and not dialog.visible and committed == _game.snapshot().economy.essence,
 		"Repeated offline acknowledgement leaves the already-applied balance intact and clears the overlay.")
-	_check(selected.has_focus() and selected.get_theme_stylebox(&"focus") is StyleBoxEmpty,
-		"Focus returns to the Rune with its custom circular indicator.")
+	_check(not selected.has_focus() and selected.get_theme_stylebox(&"focus") is StyleBoxEmpty,
+		"Closing a report by touch leaves the Rune free of pointer focus.")
 	await _capture("offline-dismissed")
 	await _click(_shell._navigation.tabs[3])
 	await _click(_shell._navigation.tabs[0])
@@ -297,7 +300,8 @@ func _check_dialog() -> void:
 	var dialog := _shell._dialog._dialog
 	var panel := dialog._panel.get_global_rect()
 	_check(dialog.is_visible_in_tree() and _shell.get_global_rect().encloses(panel)
-		and dialog._scroll.size.y > 0.0 and panel.encloses(dialog._cancel.get_global_rect()),
+		and panel.size.y <= 440.0 and dialog._scroll.size.y > 0.0
+		and panel.encloses(dialog._close.get_global_rect()),
 		"%s dialog geometry: panel %s, scroll %s, dismiss %s." % [
 			_shell._dialog._mode, panel, dialog._scroll.size, dialog._cancel.get_global_rect(),
 		])

@@ -5,11 +5,10 @@ signal purchase_requested(id: String)
 signal detail_requested(id: String)
 
 const MAX_CARDS := 4
-const GAP := 7
+const GAP := 6
 
 var _intro: HBoxContainer
 var _heading: Label
-var _subtitle: Label
 var _body: VBoxContainer
 var _scroll: ScrollContainer
 var _upgrades: VBoxContainer
@@ -18,6 +17,7 @@ var _previous: Button
 var _next: Button
 var _page_label: Label
 var _rows: Dictionary[String, SoulUpgradeCard] = {}
+var _dividers: Dictionary[String, Control] = {}
 var _ids: Array[String] = []
 var _page := 0
 var _page_size := MAX_CARDS
@@ -30,15 +30,14 @@ func _ready() -> void:
 	_body = UiParts.stack(self, GAP)
 	_intro = UiParts.row(_body, 8)
 	UiParts.nebula_heading(_intro)
-	_intro.add_child(UiParts.icon(preload("res://assets/ui/concept/hall.png"), 55))
+	_intro.add_child(UiParts.icon(preload("res://assets/ui/concept/hall.png"), 38))
 	var headings := UiParts.stack(_intro, 1)
 	headings.size_flags_horizontal = SIZE_EXPAND_FILL
 	headings.size_flags_vertical = SIZE_SHRINK_CENTER
 	_heading = UiParts.wrapped("", 24)
 	_heading.theme_type_variation = &"GildedHeading"
 	headings.add_child(_heading)
-	_subtitle = UiParts.wrapped("", 13, true)
-	headings.add_child(_subtitle)
+
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -47,7 +46,7 @@ func _ready() -> void:
 	_body.add_child(_scroll)
 	_upgrades = UiParts.stack(_scroll, GAP)
 	_upgrades.size_flags_horizontal = SIZE_EXPAND_FILL
-	_upgrades.size_flags_vertical = SIZE_EXPAND_FILL
+	_upgrades.size_flags_vertical = SIZE_SHRINK_BEGIN
 	_build_pager()
 	_body.resized.connect(_queue_layout)
 	_intro.resized.connect(_queue_layout)
@@ -73,7 +72,7 @@ func _build_pager() -> void:
 
 func refresh(view: Dictionary) -> void:
 	_heading.text = tr("nav.soul_shop")
-	_subtitle.text = tr("shop.subtitle")
+
 	_previous.accessibility_name = tr("shop.previous_page")
 	_next.accessibility_name = tr("shop.next_page")
 	_refresh_cards(view.shop_actions, view.active)
@@ -91,6 +90,10 @@ func _refresh_cards(upgrades: Array, enabled: bool) -> void:
 			card.upgrade_id = id
 			card.pressed.connect(func() -> void: purchase_requested.emit(id))
 			card.detail_requested.connect(func() -> void: detail_requested.emit(id))
+			if not _rows.is_empty():
+				var divider := UiParts.diamond_rule()
+				_upgrades.add_child(divider)
+				_dividers[id] = divider
 			_upgrades.add_child(card)
 			_rows[id] = card
 		_rows[id].refresh(upgrade, enabled)
@@ -101,8 +104,14 @@ func _refresh_cards(upgrades: Array, enabled: bool) -> void:
 				_upgrades.remove_child(obsolete)
 				obsolete.queue_free()
 				_rows.erase(id)
+				if _dividers.has(id):
+					_upgrades.remove_child(_dividers[id])
+					_dividers[id].queue_free()
+					_dividers.erase(id)
 		for index: int in ids.size():
-			_upgrades.move_child(_rows[ids[index]], index)
+			if _dividers.has(ids[index]):
+				_upgrades.move_child(_dividers[ids[index]], -1)
+			_upgrades.move_child(_rows[ids[index]], -1)
 		_ids = ids
 
 
@@ -122,7 +131,7 @@ func _update_layout() -> void:
 
 
 func _capacity(height: float) -> int:
-	return clampi(floori((height + GAP) / (SoulUpgradeCard.HEIGHT + GAP)), 1, MAX_CARDS)
+	return clampi(floori((height + 2 * GAP + 7) / (SoulUpgradeCard.HEIGHT + 2 * GAP + 7)), 1, MAX_CARDS)
 
 
 func _turn_page(delta: int) -> void:
@@ -138,11 +147,11 @@ func _turn_page(delta: int) -> void:
 
 func _show_page() -> void:
 	var first := _page * _page_size
-	var fill := _page_size == MAX_CARDS and _ids.size() - first >= MAX_CARDS
 	for index: int in _ids.size():
 		var card := _rows[_ids[index]]
 		card.visible = index >= first and index < first + _page_size
-		card.size_flags_vertical = SIZE_EXPAND_FILL if fill else SIZE_FILL
+		if _dividers.has(_ids[index]):
+			_dividers[_ids[index]].visible = card.visible and index > first
 	_previous.disabled = _page == 0
 	_next.disabled = _page == _page_count - 1
 	_page_label.text = "%d/%d" % [_page + 1, _page_count]

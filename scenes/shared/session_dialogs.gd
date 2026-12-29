@@ -93,7 +93,7 @@ func _render_preview(quote: Dictionary) -> void:
 func _confirm() -> void:
 	if _busy or _dialog._confirm.disabled or _game.is_catching_up():
 		return
-	if _mode not in ["ascension", "rebirth", "shop"]:
+	if _mode not in ["ascension", "rebirth"]:
 		return
 	_busy = true
 	refresh()
@@ -103,8 +103,6 @@ func _confirm() -> void:
 			result = _game.ascend(_entry.id)
 		"rebirth":
 			result = _game.rebirth()
-		"shop":
-			result = _game.buy_soul_upgrade(_upgrade_id)
 	_busy = false
 	if not result.ok:
 		_error = ResetPreview.error_text(result)
@@ -152,9 +150,14 @@ func _close(restore_back: bool = true) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if is_open() and event.is_action_pressed(&"ui_cancel"):
+	if not is_open():
+		return
+	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_close()
+	elif event.is_action_pressed(&"ui_accept") and get_viewport().gui_get_focus_owner() == null:
+		var safe_action := _dialog._cancel if _dialog._actions.visible else _dialog._close
+		safe_action.grab_focus()
 
 
 func _notification(what: int) -> void:

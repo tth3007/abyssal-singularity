@@ -5,10 +5,10 @@ signal selected(index: int)
 signal rebirth_requested
 
 const NEBULA := preload("res://assets/ui/backgrounds/rune_nebula_cover.tres")
-const MINIMUM_HEIGHT := 214.0
+const MINIMUM_HEIGHT := 203.0
 const CORE_HIT_SIZE := Vector2(64, 64)
 const MAX_RADIUS := 142.0
-const COMPACT_PADDING := 28.0
+const COMPACT_PADDING := 23.5
 const LARGE_PADDING := 31.0
 
 var entries: Array[Dictionary] = []
@@ -87,8 +87,3 @@ func _draw() -> void:
 	var crop_size := backdrop_size * (NEBULA.get_width() / maxf(backdrop_size.x, backdrop_size.y))
 	var crop := Rect2((NEBULA.get_size() - crop_size) * 0.5, crop_size)
 	draw_texture_rect_region(NEBULA, backdrop, crop, Color(1.03, 0.81, 1.05))
-	var radius := _radius()
-	var center := size * 0.5
-	if radius > 1.0:
-		draw_arc(center, radius, 0.0, TAU, 90, Color(0.55, 0.09, 0.99, 0.38), 7.0, true)
-		draw_arc(center, radius, 0.0, TAU, 90, Color(0.93, 0.66, 1.0, 0.88), 1.8, true)

@@ -54,7 +54,7 @@ func _play(game: GameManagerNode, state: GameState, scenario: Array) -> Dictiona
 			return {}
 		elapsed = second
 		if resets > 0 and game.preview_rebirth().ok:
-			var row := _reset(game, state, scenario[2], scenario[3])
+			var row := _reset(game, state, scenario[2])
 			if row.is_empty():
 				return {}
 			row["at"] = second
@@ -65,6 +65,8 @@ func _play(game: GameManagerNode, state: GameState, scenario: Array) -> Dictiona
 				break
 		else:
 			_buy_and_ascend(game, state, unlocks, second, resets == 0)
+			if scenario[3] and state.rebirth_count > 0 and not _link_open_pairs(game, state):
+				return {}
 			if resets == 0 and unlocks.size() == _catalog.rune_ids().size():
 				break
 	if loops.size() < resets or (resets == 0 and unlocks.size() < _catalog.rune_ids().size()):
@@ -97,7 +99,7 @@ func _buy_and_ascend(
 		game.ascend("blood")
 
 
-func _reset(game: GameManagerNode, state: GameState, shop: bool, links: bool) -> Dictionary:
+func _reset(game: GameManagerNode, state: GameState, shop: bool) -> Dictionary:
 	var before := state.rebirth_count
 	var essence := state.economy.essence.serialize()
 	var reward := game.preview_rebirth().reward
@@ -106,11 +108,19 @@ func _reset(game: GameManagerNode, state: GameState, shop: bool, links: bool) ->
 			or state.economy.essence.compare(BigNumber.new()) != 0 \
 			or state.economy.soul_shards.compare(wallet) != 0:
 		return {}
-	if links and before == 0 and not game.set_resonance(EARLY_LINKS).ok:
-		return {}
 	if shop:
 		for id: String in SHOP_ORDER:
 			if game.preview_soul_upgrade(id).ok and not game.buy_soul_upgrade(id).ok:
 				return {}
 	return {"reward": reward.serialize(), "essence": essence,
 		"wallet": state.economy.soul_shards.serialize(), "shop": state.soul_upgrades.duplicate()}
+
+
+func _link_open_pairs(game: GameManagerNode, state: GameState) -> bool:
+	var ready := state.unlocked_rune_ids()
+	var links := state.resonance_links.duplicate()
+	for id: String in EARLY_LINKS:
+		var pair := _catalog.resonance_pair(id)
+		if not links.has(id) and ready.has(pair.rune_ids[0]) and ready.has(pair.rune_ids[1]):
+			links.append(id)
+	return links == state.resonance_links or game.set_resonance(links).ok

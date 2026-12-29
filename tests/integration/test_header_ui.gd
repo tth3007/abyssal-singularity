@@ -26,8 +26,9 @@ func _header_help() -> void:
 				and (index != 2 or button.text.ends_with("/s")), "Header shows an unprefixed value with the correct unit.")
 			await _driver._click(button)
 			_driver._check(popover.visible and popover._index == index, "Each stat opens its own explanation.")
-			_driver._check(popover._example.text != "" and popover._formula.text == _shell.tr("stat.income_formula"),
-				"Each explanation shows a worked example and the current formula.")
+			_driver._check(popover._example.visible and not popover._example.text.is_empty()
+				and not popover._scroll.get_v_scroll_bar().visible,
+				"Each explanation shows a concise worked example.")
 			if index == 0 and locale == "en":
 				var mastery: Dictionary = _game.snapshot().runes.blood.mastery
 				_game._process(1.0)
@@ -57,13 +58,10 @@ func _wallet_help() -> void:
 			var before := _game.snapshot()
 			await _driver._click(header.wallets[index])
 			_driver._check(popover.visible and popover._wallet_index == index
-				and popover._wallet_rows.values[0].text == header.wallet_values[index]
+				and popover._wallet_rows.values[0].text == header._full_wallet_values[index]
 				and popover._wallet_rows.values[1].text == (
-					_shell.tr("header.income_format") % header.wallet_details[index] if index == 0 else header.wallet_details[index])
+					_shell.tr("header.income_format") % header._full_wallet_details[index] if index == 0 else header._full_wallet_details[index])
 				and _game.snapshot() == before, "Wallet info uses current data without changing progress.")
 			await _driver._capture("wallet-%d-%s" % [index, locale])
-			if index == 1:
-				await _driver._click(popover._wallet_rows.close)
-			else:
-				await _driver._click(popover._close)
-			_driver._check(not popover.visible and header.wallets[index].has_focus(), "Wallet close restores focus.")
+			await _driver._click(popover._close)
+			_driver._check(not popover.visible and not header.wallets[index].has_focus(), "Touch close clears focus.")

@@ -26,7 +26,7 @@ func _ready() -> void:
 		button.button_group = group
 		button.pressed.connect(func() -> void: section_requested.emit(section))
 		button.artwork = ICONS[tabs.size()]
-		button.twin_seal = section == "resonance"
+		button.wide_art = section == "resonance"
 		add_child(button)
 		tabs.append(button)
 
