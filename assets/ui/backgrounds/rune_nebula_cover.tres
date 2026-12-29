@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/backgrounds/rune_orbit_nebula.png" id="1_nebula"]
+
+[resource]
+atlas = ExtResource("1_nebula")
+region = Rect2(106, 106, 300, 300)
+filter_clip = true

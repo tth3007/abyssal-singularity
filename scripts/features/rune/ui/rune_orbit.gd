@@ -4,11 +4,12 @@ extends Control
 signal selected(index: int)
 signal rebirth_requested
 
-const NEBULA := preload("res://assets/ui/backgrounds/rune_orbit_nebula.png")
+const NEBULA := preload("res://assets/ui/backgrounds/rune_nebula_cover.tres")
 const MINIMUM_HEIGHT := 214.0
 const CORE_HIT_SIZE := Vector2(64, 64)
 const MAX_RADIUS := 142.0
-const ORBIT_PADDING := 28.0
+const COMPACT_PADDING := 28.0
+const LARGE_PADDING := 31.0
 
 var entries: Array[Dictionary] = []
 var _buttons: Array[RuneTarget] = []
@@ -59,13 +60,15 @@ func refresh(view: Dictionary, current: int, rebirth_ready: bool, pairs: Array[V
 
 
 func _radius() -> float:
-	return clampf(minf(size.x, size.y) * 0.5 - ORBIT_PADDING, 0.0, MAX_RADIUS)
+	var half_extent := minf(size.x, size.y) * 0.5
+	var padding := lerpf(COMPACT_PADDING, LARGE_PADDING, clampf((half_extent - 112.0) / 38.0, 0.0, 1.0))
+	return clampf(half_extent - padding, 0.0, MAX_RADIUS)
 
 
 func _position_runes() -> void:
 	var radius := _radius()
 	var center := size * 0.5
-	var portrait_radius := roundf(lerpf(18.0, 25.0, clampf((radius - 79.0) / 60.0, 0.0, 1.0)))
+	var portrait_radius := roundf(lerpf(18.0, 28.0, clampf((radius - 79.0) / 54.0, 0.0, 1.0)))
 	for index: int in _buttons.size():
 		var point := center + RuneOrbitEnergy.radial_direction(index, _buttons.size()) * radius
 		var target := _buttons[index]
@@ -77,9 +80,15 @@ func _position_runes() -> void:
 
 
 func _draw() -> void:
-	draw_texture_rect(NEBULA, Rect2(Vector2.ZERO, size), false, Color("#db9ff0"))
+	if size.x <= 0.0 or size.y <= 0.0:
+		return
+	var backdrop_size := Vector2(get_viewport_rect().size.x, size.y)
+	var backdrop := Rect2(Vector2(-global_position.x, 0.0), backdrop_size)
+	var crop_size := backdrop_size * (NEBULA.get_width() / maxf(backdrop_size.x, backdrop_size.y))
+	var crop := Rect2((NEBULA.get_size() - crop_size) * 0.5, crop_size)
+	draw_texture_rect_region(NEBULA, backdrop, crop, Color(1.03, 0.81, 1.05))
 	var radius := _radius()
 	var center := size * 0.5
 	if radius > 1.0:
-		draw_arc(center, radius, 0.0, TAU, 90, Color(0.70, 0.39, 0.97, 0.20), 3.0, true)
-		draw_arc(center, radius, 0.0, TAU, 90, Color(0.93, 0.71, 1.0, 0.45), 0.85, true)
+		draw_arc(center, radius, 0.0, TAU, 90, Color(0.55, 0.09, 0.99, 0.38), 7.0, true)
+		draw_arc(center, radius, 0.0, TAU, 90, Color(0.93, 0.66, 1.0, 0.88), 1.8, true)

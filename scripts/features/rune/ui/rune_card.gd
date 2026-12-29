@@ -13,9 +13,15 @@ var _status: Label
 var _power: Label
 var _cycle_bar: RuneCycleBar
 var _action: Button
+var _action_prefix: Label
+var _action_price: Label
+var _price_row: HBoxContainer
 var _ascend: Button
 var _stack: VBoxContainer
 var _info: HBoxContainer
+var _details: VBoxContainer
+var _title_row: HBoxContainer
+var _stat_row: HBoxContainer
 
 
 func _ready() -> void:
@@ -23,14 +29,14 @@ func _ready() -> void:
 	_stack = UiParts.stack(self, 3)
 	var medallion_row := UiParts.row(_stack, 8)
 	_icon = RunePortrait.new()
-	_icon.custom_minimum_size = Vector2(50, 50)
+	_icon.custom_minimum_size = Vector2(79, 79)
 	_icon.size_flags_vertical = SIZE_SHRINK_CENTER
 	medallion_row.add_child(_icon)
-	var details := UiParts.stack(medallion_row, 2)
-	details.size_flags_horizontal = SIZE_EXPAND_FILL
-	details.size_flags_vertical = SIZE_SHRINK_CENTER
-	_build_title_row(details)
-	_info = UiParts.row(details, 5)
+	_details = UiParts.stack(medallion_row, 0)
+	_details.size_flags_horizontal = SIZE_EXPAND_FILL
+	_details.size_flags_vertical = SIZE_SHRINK_CENTER
+	_build_title_row(_details)
+	_info = UiParts.row(_details, 5)
 	_power = UiParts.wrapped("", 14)
 	_info.add_child(_power)
 	_status = UiParts.wrapped("", 12, true)
@@ -38,7 +44,7 @@ func _ready() -> void:
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_info.add_child(_status)
 	_cycle_bar = RuneCycleBar.new()
-	_stack.add_child(_cycle_bar)
+	_details.add_child(_cycle_bar)
 	_build_actions()
 	var ornament := Control.new()
 	ornament.mouse_filter = MOUSE_FILTER_IGNORE
@@ -52,22 +58,45 @@ func _build_actions() -> void:
 	_action.size_flags_horizontal = SIZE_EXPAND_FILL
 	_action.theme_type_variation = &"RuneDetailAction"
 	_action.clip_text = true
+
 	_action.pressed.connect(func() -> void: action_requested.emit(entry.id, _kind))
-	_action.resized.connect(_fit_action)
 	actions.add_child(_action)
+	_build_price_row()
+	_action.resized.connect(_fit_action)
 	_ascend = UiParts.button("")
 	_ascend.size_flags_horizontal = SIZE_EXPAND_FILL
 	_ascend.theme_type_variation = &"RuneAscendAction"
-	_ascend.icon = preload("res://assets/ui/icons/ascension.png")
-	_ascend.add_theme_constant_override(&"icon_max_width", 23)
 	_ascend.pressed.connect(func() -> void: action_requested.emit(entry.id, "ascend"))
 	actions.add_child(_ascend)
 
 
-func set_compact(compact: bool) -> void:
+func _build_price_row() -> void:
+	for key: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color",
+			&"font_hover_pressed_color", &"font_focus_color", &"font_disabled_color"]:
+		_action.add_theme_color_override(key, Color.TRANSPARENT)
+	_price_row = UiParts.row(_action, 4)
+	_price_row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_price_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_price_row.mouse_filter = MOUSE_FILTER_IGNORE
+	_action_prefix = UiParts.label("", 14)
+	_action_price = UiParts.label("", 14)
+	_price_row.add_child(_action_prefix)
+	_price_row.add_child(UiParts.icon(preload("res://assets/ui/concept/essence.png"), 15))
+	_price_row.add_child(_action_price)
+
+
+func set_compact(compact: bool, short: bool) -> void:
 	theme_type_variation = &"ShortRunePanel" if compact else &"RuneDetailPanel"
-	_icon.custom_minimum_size = Vector2.ONE * (32 if compact else 50)
-	_title.add_theme_font_size_override(&"font_size", 15 if compact else 18)
+	var stats_parent: Container = _title_row if short else _details
+	if _stat_row.get_parent() != stats_parent:
+		_stat_row.reparent(stats_parent, false)
+		if not short:
+			_details.move_child(_stat_row, 1)
+	var portrait_size := 79.0
+	if compact:
+		portrait_size = 44.0 if short else 67.0
+	_icon.custom_minimum_size = Vector2.ONE * portrait_size
+	_title.add_theme_font_size_override(&"font_size", 17 if compact else 21)
 	_stack.add_theme_constant_override(&"separation", 1 if compact else 4)
 	_power.add_theme_font_size_override(&"font_size", 12 if compact else 14)
 	_action.custom_minimum_size.y = 44 if compact else 48
@@ -75,13 +104,14 @@ func set_compact(compact: bool) -> void:
 
 
 func _build_title_row(stack: VBoxContainer) -> void:
-	var top := UiParts.row(stack, 5)
-	_title = UiParts.wrapped("", 18)
-	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_title.size_flags_horizontal = SIZE_EXPAND_FILL
-	top.add_child(_title)
-	_level = _stat_chip(top, preload("res://assets/ui/icons/rune_level.svg"))
-	_ascension = _stat_chip(top, preload("res://assets/ui/icons/ascension.png"))
+	_title = UiParts.wrapped("", 21)
+	_title.theme_type_variation = &"GildedHeading"
+	_title_row = UiParts.row(stack, 3)
+	_title_row.draw.connect(_draw_title_rule)
+	_title_row.add_child(_title)
+	_stat_row = UiParts.row(stack, 8)
+	_level = _stat_chip(_stat_row, preload("res://assets/ui/icons/rune_level.svg"))
+	_ascension = _stat_chip(_stat_row, preload("res://assets/ui/icons/ascension.png"))
 
 
 func _stat_chip(parent: HBoxContainer, texture: Texture2D) -> Label:
@@ -96,7 +126,15 @@ func _stat_chip(parent: HBoxContainer, texture: Texture2D) -> Label:
 	return value
 
 
+func _draw_title_rule() -> void:
+	var y := _title_row.size.y - 0.5
+	_title_row.draw_line(Vector2(0.0, y), Vector2(_title_row.size.x * 0.72, y),
+		Color(entry.get("color", Color("#865aab")), 0.43), 1.0, true)
+
+
 func refresh(rune: Dictionary, view: Dictionary) -> void:
+	if entry.get("id") != rune.id:
+		_title_row.queue_redraw()
 	entry = rune
 	var state: Dictionary = view.runes[entry.id]
 	var quote: Dictionary = view.rune_actions[entry.id]
@@ -120,6 +158,9 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_action.tooltip_text = _action.text
 	_action.accessibility_description = _status.text
 	_action.disabled = not view.active or not quote.allowed or quote.maxed
+	_action_price.text = UiParts.localized_number(quote.cost)
+	_action_prefix.text = _action.text.trim_suffix(_action_price.text).strip_edges()
+	_price_row.modulate = Color(0.71, 0.68, 0.76) if _action.disabled else Color.WHITE
 	_fit_action()
 	_ascend.text = tr("action.ascend")
 	_ascend.disabled = not view.active or not state.unlocked or state.level != quote.cap or not quote.maxed
@@ -130,9 +171,10 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 func _fit_action() -> void:
 	var font := _action.get_theme_font(&"font")
 	var width := font.get_string_size(_action.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	var available := _action.size.x - _action.get_theme_stylebox(&"normal").get_minimum_size().x
+	var available := _action.size.x - _action.get_theme_stylebox(&"normal").get_minimum_size().x - 23.0
 	var fitted := 14 if width <= 0.0 or available <= 0.0 else int(14 * available / width)
-	_action.add_theme_font_size_override(&"font_size", clampi(fitted, 9, 14))
+	for caption: Label in [_action_prefix, _action_price]:
+		caption.add_theme_font_size_override(&"font_size", clampi(fitted, 9, 14))
 
 
 func _refresh_stats(state: Dictionary, quote: Dictionary) -> void:

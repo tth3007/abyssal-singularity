@@ -17,7 +17,7 @@ const ACCENTS := {
 	"speed": Color("#94dbff"),
 	"ascension_gain": Color("#deb2f5"),
 }
-const STONES := preload("res://assets/ui/icons/soul_shards.png")
+const STONES := preload("res://assets/ui/concept/soul_stones.png")
 
 var upgrade_id: String
 var action: Button
@@ -41,7 +41,8 @@ func _ready() -> void:
 	body.mouse_filter = MOUSE_FILTER_IGNORE
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
-	_title = UiParts.wrapped("", 16)
+	_title = UiParts.wrapped("", 17)
+	_title.theme_type_variation = &"GildedHeading"
 	body.add_child(_title)
 	var details := UiParts.row(body, 5)
 	details.mouse_filter = MOUSE_FILTER_IGNORE

@@ -3,11 +3,25 @@ extends Button
 
 var artwork: Texture2D
 var twin_seal := false
+var _glow: TextureRect
 var _image: TextureRect
 var _seal: SealOverlay
 
 
 func _ready() -> void:
+	var colors := Gradient.new()
+	colors.colors = PackedColorArray([Color("#c25dff"), Color(0.33, 0.02, 0.71, 0.0)])
+	var flare := GradientTexture2D.new()
+	flare.gradient = colors
+	flare.fill = GradientTexture2D.FILL_RADIAL
+	flare.fill_from = Vector2(0.5, 0.92)
+	flare.fill_to = Vector2(0.5, 0.30)
+	_glow = UiParts.icon(flare, 0)
+	add_child(_glow)
+	_glow.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_glow.modulate.a = 0.77
+	_glow.stretch_mode = TextureRect.STRETCH_SCALE
+	_glow.hide()
 	_image = UiParts.icon(artwork, 0)
 	if twin_seal:
 		var crop := AtlasTexture.new()
@@ -15,18 +29,23 @@ func _ready() -> void:
 		crop.region = Rect2(0, 46, 256, 161)
 		crop.filter_clip = true
 		_image.texture = crop
-	else:
-		var cutout := ShaderMaterial.new()
-		cutout.shader = preload("res://assets/ui/frames/crystal_cutout.gdshader")
-		cutout.set_shader_parameter("use_chroma", false)
-		_image.material = cutout
 	add_child(_image)
-	_center(_image, Vector2(64, 45) if twin_seal else Vector2(46, 46))
 	_seal = SealOverlay.new()
 	_seal.twin = twin_seal
 	add_child(_seal)
-	_center(_seal, Vector2(62, 46) if twin_seal else Vector2(47, 47))
-	UiParts.trim_gem(self)
+	set_compact(false)
+
+
+func set_selected(active: bool) -> void:
+	set_pressed_no_signal(active)
+	_glow.visible = active
+
+
+func set_compact(compact: bool) -> void:
+	custom_minimum_size.y = 48.0 if compact else 61.0
+	var icon_side := 46.0 if compact else 55.0
+	_center(_image, Vector2(70, icon_side) if twin_seal else Vector2.ONE * icon_side)
+	_center(_seal, Vector2(65, 46) if twin_seal else Vector2.ONE * (47.0 if compact else 55.0))
 
 
 func set_locked(locked: bool, reduced_motion: bool) -> void:

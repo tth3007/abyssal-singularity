@@ -8,6 +8,7 @@ const READY := Color("#ffd794")
 const INK := Color("#241a32")
 
 var twin := false
+var medallion := false
 var _state := State.OPEN
 var _break_progress := 1.0
 var _release: Tween
@@ -58,6 +59,8 @@ func _draw_ring(center: Vector2, radius: Vector2, tint: Color, links: int) -> vo
 	var circumference := TAU * (bounds.x + bounds.y) * 0.5
 	var half_link := circumference / links * 0.59
 	for index: int in links:
+		if medallion and index in [3, 4, 5, 12, 13]:
+			continue
 		var angle := TAU * index / links - PI * 0.5
 		var unit := Vector2.from_angle(angle)
 		var tangent := (unit.orthogonal() * bounds).angle()
@@ -77,7 +80,7 @@ func _draw_link(half_link: float, height: float, tint: Color) -> void:
 		points.append(unit * Vector2(half_link, height))
 	draw_polyline(points, Color(INK, tint.a), 2.6, true)
 	draw_polyline(points, Color(tint.darkened(0.18), tint.a), 1.45, true)
-	draw_line(Vector2(-half_link * 0.53, -height), Vector2(half_link * 0.53, -height), tint, 0.85, true)
+	draw_polyline(points.slice(5, 8), Color(tint.lightened(0.16), tint.a), 0.95, true)
 
 
 func _draw_sigil(point: Vector2, tint: Color) -> void:

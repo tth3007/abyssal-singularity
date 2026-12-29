@@ -42,8 +42,15 @@ The V9 footer uses borderless alpha-masked derivatives of the existing rune, che
 
 ## Approved MVP1 V7 additions
 
-`icons/stat_multiplier.png`, `icons/stat_exponent.png` and `icons/stat_speed.png` are the approved transparent 256 × 256 stat icons. Use the purple branching crystal for Khuếch Đại, gold rising crystal for Lũy Thừa and cyan hourglass for Tốc Độ. Keep values and explanations as live, localized text. `backgrounds/rune_orbit_nebula.png` is the approved 512 × 512 RGBA nebula, drawn once behind the orbit. It carries no UI labels or state.
+`icons/stat_multiplier.png`, `icons/stat_exponent.png` and `icons/stat_speed.png` are the approved transparent 256 × 256 stat icons. Use the purple branching crystal for Khuếch Đại, gold rising crystal for Lũy Thừa and cyan hourglass for Tốc Độ. Keep values and explanations as live, localized text. `backgrounds/rune_orbit_nebula.png` is the approved 512 × 512 RGBA nebula, used by the centered [cover atlas](backgrounds/rune_nebula_cover.tres). The orbit and shell cover their full drawable rectangles with an aspect-preserving crop of the interior clouds. The source artwork carries no UI labels or state.
 
 Use `frames/rune_void_trim.svg` and `res://resources/themes/dark_fantasy.tres` for the shared silver-violet chamfer and corner etching. Preserve the NinePatch corners and stretch the center field. The dark indigo/navy backdrop, understated glow and icon family carry through to future panels, buttons and confirmations. See the [V7 visual direction](../../UI_DESIGN.md#approved-v7-visual-direction) for portrait sizing, safe areas and accessible states.
 
 V8 adds `icons/abyss_core_awakening.png`, the approved transparent Abyss-Core-Awakening art rendered at 256 × 256 for the orbit. The normal crystal remains in use until the authoritative Rebirth preview is ready.
+
+
+### V9 concept-derived MVP1 artwork
+
+The concept textures isolate lettering-free artwork from the approved V9 Array, Soul Hall / Resonance, and header/dialog references. This includes ten Rune interiors, a bare orbiting crystal, wallet and stat silhouettes, navigation art, nebula fragments, an hourglass, and metallic trim edges. Godot nine-slice styleboxes use isolated bevels and tintable fill surfaces. The Soul Hall foil is a violet treatment of its separate chest icon. The approved transparent Resonance A icon remains in use. Seals are drawn independently of each portrait.
+
+Noto Serif is bundled under the SIL Open Font License 1.1. The font and notice are in [assets/fonts](../fonts). The UI scene renders localized content, current values, focus and interaction independently of these art textures.

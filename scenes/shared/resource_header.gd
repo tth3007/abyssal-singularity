@@ -6,18 +6,19 @@ signal wallet_requested(index: int)
 
 const KEYS := ["currency.essence", "currency.soul_shards"]
 const ICONS := [
-	preload("res://assets/ui/icons/essence.png"),
-	preload("res://assets/ui/icons/soul_shards.png"),
+	preload("res://assets/ui/concept/essence.png"),
+	preload("res://assets/ui/concept/soul_stones.png"),
 ]
 const ACCENTS := [Color("#eec980"), Color("#bdeafd")]
-const AMOUNT_SIZE := 18
-const SECONDARY_SIZE := 10
+const AMOUNT_SIZE := 21
+const SECONDARY_SIZE := 11
 
 var wallets: Array[Button] = []
 var _crystals: Array[TextureRect] = []
 var _amounts: Array[Label] = []
 var _secondary: Array[Label] = []
 var _stats: Array[Button] = []
+var _compact := false
 var stat_values: Array[String] = []
 var wallet_values: Array[String] = []
 var wallet_details: Array[String] = []
@@ -35,7 +36,7 @@ func _build_wallet(index: int) -> void:
 	button.theme_type_variation = &"ResourceWallet"
 	button.name = "EssenceWallet" if index == 0 else "StoneWallet"
 	button.size_flags_horizontal = SIZE_EXPAND_FILL
-	button.size_flags_stretch_ratio = 1.2 if index == 0 else 1.0
+	button.size_flags_stretch_ratio = 1.25 if index == 0 else 1.0
 	button.pressed.connect(wallet_requested.emit.bind(index))
 	add_child(button)
 	wallets.append(button)
@@ -44,7 +45,7 @@ func _build_wallet(index: int) -> void:
 	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	row.offset_left = 6
 	row.offset_right = -6
-	var image := UiParts.crystal(ICONS[index], 34)
+	var image := UiParts.icon(ICONS[index], 43)
 	_crystals.append(image)
 	image.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(image)
@@ -52,8 +53,8 @@ func _build_wallet(index: int) -> void:
 	values.mouse_filter = MOUSE_FILTER_IGNORE
 	values.size_flags_horizontal = SIZE_EXPAND_FILL
 	values.size_flags_vertical = SIZE_SHRINK_CENTER
-	_amounts.append(_value(values, AMOUNT_SIZE, ACCENTS[index]))
-	var secondary := _value(values, SECONDARY_SIZE, Color("#a4dec2"))
+	_amounts.append(_value(values, AMOUNT_SIZE, Color("#f3e8f5")))
+	var secondary := _value(values, SECONDARY_SIZE, Color("#adf55b"))
 	secondary.custom_minimum_size.y = ceilf(secondary.get_theme_font(&"font").get_height(SECONDARY_SIZE))
 	_secondary.append(secondary)
 	UiParts.trim_gem(button)
@@ -63,7 +64,7 @@ func _build_stats() -> void:
 	var case := PanelContainer.new()
 	case.theme_type_variation = &"StatCase"
 	case.size_flags_horizontal = SIZE_EXPAND_FILL
-	case.size_flags_stretch_ratio = 0.83
+	case.size_flags_stretch_ratio = 0.76
 	add_child(case)
 	var column := UiParts.stack(case, 0)
 	for index: int in StatPopover.KEYS.size():
@@ -73,12 +74,13 @@ func _build_stats() -> void:
 		column.add_child(button)
 		button.icon = StatPopover.ICONS[index]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_constant_override(&"icon_max_width", 17)
-		button.add_theme_font_size_override(&"font_size", 12)
-		button.add_theme_color_override(&"font_color", StatPopover.ACCENTS[index])
+		button.add_theme_constant_override(&"icon_max_width", 29)
+		button.add_theme_font_size_override(&"font_size", 14)
+		button.add_theme_color_override(&"font_color", Color("#f3e8f5"))
 		button.clip_text = true
 		button.pressed.connect(stat_requested.emit.bind(index))
 		_stats.append(button)
+		button.resized.connect(_fit_stat.bind(button))
 	var ornament := Control.new()
 	ornament.mouse_filter = MOUSE_FILTER_IGNORE
 	case.add_child(ornament)
@@ -106,8 +108,19 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 	for index: int in _stats.size():
 		var button := _stats[index]
 		button.text = stat_values[index]
+		_fit_stat(button)
 		button.accessibility_name = "%s · %s" % [tr(StatPopover.KEYS[index]), button.text]
 		button.tooltip_text = button.accessibility_name
+
+
+func _fit_stat(button: Button) -> void:
+	var preferred := 12 if _compact else 14
+	var limit := button.size.x - button.get_theme_stylebox(&"normal").get_minimum_size().x
+	limit -= button.get_theme_constant(&"icon_max_width") + button.get_theme_constant(&"h_separation")
+	var width := button.get_theme_font(&"font").get_string_size(button.text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, preferred).x
+	var fitted := floori(preferred * limit / width) if width > 0.0 and limit > 0.0 else preferred
+	button.add_theme_font_size_override(&"font_size", clampi(fitted, 9, preferred))
 
 
 func _fit_amounts() -> void:
@@ -142,9 +155,10 @@ func open_wallet(index: int, popover: StatPopover) -> void:
 
 
 func set_compact(compact: bool) -> void:
+	_compact = compact
 	for crystal: TextureRect in _crystals:
-		crystal.custom_minimum_size = Vector2.ONE * (29 if compact else 34)
+		crystal.custom_minimum_size = Vector2.ONE * (35 if compact else 43)
 	for button: Button in _stats:
 		button.custom_minimum_size.y = 18 if compact else 23
-		button.add_theme_constant_override(&"icon_max_width", 15 if compact else 17)
-		button.add_theme_font_size_override(&"font_size", 11 if compact else 12)
+		button.add_theme_constant_override(&"icon_max_width", 21 if compact else 29)
+		_fit_stat(button)

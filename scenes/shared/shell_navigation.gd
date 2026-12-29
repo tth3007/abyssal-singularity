@@ -5,10 +5,10 @@ signal section_requested(section: String)
 
 const SECTIONS := ["runes", "resonance", "soul_shop", "settings"]
 const ICONS: Array[Texture2D] = [
-	preload("res://assets/ui/icons/nav_array.png"),
+	preload("res://assets/ui/concept/compass.png"),
 	preload("res://assets/ui/icons/nav_resonance.png"),
-	preload("res://assets/ui/icons/nav_soul_hall.png"),
-	preload("res://assets/ui/icons/nav_gear.png"),
+	preload("res://assets/ui/concept/vault.png"),
+	preload("res://assets/ui/concept/settings.png"),
 ]
 
 var tabs: Array[Button] = []
@@ -19,7 +19,7 @@ func _ready() -> void:
 	var group := ButtonGroup.new()
 	for section: String in SECTIONS:
 		var button := FooterTab.new()
-		button.custom_minimum_size = Vector2(48, 48)
+		button.custom_minimum_size = Vector2(48, 61)
 		button.theme_type_variation = &"VaultTab"
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.toggle_mode = true
@@ -42,7 +42,16 @@ func refresh(section: String, rebirth_unlocked: bool, reduced_motion: bool = fal
 		if locked:
 			button.accessibility_description = tr("status.sealed") + " · " + button.accessibility_description
 		button.tooltip_text = button.accessibility_description if locked else button.accessibility_name
-		button.set_pressed_no_signal(destination == section)
+		button.set_selected(destination == section)
+
+
+func set_compact(compact: bool) -> void:
+	for button: Button in tabs:
+		(button as FooterTab).set_compact(compact)
+
+
+func _draw() -> void:
+	draw_style_box(get_theme_stylebox(&"panel", &"NavigationRail"), Rect2(Vector2.ZERO, size))
 
 
 static func is_available(section: String, rebirth_unlocked: bool) -> bool:

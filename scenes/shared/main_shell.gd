@@ -27,9 +27,9 @@ var _prior_focus: Control
 
 func _ready() -> void:
 	%Background.color = Color("#10091a")
-	var backdrop := UiParts.art(%Background, preload("res://assets/ui/backgrounds/rune_orbit_nebula.png"), 0.58)
-	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
-	backdrop.self_modulate = Color("#b98de9")
+	var backdrop := UiParts.art(%Background, preload("res://assets/ui/backgrounds/rune_nebula_cover.tres"), 0.74)
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop.self_modulate = Color("#b182d9")
 	resized.connect(_refresh_safe_area)
 	_refresh_safe_area()
 	if OS.has_feature("android"):
@@ -90,6 +90,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	_stack.add_child(_scroll)
 	var pages := UiParts.stack(_scroll)
 	pages.size_flags_horizontal = SIZE_EXPAND_FILL
+	pages.size_flags_vertical = SIZE_EXPAND_FILL
 	_resonance = ResonanceScreen.new()
 	_resonance.configure(_catalog, _runes.entries)
 	_resonance.links_requested.connect(_set_resonance)
@@ -101,6 +102,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	_settings = LanguageSettings.new()
 	_settings.language_selected.connect(_choose_language)
 	_settings.motion_selected.connect(_set_reduced_motion)
+	_settings.dismissed.connect(_open.bind("runes"))
 	pages.add_child(_settings)
 	_navigation = ShellNavigation.new()
 	_stack.add_child(_navigation)
@@ -265,7 +267,8 @@ func _refresh_safe_area() -> void:
 func _apply_insets(insets: Vector4) -> void:
 	if _runes != null:
 		var available := size.y - insets.y - insets.w
-		_runes.set_compact(available < 650.0)
+		_runes.set_compact(available < 650.0, available < 590.0)
+		_navigation.set_compact(available < 590.0)
 		_header.set_compact(available <= 540.0)
 		_stack.add_theme_constant_override(&"separation", 1 if available <= 540.0 else 3)
 	if _insets.is_equal_approx(insets):

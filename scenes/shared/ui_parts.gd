@@ -82,6 +82,12 @@ static func art(parent: Control, texture: Texture2D, opacity: float) -> TextureR
 	return node
 
 
+static func nebula_heading(parent: Control) -> void:
+	var sky := preload("res://assets/ui/concept/heading_nebula.png")
+	parent.draw.connect(func() -> void:
+		parent.draw_texture_rect(sky, Rect2(Vector2.ZERO, parent.size), false, Color(1, 1, 1, 0.79)))
+
+
 static func stack(parent: Node, gap: int = 8) -> VBoxContainer:
 	var node := VBoxContainer.new()
 	node.add_theme_constant_override(&"separation", gap)

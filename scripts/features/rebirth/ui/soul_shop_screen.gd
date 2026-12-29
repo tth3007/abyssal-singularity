@@ -29,10 +29,13 @@ func _ready() -> void:
 	size_flags_vertical = SIZE_EXPAND_FILL
 	_body = UiParts.stack(self, GAP)
 	_intro = UiParts.row(_body, 8)
-	_intro.add_child(UiParts.icon(preload("res://assets/ui/icons/nav_soul_hall.png"), 42))
+	UiParts.nebula_heading(_intro)
+	_intro.add_child(UiParts.icon(preload("res://assets/ui/concept/hall.png"), 55))
 	var headings := UiParts.stack(_intro, 1)
 	headings.size_flags_horizontal = SIZE_EXPAND_FILL
-	_heading = UiParts.wrapped("", 20)
+	headings.size_flags_vertical = SIZE_SHRINK_CENTER
+	_heading = UiParts.wrapped("", 24)
+	_heading.theme_type_variation = &"GildedHeading"
 	headings.add_child(_heading)
 	_subtitle = UiParts.wrapped("", 13, true)
 	headings.add_child(_subtitle)

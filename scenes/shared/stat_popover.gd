@@ -4,9 +4,9 @@ extends Control
 const KEYS := ["stat.multiplier", "stat.exponent", "stat.speed"]
 const ACCENTS := [Color("#b59af6"), Color("#eec980"), Color("#84d8f7")]
 const ICONS := [
-	preload("res://assets/ui/icons/stat_multiplier.png"),
-	preload("res://assets/ui/icons/stat_exponent.png"),
-	preload("res://assets/ui/icons/stat_speed.png"),
+	preload("res://assets/ui/concept/multiplier.png"),
+	preload("res://assets/ui/concept/exponent.png"),
+	preload("res://assets/ui/concept/speed.png"),
 ]
 
 var _index := -1
@@ -63,13 +63,15 @@ func _ready() -> void:
 
 func _build_heading(stack: VBoxContainer) -> void:
 	var row := UiParts.row(stack, 8)
+	UiParts.nebula_heading(row)
 	_icon = UiParts.icon(null, 38)
 	_icon.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(_icon)
 	var text := UiParts.stack(row, 0)
 	text.size_flags_horizontal = SIZE_EXPAND_FILL
 	text.size_flags_vertical = SIZE_SHRINK_CENTER
-	_name = UiParts.label("", 15)
+	_name = UiParts.label("", 18)
+	_name.theme_type_variation = &"GildedHeading"
 	_value = UiParts.label("", 15)
 	text.add_child(_name)
 	text.add_child(_value)
@@ -87,6 +89,7 @@ func open(index: int, anchor: Button, values: Array[String]) -> void:
 	_index = index
 	_wallet_index = -1
 	_wallet_rows.hide()
+	_description.show()
 	_prepare(anchor, ICONS[index], ACCENTS[index])
 	for label: Label in [_value, _example, _source, _formula]:
 		label.show()
@@ -101,6 +104,7 @@ func open_effect(anchor: Button, title: String, effect: String, color: Color) ->
 	_index = -1
 	_wallet_index = -1
 	_wallet_rows.hide()
+	_description.show()
 	_prepare(anchor, RuneOrbitPairs.ICON, color.lightened(0.43))
 	_name.text = title
 	_description.text = effect
@@ -118,10 +122,10 @@ func open_wallet(index: int, anchor: Button, currency: Dictionary) -> void:
 	_wallet_index = index
 	_wallet_key = currency.key
 	_prepare(anchor, currency.icon, currency.accent)
-	UiParts.set_crystal(_icon, currency.icon)
 	for label: Label in [_value, _example, _source, _formula]:
 		label.hide()
 	_wallet_rows.show()
+	_description.hide()
 	refresh_wallet(currency.values, currency.details)
 	_reveal()
 
@@ -132,7 +136,7 @@ func refresh_wallet(values: Array[String], details: Array[String]) -> void:
 	var key := _wallet_key
 	_name.text = tr(key)
 	_description.text = tr(key + "_help")
-	_wallet_rows.refresh(_wallet_index, values[_wallet_index], details[_wallet_index])
+	_wallet_rows.refresh(_wallet_index, values[_wallet_index], details[_wallet_index], _description.text)
 	_layout()
 
 
@@ -142,7 +146,7 @@ func _prepare(anchor: Button, icon: Texture2D, color: Color) -> void:
 		get_tree().set_quit_on_go_back(false)
 	_anchor = anchor
 	var frame := get_theme_stylebox(&"panel", &"RuneDetailPanel").duplicate() as StyleBoxTexture
-	frame.modulate_color = color
+	frame.modulate_color = Color(0.92, 0.84, 1.0)
 	_panel.add_theme_stylebox_override(&"panel", frame)
 	_icon.material = null
 	_icon.texture = icon
@@ -206,7 +210,7 @@ func _layout() -> void:
 func _content_height(width: float) -> float:
 	var height := 77.0 if _index < 0 else 90.0
 	if _wallet_index >= 0:
-		height += _wallet_rows.get_combined_minimum_size().y + 18.0
+		height += _wallet_rows.preferred_height(width) + 10.0
 	for label: Label in [_description, _example, _source, _formula]:
 		if not label.visible:
 			continue

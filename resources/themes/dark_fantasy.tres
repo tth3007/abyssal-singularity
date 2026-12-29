@@ -1,6 +1,17 @@
-[gd_resource type="Theme" load_steps=35 format=3]
+[gd_resource type="Theme" load_steps=42 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/ui/frames/rune_void_trim.svg" id="1_void_trim"]
+[ext_resource type="Texture2D" path="res://assets/ui/concept/panel.png" id="1_plate"]
+[ext_resource type="Texture2D" path="res://assets/ui/concept/wallet.png" id="2_wallet"]
+[ext_resource type="Texture2D" path="res://assets/ui/concept/button_glow.png" id="3_glow"]
+[ext_resource type="Texture2D" path="res://assets/ui/concept/button_silver.png" id="4_silver"]
+[ext_resource type="Texture2D" path="res://assets/ui/concept/mode_dark.png" id="5_mode"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSerif-Regular.ttf" id="6_serif"]
+
+[sub_resource type="FontVariation" id="serif_emphasis"]
+base_font = ExtResource("6_serif")
+variation_embolden = 0.45
+
+[sub_resource type="StyleBoxEmpty" id="nav_cell"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 16.0
@@ -201,104 +212,102 @@ content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
-texture = ExtResource("1_void_trim")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
-modulate_color = Color(0.65, 0.65, 0.83, 1)
+texture = ExtResource("1_plate")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
 
 [sub_resource type="StyleBoxTexture" id="void_panel_short"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-texture = ExtResource("1_void_trim")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
-modulate_color = Color(0.65, 0.65, 0.83, 1)
+texture = ExtResource("1_plate")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
 
 [sub_resource type="StyleBoxTexture" id="void_mode"]
 content_margin_left = 5.0
 content_margin_top = 0.0
 content_margin_right = 5.0
 content_margin_bottom = 0.0
-texture = ExtResource("1_void_trim")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
+texture = ExtResource("5_mode")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 expand_margin_top = -9.0
 expand_margin_bottom = -9.0
-modulate_color = Color(0.64, 0.65, 0.83, 1)
 
 [sub_resource type="StyleBoxTexture" id="void_mode_active"]
 content_margin_left = 5.0
 content_margin_top = 0.0
 content_margin_right = 5.0
 content_margin_bottom = 0.0
-texture = ExtResource("1_void_trim")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
+texture = ExtResource("3_glow")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 expand_margin_top = -9.0
 expand_margin_bottom = -9.0
-modulate_color = Color(1.65, 1.14, 2.25, 1)
 
 [sub_resource type="StyleBoxTexture" id="void_toggle"]
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-texture = ExtResource("1_void_trim")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
+texture = ExtResource("2_wallet")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
 expand_margin_left = -9.0
 expand_margin_top = -9.0
 expand_margin_right = -9.0
 expand_margin_bottom = -9.0
-modulate_color = Color(0.75, 0.70, 0.89, 1)
+modulate_color = Color(0.78, 0.74, 0.88, 1)
+
 
 [sub_resource type="StyleBoxTexture" id="void_action"]
 content_margin_left = 7.0
 content_margin_top = 6.0
 content_margin_right = 7.0
 content_margin_bottom = 6.0
-texture = ExtResource("1_void_trim")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
-modulate_color = Color(1.09, 1.02, 1.31, 1)
+texture = ExtResource("3_glow")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="void_action_hover"]
 content_margin_left = 7.0
 content_margin_top = 6.0
 content_margin_right = 7.0
 content_margin_bottom = 6.0
-texture = ExtResource("1_void_trim")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
-modulate_color = Color(1.24, 1.15, 1.48, 1)
+texture = ExtResource("3_glow")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+modulate_color = Color(1.15, 1.12, 1.20, 1)
+
 
 [sub_resource type="StyleBoxTexture" id="void_action_disabled"]
 content_margin_left = 7.0
 content_margin_top = 6.0
 content_margin_right = 7.0
 content_margin_bottom = 6.0
-texture = ExtResource("1_void_trim")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
-modulate_color = Color(0.48, 0.48, 0.69, 1)
+texture = ExtResource("4_silver")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+modulate_color = Color(0.78, 0.76, 0.85, 1)
+
 
 [sub_resource type="StyleBoxFlat" id="void_mode_focus"]
 draw_center = false
@@ -355,7 +364,7 @@ corner_radius_bottom_left = 32
 corner_radius_bottom_right = 32
 
 [sub_resource type="StyleBoxTexture" id="compact_dismiss"]
-texture = ExtResource("1_void_trim")
+texture = ExtResource("5_mode")
 texture_margin_left = 8.0
 texture_margin_top = 8.0
 texture_margin_right = 8.0
@@ -364,7 +373,6 @@ expand_margin_left = -12.0
 expand_margin_top = -12.0
 expand_margin_right = -12.0
 expand_margin_bottom = -12.0
-modulate_color = Color(0.69, 0.62, 0.87, 1)
 
 [sub_resource type="StyleBoxFlat" id="compact_dismiss_focus"]
 draw_center = false
@@ -407,23 +415,24 @@ content_margin_left = 5.0
 content_margin_top = 1.0
 content_margin_right = 5.0
 content_margin_bottom = 1.0
-texture = ExtResource("1_void_trim")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
+texture = ExtResource("2_wallet")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
 
 [sub_resource type="StyleBoxTexture" id="crown_wallet_hover"]
 content_margin_left = 5.0
 content_margin_top = 1.0
 content_margin_right = 5.0
 content_margin_bottom = 1.0
-texture = ExtResource("1_void_trim")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
-modulate_color = Color(1.24, 1.13, 1.35, 1)
+texture = ExtResource("2_wallet")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+modulate_color = Color(1.12, 1.06, 1.22, 1)
+
 
 [sub_resource type="StyleBoxFlat" id="stat_row"]
 content_margin_left = 6.0
@@ -435,14 +444,21 @@ border_color = Color(0.44, 0.30, 0.56, 0.60)
 draw_center = false
 
 [sub_resource type="StyleBoxTexture" id="crown_dormant"]
-texture = ExtResource("1_void_trim")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
-modulate_color = Color(0.65, 0.52, 0.74, 1)
+texture = ExtResource("4_silver")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+modulate_color = Color(0.75, 0.72, 0.81, 1)
+
 
 [resource]
+default_font = ExtResource("6_serif")
+GildedHeading/base_type = &"Label"
+GildedHeading/fonts/font = SubResource("serif_emphasis")
+GildedHeading/colors/font_color = Color(0.98, 0.92, 1, 1)
+NavigationRail/base_type = &"PanelContainer"
+NavigationRail/styles/panel = SubResource("crown_wallet")
 OrbitStrip/base_type = &"PanelContainer"
 OrbitStrip/styles/panel = SubResource("crown_wallet")
 StatCase/base_type = &"PanelContainer"
@@ -453,11 +469,11 @@ StatRow/styles/hover = SubResource("stat_row")
 StatRow/styles/pressed = SubResource("stat_row")
 StatRow/styles/focus = SubResource("void_action_focus")
 VaultTab/base_type = &"Button"
-VaultTab/styles/normal = SubResource("crown_wallet")
-VaultTab/styles/hover = SubResource("crown_wallet_hover")
-VaultTab/styles/pressed = SubResource("crown_wallet_hover")
-VaultTab/styles/hover_pressed = SubResource("crown_wallet_hover")
-VaultTab/styles/disabled = SubResource("crown_dormant")
+VaultTab/styles/normal = SubResource("nav_cell")
+VaultTab/styles/hover = SubResource("nav_cell")
+VaultTab/styles/pressed = SubResource("nav_cell")
+VaultTab/styles/hover_pressed = SubResource("nav_cell")
+VaultTab/styles/disabled = SubResource("nav_cell")
 VaultTab/styles/focus = SubResource("void_action_focus")
 ComparisonHeader/base_type = &"PanelContainer"
 ComparisonHeader/styles/panel = SubResource("comparison_header")
