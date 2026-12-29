@@ -37,13 +37,13 @@ Hỗ trợ Buy x1/x10/x100/MAX, milestone và achievement. Các công thức và
 | 2. Ascension | Reset level từng Rune, tăng Power Gain và giới hạn level |
 | 3. Rebirth | Reset tiến trình cơ bản, nhận Soul Shards để nâng multiplier, exponent, speed |
 | 4. Transcendence | Talent Tree, specialization, respec |
-| 5. Singularity | Dark Matter, Generator nhiều tầng, Automation |
+| 5. Singularity | Dark Matter, Tinh Hạch nhiều tầng, Phân Thân |
 | 6. Eclipse | Dimension, Challenge, Relic, Abyss Boss |
 | 7. Genesis | Nhiều vũ trụ, quy luật vật lý riêng, hợp nhất vũ trụ, endgame |
 
 - Ascension ví dụ: Level 100 → 1, Max Level 100 → 125, Power Gain 0.1 → 1.5.
 - Rebirth dự kiến mở ở 1e12 Essence: `SoulShards = floor((Essence / 1e12)^0.15)`.
-- Singularity dự kiến mở ở 1e300 Essence. Generator IV → III → II → I → Abyssal Energy → Essence Multiplier.
+- Singularity mở màn sau 10 Tái Sinh, reset khi đủ 1e300 Essence. Tinh Hạch IV → III → II → I → Năng Lượng → Khuếch Đại; hệ số theo số Năng Lượng khả dụng.
 - Cần Reset Matrix quy định rõ dữ liệu mất/giữ ở từng tầng.
 
 ## 4. Cơ chế tạo bản sắc
@@ -66,14 +66,8 @@ Giới hạn số kết nối giữa Rune, buộc người chơi lựa chọn bu
 - Abyss Boss: Rune gây sát thương theo chu kỳ; boss có HP lớn, kháng nguyên tố và thưởng Relic. Không cần combat RPG phức tạp.
 - Challenge nhiều cấp: Frozen Time (giảm speed), Broken Rune (cấm Ascension), Silent Void (chỉ Blood), Endless Night (cấm Rebirth), Collapse (tăng giá), Chaos (kết hợp giới hạn). Thưởng bonus vĩnh viễn.
 
-### Automation Programming
-Rule Engine với điều kiện và hành động cấu hình qua UI, không cần viết code:
-- IF Rune.Level >= MaxLevel THEN Ascend Rune.
-- IF Rebirth.Reward >= PreviousReward * 100 THEN Rebirth.
-- IF Boss.HP > 0 THEN Activate Destruction Build.
-- IF Essence >= 1e300 THEN Singularity.
-
-Mở khóa dần Auto Buy, Auto Ascension, Auto Rebirth, Auto Talent và Auto Singularity.
+### Phân Thân (Echo)
+Mở sau 3 Dị Điểm, trả Năng Lượng để triệu hồi một lần từng kỹ năng Tụ Ấn (chế độ mua chung), Thăng Hoa (đạt cap), Tái Sinh (ngưỡng Hồn Thạch). Bật/tắt độc lập, giá trị và thứ tự/cooldown chốt trong AS-012. Không rule builder, auto Talent hay auto Dị Điểm trong MVP2.
 
 ## 5. UI/UX
 - Dark Fantasy tối giản: nền đen tím, viền đồng cổ, Rune phát sáng theo nguyên tố.
@@ -103,7 +97,7 @@ tests/                  # formula, reset, offline, automation
 - Tách domain/game logic khỏi UI; simulation tick độc lập render FPS.
 - Batch calculation thay vì loop từng vòng Rune; kiểm tra tính nhất quán giữa online và offline.
 - Data-driven balancing qua JSON; save local có version, migration và backup.
-- Reset Policy và Rule Engine độc lập; unit test công thức, reset, offline gain.
+- Reset Policy và bộ điều phối Phân Thân độc lập; unit test công thức, reset, offline gain.
 
 ## 7. MVP và roadmap
 MVP: 10 Rune, Upgrade, Ascension, Rebirth/Soul Shards, Resonance, Save/Load, Offline Progress và màn hình chính hoàn chỉnh.
@@ -112,15 +106,15 @@ MVP: 10 Rune, Upgrade, Ascension, Rebirth/Soul Shards, Resonance, Save/Load, Off
 |---|---|---|
 | 1 | Tuần 1–2 | BigNumber, game loop, Rune, save, offline |
 | 2 | Tuần 3–4 | UI, Ascension, Rebirth, Milestone |
-| 3 | Tuần 5–7 | Talent, Resonance, Singularity, Generator |
-| 4 | Tuần 8–9 | Automation, Rule Engine |
+| 3 | Tuần 5–7 | Talent, Resonance, Singularity, Tinh Hạch |
+| 4 | Tuần 8–9 | Phân Thân |
 | 5 | Tuần 10–13 | Eclipse, Boss, Relic, Challenge |
 | 6 | Tuần 14–16 | Balancing, QA, Android build, polish |
 
 Roadmap chỉ là ước lượng cho solo developer có AI hỗ trợ; Genesis và cân bằng dài hạn nằm ngoài phạm vi bản đầu.
 
 ## 8. Monetization
-Free-to-play, hạn chế pay-to-win. Ưu tiên skin Rune, theme, hiệu ứng cosmetic, supporter pack, remove ads và rewarded ads tùy chọn. Không khóa Automation cơ bản sau paywall. Giá tham khảo: cosmetic $0.99–4.99, remove ads $2.99, supporter pack $4.99.
+Free-to-play, hạn chế pay-to-win. Ưu tiên skin Rune, theme, hiệu ứng cosmetic, supporter pack, remove ads và rewarded ads tùy chọn. Không khóa Phân Thân cơ bản sau paywall. Giá tham khảo: cosmetic $0.99–4.99, remove ads $2.99, supporter pack $4.99.
 
 ## 9. Nguyên tắc triển khai
 - Giữ cảm giác tăng trưởng và mở khóa liên tục của incremental game, nhưng xây dựng công thức, hình ảnh và hệ thống riêng.

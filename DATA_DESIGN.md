@@ -6,7 +6,7 @@ Godot 4.x | Contract triển khai; thông số gameplay theo GDD, chưa playtest
 | Dữ liệu | Định dạng / nguồn chuẩn |
 |---|---|
 | Rune, upgrade, economy, ascension, rebirth, resonance, mastery, milestone, achievement | JSON |
-| Talent, generator, challenge, relic (post-MVP) | JSON |
+| Talent, generator (Tinh Hạch), echo/automation (Phân Thân), challenge, relic (post-MVP) | JSON |
 | Game settings mặc định, simulation tick, offline cap | JSON |
 | Theme, StyleBox, Rune visual, material, particle, audio | Typed Resource `.tres` |
 | Scene và reusable UI component | `.tscn` |

@@ -7,9 +7,9 @@ Status: v0.1 glossary and UI implementation contract. English and Vietnamese (en
 | Stable key | English (en) | Vietnamese (vi) |
 |---|---|---|
 | game.title | Abyssal Singularity | Vực Thẳm Vô Tận |
-| generator.name | Generator | Lõi Vực Thẳm |
+| generator.name | Stellar Core | Tinh Hạch |
 
-The Vietnamese title is a localized brand, not a literal translation. Use it for the in-game title in Vietnamese. Generator tiers I–IV become Lõi Vực Thẳm I–IV; retain the Roman numerals. Do not use the previous working translations “Điểm Kỳ Dị Vực Thẳm” (game title) or “Bộ Sinh” (Generator).
+The Vietnamese title is a localized brand, not a literal translation. Use it for the in-game title in Vietnamese. Generator tiers I–IV use Stellar Core I–IV / Tinh Hạch I–IV; retain Roman numerals, stable existing keys/technical IDs and asset filenames. Do not use the former Lõi Vực Thẳm display label. Do not use the previous working translations “Điểm Kỳ Dị Vực Thẳm” (game title) or “Bộ Sinh” (Generator).
 
 Tone: Hán Việt for lore, celestial artifacts, abilities and progression; clear everyday Vietnamese for controls, explanations and accessibility. Use consistent labels, short buttons, and normal Vietnamese sentence case for descriptions; preserve the approved proper names and glossary capitalization. Avoid literal or invented jargon where a familiar Vietnamese term exists.
 
@@ -85,8 +85,18 @@ The IDs below are immutable gameplay/config/save IDs. Translate the display name
 | nav.abyss | Abyss | Vực Thẳm |
 | nav.singularity | Singularity | Dị Điểm |
 | nav.relics | Relics | Di Vật |
-| nav.generators | Generators | Lõi Vực Thẳm |
-| nav.automation | Automation | Tự Động |
+| nav.generators | Stellar Cores | Tinh Hạch |
+| nav.automation | Echoes | Phân Thân |
+| echo.gather_runes | Rune Gathering Echo | Phân Thân Tụ Ấn |
+| echo.ascend | Ascension Echo | Phân Thân Thăng Hoa |
+| echo.rebirth | Rebirth Echo | Phân Thân Tái Sinh |
+| echo.min_soul_reward | Minimum Soul Stones | Hồn Thạch tối thiểu |
+| currency.energy | Energy | Năng Lượng |
+| detail.current | Current | Hiện tại |
+| detail.new | New | Mới |
+| settings.energy_warning | Energy spending warning | Cảnh báo tiêu hao Năng Lượng |
+| action.summon | Summon | Triệu hồi |
+| warning.do_not_show_again | Do not show this warning again | Không hiện lại cảnh báo này |
 | nav.challenges | Challenges | Thử Thách |
 | action.buy | Buy | Mua |
 | action.upgrade | Upgrade | Nâng cấp |
@@ -126,7 +136,7 @@ The glossary is the baseline for MVP labels and reserved future names only. Addi
 - Use formatted translatable templates for text with runtime values (cost, level, time, reward, error); keep placeholders identical in both languages. Never concatenate translated sentence fragments to construct grammar. Avoid locale-dependent number parsing in domain, save, or config.
 - Offer English / Tiếng Việt in Settings at the appropriate UI task. Apply nav labels as accessible names and tooltips on icon-only tabs. Use the selected application locale consistently, and English fallback for missing keys. Switching language must never mutate gameplay progress, purchase results or balances.
 - Maintain a shared glossary rather than scattered labels. A new key must have both en and vi text (or clearly documented fallback), a missing-key check, and appropriate context. Use one documented key naming convention; do not duplicate translation IDs.
-- Use licensed Vietnamese-capable fonts, readable diacritics and accessible touch targets. Check 320×568, 360×800 and 412×915 viewports, long labels (especially Lõi Vực Thẳm / Hư Không Ấn), large scientific numbers, and settings language changes without cropping. Test startup, language fallback, placeholder parity, all 10 Rune names and UI reset confirmations. Verify translation assets are included in Android export later. Report screenshots/device limitations honestly.
+- Use licensed Vietnamese-capable fonts, readable diacritics and accessible touch targets. Check 320×568, 360×800 and 412×915 viewports, long labels (especially Phân Thân Tái Sinh / Hư Không Ấn), large scientific numbers, and settings language changes without cropping. Test startup, language fallback, placeholder parity, all 10 Rune names and UI reset confirmations. Verify translation assets are included in Android export later. Report screenshots/device limitations honestly.
 - Preserve Git approval gates. Treat implementation as a focused UI/localization task; run relevant tests and CI, create a task-scoped PR, wait for owner approval before merge.
 
 ### Suggested implementation prompt (at AS-009)
