@@ -20,6 +20,7 @@ var _secondary: Array[Label] = []
 var _stats: Array[Button] = []
 var _compact := false
 var stat_values: Array[String] = []
+var full_stat_values: Array[String] = []
 var wallet_values: Array[String] = []
 var wallet_details: Array[String] = []
 var _full_wallet_values: Array[String] = []
@@ -113,6 +114,11 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 		UiParts.localized_number(view.stats.multiplier),
 		UiParts.localized_decimal(String.num(view.stats.exponent, 4)),
 		UiParts.localized_decimal(String.num(view.stats.speed, 3)) + "/s",
+	]
+	full_stat_values = [
+		UiParts.full_number(view.stats.multiplier),
+		UiParts.localized_decimal(String.num(view.stats.exponent, 12)),
+		UiParts.localized_decimal(String.num(view.stats.speed, 12)) + "/s",
 	]
 	for index: int in _stats.size():
 		var button := _stats[index]

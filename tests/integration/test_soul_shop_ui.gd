@@ -74,7 +74,8 @@ func _upgrade_details(driver: RefCounted, game: GameManagerNode) -> void:
 	_check(not dialog.visible and not exponent.detail.has_focus() and game.snapshot() == before,
 		"Touch close clears card focus and preserves the wallet and upgrade level.")
 	await driver._click(_shop._rows.multiplier.detail)
-	_check(not dialog._confirm.visible and dialog._table._rows[2][3] == -1,
+	_check(not dialog._confirm.visible and dialog._table._rows[2][3] == -1
+		and not dialog._scroll.get_v_scroll_bar().visible,
 		"An affordable detail shows the quoted wallet decrease.")
 	await driver._capture("soul-upgrade-detail")
 	dialog.confirmed.emit()

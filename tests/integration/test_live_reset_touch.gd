@@ -5,6 +5,7 @@ static func verify(driver: RefCounted, tree: SceneTree, game: GameManagerNode,
 		dialog: PresentationDialog, row: int) -> void:
 	await tree.process_frame
 	await tree.process_frame
+	driver._check(not dialog._scroll.get_v_scroll_bar().visible, "Reset copy fits in the reference portrait.")
 	var button_rect := dialog._confirm.get_global_rect()
 	var center := button_rect.get_center()
 	var panel_rect := dialog._panel.get_global_rect()

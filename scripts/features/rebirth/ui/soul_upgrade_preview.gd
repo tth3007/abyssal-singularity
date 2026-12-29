@@ -23,5 +23,7 @@ static func details(upgrade: Dictionary, wallet: Dictionary, active: bool) -> Di
 	return {
 		"title": TranslationServer.translate("comparison.shop_title") % TranslationServer.translate(key),
 		"intro": "", "body": body, "rows": rows, "chip": chip,
+		"layout_note": "%s\n%s" % [TranslationServer.translate("shop.subtitle"),
+			TranslationServer.translate("status.insufficient_soul_shards")],
 		"icon": SoulUpgradeCard.ART.get(id, SoulUpgradeCard.STONES), "ready": false, "action": "",
 	}

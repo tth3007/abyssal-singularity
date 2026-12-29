@@ -20,7 +20,8 @@ var _table: ComparisonTable
 var _copy: VBoxContainer
 var _close: Button
 var _comparison := false
-var _comparison_height := 0.0
+var _comparison_table_height := 0.0
+var _comparison_note := ""
 var _reward_icon: TextureRect
 var _cancel: Button
 var _confirm: Button
@@ -180,9 +181,8 @@ func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
 	_confirm.text = tr(quote.action)
 	_actions.visible = not read_only
 	_confirm.visible = not read_only
-	_comparison_height = 151.0 + 27.0 * (quote.rows.size() + 1) \
-		+ (34.0 if quote.has("chip") else 0.0) + (21.0 if _intro.visible else 0.0) \
-		- (48.0 if read_only else 0.0)
+	_comparison_table_height = ComparisonTable.content_height(quote.rows.size(), quote.get("divider_after", 0) > 0)
+	_comparison_note = quote.get("layout_note", quote.body)
 	_confirm.disabled = not quote.ready or busy
 	_layout()
 	if not visible:
@@ -213,20 +213,33 @@ func _layout() -> void:
 	var width := minf(available.x, 380.0)
 	var height := 120.0
 	if _comparison:
-		height = _comparison_height
+		height = _comparison_height(width)
 	elif _compact_report:
 		height = _report_height(width)
 	_panel.size = Vector2(width, minf(available.y, height))
 	_panel.position = start + (available - _panel.size) * 0.5
 
 
+func _comparison_height(width: float) -> float:
+	var body_width := width - PADDING * 2
+	var height := PADDING * 2 + _top.get_combined_minimum_size().y + GAP
+	height += _comparison_table_height + GAP + _text_height(_body, body_width, _comparison_note) + 7.0
+	if _intro.visible:
+		height += _text_height(_intro, body_width, _intro.text) + GAP
+	if _reward_chip.visible:
+		height += _reward_chip.get_combined_minimum_size().y + GAP
+	if _actions.visible:
+		height += _actions.get_combined_minimum_size().y + GAP
+	return height
+
+
 func _report_height(width: float) -> float:
 	var body_width := width - PADDING * 2
 	return PADDING * 2 + GAP * 2 + _top.get_combined_minimum_size().y \
-		+ _text_height(_body, body_width) + _reward_chip.get_combined_minimum_size().y + 10.0
+		+ _text_height(_body, body_width, _body.text) + _reward_chip.get_combined_minimum_size().y + 10.0
 
 
-func _text_height(label: Label, width: float) -> float:
+func _text_height(label: Label, width: float, text: String) -> float:
 	var font := label.get_theme_font(&"font")
-	return font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT,
+	return font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT,
 		maxf(width, 1.0), label.get_theme_font_size(&"font_size")).y

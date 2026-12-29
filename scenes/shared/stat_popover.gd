@@ -215,7 +215,7 @@ func _layout() -> void:
 
 
 func _content_height(width: float) -> float:
-	var height := 74.0 if _index < 0 else 95.0
+	var height := 90.0 if _index < 0 else 117.0
 	if _wallet_index >= 0:
 		height += _wallet_rows.preferred_height(width) + 10.0
 	for label: Label in [_description, _example]:

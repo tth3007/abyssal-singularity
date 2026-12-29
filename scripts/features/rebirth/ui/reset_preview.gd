@@ -21,6 +21,7 @@ static func ascension(game: GameManagerNode, entry: Dictionary) -> Dictionary:
 	return {
 		"title": TranslationServer.translate("comparison.confirm_ascension"),
 		"intro": UiParts.rune_name(entry), "body": body, "rows": rows,
+		"layout_note": TranslationServer.translate("comparison.ascension_keep"),
 		"icon": ASCEND_ICON, "divider_after": 3, "ready": view.ok, "action": "layer.ascension",
 	}
 
@@ -48,7 +49,8 @@ static func rebirth(game: GameManagerNode, threshold: Dictionary) -> Dictionary:
 		body = error_text(ProgressionResult.new(view.error_code))
 	return {
 		"title": TranslationServer.translate("reset.rebirth_preview"), "intro": "",
-		"body": body, "rows": rows, "icon": REBIRTH_ICON, "chip": chip, "divider_after": 3, "ready": view.ok, "action": "layer.rebirth",
+		"body": body, "rows": rows, "layout_note": TranslationServer.translate("comparison.rebirth_keep"),
+		"icon": REBIRTH_ICON, "chip": chip, "divider_after": 3, "ready": view.ok, "action": "layer.rebirth",
 	}
 
 

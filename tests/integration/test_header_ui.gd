@@ -26,7 +26,8 @@ func _header_help() -> void:
 				and (index != 2 or button.text.ends_with("/s")), "Header shows an unprefixed value with the correct unit.")
 			await _driver._click(button)
 			_driver._check(popover.visible and popover._index == index, "Each stat opens its own explanation.")
-			_driver._check(popover._example.visible and not popover._example.text.is_empty(),
+			_driver._check(popover._example.visible and not popover._example.text.is_empty()
+				and not popover._scroll.get_v_scroll_bar().visible,
 				"Each explanation shows a concise worked example.")
 			if index == 0 and locale == "en":
 				var mastery: Dictionary = _game.snapshot().runes.blood.mastery

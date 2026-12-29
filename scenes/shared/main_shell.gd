@@ -121,7 +121,7 @@ func _refresh() -> void:
 		view = _game.ui_snapshot(_mode, _section)
 	var rebirth_quote := ResetPreview.rebirth_snapshot(_game)
 	_header.refresh(view, rebirth_quote)
-	_stat_popover.refresh(_header.stat_values)
+	_stat_popover.refresh(_header.full_stat_values)
 	_stat_popover.refresh_wallet(_header._full_wallet_values, _header._full_wallet_details)
 	_banner.visible = _game.is_catching_up() or not _notice.is_empty() or not view.active
 	_banner.text = tr("offline.catching_up" if _game.is_catching_up() else (
@@ -161,7 +161,7 @@ func _open_resonance_effect(anchor: Button, title: String, effect: String, color
 
 func _open_stat(index: int) -> void:
 	if not _dialog.is_open():
-		_stat_popover.open(index, _header._stats[index], _header.stat_values)
+		_stat_popover.open(index, _header._stats[index], _header.full_stat_values)
 
 
 func _open_wallet(index: int) -> void:

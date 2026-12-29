@@ -2,6 +2,7 @@ class_name ComparisonTable
 extends VBoxContainer
 
 const EMPTY_VALUE := "—"
+const CELL_HEIGHT := 22.0
 
 var _rows: Array[Array] = []
 var _locale := ""
@@ -46,7 +47,7 @@ func _build_rows(count: int, divider_after: int) -> void:
 		for column: int in 3:
 			var label := UiParts.label("", 14, column == 0 and index > 0)
 			label.clip_text = true
-			label.custom_minimum_size.y = 24
+			label.custom_minimum_size.y = CELL_HEIGHT
 			label.size_flags_horizontal = SIZE_EXPAND_FILL
 			label.size_flags_stretch_ratio = 1.35 if column == 0 else 1.0
 			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -76,6 +77,11 @@ func _update_row(cells: Array, values: Array, header: bool) -> void:
 			label.add_theme_color_override(&"font_color", get_theme_color(token, &"ComparisonTokens"))
 			UiParts.fit_text(label, "%s %s" % ["↑" if upward else "↓", value], 14)
 			label.accessibility_name = tr("comparison.increase" if upward else "comparison.decrease") % value
+
+
+static func content_height(row_count: int, grouped: bool) -> float:
+	# Include the current/new header, one-pixel panel margins and the group divider.
+	return (CELL_HEIGHT + 3.0) * (row_count + 1) - 1.0 + (8.0 if grouped else 0.0)
 
 
 static func row(key: String, before: Variant, after: Variant = null, suffix := "", prefix := "") -> Array:

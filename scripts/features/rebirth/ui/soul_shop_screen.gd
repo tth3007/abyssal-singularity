@@ -46,7 +46,7 @@ func _ready() -> void:
 	_body.add_child(_scroll)
 	_upgrades = UiParts.stack(_scroll, GAP)
 	_upgrades.size_flags_horizontal = SIZE_EXPAND_FILL
-	_upgrades.size_flags_vertical = SIZE_EXPAND_FILL
+	_upgrades.size_flags_vertical = SIZE_SHRINK_BEGIN
 	_build_pager()
 	_body.resized.connect(_queue_layout)
 	_intro.resized.connect(_queue_layout)
@@ -147,13 +147,11 @@ func _turn_page(delta: int) -> void:
 
 func _show_page() -> void:
 	var first := _page * _page_size
-	var fill := _page_size == MAX_CARDS and _ids.size() - first >= MAX_CARDS
 	for index: int in _ids.size():
 		var card := _rows[_ids[index]]
 		card.visible = index >= first and index < first + _page_size
 		if _dividers.has(_ids[index]):
 			_dividers[_ids[index]].visible = card.visible and index > first
-		card.size_flags_vertical = SIZE_EXPAND_FILL if fill else SIZE_FILL
 	_previous.disabled = _page == 0
 	_next.disabled = _page == _page_count - 1
 	_page_label.text = "%d/%d" % [_page + 1, _page_count]
