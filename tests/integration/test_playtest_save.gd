@@ -67,9 +67,13 @@ func _startup_report() -> void:
 	await _capture("playtest-offline-360x800-vi")
 	var after := _manager.snapshot()
 	var checkpoint := _manager._clock.checkpoint
-	_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-	await _settle()
-	_check(not _shell._dialog.is_open(), "Back must dismiss the startup report.")
+	var dialog := _shell._dialog._dialog
+	_check(dialog._cancel.has_focus() and dialog._cancel.get_theme_stylebox(&"focus") is StyleBoxFlat,
+		"The startup report focuses its themed Close button.")
+	await _tap_close(dialog._cancel)
+	_check(not _shell._dialog.is_open() and not dialog.visible and _manager.snapshot() == after,
+		"Touch dismissal clears the startup overlay and preserves credited progress.")
+	await _capture("playtest-offline-dismissed-360x800-vi")
 	_now = checkpoint
 	var restored := GameManagerNode.new()
 	var code := GameBootstrap.start_from_storage(restored, _manager._catalog,
@@ -81,7 +85,7 @@ func _startup_report() -> void:
 
 func _resume_and_ascend() -> void:
 	var dialog := _shell._dialog._dialog
-	var action := _shell._runes._card._action
+	var action := _shell._runes._card._ascend
 	_now = _manager._clock.checkpoint
 	await _click(action)
 	_check(_shell._dialog._mode == "ascension", "Saved cap must show its real Ascension action.")
@@ -94,7 +98,11 @@ func _resume_and_ascend() -> void:
 	await _settle()
 	_check(_shell._dialog._mode == "offline", "Resume must replace the stale confirmation with the committed report.")
 	_check_dialog()
-	await _click(dialog._cancel)
+	var report_state := _manager.snapshot()
+	_check(dialog._cancel.has_focus(), "Resumed report must focus its Close button.")
+	await _press_enter()
+	_check(not dialog.visible and action.has_focus() and _manager.snapshot() == report_state,
+		"Keyboard dismissal restores the prior action and preserves the credited state.")
 	_check(_manager.snapshot().runes.blood.level == 100, "Closing the report must not reset Blood.")
 	await _click(action)
 	await _click(dialog._cancel)
@@ -129,6 +137,28 @@ func _click(button: Button) -> void:
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = pressed
 		event.position = button.get_global_rect().get_center()
+		_tree.root.push_input(event, true)
+	await _settle()
+
+
+func _tap_close(button: Button) -> void:
+	var previous := Input.emulate_mouse_from_touch
+	Input.emulate_mouse_from_touch = true
+	for pressed: bool in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.pressed = pressed
+		event.position = button.get_global_rect().get_center()
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+	await _settle()
+	Input.emulate_mouse_from_touch = previous
+
+
+func _press_enter() -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_ENTER
+		event.pressed = pressed
 		_tree.root.push_input(event, true)
 	await _settle()
 

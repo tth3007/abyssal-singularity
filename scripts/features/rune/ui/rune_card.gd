@@ -2,10 +2,7 @@ class_name RuneCard
 extends PanelContainer
 
 signal action_requested(id: String, kind: String)
-signal rebirth_requested
 
-var mastery_milestones: Array[Dictionary] = []
-var _mastery: MasteryDetail
 var entry: Dictionary
 var _kind := ""
 var _title: Label
@@ -16,7 +13,7 @@ var _status: Label
 var _power: Label
 var _cycle_bar: RuneCycleBar
 var _action: Button
-var _rebirth: Button
+var _ascend: Button
 var _stack: VBoxContainer
 var _info: HBoxContainer
 
@@ -35,23 +32,24 @@ func _ready() -> void:
 	_cycle_bar = RuneCycleBar.new()
 	_stack.add_child(_cycle_bar)
 	_build_actions()
-	_mastery = MasteryDetail.new()
-	_mastery.thresholds = mastery_milestones
-	_stack.add_child(_mastery)
 
 
 func _build_actions() -> void:
 	var actions := UiParts.row(_stack, 4)
 	_action = UiParts.button("")
 	_action.size_flags_horizontal = SIZE_EXPAND_FILL
+	_action.theme_type_variation = &"RuneDetailAction"
+	_action.clip_text = true
 	_action.pressed.connect(func() -> void: action_requested.emit(entry.id, _kind))
+	_action.resized.connect(_fit_action)
 	actions.add_child(_action)
-	_rebirth = UiParts.button("")
-	_rebirth.theme_type_variation = &"GoldAction"
-	_rebirth.icon = preload("res://assets/ui/icons/rebirth.png")
-	_rebirth.pressed.connect(func() -> void: rebirth_requested.emit())
-	_rebirth.hide()
-	actions.add_child(_rebirth)
+	_ascend = UiParts.button("")
+	_ascend.size_flags_horizontal = SIZE_EXPAND_FILL
+	_ascend.theme_type_variation = &"RuneAscendAction"
+	_ascend.icon = preload("res://assets/ui/icons/ascension.png")
+	_ascend.add_theme_constant_override(&"icon_max_width", 23)
+	_ascend.pressed.connect(func() -> void: action_requested.emit(entry.id, "ascend"))
+	actions.add_child(_ascend)
 
 
 func set_compact(compact: bool) -> void:
@@ -59,7 +57,6 @@ func set_compact(compact: bool) -> void:
 	_icon.custom_minimum_size = Vector2.ONE * (30 if compact else 34)
 	_stack.add_theme_constant_override(&"separation", 1 if compact else 3)
 	_power.add_theme_font_size_override(&"font_size", 12 if compact else 14)
-	_mastery.set_compact(compact)
 
 
 func _build_title_row(stack: VBoxContainer) -> void:
@@ -88,7 +85,7 @@ func _stat_chip(parent: HBoxContainer, texture: Texture2D) -> Label:
 	return value
 
 
-func refresh(rune: Dictionary, view: Dictionary, rebirth_ready: bool) -> void:
+func refresh(rune: Dictionary, view: Dictionary) -> void:
 	entry = rune
 	var state: Dictionary = view.runes[entry.id]
 	var quote: Dictionary = view.rune_actions[entry.id]
@@ -96,24 +93,33 @@ func refresh(rune: Dictionary, view: Dictionary, rebirth_ready: bool) -> void:
 	_title.text = UiParts.rune_name(entry)
 	_icon.texture = entry.icon
 	_icon.modulate = Color.WHITE if state.unlocked or quote.allowed else Color("#817388")
-	_kind = "unlock" if not state.unlocked else ("ascend" if quote.maxed else "buy")
+	_kind = "buy" if state.unlocked else "unlock"
 	_refresh_stats(state, quote)
 	_power.text = tr("rune.power_format") % UiParts.localized_number(state.power)
 	_power.visible = state.unlocked
-	_mastery.refresh(state.mastery)
 	_status.text = _status_text(state, quote, view.active)
 	_status.visible = not _status.text.is_empty()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if state.unlocked else HORIZONTAL_ALIGNMENT_LEFT
 	_info.visible = _power.visible or _status.visible
-	_rebirth.text = tr("action.rebirth")
-	_rebirth.visible = rebirth_ready and view.active
 	_cycle_bar.visible = state.unlocked
 	_cycle_bar.refresh(state.phase, view.cycle_seconds.get(entry.id, -1.0), tint)
 	_action.text = _action_text(quote)
-	_action.tooltip_text = _status.text
+	_action.tooltip_text = _action.text
 	_action.accessibility_description = _status.text
-	_action.theme_type_variation = &"RuneAscendAction" if quote.maxed else &"RuneDetailAction"
-	_action.disabled = not view.active or (not quote.allowed and not quote.maxed)
+	_action.disabled = not view.active or not quote.allowed or quote.maxed
+	_fit_action()
+	_ascend.text = tr("action.ascend")
+	_ascend.disabled = not view.active or not state.unlocked or state.level != quote.cap or not quote.maxed
+	_ascend.tooltip_text = tr("reset.below_cap") if _ascend.disabled else _ascend.text
+	_ascend.accessibility_description = _ascend.tooltip_text
+
+
+func _fit_action() -> void:
+	var font := _action.get_theme_font(&"font")
+	var width := font.get_string_size(_action.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var available := _action.size.x - _action.get_theme_stylebox(&"normal").get_minimum_size().x
+	var fitted := 14 if width <= 0.0 or available <= 0.0 else int(14 * available / width)
+	_action.add_theme_font_size_override(&"font_size", clampi(fitted, 9, 14))
 
 
 func _refresh_stats(state: Dictionary, quote: Dictionary) -> void:
@@ -138,8 +144,6 @@ func _status_text(state: Dictionary, quote: Dictionary, active: bool) -> String:
 
 
 func _action_text(quote: Dictionary) -> String:
-	if _kind == "ascend":
-		return tr("action.ascend")
 	var cost := UiParts.localized_number(quote.cost)
 	if _kind == "unlock":
 		return tr("rune.unlock_format") % cost

@@ -9,7 +9,7 @@ Each PNG is 256 × 256. Use scalable TextureRect/Texture2D alongside the live co
 | File under assets/ui/icons/ | English | Vietnamese | Use |
 |---|---|---|---|
 | essence.png | Essence | Tinh Hoa | Resource header |
-| soul_shards.png | Soul Shards | Mảnh Hồn | Resource header, Soul Shop and Rebirth preview |
+| soul_shards.png | Soul Stones | Hồn Thạch | Resource header, Soul Shop and Rebirth preview |
 | ascension.png | Ascend | Thăng Hoa | Ascension action and preview |
 | rebirth.png | Rebirth | Tái Sinh | Rebirth action and confirmation |
 | soul_shop.png | Soul Shop | Tiệm Linh Hồn | Navigation and shop header |
@@ -39,3 +39,9 @@ The approved V2 transparent center image is `icons/rune_orbit_center.png` (256×
 `frames/rune_void_trim.svg` is a handcrafted nine-slice frame based on the approved kit’s angular corners and silver-violet metal. The Rune controls use it at compact sizes with live labels.
 
 The footer uses the approved transparent 256×256 `icons/nav_runes_fantasy.png` and `icons/nav_settings_fantasy.png` alongside the existing Soul Shop and Resonance artwork.
+
+## Approved MVP1 V7 additions
+
+`icons/stat_multiplier.png`, `icons/stat_exponent.png` and `icons/stat_speed.png` are the approved transparent 256 × 256 stat icons. Use the purple branching crystal for Khuếch Đại, gold rising crystal for Lũy Thừa and cyan hourglass for Tốc Độ. Keep values and explanations as live, localized text. `backgrounds/rune_orbit_nebula.png` is the approved 512 × 512 RGBA nebula, drawn once behind the orbit. It carries no UI labels or state.
+
+Use `frames/rune_void_trim.svg` and `res://resources/themes/dark_fantasy.tres` for the shared silver-violet chamfer and corner etching. Preserve the NinePatch corners and stretch the center field. The dark indigo/navy backdrop, understated glow and icon family carry through to future panels, buttons and confirmations. See the [V7 visual direction](../../UI_DESIGN.md#approved-v7-visual-direction) for portrait sizing, safe areas and accessible states.

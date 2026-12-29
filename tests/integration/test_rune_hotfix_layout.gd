@@ -68,35 +68,46 @@ func _check_bounds(dimensions: Vector2i, nav_height: int, label: String) -> void
 	for control: Control in [_shell._header, runes] + tabs:
 		if not available.encloses(control.get_global_rect()):
 			_failures.append("%s: safe area excludes %s %s." % [label, control.name, control.get_global_rect()])
-	for target: Button in runes._modes + runes._orbit._buttons + [runes._orbit_toggle, runes._card._action, runes._card._rebirth]:
-		if target.visible and (target.size.x < 48 or target.size.y < 48 or not page.encloses(target.get_global_rect())):
+	var targets: Array[Button] = [runes._card._action, runes._card._ascend, runes._orbit._core]
+	targets.append_array(runes._modes)
+	targets.append_array(runes._orbit._buttons)
+	for target: Button in targets:
+		if target.is_visible_in_tree() and (target.size.x < 48 or target.size.y < 48 or not page.encloses(target.get_global_rect())):
 			_failures.append("%s: Rune target %s is clipped or too small." % [label, target.name])
+	_check_header(label)
 	for index: int in runes._orbit._buttons.size():
 		var current := runes._orbit._buttons[index].get_global_rect()
 		var next := runes._orbit._buttons[(index + 1) % runes._orbit._buttons.size()].get_global_rect()
 		if current.grow(-0.5).intersects(next.grow(-0.5)):
 			_failures.append("%s: adjacent Rune touch targets overlap." % label)
-	if not page.encloses(runes._card._mastery.get_global_rect()) or _shell._scroll.visible:
-		_failures.append("%s: mastery is clipped or Rune page is scrolling." % label)
+	if not page.encloses(runes._card.get_global_rect()) or _shell._scroll.visible:
+		_failures.append("%s: Rune detail is clipped or Rune page is scrolling." % label)
 
 
 func _check_mode_strip(runes: RuneScreen, label: String) -> void:
-	var prior := runes._orbit_toggle.get_global_rect()
-	var toggle_frame := runes._orbit_toggle.get_theme_stylebox(&"normal") as StyleBoxTexture
-	if toggle_frame == null:
-		_failures.append("%s: missing compact orbit toggle frame." % label)
-		return
+	var prior := Rect2()
+	var mode_frame := runes._modes[0].get_theme_stylebox(&"normal") as StyleBoxTexture
 	for button: Button in runes._modes:
 		var target := button.get_global_rect()
-		if not is_equal_approx(target.get_center().y, prior.get_center().y) or target.intersects(prior):
+		if prior.has_area() and (not is_equal_approx(target.get_center().y, prior.get_center().y) or target.intersects(prior)):
 			_failures.append("%s: buy-mode targets must align without overlap." % label)
 		for state: StringName in [&"normal", &"pressed", &"hover_pressed"]:
 			var frame := button.get_theme_stylebox(state) as StyleBoxTexture
-			if frame == null or frame.expand_margin_top != toggle_frame.expand_margin_top or (
-				frame.expand_margin_bottom != toggle_frame.expand_margin_bottom or target.size.y != prior.size.y
+			if frame == null or frame.expand_margin_top != mode_frame.expand_margin_top or (
+				frame.expand_margin_bottom != mode_frame.expand_margin_bottom or target.size.y < 48
 			):
-				_failures.append("%s: %s must match the orbit toggle’s visible height." % [label, state])
+				_failures.append("%s: %s must match the buy-mode row height." % [label, state])
 		prior = target
+
+
+func _check_header(label: String) -> void:
+	var header := _shell._header
+	var wallets := header.get_child(0)
+	if not wallets.get_child(0).size.is_equal_approx(wallets.get_child(1).size):
+		_failures.append("%s: wallets must have equal size." % label)
+	for button: Button in header._stats:
+		if button.size.y < 48 or not header.get_global_rect().grow(0.5).encloses(button.get_global_rect()):
+			_failures.append("%s: stat button is clipped or too small." % label)
 
 
 func _check_locked_shop(label: String) -> void:

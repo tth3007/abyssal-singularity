@@ -68,14 +68,11 @@ func _portraits(driver: RefCounted) -> void:
 			await driver._capture("resonance-" + suffix)
 			await _tap(shell._navigation.tabs[0])
 			await _tap(shell._runes._orbit.get_node("blood") as Button)
-			var mastery := shell._runes._card._mastery
-			await _tree.process_frame
-			await _tree.process_frame
-			_check(shell._runes.get_global_rect().grow(1.0).encloses(mastery.get_global_rect()) and
-				mastery._milestones[0].text.begins_with("✓"),
-				"Mastery and its completed milestone must be readable at %s (%s)." % [viewport, locale])
-			await driver._capture("mastery-" + suffix)
-			print("Checked Resonance and Mastery at %s." % suffix)
+			_check(not shell._runes._card.find_children("*", "Control", true, false).any(
+				func(node: Node) -> bool: return node is MasteryDetail and node.is_visible_in_tree()
+			),
+				"MVP1 must keep Mastery milestones hidden at %s (%s)." % [viewport, locale])
+			print("Checked Resonance and Rune detail at %s." % suffix)
 
 
 func _tap(button: BaseButton) -> void:

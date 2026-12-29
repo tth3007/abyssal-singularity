@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=26 format=3]
+[gd_resource type="Theme" load_steps=27 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/frames/rune_void_trim.svg" id="1_void_trim"]
 
@@ -342,6 +342,18 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.89, 0.80, 1, 1)
 
+[sub_resource type="StyleBoxFlat" id="core_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.57, 0.91, 0.82)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_left = 32
+corner_radius_bottom_right = 32
+
 [resource]
 default_font_size = 16
 CoreLabel/base_type = &"Label"
@@ -408,6 +420,22 @@ RuneBuyMode/styles/hover = SubResource("void_mode")
 RuneBuyMode/styles/pressed = SubResource("void_mode_active")
 RuneBuyMode/styles/hover_pressed = SubResource("void_mode_active")
 RuneBuyMode/styles/focus = SubResource("void_mode_focus")
+SettingsPanel/base_type = &"PanelContainer"
+SettingsPanel/styles/panel = SubResource("void_panel")
+SettingsOption/base_type = &"OptionButton"
+SettingsOption/styles/normal = SubResource("void_action")
+SettingsOption/styles/hover = SubResource("void_action_hover")
+SettingsOption/styles/pressed = SubResource("void_action_hover")
+SettingsOption/styles/focus = SubResource("void_action_focus")
+SettingsToggle/base_type = &"CheckButton"
+SettingsToggle/styles/normal = SubResource("void_action")
+SettingsToggle/styles/hover = SubResource("void_action_hover")
+SettingsToggle/styles/pressed = SubResource("void_action_hover")
+SettingsToggle/styles/hover_pressed = SubResource("void_action_hover")
+SettingsToggle/styles/disabled = SubResource("void_action_disabled")
+SettingsToggle/styles/focus = SubResource("void_action_focus")
+RuneCoreAction/base_type = &"Button"
+RuneCoreAction/styles/focus = SubResource("core_focus")
 RuneDetailAction/base_type = &"Button"
 RuneDetailAction/styles/normal = SubResource("void_action")
 RuneDetailAction/styles/hover = SubResource("void_action_hover")

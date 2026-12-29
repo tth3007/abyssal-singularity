@@ -147,17 +147,11 @@ msgstr "%d giờ %d phút %d giây"
 msgid "offline.title"
 msgstr "Thưởng ngoại tuyến"
 
-msgid "orbit.hide"
-msgstr "Ẩn quỹ đạo Ấn"
-
-msgid "orbit.show"
-msgstr "Hiện quỹ đạo Ấn"
-
 msgid "reset.ascend_format"
 msgstr "Thăng Hoa %d · Cấp tối đa mới %d\nTốc Độ %s → %s\nSức mạnh mỗi chu kỳ %s → %s"
 
 msgid "reset.ascend_info"
-msgstr "Ấn này về cấp 1 và đặt lại sức mạnh, chu kỳ. Bạn giữ Tinh Hoa, Tinh Thông và các Ấn đã mở."
+msgstr "Ấn này về cấp 1 và đặt lại sức mạnh, chu kỳ. Bạn giữ Tinh Hoa và các Ấn đã mở."
 
 msgid "reset.below_cap"
 msgstr "Đạt cấp tối đa của Ấn này để Thăng Hoa."
@@ -166,7 +160,7 @@ msgid "reset.committed_reward"
 msgstr "Đã nhận +%s Hồn Thạch."
 
 msgid "reset.rebirth_info"
-msgstr "Tinh Hoa và tiến trình Ấn sẽ đặt lại, gồm mở khóa và Thăng Hoa. Bạn giữ Tinh Thông, Hồn Thạch, nâng cấp vĩnh viễn và thiết lập Cộng Hưởng."
+msgstr "Tinh Hoa và tiến trình Ấn sẽ đặt lại, gồm mở khóa và Thăng Hoa. Bạn giữ Hồn Thạch, nâng cấp vĩnh viễn và thiết lập Cộng Hưởng."
 
 msgid "reset.rebirth_preview"
 msgstr "Xác nhận Tái Sinh"
@@ -220,7 +214,7 @@ msgid "rune.time.name"
 msgstr "Thời Ấn"
 
 msgid "rune.unlock_format"
-msgstr "Mở khóa · %s"
+msgstr "Mở Ấn · %s"
 
 msgid "rune.void.name"
 msgstr "Hư Không Ấn"
@@ -262,7 +256,7 @@ msgid "stat.cycle"
 msgstr "Chu kỳ"
 
 msgid "stat.exponent"
-msgstr "Số Mũ"
+msgstr "Lũy Thừa"
 
 msgid "stat.gain_per_cycle"
 msgstr "Sức mạnh mỗi chu kỳ"
@@ -283,7 +277,7 @@ msgid "stat.max_level"
 msgstr "Cấp tối đa"
 
 msgid "stat.multiplier"
-msgstr "Hệ Số Nhân"
+msgstr "Khuếch Đại"
 
 msgid "stat.phase"
 msgstr "Tiến độ"
@@ -403,7 +397,7 @@ msgid "mastery.remaining"
 msgstr "Chưa đạt mốc · %s chu kỳ"
 
 msgid "settings.reduced_motion_help"
-msgstr "Tắt hiệu ứng chuyển động trang trí của liên kết."
+msgstr "Dừng chuyển động của quỹ đạo Ấn và liên kết Cộng Hưởng."
 
 msgid "resonance.dormant"
 msgstr "Đã kết nối · chờ mở khóa cả hai Ấn"
@@ -419,3 +413,39 @@ msgstr "%ss"
 
 msgid "mastery.total_compact"
 msgstr "Tinh Thông: %s"
+
+msgid "header.rebirth_unavailable"
+msgstr "Chưa sẵn sàng"
+
+msgid "header.rebirth_reward"
+msgstr "+%s khi Tái Sinh"
+
+msgid "stat.multiplier_help"
+msgstr "Nhân tích Sức Mạnh của các Ấn đã mở trước khi tính Lũy Thừa."
+
+msgid "stat.multiplier_example"
+msgstr "Ví dụ: 100 × 2 = 200."
+
+msgid "stat.multiplier_source"
+msgstr "Nguồn: Tiệm Linh Hồn."
+
+msgid "stat.exponent_help"
+msgstr "Nâng tích Sức Mạnh đã khuếch đại lên Lũy Thừa này trước khi nhân với Tốc Độ."
+
+msgid "stat.exponent_example"
+msgstr "Ví dụ: 100^1,10 ≈ 158,49 trước khi nhân với Tốc Độ."
+
+msgid "stat.exponent_source"
+msgstr "Nguồn: Tiệm Linh Hồn và Cộng Hưởng."
+
+msgid "stat.speed_help"
+msgstr "Cộng số chu kỳ mỗi giây của các Ấn đã mở. Thu nhập tăng tỷ lệ thuận với tổng này."
+
+msgid "stat.speed_example"
+msgstr "Ví dụ: Từ 2 lên 4 chu kỳ/giây sẽ nhân đôi hệ số Tốc Độ khi các giá trị khác giữ nguyên."
+
+msgid "stat.speed_source"
+msgstr "Nguồn: Cấp Ấn, Tiệm Linh Hồn và Cộng Hưởng."
+
+msgid "stat.income_formula"
+msgstr "Thu nhập = (tích Sức Mạnh của Ấn đã mở × Khuếch Đại)^Lũy Thừa × tổng Tốc Độ"

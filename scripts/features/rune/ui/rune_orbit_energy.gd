@@ -13,6 +13,7 @@ var _angles := PackedFloat32Array()
 var _elapsed := 0.0
 var _motion := false
 var _paused := false
+var _rebirth_ready := false
 
 
 func _ready() -> void:
@@ -27,12 +28,13 @@ func set_orbit(radius: Vector2, angles: PackedFloat32Array) -> void:
 	queue_redraw()
 
 
-func refresh(colors: Array[Color], producing: PackedByteArray, motion: bool) -> void:
-	if _colors == colors and _producing == producing and _motion == motion:
+func refresh(colors: Array[Color], producing: PackedByteArray, motion: bool, rebirth_ready: bool) -> void:
+	if _colors == colors and _producing == producing and _motion == motion and _rebirth_ready == rebirth_ready:
 		return
 	_colors = colors
 	_producing = producing
 	_motion = motion
+	_rebirth_ready = rebirth_ready
 	_update_processing()
 	queue_redraw()
 
@@ -67,6 +69,10 @@ func _draw() -> void:
 	for index: int in _producing.size():
 		if _producing[index] != 0:
 			_draw_trail(index, center, core_radius, animating)
+	if _rebirth_ready:
+		var halo_radius := core_radius + 5.0 + pulse * 2.0
+		draw_circle(center, halo_radius + 4.0, Color(1.0, 0.75, 0.28, 0.14), true, -1, true)
+		draw_arc(center, halo_radius, 0.0, TAU, 48, Color("#f0ce78"), 1.7, true)
 	var diameter := Vector2.ONE * core_radius * 2.0
 	draw_texture_rect(CORE, Rect2(center - diameter * 0.5, diameter), false,
 		Color(0.93 + pulse * 0.07, 0.9 + pulse * 0.1, 1.0))

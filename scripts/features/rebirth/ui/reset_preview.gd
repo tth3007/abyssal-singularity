@@ -18,17 +18,25 @@ static func ascension(game: GameManagerNode, entry: Dictionary) -> Dictionary:
 	return {"title": "%s · %s" % [TranslationServer.translate("layer.ascension"), UiParts.rune_name(entry)], "body": body, "icon": ASCEND_ICON, "ready": quote.ok}
 
 
-static func rebirth(game: GameManagerNode, threshold: Dictionary) -> Dictionary:
+static func rebirth_snapshot(game: GameManagerNode) -> Dictionary:
 	var quote = game.preview_rebirth()
+	var view := {"ok": quote.ok, "error_code": quote.error_code}
+	if quote.ok:
+		view["reward"] = quote.reward.serialize()
+		view["balance_after"] = quote.balance_after.serialize()
+	return view
+
+
+static func rebirth(quote: Dictionary, threshold: Dictionary) -> Dictionary:
 	var body := TranslationServer.translate("reset.rebirth_info")
 	if quote.ok:
 		body += "\n\n" + (TranslationServer.translate("reset.rebirth_reward") % [
-			UiParts.amount(quote.reward), UiParts.amount(quote.balance_after),
+			UiParts.localized_number(quote.reward), UiParts.localized_number(quote.balance_after),
 		])
 	elif quote.error_code == ProgressionResult.Code.BELOW_THRESHOLD:
 		body += "\n\n" + (TranslationServer.translate("reset.threshold_format") % UiParts.number(threshold))
 	else:
-		body += "\n\n" + error_text(quote)
+		body += "\n\n" + error_text(ProgressionResult.new(quote.error_code))
 	return {"title": TranslationServer.translate("reset.rebirth_preview"), "body": body, "icon": REBIRTH_ICON, "ready": quote.ok}
 
 

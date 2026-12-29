@@ -46,6 +46,10 @@ func _run() -> void:
 		failures.append_array(RESONANCE_TEST.new().run(directory))
 		if not "--progression" in flags:
 			failures.append_array(await _run_regressions(directory))
+	var preferences_path := directory.path_join(PresentationPreferences.FILE_NAME)
+	if FileAccess.file_exists(preferences_path):
+		if DirAccess.remove_absolute(preferences_path) != OK:
+			failures.append("Could not remove temporary presentation preferences.")
 	if DirAccess.remove_absolute(directory) != OK:
 		failures.append("Could not remove the temporary save directory.")
 	for failure: String in failures:
