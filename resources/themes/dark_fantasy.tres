@@ -1,4 +1,6 @@
-[gd_resource type="Theme" load_steps=12 format=3]
+[gd_resource type="Theme" load_steps=26 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/frames/rune_void_trim.svg" id="1_void_trim"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 16.0
@@ -173,6 +175,173 @@ corner_radius_top_right = 8
 corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
 
+[sub_resource type="StyleBoxFlat" id="rune_cycle_track"]
+bg_color = Color(0.12, 0.085, 0.17, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.69, 0.53, 0.79, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="rune_cycle_fill"]
+bg_color = Color(0.72, 0.46, 0.83, 1)
+corner_radius_top_left = 3
+corner_radius_bottom_left = 3
+expand_margin_left = -2.0
+expand_margin_right = -2.0
+expand_margin_top = -2.0
+expand_margin_bottom = -2.0
+
+[sub_resource type="StyleBoxTexture" id="void_panel"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+texture = ExtResource("1_void_trim")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+modulate_color = Color(0.65, 0.65, 0.83, 1)
+
+[sub_resource type="StyleBoxTexture" id="void_panel_short"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("1_void_trim")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+modulate_color = Color(0.65, 0.65, 0.83, 1)
+
+[sub_resource type="StyleBoxTexture" id="void_mode"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+texture = ExtResource("1_void_trim")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+expand_margin_top = -9.0
+expand_margin_bottom = -9.0
+modulate_color = Color(0.64, 0.65, 0.83, 1)
+
+[sub_resource type="StyleBoxTexture" id="void_mode_active"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+texture = ExtResource("1_void_trim")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+expand_margin_top = -9.0
+expand_margin_bottom = -9.0
+modulate_color = Color(1.18, 1.11, 1.37, 1)
+
+[sub_resource type="StyleBoxTexture" id="void_toggle"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("1_void_trim")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+expand_margin_left = -9.0
+expand_margin_top = -9.0
+expand_margin_right = -9.0
+expand_margin_bottom = -9.0
+modulate_color = Color(0.75, 0.70, 0.89, 1)
+
+[sub_resource type="StyleBoxTexture" id="void_action"]
+content_margin_left = 7.0
+content_margin_top = 6.0
+content_margin_right = 7.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_void_trim")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+modulate_color = Color(1.09, 1.02, 1.31, 1)
+
+[sub_resource type="StyleBoxTexture" id="void_action_hover"]
+content_margin_left = 7.0
+content_margin_top = 6.0
+content_margin_right = 7.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_void_trim")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+modulate_color = Color(1.24, 1.15, 1.48, 1)
+
+[sub_resource type="StyleBoxTexture" id="void_action_disabled"]
+content_margin_left = 7.0
+content_margin_top = 6.0
+content_margin_right = 7.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_void_trim")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+modulate_color = Color(0.48, 0.48, 0.69, 1)
+
+[sub_resource type="StyleBoxFlat" id="void_mode_focus"]
+draw_center = false
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+border_width_left = 1
+border_width_top = 1
+expand_margin_top = -9.0
+border_width_right = 1
+border_width_bottom = 1
+expand_margin_bottom = -9.0
+border_color = Color(0.89, 0.80, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="void_toggle_focus"]
+draw_center = false
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+border_width_left = 1
+expand_margin_left = -9.0
+border_width_top = 1
+expand_margin_top = -9.0
+border_width_right = 1
+expand_margin_right = -9.0
+border_width_bottom = 1
+expand_margin_bottom = -9.0
+border_color = Color(0.89, 0.80, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="void_action_focus"]
+draw_center = false
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.89, 0.80, 1, 1)
+
 [resource]
 default_font_size = 16
 CoreLabel/base_type = &"Label"
@@ -221,3 +390,31 @@ StoneWallet/base_type = &"PanelContainer"
 StoneWallet/styles/panel = SubResource("stone_wallet")
 HeaderStats/base_type = &"PanelContainer"
 HeaderStats/styles/panel = SubResource("header_stats")
+RuneCycleTrack/base_type = &"ProgressBar"
+RuneCycleTrack/styles/background = SubResource("rune_cycle_track")
+RuneCycleTrack/styles/fill = SubResource("rune_cycle_fill")
+RuneDetailPanel/base_type = &"PanelContainer"
+RuneDetailPanel/styles/panel = SubResource("void_panel")
+ShortRunePanel/base_type = &"PanelContainer"
+ShortRunePanel/styles/panel = SubResource("void_panel_short")
+OrbitToggle/base_type = &"Button"
+OrbitToggle/styles/normal = SubResource("void_toggle")
+OrbitToggle/styles/hover = SubResource("void_toggle")
+OrbitToggle/styles/pressed = SubResource("void_toggle")
+OrbitToggle/styles/focus = SubResource("void_toggle_focus")
+RuneBuyMode/base_type = &"Button"
+RuneBuyMode/styles/normal = SubResource("void_mode")
+RuneBuyMode/styles/hover = SubResource("void_mode")
+RuneBuyMode/styles/pressed = SubResource("void_mode_active")
+RuneBuyMode/styles/hover_pressed = SubResource("void_mode_active")
+RuneBuyMode/styles/focus = SubResource("void_mode_focus")
+RuneDetailAction/base_type = &"Button"
+RuneDetailAction/styles/normal = SubResource("void_action")
+RuneDetailAction/styles/hover = SubResource("void_action_hover")
+RuneDetailAction/styles/pressed = SubResource("void_action_hover")
+RuneDetailAction/styles/disabled = SubResource("void_action_disabled")
+RuneDetailAction/styles/focus = SubResource("void_action_focus")
+RuneAscendAction/base_type = &"RuneDetailAction"
+RuneAscendAction/colors/font_color = Color(0.98, 0.89, 0.71, 1)
+RuneAscendAction/colors/font_hover_color = Color(1, 0.94, 0.79, 1)
+RuneAscendAction/colors/font_pressed_color = Color(1, 0.94, 0.79, 1)

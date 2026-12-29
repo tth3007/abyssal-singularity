@@ -10,10 +10,10 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	_shell = shell
 	var locale := TranslationServer.get_locale()
 	var viewport := tree.root.size
-	_check(shell._nav.all(func(tab: Button) -> bool:
+	_check(shell._navigation.tabs.all(func(tab: Button) -> bool:
 		return tab.visible and tab.text.is_empty() and tab.icon != null and not tab.accessibility_name.is_empty()
 	), "First Rebirth must show four accessible icon-only tabs.")
-	await _tap(shell._nav[1])
+	await _tap(shell._navigation.tabs[1])
 	_check(shell._resonance.visible, "Touch must open Resonance after the first Rebirth.")
 	var rows := shell._resonance._rows
 	await _tap(rows.blood_flame.action)
@@ -24,15 +24,15 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		"A full set of links explains the disabled action.")
 	await _tap(rows.blood_flame.action)
 	_check(game.snapshot().resonance_links == ["frost_storm"], "Touch must disconnect a waiting link.")
-	await _tap(shell._nav[3])
+	await _tap(shell._navigation.tabs[3])
 	await _tap(shell._settings._motion)
 	_check(game.snapshot().reduced_motion, "Touch must persist reduced motion.")
-	await _tap(shell._nav[0])
+	await _tap(shell._navigation.tabs[0])
 	driver._fund("1e13")
 	for rune_id: String in ["flame", "frost", "storm"]:
 		await _tap(shell._runes._orbit.get_node(rune_id) as Button)
 		await _tap(shell._runes._card._action)
-	await _tap(shell._nav[1])
+	await _tap(shell._navigation.tabs[1])
 	await _tap(rows.blood_flame.action)
 	_check(rows.frost_storm._status.text == shell.tr("resonance.active") and
 		rows.blood_flame._status.text == shell.tr("resonance.active"),
@@ -53,10 +53,10 @@ func _portraits(driver: RefCounted) -> void:
 		for viewport: Vector2i in [Vector2i(320, 568), Vector2i(360, 800), Vector2i(412, 915)]:
 			_tree.root.size = viewport
 			_tree.root.content_scale_size = viewport
-			await _tap(shell._nav[1])
+			await _tap(shell._navigation.tabs[1])
 			await _tree.process_frame
 			var bounds := shell._content.get_global_rect().grow(1.0)
-			for tab: Button in shell._nav:
+			for tab: Button in shell._navigation.tabs:
 				_check(bounds.encloses(tab.get_global_rect()), "Footer clipped at %s (%s)." % [viewport, locale])
 			for row: ResonancePairRow in shell._resonance._rows.values():
 				var rect := row.get_global_rect().grow(1.0)
@@ -66,13 +66,12 @@ func _portraits(driver: RefCounted) -> void:
 					"Resonance action outside its touch area at %s (%s)." % [viewport, locale])
 			var suffix := "%dx%d-%s" % [viewport.x, viewport.y, locale]
 			await driver._capture("resonance-" + suffix)
-			await _tap(shell._nav[0])
+			await _tap(shell._navigation.tabs[0])
 			await _tap(shell._runes._orbit.get_node("blood") as Button)
 			var mastery := shell._runes._card._mastery
-			shell._scroll.ensure_control_visible(mastery)
 			await _tree.process_frame
 			await _tree.process_frame
-			_check(shell._scroll.get_global_rect().grow(1.0).encloses(mastery.get_global_rect()) and
+			_check(shell._runes.get_global_rect().grow(1.0).encloses(mastery.get_global_rect()) and
 				mastery._milestones[0].text.begins_with("✓"),
 				"Mastery and its completed milestone must be readable at %s (%s)." % [viewport, locale])
 			await driver._capture("mastery-" + suffix)

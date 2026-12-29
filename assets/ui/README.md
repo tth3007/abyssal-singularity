@@ -30,3 +30,12 @@ Textures are cropped from the approved concept, not pre-sliced nine-patch textur
 | dialog.png | 730×506 | Rebirth/offline confirmation or reward modal |
 
 Maintain near-black background, silver antique metal, violet accents; use gold selectively. Test normal, pressed, disabled, locked, maxed, focus and reduced-motion states. Keep text contrast and touch targets at least 48×48 logical units. Use UI_DESIGN.md and LOCALIZATION.md for the AS-009 contracts; verify at 320×568, 360×800, 412×915 and actual Android later. No Vàng/Vật Chất Tối, combat, Di Vật or other MVP2 assets in this batch.
+
+
+## AS-009/011 compact Rune orbit
+
+The approved V2 transparent center image is `icons/rune_orbit_center.png` (256×256, original asset supplied with the Xiaomi UX review). The Rune screen uses it for presentation. `icons/rune_level.svg` is an original interface glyph for the level label.
+
+`frames/rune_void_trim.svg` is a handcrafted nine-slice frame based on the approved kit’s angular corners and silver-violet metal. The Rune controls use it at compact sizes with live labels.
+
+The footer uses the approved transparent 256×256 `icons/nav_runes_fantasy.png` and `icons/nav_settings_fantasy.png` alongside the existing Soul Shop and Resonance artwork.

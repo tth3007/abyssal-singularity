@@ -2,18 +2,11 @@ class_name MainShell
 extends Control
 
 var _game: GameManagerNode
-const NAV_SECTIONS := ["runes", "resonance", "soul_shop", "settings"]
-const NAV_ICONS: Array[Texture2D] = [
-	preload("res://assets/ui/icons/nav_runes.svg"),
-	preload("res://assets/ui/icons/resonance.png"),
-	preload("res://assets/ui/icons/soul_shop.png"),
-	preload("res://assets/ui/icons/nav_settings.svg"),
-]
-
 var _catalog: Dictionary
 var _section := "runes"
 var _mode := "x1"
 var _navigation_dirty := true
+var _rebirth_unlocked := false
 var _notice := ""
 var _title: Label
 var _banner: Label
@@ -23,7 +16,8 @@ var _runes: RuneScreen
 var _resonance: ResonanceScreen
 var _shop: SoulShopScreen
 var _settings: LanguageSettings
-var _nav: Array[Button] = []
+var _navigation: ShellNavigation
+var _insets := Vector4.INF
 var _dialog: SessionDialogs
 var _stack: VBoxContainer
 var _prior_focus: Control
@@ -34,6 +28,12 @@ func _ready() -> void:
 	%Background.color = get_theme_color(&"background", &"ShellTokens")
 	resized.connect(_refresh_safe_area)
 	_refresh_safe_area()
+	if OS.has_feature("android"):
+		var poll := Timer.new()
+		poll.wait_time = 0.5
+		poll.timeout.connect(_refresh_safe_area)
+		add_child(poll)
+		poll.start()
 
 
 func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary) -> void:
@@ -54,6 +54,7 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary) -> vo
 	add_child(_dialog)
 	_dialog.bind(game, _catalog.rebirth_threshold)
 	_dialog.modal_changed.connect(_modal_changed)
+	_insets = Vector4.INF
 	_refresh_safe_area()
 	_game.state_changed.connect(_refresh)
 	_game.offline_progress.connect(_offline_progress)
@@ -64,6 +65,14 @@ func _build_pages(visuals: Dictionary) -> void:
 	_header = ResourceHeader.new()
 	_header.name = "ResourceHeader"
 	_stack.add_child(_header)
+	_runes = RuneScreen.new()
+	_runes.mastery_milestones = _catalog.mastery_milestones
+	for rune: Dictionary in _catalog.runes:
+		_runes.entries.append(rune.merged(visuals[rune.id]))
+	_runes.action_requested.connect(_rune_action)
+	_runes.mode_changed.connect(_set_mode)
+	_runes.rebirth_requested.connect(func() -> void: _dialog.preview_rebirth())
+	_stack.add_child(_runes)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.scroll_deadzone = 8
@@ -73,14 +82,6 @@ func _build_pages(visuals: Dictionary) -> void:
 	_stack.add_child(_scroll)
 	var pages := UiParts.stack(_scroll)
 	pages.size_flags_horizontal = SIZE_EXPAND_FILL
-	_runes = RuneScreen.new()
-	_runes.mastery_milestones = _catalog.mastery_milestones
-	for rune: Dictionary in _catalog.runes:
-		_runes.entries.append(rune.merged(visuals[rune.id]))
-	_runes.action_requested.connect(_rune_action)
-	_runes.mode_changed.connect(_set_mode)
-	_runes.rebirth_requested.connect(func() -> void: _dialog.preview_rebirth())
-	pages.add_child(_runes)
 	_resonance = ResonanceScreen.new()
 	_resonance.configure(_catalog, _runes.entries)
 	_resonance.links_requested.connect(_set_resonance)
@@ -92,24 +93,21 @@ func _build_pages(visuals: Dictionary) -> void:
 	_settings.language_selected.connect(_set_language)
 	_settings.motion_selected.connect(_set_reduced_motion)
 	pages.add_child(_settings)
-	var nav := UiParts.row(_stack, 4)
-	var group := ButtonGroup.new()
-	for section: String in NAV_SECTIONS:
-		var button := UiParts.button("")
-		button.size_flags_horizontal = SIZE_EXPAND_FILL
-		button.toggle_mode = true
-		button.button_group = group
-		button.pressed.connect(_open.bind(section))
-		button.icon = NAV_ICONS[_nav.size()]
-		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.add_theme_constant_override(&"icon_max_width", 28)
-		nav.add_child(button)
-		_nav.append(button)
+	_navigation = ShellNavigation.new()
+	_stack.add_child(_navigation)
+	_navigation.section_requested.connect(_open)
 
 
 func _refresh() -> void:
 	var view := _game.ui_snapshot(_mode, _section)
-	_nav[1].visible = view.rebirth_count > 0
+	var unlocked: bool = view.rebirth_count > 0
+	if unlocked != _rebirth_unlocked:
+		_rebirth_unlocked = unlocked
+		_navigation_dirty = true
+	if not ShellNavigation.is_available(_section, _rebirth_unlocked):
+		_section = "runes"
+		_navigation_dirty = true
+		view = _game.ui_snapshot(_mode, _section)
 	_title.text = tr("game.title")
 	_header.refresh(view)
 	_banner.visible = _game.is_catching_up() or not _notice.is_empty() or not view.active
@@ -117,6 +115,7 @@ func _refresh() -> void:
 		_notice if not _notice.is_empty() else "status.unavailable"
 	))
 	_runes.visible = _section == "runes"
+	_scroll.visible = not _runes.visible
 	_resonance.visible = _section == "resonance"
 	_shop.visible = _section == "soul_shop"
 	_settings.visible = _section == "settings"
@@ -129,16 +128,9 @@ func _refresh() -> void:
 	if _settings.visible:
 		_settings.refresh(view.reduced_motion, view.active)
 	if _navigation_dirty:
-		_refresh_navigation()
+		_navigation.refresh(_section, _rebirth_unlocked)
 		_navigation_dirty = false
 	_dialog.refresh()
-
-func _refresh_navigation() -> void:
-	for index: int in NAV_SECTIONS.size():
-		_nav[index].tooltip_text = tr("nav." + NAV_SECTIONS[index])
-		_nav[index].accessibility_name = _nav[index].tooltip_text
-		_nav[index].set_pressed_no_signal(NAV_SECTIONS[index] == _section)
-
 
 func _modal_changed(open: bool) -> void:
 	if open:
@@ -179,8 +171,8 @@ func _set_mode(mode: String) -> void:
 
 
 func _open(section: String) -> void:
-	if _dialog.is_open() or (section == "resonance" and not _nav[1].visible):
-		_refresh_navigation()
+	if _dialog.is_open() or not ShellNavigation.is_available(section, _rebirth_unlocked):
+		_navigation.refresh(_section, _rebirth_unlocked)
 		return
 	_section = section
 	_notice = ""
@@ -232,16 +224,16 @@ func _notification(what: int) -> void:
 
 
 func _refresh_safe_area() -> void:
+	_apply_insets(ShellSafeArea.android_insets(get_window(), size))
+
+
+func _apply_insets(insets: Vector4) -> void:
+	if _runes != null:
+		_runes.set_compact(size.y - insets.y - insets.w < 650.0)
+	if _insets.is_equal_approx(insets):
+		return
+	_insets = insets
 	var padding: int = get_theme_constant(&"spacing_8", &"ShellTokens")
-	var insets := Vector4.ZERO
-	if OS.has_feature("android") and get_window().size.x > 0 and get_window().size.y > 0:
-		var window_pixels := Rect2i(get_window().position, get_window().size)
-		var safe_pixels := DisplayServer.get_display_safe_area().intersection(window_pixels)
-		if safe_pixels.has_area():
-			var scale_to_ui := size / Vector2(window_pixels.size)
-			var start := Vector2(safe_pixels.position - window_pixels.position) * scale_to_ui
-			var end := Vector2(window_pixels.end - safe_pixels.end) * scale_to_ui
-			insets = Vector4(start.x, start.y, end.x, end.y)
 	_content.add_theme_constant_override(&"margin_left", padding + ceili(insets.x))
 	_content.add_theme_constant_override(&"margin_top", 4 + ceili(insets.y))
 	_content.add_theme_constant_override(&"margin_right", padding + ceili(insets.z))

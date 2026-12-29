@@ -79,6 +79,14 @@ static func number(value: Dictionary) -> String:
 	return "%se%s" % [String.num(String(value.m).to_float(), 3).trim_suffix(".0"), value.e]
 
 
+static func localized_decimal(value: String) -> String:
+	return value.replace(".", ",") if TranslationServer.get_locale().begins_with("vi") else value
+
+
+static func localized_number(value: Dictionary) -> String:
+	return localized_decimal(number(value))
+
+
 static func amount(amount_value: BigNumber) -> String:
 	return number(amount_value.serialize()) if amount_value != null else "—"
 

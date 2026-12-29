@@ -8,17 +8,18 @@ Reference viewport 360×800 logical units; responsive containers and device safe
 ## Main screen
 
 - Fixed header about 111 logical pixels at 360px wide. Essence and Soul Stones use side-by-side icon and number chips. Income per second is under Essence. Multiplier, Exponent and Speed share a row. Use scalable borders and live text.
-- The scrollable Rune page contains an enlarged, collapsible orbit of ten tappable runes. A check marks the selected rune, a gold plus marks an available unlock, and a padlock marks a locked rune. The selected detail shows the unlock requirement or level/cap, Ascension, Power, Cycle and the relevant action.
-- Cycle shows the actual phase bar and localized seconds until the next fixed simulation tick that completes a cycle, using the effective production rate. Inactive runes display an inactive state. Align x1, x10, x100 and MAX at the right of the detail when buying levels.
+- The Rune screen keeps its header, ten-Rune orbit, selected card and icon-only footer inside the usable portrait viewport. On shorter screens, compress the orbit vertically and combine card and mastery rows. Rune, navigation and action touch targets remain at least 48×48 logical units. Secondary pages retain their scroll containers.
+- Keep one right-aligned row of global ×1, ×10, ×100 and MAX chips above the orbit. Align their visible 30 px frames with the −/+ toggle and keep 48 px touch targets. Use the scalable dark indigo frame with slender silver-violet trim for these controls and the selected Rune card and action. Tap a Rune to select it. Circular portraits use a check for selection, a bright outlined plus for a ready unlock, and a silver-violet shield lock for a locked Rune. Use the approved transparent center art. Slow, capped trails flow from producing Runes toward the center and freeze or stop under Reduced Motion, app pause, page changes or orbit collapse.
+- The selected card places level and Ascension badges next to the name and uses a single authoritative count-and-price buy action. Show the relevant requirements, insufficient funds or level cap and supply native confirmations for Ascension and Rebirth. Place the Rebirth action next to the selected action when eligible. The ornate cycle bar uses the live phase and localized seconds to completion. Keep mastery total and all milestones visible.
 - Eligible Rebirth opens a confirmation with the reward and the reset/retain summary. Ascension confirmation and the offline report share the safe-area dialog. Cancel, Back and Close return focus and input to the page.
-- The fixed, safe-area footer is icon-only with localized accessible names and active states. MVP1 AS-009 has Runes, Soul Shop and Settings. AS-010 inserts Resonance after Runes once unlocked. MVP2 adds Abyss between Resonance and Soul Shop for at most five destinations. Rebirth and Ascension are contextual actions and Mastery belongs in Rune detail.
+- The fixed, safe-area footer is icon-only with localized accessible names and active states. MVP1 AS-009 has Runes, Soul Shop and Settings. Before the first Rebirth, the Soul Shop icon is lightly dimmed with a top-left lock badge. The tab explains its lock and stays on the current page. Resolve unavailable saved destinations to Runes. On Android, keep the system bars visible, use the reported display-safe area, and reserve space for system bars when the edge-to-edge surface reports missing insets. AS-010 inserts Resonance after Runes once unlocked. MVP2 adds Abyss between Resonance and Soul Shop for at most five destinations. Rebirth and Ascension are contextual actions and Mastery belongs in Rune detail.
 
 ## Screen contracts
 | Screen | Content | States / actions |
 |---|---|---|
 | Runes | Essence, rate, orbit, global stats, selected Rune detail | locked/unlocked, affordable/unaffordable, max level, ascend; bulk purchase |
 | Rebirth dialog | Reward, reset/retain summary from GDD | confirm/cancel; disable invalid action; prevent duplicate taps |
-| Soul Shop | Balance, upgrades, next effect, cost | buy, maxed, insufficient balance |
+| Soul Shop | Upgrades, next effect, cost. Soul Stones are shown in the persistent header. | locked before first Rebirth, buy, maxed, insufficient balance |
 | Resonance | Rune graph and active links, bonus preview | connect/disconnect, capacity reached, invalid link; list alternative to graph |
 | Mastery/statistics | Rune milestones, totals, playtime | progress and locked milestones |
 | Offline report | elapsed/capped time, gain, summary | dismiss; reward already applied exactly once by domain |
@@ -41,7 +42,7 @@ Prefer procedural SVG/CanvasItem drawing for rings and glyphs, shared shaders an
 Use the existing ten Rune textures via RuneVisualRepository and the approved [MVP1 UI asset kit](assets/ui/README.md). The kit includes six standalone resource/action icons and five blank decorative frames (card, resource banner, buttons and dialog). The resource chips use theme borders without the decorative resource banner. Reuse these assets for AS-009 rather than commissioning new art or baking localized text into images. Implement all live labels, numbers, interaction and accessible states as responsive Godot Controls; preserve frame proportions/corners, use Theme/StyleBox for scalable layouts, and follow the kit's mapping and viewport checks. Cộng Hưởng artwork is available for AS-010, but does not expand AS-009 gameplay scope.
 
 ## UI acceptance checklist
-- 360×800, 412×915 and 320×568 reference layouts; real Android safe area and font scale check.
+- 360×800 reference, 320×640 narrow and 412×915 tall; 320×568 short smoke. Check gesture and three-button insets, and validate the Android safe area and font scale on device.
 - All actions accessible without clipping; scroll and touch targets work; disabled actions explain why.
 - Rebirth confirmation matches the domain quote; offline reward not granted twice; locked content cannot be accessed prematurely.
 - Long numbers, Vietnamese labels, reduced motion and low-end device performance checked. Target 60 FPS where feasible, measure rather than claim; fallback 30 FPS acceptable if simulation unaffected.

@@ -181,7 +181,7 @@ msgid "rune.blood.name"
 msgstr "Blood Rune"
 
 msgid "rune.buy_format"
-msgstr "Buy +%d · %s"
+msgstr "Buy +%d | %s"
 
 msgid "rune.cost_format"
 msgstr "Cost %s"
@@ -205,7 +205,7 @@ msgid "rune.nature.name"
 msgstr "Nature Rune"
 
 msgid "rune.power_format"
-msgstr "Power %s"
+msgstr "Power: %s"
 
 msgid "rune.shadow.name"
 msgstr "Shadow Rune"
@@ -407,3 +407,15 @@ msgstr "Disable decorative link animation."
 
 msgid "resonance.dormant"
 msgstr "Linked · waiting for both Runes"
+
+msgid "rune.level_tooltip"
+msgstr "Level %s"
+
+msgid "rune.ascension_tooltip"
+msgstr "Ascension %s"
+
+msgid "rune.cycle_short"
+msgstr "%ss"
+
+msgid "mastery.total_compact"
+msgstr "Mastery: %s"
