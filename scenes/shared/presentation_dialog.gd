@@ -222,7 +222,7 @@ func _layout() -> void:
 
 func _comparison_height(width: float) -> float:
 	var body_width := width - PADDING * 2
-	var height := PADDING * 2 + _top.get_combined_minimum_size().y + GAP
+	var height := PADDING * 2 + _heading_height(body_width) + GAP
 	height += _comparison_table_height + GAP + _text_height(_body, body_width, _comparison_note) + 7.0
 	if _intro.visible:
 		height += _text_height(_intro, body_width, _intro.text) + GAP
@@ -235,8 +235,15 @@ func _comparison_height(width: float) -> float:
 
 func _report_height(width: float) -> float:
 	var body_width := width - PADDING * 2
-	return PADDING * 2 + GAP * 2 + _top.get_combined_minimum_size().y \
+	return PADDING * 2 + GAP * 2 + _heading_height(body_width) \
 		+ _text_height(_body, body_width, _body.text) + _reward_chip.get_combined_minimum_size().y + 10.0
+
+
+func _heading_height(body_width: float) -> float:
+	# Measure the heading at its final width, even on the first presentation.
+	var available := body_width - _icon.custom_minimum_size.x - _close.custom_minimum_size.x \
+		- 2 * _top.get_theme_constant(&"separation")
+	return maxf(_close.custom_minimum_size.y, _text_height(_heading, available, _heading.text))
 
 
 func _text_height(label: Label, width: float, text: String) -> float:

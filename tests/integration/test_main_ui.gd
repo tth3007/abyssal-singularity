@@ -300,7 +300,8 @@ func _check_dialog() -> void:
 	var dialog := _shell._dialog._dialog
 	var panel := dialog._panel.get_global_rect()
 	_check(dialog.is_visible_in_tree() and _shell.get_global_rect().encloses(panel)
-		and dialog._scroll.size.y > 0.0 and panel.encloses(dialog._close.get_global_rect()),
+		and panel.size.y <= 440.0 and dialog._scroll.size.y > 0.0
+		and panel.encloses(dialog._close.get_global_rect()),
 		"%s dialog geometry: panel %s, scroll %s, dismiss %s." % [
 			_shell._dialog._mode, panel, dialog._scroll.size, dialog._cancel.get_global_rect(),
 		])

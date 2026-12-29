@@ -124,7 +124,8 @@ func _check_dialog() -> void:
 	var dialog := _shell._dialog._dialog
 	var bounds := dialog._panel.get_global_rect()
 	_check(dialog.is_visible_in_tree() and _shell.get_global_rect().encloses(bounds)
-		and dialog._scroll.size.y > 0.0 and bounds.encloses(dialog._close.get_global_rect()),
+		and bounds.size.y <= 440.0 and dialog._scroll.size.y > 0.0
+		and bounds.encloses(dialog._close.get_global_rect()),
 		"Cold startup and resume dialogs must fit and show a dismiss action.")
 
 
