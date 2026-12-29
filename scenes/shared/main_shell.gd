@@ -65,6 +65,8 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	_game.state_changed.connect(_refresh)
 	_game.offline_progress.connect(_offline_progress)
 	_game.save_failed.connect(_save_failed)
+	if _game.is_catching_up():
+		_offline_progress(0.0)
 	_refresh()
 
 func _build_pages(visuals: Dictionary) -> void:
@@ -123,10 +125,8 @@ func _refresh() -> void:
 	_header.refresh(view, rebirth_quote)
 	_stat_popover.refresh(_header.full_stat_values)
 	_stat_popover.refresh_wallet(_header._full_wallet_values, _header._full_wallet_details)
-	_banner.visible = _game.is_catching_up() or not _notice.is_empty() or not view.active
-	_banner.text = tr("offline.catching_up" if _game.is_catching_up() else (
-		_notice if not _notice.is_empty() else "status.unavailable"
-	))
+	_banner.visible = not _game.is_catching_up() and (not _notice.is_empty() or not view.active)
+	_banner.text = tr(_notice if not _notice.is_empty() else "status.unavailable")
 	_runes.visible = _section == "runes"
 	_scroll.visible = _section in ["resonance", "settings"]
 	_resonance.visible = _section == "resonance"
@@ -241,11 +241,13 @@ func _set_language(locale: String) -> void:
 
 
 func _offline_progress(fraction: float) -> void:
-	_refresh()
 	if _game.is_catching_up():
-		_banner.text = tr("offline.progress_format") % int(fraction * 100)
+		if not _dialog.is_open() or fraction == 0.0:
+			_settings._options.get_popup().hide()
+		_dialog.show_loading(fraction)
 
 func _save_failed(_code: int) -> void:
+	_dialog.dismiss_loading()
 	_show_notice("status.save_failed")
 
 func _show_notice(message: String) -> void:
@@ -257,7 +259,13 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready():
 		_refresh_safe_area()
 		if _game != null and _game.is_started():
-			_refresh.call_deferred()
+			_refresh_after_resume.call_deferred()
+
+
+func _refresh_after_resume() -> void:
+	if not _game.is_catching_up():
+		_dialog.dismiss_loading()
+	_refresh()
 
 
 func _refresh_safe_area() -> void:

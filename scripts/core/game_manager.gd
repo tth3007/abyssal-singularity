@@ -289,6 +289,7 @@ func _begin_offline() -> void:
 	var pending := GameCatchUp.new(_clock, _state, _runtime, _catalog.game.tick_seconds)
 	if pending.seconds > 0:
 		_job = pending
+		offline_progress.emit(0.0)
 
 
 func _process_offline() -> void:

@@ -73,11 +73,10 @@ func _check_bounds(dimensions: Vector2i, nav_height: int, label: String) -> void
 	targets.append_array(runes._orbit._buttons)
 	for target: Button in targets:
 		var height := 48.0
-		if runes._compact:
-			if runes._modes.has(target):
-				height = 36.0
-			elif target in [runes._card._action, runes._card._ascend]:
-				height = 44.0
+		if runes._modes.has(target):
+			height = 44.0
+		elif runes._compact and target in [runes._card._action, runes._card._ascend]:
+			height = 44.0
 		if target.is_visible_in_tree() and (
 			target.size.x < 48 or target.size.y < height or not page.encloses(target.get_global_rect())
 		):
@@ -116,7 +115,7 @@ func _check_mode_strip(runes: RuneScreen, label: String) -> void:
 		for state: StringName in [&"normal", &"pressed", &"hover_pressed"]:
 			var frame := button.get_theme_stylebox(state) as StyleBoxTexture
 			if frame == null or frame.expand_margin_top != mode_frame.expand_margin_top or (
-				frame.expand_margin_bottom != mode_frame.expand_margin_bottom or target.size.y < (36 if runes._compact else 48)
+				frame.expand_margin_bottom != mode_frame.expand_margin_bottom or target.size.y < 44
 			):
 				_failures.append("%s: %s must match the buy-mode row height." % [label, state])
 		prior = target
@@ -137,7 +136,7 @@ func _check_header(label: String) -> void:
 	if not is_equal_approx(reward.position.y, income.position.y) or not is_equal_approx(reward.size.y, income.size.y) or reward.size.y <= 0.0:
 		_failures.append("%s: the wallets must reserve the same space for their secondary line." % label)
 	for button: Button in header._stats:
-		if button.size.y < 18 or not header.get_global_rect().grow(0.5).encloses(button.get_global_rect()):
+		if button.size.y < 44 or not header.get_global_rect().grow(0.5).encloses(button.get_global_rect()):
 			_failures.append("%s: stat button is clipped or too small." % label)
 
 

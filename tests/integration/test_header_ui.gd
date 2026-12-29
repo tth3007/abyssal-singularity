@@ -36,6 +36,8 @@ func _header_help() -> void:
 					"Production and hidden Mastery must advance while the stat explanation is open.")
 			if index == 0 and locale == "vi":
 				await _driver._capture("stat-popover")
+			if index == 2:
+				await _check_speed_note(locale)
 			match index:
 				0:
 					await _driver._click(popover._close)
@@ -47,6 +49,23 @@ func _header_help() -> void:
 					_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 			_driver._check(not popover.visible and not _shell._dialog.is_open(), "Dismissal clears stat %d in %s immediately." % [index, locale])
 			await _tree.process_frame
+
+
+func _check_speed_note(locale: String) -> void:
+	var popover := _shell._stat_popover
+	var original_size := _tree.root.size
+	for portrait: Vector2i in [Vector2i(320, 568), Vector2i(320, 640), Vector2i(360, 800), Vector2i(412, 915)]:
+		_tree.root.size = portrait
+		_tree.root.content_scale_size = portrait
+		await _tree.process_frame
+		await _tree.process_frame
+		_driver._check(popover._scroll.get_global_rect().grow(0.5).encloses(popover._example.get_global_rect())
+			and not popover._scroll.get_v_scroll_bar().visible,
+			"Speed note fits without a scrollbar at %s (%s)." % [portrait, locale])
+	_tree.root.size = original_size
+	_tree.root.content_scale_size = original_size
+	await _tree.process_frame
+	await _driver._capture("stat-speed-" + locale)
 
 
 func _wallet_help() -> void:

@@ -397,7 +397,7 @@ msgid "mastery.remaining"
 msgstr "Milestone locked · %s cycles"
 
 msgid "settings.reduced_motion_help"
-msgstr "Turn off to reduce motion in the Rune orbit and Resonance links. Rune cycles and stats continue unchanged."
+msgstr "Turn off to reduce motion. Stats stay the same."
 
 msgid "resonance.dormant"
 msgstr "Linked · waiting for both Runes"
@@ -436,10 +436,10 @@ msgid "stat.exponent_source"
 msgstr "Sources: Soul Hall and Resonance."
 
 msgid "stat.speed_help"
-msgstr "Adds the cycles per second of unlocked Runes. Income scales directly with this total."
+msgstr "Total cycles per second of unlocked Runes. Income scales with this total."
 
 msgid "stat.speed_example"
-msgstr "Example: 2 → 4 cycles/s doubles the Speed factor with other values fixed."
+msgstr "2 → 4 cycles/s doubles the Speed factor."
 
 msgid "stat.speed_source"
 msgstr "Sources: Rune levels, Soul Hall and Resonance."
@@ -496,7 +496,7 @@ msgid "comparison.speed_per_second"
 msgstr "Speed / s"
 
 msgid "comparison.ascension_keep"
-msgstr "Free. Cycle progress resets. Essence and Rune unlocks are kept."
+msgstr "Cycle progress resets. Essence and Rune unlocks are kept."
 
 msgid "comparison.unlocked_runes"
 msgstr "Unlocked Runes"

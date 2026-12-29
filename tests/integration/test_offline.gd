@@ -101,7 +101,7 @@ func _lifecycle() -> void:
 
 
 func _interrupted() -> void:
-	_utc = 200
+	_utc = 5101
 	var before := _read()
 	var manager := _boot()
 	var initial := manager.snapshot()
@@ -127,7 +127,7 @@ func _interrupted() -> void:
 	)
 	_finish(manager)
 	manager.notification(RESUME)
-	if manager.snapshot() != online.snapshot() or events != [99] or manager.is_catching_up():
+	if manager.snapshot() != online.snapshot() or events != [5000] or manager.is_catching_up():
 		_failures.append("Retry or repeated resume awarded the wrong duration.")
 	manager.free()
 

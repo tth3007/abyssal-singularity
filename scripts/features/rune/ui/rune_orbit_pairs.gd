@@ -1,5 +1,5 @@
 class_name RuneOrbitPairs
-extends VBoxContainer
+extends HBoxContainer
 
 signal effect_requested(anchor: Button, title: String, effect: String, color: Color)
 
@@ -11,7 +11,8 @@ var _shown: Array[Dictionary] = []
 
 
 func configure(definitions: Array, entries: Array[Dictionary], capacity: int) -> void:
-	add_theme_constant_override(&"separation", 0)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
 	var by_id := {}
 	for index: int in entries.size():
 		by_id[entries[index].id] = index
@@ -21,17 +22,19 @@ func configure(definitions: Array, entries: Array[Dictionary], capacity: int) ->
 		_definitions.append(pair.merged({"first": first, "second": second,
 			"first_rune": entries[first], "second_rune": entries[second]}))
 	for index: int in capacity:
+		if index > 0:
+			add_spacer(false)
 		var chip := UiParts.button("")
 		chip.theme_type_variation = &"CompactAction"
-		chip.custom_minimum_size = Vector2(88, 44)
+		chip.custom_minimum_size = Vector2(48, 44)
 		chip.size_flags_horizontal = SIZE_SHRINK_BEGIN
 		var content := UiParts.row(chip, 1)
 		content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		content.alignment = BoxContainer.ALIGNMENT_CENTER
 		content.mouse_filter = MOUSE_FILTER_IGNORE
-		var first_icon := UiParts.icon(null, 17)
-		var second_icon := UiParts.icon(null, 17)
-		var value := UiParts.label("", 12)
+		var first_icon := UiParts.icon(null, 10)
+		var second_icon := UiParts.icon(null, 10)
+		var value := UiParts.label("", 9)
 		content.add_child(first_icon)
 		content.add_child(second_icon)
 		content.add_child(value)
@@ -42,16 +45,6 @@ func configure(definitions: Array, entries: Array[Dictionary], capacity: int) ->
 		chip.pressed.connect(_show_effect.bind(index))
 		_chips.append(chip)
 	hide()
-
-
-func set_compact(compact: bool) -> void:
-	for index: int in _chips.size():
-		var chip := _chips[index]
-		chip.custom_minimum_size.x = 48 if compact else 88
-		for portrait: TextureRect in _icons[index]:
-			portrait.custom_minimum_size = Vector2.ONE * (10 if compact else 17)
-		_values[index].add_theme_font_size_override(&"font_size", 9 if compact else 12)
-	size = Vector2.ZERO
 
 
 func refresh(states: Dictionary) -> Array[Vector2i]:

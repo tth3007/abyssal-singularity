@@ -397,7 +397,7 @@ msgid "mastery.remaining"
 msgstr "Chưa đạt mốc · %s chu kỳ"
 
 msgid "settings.reduced_motion_help"
-msgstr "Tắt để giảm chuyển động của quỹ đạo Ấn và liên kết Cộng Hưởng. Chu kỳ và chỉ số của Ấn giữ nguyên."
+msgstr "Tắt để giảm chuyển động. Chỉ số không đổi."
 
 msgid "resonance.dormant"
 msgstr "Đã kết nối · chờ mở khóa cả hai Ấn"
@@ -436,10 +436,10 @@ msgid "stat.exponent_source"
 msgstr "Nguồn: Hồn Điện và Cộng Hưởng."
 
 msgid "stat.speed_help"
-msgstr "Cộng số chu kỳ mỗi giây của các Ấn đã mở. Thu nhập tăng tỷ lệ thuận với tổng này."
+msgstr "Tổng chu kỳ/giây của các Ấn đã mở. Thu nhập tỷ lệ với tổng này."
 
 msgid "stat.speed_example"
-msgstr "Ví dụ: Từ 2 lên 4 chu kỳ/giây sẽ nhân đôi hệ số Tốc Độ khi các giá trị khác giữ nguyên."
+msgstr "2 → 4 chu kỳ/giây nhân đôi hệ số Tốc Độ."
 
 msgid "stat.speed_source"
 msgstr "Nguồn: Cấp Ấn, Hồn Điện và Cộng Hưởng."
@@ -496,7 +496,7 @@ msgid "comparison.speed_per_second"
 msgstr "Tốc độ / giây"
 
 msgid "comparison.ascension_keep"
-msgstr "Miễn phí. Đặt lại tiến độ chu kỳ. Giữ Tinh Hoa và các Ấn đã mở."
+msgstr "Đặt lại tiến độ chu kỳ. Giữ Tinh Hoa và các Ấn đã mở."
 
 msgid "comparison.unlocked_runes"
 msgstr "Ấn đã mở"

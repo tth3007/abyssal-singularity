@@ -1,6 +1,7 @@
 extends RefCounted
 
 const LIVE_RESET_TOUCH = preload("res://tests/integration/test_live_reset_touch.gd")
+const OFFLINE_UI = preload("res://tests/integration/test_offline_ui.gd")
 const HEADER_UI = preload("res://tests/integration/test_header_ui.gd")
 const HOTFIX_LAYOUT = preload("res://tests/integration/test_rune_hotfix_layout.gd")
 const SOUL_SHOP_UI_TEST = preload("res://tests/integration/test_soul_shop_ui.gd")
@@ -22,7 +23,7 @@ func run(tree: SceneTree, game: GameManagerNode) -> PackedStringArray:
 	await HEADER_UI.new().run(self, _tree, _shell, _game)
 	await _purchases()
 	await _reset_and_shop()
-	await _offline()
+	await OFFLINE_UI.new().run(self, _tree, _shell, _game)
 	_failures.append_array(await RESONANCE_UI_TEST.new().run(self, _tree, _shell, _game))
 	return _failures
 
@@ -44,10 +45,28 @@ func _languages() -> void:
 		_check(settings._options.get_item_metadata(settings._options.selected) == locale
 			and TranslationServer.get_locale() == locale and _game.snapshot() == initial,
 			"Language selection must persist the code and leave gameplay unchanged.")
+		await _check_settings_controls(locale)
 	_check(settings.get_theme_stylebox(&"panel") is StyleBoxTexture, "Settings uses the shared void frame.")
 	_check(settings._version.text == str(ProjectSettings.get_setting("application/config/version")), "Settings displays the real version.")
 	await _capture("settings-vietnamese")
 	await _click(_shell._navigation.tabs[0])
+
+
+func _check_settings_controls(locale: String) -> void:
+	var settings := _shell._settings
+	var original_size := _tree.root.size
+	for portrait: Vector2i in HOTFIX_LAYOUT.PORTRAITS:
+		_tree.root.size = portrait
+		_tree.root.content_scale_size = portrait
+		await _tree.process_frame
+		await _tree.process_frame
+		var rect := _shell._scroll.get_global_rect().grow(0.5)
+		for control: Control in [settings._options, settings._motion_on, settings._motion_off]:
+			_check(control.size.y == 44 and rect.encloses(control.get_global_rect()),
+				"Settings touch controls fit at %s (%s)." % [portrait, locale])
+	_tree.root.size = original_size
+	_tree.root.content_scale_size = original_size
+	await _tree.process_frame
 
 
 func _purchases() -> void:
@@ -147,12 +166,12 @@ func _check_energy_and_large_values() -> void:
 	_check(energy.is_processing(), "Application resume restarts the visible orbit.")
 	await _click(_shell._navigation.tabs[3])
 	_check(not energy.is_processing(), "A hidden Rune screen stops the orbit.")
-	await _click(_shell._settings._motion)
+	await _click(_shell._settings._motion_off)
 	await _click(_shell._navigation.tabs[0])
 	_check(not energy.is_processing(), "Reduced motion keeps the orbit static.")
 	await _capture("runes-reduced-motion")
 	await _click(_shell._navigation.tabs[3])
-	await _click(_shell._settings._motion)
+	await _click(_shell._settings._motion_on)
 	await _click(_shell._navigation.tabs[0])
 	var selected: RuneState = _game._state.runes[runes._card.entry.id]
 	var original_power := selected.power
@@ -256,44 +275,6 @@ func _reset_and_shop() -> void:
 	await _click(_shell._shop._rows.multiplier.action)
 	_check(_game.snapshot().soul_upgrades.get("multiplier") == 1, "Soul Shop must commit a permanent upgrade.")
 	_failures.append_array(await SOUL_SHOP_UI_TEST.new().run(self, _tree, _shell, _game))
-
-
-func _offline() -> void:
-	await _click(_shell._runes._orbit._buttons[0])
-	var selected := _shell._runes._orbit._buttons[0]
-	var clock := _game._clock
-	clock.checkpoint = clock.now() - 120
-	_game._begin_offline()
-	_shell._refresh()
-	_check(_game.is_catching_up() and _shell._runes._card._action.disabled, "Catch-up must disable game actions.")
-	while _game.is_catching_up():
-		_game._process(0.0)
-	_check(_shell._dialog._mode == "offline", "Committed catch-up must open its report.")
-	await _tree.process_frame
-	await _tree.process_frame
-	_check_dialog()
-	var committed: Dictionary = _game.snapshot().economy.essence
-	var dialog := _shell._dialog._dialog
-	for locale: String in ["en", "vi"]:
-		_shell._set_language(locale)
-		await _tree.process_frame
-		_check(dialog._panel.size.y < 230.0 and not dialog._scroll.get_v_scroll_bar().visible
-			and not dialog._body.text.contains(_shell.tr("offline.claimed")),
-			"Offline report must fit its two localized lines without redundant copy or an empty body.")
-		_check(dialog._body.text == OfflineReport.duration(_shell._dialog._seconds)
-			and dialog._reward_value.text == "+" + UiParts.localized_number(_shell._dialog._gain)
-			and dialog._close.get_theme_stylebox(&"focus") is StyleBoxFlat,
-			"The compact report includes the credited Essence and a themed Close focus.")
-		await _capture("offline-" + locale)
-	await _click(dialog._close)
-	dialog.dismissed.emit()
-	_check(not _shell._dialog.is_open() and not dialog.visible and committed == _game.snapshot().economy.essence,
-		"Repeated offline acknowledgement leaves the already-applied balance intact and clears the overlay.")
-	_check(not selected.has_focus() and selected.get_theme_stylebox(&"focus") is StyleBoxEmpty,
-		"Closing a report by touch leaves the Rune free of pointer focus.")
-	await _capture("offline-dismissed")
-	await _click(_shell._navigation.tabs[3])
-	await _click(_shell._navigation.tabs[0])
 
 
 func _check_dialog() -> void:

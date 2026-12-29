@@ -1,0 +1,82 @@
+extends RefCounted
+
+const LAYOUT_TEST = preload("res://tests/integration/test_rune_hotfix_layout.gd")
+
+
+func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManagerNode) -> void:
+	await driver._click(shell._runes._orbit._buttons[0])
+	var selected := shell._runes._orbit._buttons[0]
+	var clock := game._clock
+	var actual_clock := clock._utc_now
+	var wall_time := clock.now()
+	clock._utc_now = func() -> int: return wall_time
+	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	clock._utc_now = func() -> int: return wall_time + 1200
+	game.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	shell._refresh()
+	var dialog := shell._dialog._dialog
+	var before := game.snapshot()
+	var mode := shell._mode
+	var reports: Array[int] = []
+	var record := func(seconds: int, _gain: Dictionary) -> void: reports.append(seconds)
+	game.offline_completed.connect(record)
+	driver._check(game.is_catching_up() and shell._runes._card._action.disabled
+		and shell._dialog._mode == "loading" and not shell._banner.visible,
+		"Catch-up must show a modal and disable game actions.")
+	await driver._click(shell._navigation.tabs[3])
+	await driver._click(shell._header._stats[2])
+	await driver._click(shell._runes._modes[2])
+	driver._check(shell._section == "runes" and shell._mode == mode
+		and not shell._stat_popover.visible and game.snapshot() == before,
+		"Footer, stats and buy modes cannot act against the published state during catch-up.")
+	game._process(0.0)
+	if game.is_catching_up():
+		await driver._capture("offline-loading-vi")
+	while game.is_catching_up():
+		game._process(0.0)
+	game.offline_completed.disconnect(record)
+	driver._check(shell._dialog._mode == "offline" and reports == [1200] and not dialog._loading.visible,
+		"Committed catch-up must replace its loading modal with one reward report.")
+	var restarted := GameManagerNode.new()
+	GameBootstrap.start_from_storage(restarted, game._catalog, GameBootstrap.save_directory, clock._utc_now)
+	driver._check(not restarted.is_catching_up() and restarted.snapshot() == game.snapshot(),
+		"Relaunch at the same timestamp must retain the already-credited reward.")
+	restarted.free()
+	clock._utc_now = actual_clock
+	await tree.process_frame
+	await tree.process_frame
+	driver._check_dialog()
+	var committed: Dictionary = game.snapshot().economy.essence
+	var original_size := tree.root.size
+	for locale: String in ["en", "vi"]:
+		shell._set_language(locale)
+		for portrait: Vector2i in LAYOUT_TEST.PORTRAITS:
+			tree.root.size = portrait
+			tree.root.content_scale_size = portrait
+			await tree.process_frame
+			await tree.process_frame
+			var heading_width := dialog._heading.get_theme_font(&"font").get_string_size(
+				dialog._heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, dialog._heading.get_theme_font_size(&"font_size")).x
+			driver._check(heading_width <= dialog._heading.size.x and dialog._body.get_line_count() == 1,
+				"Offline report title and duration fit at %s (%s)." % [portrait, locale])
+		tree.root.size = original_size
+		tree.root.content_scale_size = original_size
+		await tree.process_frame
+		driver._check(dialog._panel.size.y < 230.0 and not dialog._scroll.get_v_scroll_bar().visible
+			and not dialog._body.text.contains(shell.tr("offline.claimed")),
+			"Offline report must fit its two localized lines without redundant copy or an empty body.")
+		driver._check(dialog._body.text == OfflineReport.duration(shell._dialog._seconds)
+			and dialog._reward_value.text == "+" + UiParts.localized_number(shell._dialog._gain)
+			and dialog._close.get_theme_stylebox(&"focus") is StyleBoxFlat,
+			"The compact report includes the credited Essence and a themed Close focus.")
+		await driver._capture("offline-" + locale)
+	await driver._click(dialog._close)
+	dialog.dismissed.emit()
+	driver._check(not shell._dialog.is_open() and not dialog.visible and committed == game.snapshot().economy.essence,
+		"Repeated offline acknowledgement leaves the already-applied balance intact and clears the overlay.")
+	driver._check(not selected.has_focus() and selected.get_theme_stylebox(&"focus") is StyleBoxEmpty,
+		"Closing a report by touch leaves the Rune free of pointer focus.")
+	await driver._capture("offline-dismissed")
+	await driver._click(shell._navigation.tabs[3])
+	driver._check(shell._section == "settings", "Footer navigation resumes after the reward is dismissed.")
+	await driver._click(shell._navigation.tabs[0])

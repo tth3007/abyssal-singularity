@@ -2,8 +2,9 @@ class_name GameCatchUp
 extends RefCounted
 
 # A job owns its unpublished state. Only GameManager can promote it after save.
-const FRAME_BUDGET_USEC := 8_000
-const MAX_TICKS_PER_FRAME := 256
+# Leave time for rendering and input at 60 Hz. The deadline, rather than a
+# fixed tick count, lets fast devices finish more steps per rendered frame.
+const FRAME_BUDGET_USEC := 12_000
 
 var target: int
 var seconds: int
@@ -24,7 +25,7 @@ func _init(clock: OfflineClock, live: GameState, source: GameRuntime, step: floa
 
 func process_chunk() -> bool:
 	var deadline := Time.get_ticks_usec() + FRAME_BUDGET_USEC
-	_done += runtime.drain(MAX_TICKS_PER_FRAME, deadline)
+	_done += runtime.drain(-1, deadline)
 	return not runtime.has_pending_step()
 
 
