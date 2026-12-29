@@ -36,7 +36,7 @@ func _check_visuals(catalog: ConfigCatalog) -> void:
 			continue
 		_expect(mapped.icon != null, "Load icon for " + id)
 		if mapped.icon != null:
-			var path := "res://assets/ui/concept/rune_%s.png" % id
+			var path := "res://assets/runes/icons/v11/%s.png" % id
 			_expect(mapped.icon.resource_path == path, "Map approved concept portrait for " + id)
 			var dimensions := mapped.icon.get_size()
 			_expect(dimensions.x == dimensions.y and dimensions.x >= 128 and dimensions.x <= 256,

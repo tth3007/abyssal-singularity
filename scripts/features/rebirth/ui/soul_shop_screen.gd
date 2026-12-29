@@ -30,7 +30,7 @@ func _ready() -> void:
 	_body = UiParts.stack(self, GAP)
 	_intro = UiParts.row(_body, 8)
 	UiParts.nebula_heading(_intro)
-	_intro.add_child(UiParts.icon(preload("res://assets/ui/concept/hall.png"), 38))
+	_intro.add_child(UiParts.icon(preload("res://assets/ui/icons/nav_soul_hall.png"), 38))
 	var headings := UiParts.stack(_intro, 1)
 	headings.size_flags_horizontal = SIZE_EXPAND_FILL
 	headings.size_flags_vertical = SIZE_SHRINK_CENTER

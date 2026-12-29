@@ -18,9 +18,9 @@ Rune tự vận hành theo chu kỳ, tăng Power và sản xuất Essence. Dùng
 | Nature | Xanh lá | 1e5 | 6s |
 | Frost | Xanh băng | 1e8 | 8s |
 | Storm | Xanh dương | 1e12 | 10s |
-| Shadow | Tím | 1e18 | 15s |
-| Soul | Hồng tím | 1e25 | 20s |
-| Time | Bạc | 1e40 | 30s |
+| Moon | Tím | 1e18 | 15s |
+| Sun | Hồng tím | 1e25 | 20s |
+| Age | Bạc | 1e40 | 30s |
 | Void | Trắng đen | 1e60 | 60s |
 
 Thuộc tính Rune: Level, Speed, Power, Power Gain, Ascension, Resonance, Mastery.
@@ -51,8 +51,8 @@ Hỗ trợ Buy x1/x10/x100/MAX, milestone và achievement. Các công thức và
 Giới hạn số kết nối giữa Rune, buộc người chơi lựa chọn build:
 - Blood + Flame: Power Gain x3.
 - Frost + Storm: Speed x2.
-- Shadow + Soul: Soul Shards x4.
-- Time + Void: Exponent +0.03.
+- Moon + Sun tăng Soul Shards ×4.
+- Age + Void tăng Exponent thêm 0,03.
 - Light + Nature: giảm Upgrade Cost 15%.
 
 ### Talent Tree

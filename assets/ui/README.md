@@ -12,10 +12,10 @@ Each PNG is 256 × 256. Use scalable TextureRect/Texture2D alongside the live co
 | soul_shards.png | Soul Stones | Hồn Thạch | Resource header, Soul Hall and Rebirth preview |
 | ascension.png | Ascend | Thăng Hoa | Ascension action and preview |
 | rebirth.png | Rebirth | Tái Sinh | Rebirth action and confirmation |
-| soul_shop.png | Soul Hall | Hồn Điện | Navigation and shop header |
+| nav_soul_hall.png | Soul Hall | Hồn Điện | Shared navigation and shop header, sourced from the approved V11 shrine |
 | nav_resonance.png | Resonance | Cộng Hưởng | Footer and Resonance heading |
 
-Rune icons are already mapped through RuneVisualRepository under assets/runes/icons/; do not duplicate or redraw them.
+RuneVisualRepository maps the approved [V11 Rune art](../runes/icons/README.md) to the live UI.
 
 ## Decorative frames
 

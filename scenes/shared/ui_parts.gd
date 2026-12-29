@@ -40,6 +40,7 @@ static func button(value: String) -> Button:
 static func icon(texture: Texture2D, side: float) -> TextureRect:
 	var node := TextureRect.new()
 	node.texture = texture
+	node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	node.custom_minimum_size = Vector2(side, side)
@@ -85,7 +86,10 @@ static func art(parent: Control, texture: Texture2D, opacity: float) -> TextureR
 static func nebula_heading(parent: Control) -> void:
 	var sky := preload("res://assets/ui/concept/heading_nebula.png")
 	parent.draw.connect(func() -> void:
-		parent.draw_texture_rect(sky, Rect2(Vector2.ZERO, parent.size), false, Color(1, 1, 1, 0.79)))
+		parent.draw_texture_rect(sky, Rect2(Vector2.ZERO, parent.size), false, Color(1, 0.87, 1, 0.70))
+		var y := parent.size.y - 0.5
+		parent.draw_line(Vector2(1, y), Vector2(parent.size.x - 1, y), Color("#674b7d"))
+	)
 
 
 static func stack(parent: Node, gap: int = 8) -> VBoxContainer:
@@ -160,11 +164,11 @@ static func diamond_rule() -> Control:
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rule.draw.connect(func() -> void:
 		var mid := rule.size * Vector2(0.5, 0.5)
-		var tint := Color("#75568b")
-		rule.draw_line(Vector2(0, mid.y), Vector2(rule.size.x, mid.y), Color(tint, 0.7), 1.0, true)
+		var tint := Color("#9a76ad")
+		rule.draw_line(Vector2(0, mid.y), Vector2(rule.size.x, mid.y), Color(tint, 0.62), 1.0, true)
 		rule.draw_colored_polygon(PackedVector2Array([
-			mid + Vector2.LEFT * 4, mid + Vector2.UP * 3,
-			mid + Vector2.RIGHT * 4, mid + Vector2.DOWN * 3,
+			mid + Vector2.LEFT * 3, mid + Vector2.UP * 2,
+			mid + Vector2.RIGHT * 3, mid + Vector2.DOWN * 2,
 		]), tint)
 	)
 	return rule

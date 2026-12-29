@@ -11,6 +11,10 @@ func _ready() -> void:
 	var data := UiParts.stack(self, 3)
 	for index: int in 2:
 		var row := UiParts.row(data)
+		row.draw.connect(func() -> void:
+			var y := row.size.y + 0.5
+			row.draw_line(Vector2(0, y), Vector2(row.size.x, y), Color("#674b7d"))
+		)
 		var name_label := UiParts.wrapped("", 13, true)
 		var value := UiParts.wrapped("", 14)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

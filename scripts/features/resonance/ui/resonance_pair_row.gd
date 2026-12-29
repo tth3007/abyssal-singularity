@@ -41,6 +41,10 @@ func _ready() -> void:
 func _build_pair(top: HBoxContainer) -> void:
 	var portraits := UiParts.row(top, 1)
 	portraits.size_flags_vertical = SIZE_SHRINK_CENTER
+	portraits.draw.connect(func() -> void:
+		var x := portraits.size.x + 1.5
+		portraits.draw_line(Vector2(x, 1), Vector2(x, portraits.size.y - 1), Color("#674b7d"))
+	)
 	_first_icon = UiParts.icon(first.icon, 29)
 	portraits.add_child(_first_icon)
 	_line = Control.new()

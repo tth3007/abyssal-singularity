@@ -202,16 +202,16 @@ msgid "rune.power_format"
 msgstr "Sức mạnh: %s"
 
 msgid "rune.shadow.name"
-msgstr "Ảnh Ấn"
+msgstr "Nguyệt Ấn"
 
 msgid "rune.soul.name"
-msgstr "Hồn Ấn"
+msgstr "Nhật Ấn"
 
 msgid "rune.storm.name"
 msgstr "Lôi Ấn"
 
 msgid "rune.time.name"
-msgstr "Thời Ấn"
+msgstr "Tuế Ấn"
 
 msgid "rune.unlock_format"
 msgstr "Mở Ấn · %s"

@@ -57,7 +57,7 @@
     },
     {
       "id": "shadow",
-      "name": "Shadow Rune",
+      "name": "Moon Rune",
       "unlock_cost": "1e18",
       "base_upgrade_cost": "2e17",
       "base_period": 15,
@@ -66,7 +66,7 @@
     },
     {
       "id": "soul",
-      "name": "Soul Rune",
+      "name": "Sun Rune",
       "unlock_cost": "1e25",
       "base_upgrade_cost": "2e24",
       "base_period": 20,
@@ -75,7 +75,7 @@
     },
     {
       "id": "time",
-      "name": "Time Rune",
+      "name": "Age Rune",
       "unlock_cost": "1e40",
       "base_upgrade_cost": "2e39",
       "base_period": 30,
