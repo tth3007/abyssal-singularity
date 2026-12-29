@@ -25,25 +25,25 @@ Prefer GPT-6 Luna, GPT-6.1 Terra, GPT-6.2 Sol, GPT-6.3 Astra or available equiva
 ## Task mapping
 AS-001 Sol low; AS-002 Astra high; AS-003 Luna/Terra low (Sol if schema logic complex); AS-004 Sol medium, Astra for numerical invariants; AS-005 Sol medium; AS-006 Astra high for migration/recovery design, Sol for implementation; AS-007 Astra high for parity design, Sol for implementation; AS-008 Sol medium with Astra review for reset invariants; AS-009 Sol medium, Terra for screenshot review, image tool only for approved assets; AS-010 Sol medium; AS-011 Sol medium, Astra only for hard defects. UI-001 Terra/Sol low; UI-002 Sol medium; UI-003 Terra low; UI-004 image tool if approved.
 
-## MVP2 task mapping (AS-012–024, planned, not started)
-Use ROADMAP.md acceptance gates and MVP2_DESIGN.md. Prefer sequential critical path; scope a task from the latest merged release. Choose runtime-supported equivalents, record actual usage.
-
-| AS | Classification | Default route | Escalation / reason |
+## MVP2 task mapping (V4, planned, not started)
+Read ROADMAP.md and MVP2_DESIGN.md V4. Critical path follows approved/merged dependencies and exact-head review. No extra tasks unless approved. 
+| AS | Classification | Default | Escalation reason |
 |---|---|---|---|
-| 012 | CONTRACT / focused safety review | Sol medium for contract and minimal deterministic checks | Astra high only for unresolved save/reset/economy invariants; no broad balance sweeps or repeated tuning |
-| 013 | FEATURE | Sol medium | Astra high only if persistent/reset or cross-system invariants |
-| 014 | CRITICAL | Astra high | Singularity reset, BigNumber reward, migration/atomicity |
-| 015 | FEATURE with numeric risks | Sol medium | Astra high for Tinh Hạch production parity/overflow or Energy economy invariants |
-| 016 | FEATURE / currency and reset safety | Sol medium for fixed Phân Thân skills and UI | Astra high for Energy spend/ownership/save/reset invariants, never unrestricted automation |
-| 017 | CRITICAL | Astra high | Combat state/kill reward Gold/first-clear/retry/save; Sol for reviewable UI plumbing |
-| 018 | FEATURE | Sol medium | Astra high if Gold transaction, migration or modifier invariants require it |
-| 019 | CRITICAL | Astra high | Sacrifice reset/atomic persistent permanent bonus and modifier ordering |
-| 020 | UI_BUILD | Sol medium | Terra low/medium for screenshots; image tool for separately approved art |
-| 021 | BALANCE | Sol medium | Huyết Ngục measured vertical-slice tuning; Astra high for hard economy analysis |
-| 022–023 | ROUTINE / FEATURE | Luna or Terra low for data-only content and mapping | Sol medium if loaders/new mechanics/complex tests; Image Generation for approved sprites/relic visual batch |
-| 024 | FEATURE / QA / BALANCE | Sol medium | integrated MVP2 pacing/balance, regression and device evidence; Astra high for critical regressions |
-
-A model tier is not approval to ship. Critical tasks need evidence and the same exact-head owner review. Reuse staged art, do not regenerate approved assets. Keep private drafts and source-scope art separate from production exports until activated in the approved task.
+| 012 | CONTRACT | Sol Medium | Astra High only unresolved invariant; no broad simulations |
+| 013 | FEATURE | Sol Medium | talent/mastery/reset counters |
+| 014/014A | CRITICAL | Astra High | atomic lower reset, reward, final Hợp Nhất non-consuming passive, migration |
+| 015 | FEATURE | Sol Medium | Astra High Tịnh Hóa tick/BigNumber/parity |
+| 016 | FEATURE | Sol Medium | Astra High Phân Thân currency/reset hazards |
+| 017 | CRITICAL | Astra High | combat ledger, RNG drop, Vàng/Mật Ấn, first-clear |
+| 017A | CRITICAL | Astra High | equipment chest RNG persistence and atomic inventory |
+| 017B | FEATURE | Sol Medium | Astra High dismantle/currency/XP/upgrade rollback |
+| 018/018A | FEATURE | Sol Medium | Astra High rare summon RNG/ledger/ownership |
+| 019 | CRITICAL | Astra High | Hiến Tế cap/permanent bonus/atomic reset |
+| 020 | UI_BUILD | Sol Medium | concept fidelity mandatory; Terra Low screenshot review |
+| 021 | BALANCE | Sol Medium | Astra High complex pacing/economy analysis |
+| 022–023 | DATA/FEATURE | Terra/Luna Low | Sol Medium for new mechanic or critical integration |
+| 024 | QA/BALANCE | Sol Medium | Astra High critical regression |
+Critical boundary checks and exact-head PR owner approval remain required. No premium default for routine. Reuse approved art; no speculative changes.
 
 ## Context and usage rules
 - Read only relevant source files/contract sections after initial project orientation; use task ID, targeted search and diffs; do not paste whole repo, large logs or generated assets into prompts.

@@ -7,9 +7,9 @@ Status: v0.1 glossary and UI implementation contract. English and Vietnamese (en
 | Stable key | English (en) | Vietnamese (vi) |
 |---|---|---|
 | game.title | Abyssal Singularity | Vực Thẳm Vô Tận |
-| generator.name | Stellar Core | Tinh Hạch |
+| generator.name | Purification core | Hạch Tịnh Hóa |
 
-The Vietnamese title is a localized brand, not a literal translation. Use it for the in-game title in Vietnamese. Generator tiers I–IV use Stellar Core I–IV / Tinh Hạch I–IV; retain Roman numerals, stable existing keys/technical IDs and asset filenames. Do not use the former Lõi Vực Thẳm display label. Do not use the previous working translations “Điểm Kỳ Dị Vực Thẳm” (game title) or “Bộ Sinh” (Generator).
+The Vietnamese title is a localized brand, not a literal translation. Use it for the in-game title in Vietnamese. Generator tiers I–IV use Crystal / Tinh Thể; Star Orb / Tinh Cầu; Nebula / Tinh Vân; Star Realm / Tinh Giới. Preserve stable tiers, technical IDs and existing asset filenames. Do not use the former Lõi Vực Thẳm display label. Do not use the previous working translations “Điểm Kỳ Dị Vực Thẳm” (game title) or “Bộ Sinh” (Generator).
 
 Tone: Hán Việt for lore, celestial artifacts, abilities and progression; clear everyday Vietnamese for controls, explanations and accessibility. Use consistent labels, short buttons, and normal Vietnamese sentence case for descriptions; preserve the approved proper names and glossary capitalization. Avoid literal or invented jargon where a familiar Vietnamese term exists.
 
@@ -21,7 +21,7 @@ Tone: Hán Việt for lore, celestial artifacts, abilities and progression; clea
 | currency.essence | Essence | Tinh Hoa |
 | stat.power | Power | Sức Mạnh |
 | currency.soul_shards | Soul Stones | Hồn Thạch |
-| currency.dark_matter | Dark Matter | Vật Chất Tối |
+| currency.dark_matter | Singular Matter | Dị Chất |
 | stat.mastery | Mastery | Tinh Thông |
 | feature.resonance | Resonance | Cộng Hưởng |
 | stat.multiplier | Multiplier | Khuếch Đại |
@@ -85,17 +85,17 @@ The IDs below are immutable gameplay/config/save IDs. Translate the display name
 | nav.talent | Talent | Thiên Phú |
 | nav.abyss | Abyss | Vực Thẳm |
 | nav.singularity | Singularity | Dị Điểm |
-| nav.relics | Relics | Di Vật |
-| nav.generators | Stellar Cores | Tinh Hạch |
+| nav.relics | Artifacts | Cổ Vật |
+| nav.generators | Purification | Tịnh Hóa |
 | nav.automation | Echoes | Phân Thân |
-| echo.gather_runes | Rune Gathering Echo | Phân Thân Tụ Ấn |
-| echo.ascend | Ascension Echo | Phân Thân Thăng Hoa |
-| echo.rebirth | Rebirth Echo | Phân Thân Tái Sinh |
+| echo.gather_runes | Rune Refinement | Luyện Ấn |
+| echo.ascend | Ascension | Thăng Hoa |
+| echo.rebirth | Rebirth | Tái Sinh |
 | echo.min_soul_reward | Minimum Soul Stones | Hồn Thạch tối thiểu |
-| currency.energy | Energy | Năng Lượng |
+| currency.energy | Primal Energy | Nguyên Năng |
 | detail.current | Current | Hiện tại |
 | detail.new | New | Mới |
-| settings.energy_warning | Energy spending warning | Cảnh báo tiêu hao Năng Lượng |
+| settings.energy_warning | Energy spending warning | Cảnh báo tiêu hao Nguyên Năng |
 | action.summon | Summon | Triệu hồi |
 | warning.do_not_show_again | Do not show this warning again | Không hiện lại cảnh báo này |
 | nav.challenges | Challenges | Thử Thách |
@@ -132,6 +132,35 @@ Use Phong Ấn / Sealed for the shared rim-chain and rune seal state. Explain th
 The buy modes x1, x10, x100 and MAX remain concise numeric controls (the full action label is Mua tối đa). Example: `Huyết Ấn • Cấp 84/100`, `+3.84e119/giây`. Do not localize decimal exponent syntax or reinterpret scientific notation.
 
 The glossary is the baseline for MVP labels and reserved future names only. Additional copy (tutorial, error messages, reset warnings, settings and later-phase names) should follow the same tone and be reviewed in context. Keep tooltips explicit about actual effects, especially what a reset retains or loses.
+
+### MVP2 V4 — thêm khóa khi triển khai (không đổi IDs cũ)
+| Display/topic | EN đề xuất | VI |
+|---|---|---|
+| action.singularity | Breakthrough | Đột phá |
+| nav.singularity_tree | Singularity Array | Dị Điểm Đồ |
+| status.converged | Converged | Đã Hợp Nhất |
+| feature.convergence | Convergence | Hợp Nhất |
+| echo.soul_shop | Soul Hall | Hồn Điện |
+| echo.talent | Talent | Thiên Phú |
+| nav.expedition | Domain | Dị Vực |
+| region.blood | Blood Realm | Huyết Vực |
+| region.frost | Frost Realm | Hàn Vực |
+| region.void | Void Realm | Hư Không Giới |
+| enemy.mini_boss | Guardian | Hộ Vệ |
+| enemy.boss | Boss | Thủ Lĩnh |
+| nav.equipment | Equipment | Trang Bị |
+| equipment.chest | Equipment Chest | Rương Trang Bị |
+| equipment.disassemble | Dismantle | Phân rã |
+| currency.gold | Gold | Vàng |
+| currency.seal | Secret Seal | Mật Ấn |
+| currency.spirit_energy | Spirit Energy | Linh Năng |
+| relic.common | Common | Thường |
+| relic.rare | Rare | Hiếm |
+| relic.supreme | Supreme | Siêu Cấp |
+| relic.ultimate | Ultimate | Tối Thượng (MVP3) |
+| action.sacrifice_relic | Sacrifice Artifact | Hiến Tế Cổ Vật |
+| status.in_development | In Development | Đang phát triển |
+Cũ → mới chỉ là display names; stable IDs reward/save/schema không đổi. Tên EN còn đề xuất cần duyệt AS-012; không đổi resource dịch runtime MVP1 từ tài liệu này.
 
 ## 6. Codex implementation contract
 

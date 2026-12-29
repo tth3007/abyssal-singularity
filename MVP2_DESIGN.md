@@ -1,208 +1,113 @@
-# Vực Thẳm Vô Tận — MVP2 Design Backlog
+# Vực Thẳm Vô Tận — MVP2 Design V4
+**2026-12-29 · Phạm vi thiết kế Huy đã chốt qua thảo luận; chưa triển khai.** Bản draft AS-012/JSON trước V4 không còn là hợp đồng reset hay economy mới; chỉ tái sử dụng tham số không mâu thuẫn sau owner review. Thay bản V3 và mọi concept có thuật ngữ/mốc cũ. AS-012 sau MVP1 kiểm hợp đồng, chốt số liệu/công thức, reset matrix và kiểm an toàn tối thiểu; AS-021/024 đo cân bằng, không mô phỏng rộng trước code. Mọi số ngoài milestone được ghi rõ là ví dụ/giá trị khởi điểm cần duyệt. Không dùng ảnh mockup làm dữ liệu.
 
-**Abyssal Singularity | Bản thiết kế V3 — roadmap và art chuẩn bị | 2026-12-29**
+## 1. Cây tính năng
 
-Tài liệu ghi lại các ý tưởng hậu MVP1 để chuẩn bị review AS-012+. Không phải lệnh triển khai, không thay đổi GDD, ROADMAP, công thức, save schema hoặc scope AS-006–AS-011. MVP1 phải hoàn tất và được playtest trước. Các mốc/công thức đã có lấy từ GDD; mọi thông số mới bên dưới là đề xuất: AS-012 chốt công thức và giá trị cấu hình ban đầu, kiểm an toàn/khả thi hẹp; tuning nhịp chơi theo dữ liệu thực tại AS-021/024. Không triển khai thông số chưa được duyệt.
+- MVP1: 10 Ấn, Thăng Hoa, Tái Sinh, Hồn Điện, Cộng Hưởng, Tinh Thông tích ngầm, lưu/offline.
+- SIÊU VIỆT: 10 Tái Sinh trong vòng hiện tại; Thiên Phú 17 node, Tinh Thông từng Ấn.
+- DỊ ĐIỂM: sau Siêu Việt, nút Đột phá khi 10 Tái Sinh vòng hiện tại và Tinh Hoa ≥1e300. Thưởng Dị Chất; Đột Phá 1–9 reset các lớp thấp. Dị Điểm Đồ cấp thưởng một lần theo mốc. Tịnh Hóa tạo Nguyên Năng qua Tinh Giới → Tinh Vân → Tinh Cầu → Tinh Thể. Phân Thân mở theo mốc và mua bằng Nguyên Năng.
+- HỢP NHẤT: mốc Đột Phá cuối cùng dự kiến 10; không còn Đột Phá/reset Dị Điểm sau đó, tự phát sinh Dị Chất/giây khi Tinh Hoa ≥1e300 mà không tiêu hao hoặc giới hạn Tinh Hoa. Mở Thiên Thực cùng mốc. Đề xuất lần 10 là giao dịch cuối nhận thưởng và giữ build hiện tại; xác nhận ngoại lệ reset ở AS-012.
+- THIÊN THỰC: Dị Vực → Đội hình Ấn, DPS, chiến đấu farm Vàng/Mật Ấn; Trang Bị 6 loại, rương 9 phẩm, phân rã Linh Năng; Cổ Vật thường/hiếm/siêu cấp, Hiến Tế tăng sức mạnh vĩnh viễn và cap.
+- Sau MVP2: Cổ Vật Tối Thượng, Thử Thách, Chiều Không Gian, Khai Nguyên, thêm Dị Vực và admin cân bằng riêng. Không hiện chức năng chưa triển khai ngoài trạng thái Đang phát triển phù hợp.
 
-## 1. Cây mở khóa dự kiến
-
-```text
-MVP1: Thức Tỉnh → Thăng Hoa → Tái Sinh
-│  └─ 10 Ấn, Hồn Thạch, Cộng Hưởng, Tinh Thông, Save/Offline
-│
-MVP2 (sau MVP1)
-├─ SIÊU VIỆT — 10 lần Tái Sinh
-│  ├─ Thiên Phú: chọn lối build, không reset khi mở khóa
-│  └─ Tinh Thông: kích hoạt thưởng riêng từng Ấn (sau review AS-012)
-├─ DỊ ĐIỂM — mở màn sau 10 Tái Sinh (Siêu Việt); reset khi đủ 1e300 Tinh Hoa
-│  ├─ Vật Chất Tối
-│  ├─ Tinh Hạch IV → III → II → I → Năng Lượng
-│  └─ Phân Thân — mở sau 3 lần Dị Điểm; mua bằng Năng Lượng
-└─ THIÊN THỰC — 10 lần Dị Điểm
-   ├─ Thám Hiểm Vực Thẳm
-   │  ├─ Quái thường (50/100) → Quái tinh anh (10) → Tiểu Thủ Lĩnh (5) → Thủ Lĩnh (1)
-   │  ├─ Thất bại → Lùi về cảnh đã vượt → Tự động farm Vàng
-   │  ├─ Người chơi chủ động chọn thử lại cảnh / thách đấu Thủ Lĩnh
-   │  ├─ Nhận Vàng và mở khu vực mới
-   │  └─ Mở khóa Di Vật của vùng
-   ├─ Cửa Hàng Di Vật
-   │  └─ Vàng → Mua → Nâng cấp → Max level → Hiến Tế
-   │     └─ Reset cấp Di Vật → +% Sức Mạnh vĩnh viễn
-   └─ Thử Thách / Chiều Không Gian (thiết kế riêng sau)
-```
-
-Khai Nguyên (Genesis), tái tạo vũ trụ, quy luật vũ trụ và dung hợp thế giới nằm ngoài scope đề xuất MVP2.
-
-### Tinh Thông MVP2 (planning đã duyệt)
-
-Tinh Thông tiếp tục tích lũy ngầm từ MVP1 (không hiển thị trong chi tiết Ấn); khi Siêu Việt mở, hiện mốc, tiến trình và áp dụng bonus Sức Mạnh sinh mỗi chu kỳ riêng từng Ấn theo mốc cao nhất, tự động, không cộng dồn và không hồi tố Sức Mạnh đã sinh. Mốc thử nghiệm 100 / 10.000 / 1.000.000 tương ứng +1% / +3% / +5% tổng mức hiện hành; phải duyệt tỷ lệ khởi điểm và kiểm các invariant/tính khả thi tại AS-012 trước khi triển khai AS-013; đánh giá nhịp và tỷ lệ khi tuning AS-021/024. Chi tiết contract, UI, reset/online-offline và QA trong [MVP2_MASTERY_PLAN.md](MVP2_MASTERY_PLAN.md).
-
-### Tinh Hạch và Phân Thân (AS-015/016 — hướng đã duyệt)
-- Đổi tên hiển thị Lõi Vực Thẳm thành **Tinh Hạch (Stellar Core)** I–IV; giữ stable IDs, tên file artwork và chuỗi IV→III→II→I→Năng Lượng. Vật Chất Tối mua Tinh Hạch theo cấu hình được duyệt. Năng Lượng tạo Khuếch Đại toàn cục theo số dư hiện có, tiêu hao sẽ giảm hệ số; Tinh Hạch tiếp tục sinh Năng Lượng.
-- Sau **3 lần Dị Điểm**, mở tab Phân Thân (Echo) trong màn Dị Điểm. Triệu hồi bằng Năng Lượng một lần cho từng kỹ năng, sở hữu vĩnh viễn, bật/tắt độc lập. Không dùng trình tạo quy tắc, preset phức tạp hay script tùy ý:
-  - **Phân Thân Tụ Ấn**: mua Ấn hợp lệ theo chế độ mua chung đang chọn x1/x10/x100/MAX; chọn Ấn và thứ tự xử lý cần chốt AS-012.
-  - **Phân Thân Thăng Hoa**: khi Ấn đạt cấp tối đa và domain cho phép.
-  - **Phân Thân Tái Sinh**: ô nhập thưởng Hồn Thạch tối thiểu, chỉ cho phép khi đã triệu hồi; quote thật phải đạt ngưỡng và đủ mọi điều kiện Tái Sinh. Auto reset mặc định tắt; không tự Dị Điểm trong MVP2.
-- Trước khi mua, popup cảnh báo tiêu hao Năng Lượng: bảng 3 cột (nhãn / Hiện tại / Mới), số dư Năng Lượng và hệ số Khuếch Đại trước/sau theo quote thực, kỹ năng sở hữu mới; hộp Không hiện lại cảnh báo này mặc định bỏ chọn, lưu preference sau giao dịch xác nhận hợp lệ; có công tắc Bật/Tắt cảnh báo trong Cài đặt. Hủy không trừ tiền. Tắt cảnh báo không bỏ qua kiểm tra mua, tài nguyên, ownership hay reset. Thông tin Khuếch Đại từ Năng Lượng giải thích số dư, sản lượng và hệ số thực, không giả định công thức khi chưa duyệt.
-- Khi đủ 3 Dị Điểm, body Phân Thân chỉ giữ 3 thẻ kỹ năng: bỏ tiêu đề/count lặp, dòng đã mở sau 3 lần, dòng Triệu hồi bằng Năng Lượng và các ghi chú lặp ở cuối. Trước mốc vẫn hiện khóa và điều kiện; chưa sở hữu hiện icon Năng Lượng + giá, đã sở hữu nút Bật/Tắt; ô Hồn Thạch chỉ chỉnh được khi đã sở hữu.
-- AS-012 chốt giá khởi điểm, công thức Khuếch Đại theo Energy khả dụng, reset matrix (bao gồm quyền sở hữu/ví/thiết lập), thứ tự hành động nội bộ deterministic, cooldown và offline. Tối đa một reset/tick, không reset liên tục, không thưởng/trừ trùng, không tự chạy reset offline nếu chưa duyệt. Kiểm hẹp invariant ở task liên quan; tuning nhịp chơi AS-021/024. Giá, hệ số mockup chỉ minh họa.
-- Mọi preview thay đổi dùng bảng 3 cột chung theo UI_DESIGN.md, kể cả Di Vật/Hiến Tế về sau: nhãn không có tiêu đề, Hiện tại, Mới; tăng xanh đậm + ↑, giảm đỏ đậm + ↓, không đổi trung tính.
-
-## 2. Thám Hiểm Vực Thẳm (Abyss Expedition)
-
-**Hướng đã thống nhất:** đi cảnh và đánh Thủ Lĩnh theo hình thức viễn chinh tự động, không biến game incremental thành action RPG.
-
-- Khi mở Thiên Thực, người chơi chọn khu vực đang mở và bắt đầu viễn chinh.
-- Mỗi khu gồm bốn bậc cảnh nối tiếp. Target Huyết Ngục: 50 lượt thắng quái thường → 10 tinh anh → 5 tiểu thủ lĩnh → 1 thủ lĩnh vùng. Hàn Vực/Vực Hư Không có thể dùng 100 lượt thắng thường; số lượt theo dữ liệu và review balance, không hardcode. Khi hoàn thành số lượt hợp lệ mới mở cảnh kế tiếp; khi đến cửa Thủ Lĩnh (kể cả Tiểu Thủ Lĩnh), người chơi có thể tiếp tục farm cảnh trước hoặc chủ động chọn thách đấu. Chiến đấu vẫn diễn ra tự động khi đã bắt đầu.
-- Người chơi chọn đội hình Ấn đã mở và build Cộng Hưởng/Thiên Phú phù hợp; sát thương lấy từ chu kỳ Ấn theo nguyên tố (phù hợp GDD §7). Công thức damage, HP, kháng nguyên tố, giới hạn đội hình và thời hạn giao tranh cần review riêng.
-- Hạ quái hoặc Thủ Lĩnh nhận Vàng; Thủ Lĩnh có phần thưởng lớn hơn. Hạ Thủ Lĩnh lần đầu mở khu vực kế tiếp và Di Vật riêng của vùng.
-- GDD hiện quy định thưởng Relic lần đầu. Đề xuất giữ phần thưởng Di Vật đặc trưng lần đầu, đồng thời mở các Di Vật khác trong cửa hàng để mua bằng Vàng; cần review việc phân phối trước triển khai.
-- Có thể farm lại vùng đã mở để kiếm Vàng; không cấp lại thưởng first-clear. Khi thất bại ở bất kỳ cảnh nào (bao gồm Thủ Lĩnh), không mở cảnh mới, không mất mốc đã vượt hay tài nguyên MVP1. Hệ thống tự lùi về cảnh liền trước đã vượt và có thể farm; tại đó tự động chiến đấu lặp lại để kiếm Vàng. Không chuyển tự động sang cảnh vừa thất bại.
-- Người chơi có thể tiếp tục farm bao lâu tùy ý, nâng Ấn, chỉnh đội hình hoặc mua/nâng/hiến tế Di Vật. Chỉ khi người chơi chủ động bấm **Thử lại cảnh** hoặc **Thách đấu Thủ Lĩnh** mới dừng vòng farm và chuyển sang lượt thử mới. Thắng thì mở tiến trình kế tiếp; thua thì lại lùi cảnh farm. Nếu không có cảnh trước có thể farm (cảnh đầu tiên), dừng lượt thử thất bại, cho phép tăng sức mạnh và bấm thử lại, không sinh Vàng ảo. Nếu cảnh trước là Thủ Lĩnh/không phù hợp farm, chọn cảnh farm hợp lệ gần nhất đã vượt.
-
-### Vòng lặp khi gặp cửa ải
-
-```text
-Cảnh N đã vượt → Cảnh N+1 (hoặc Thủ Lĩnh)
-        │                    │
-        │             Thắng ─┴─→ Mở cảnh/vùng kế tiếp
-        │                    │
-        └──── Thua ←─────────┘
-              ↓
-        Lùi về cảnh N
-              ↓
-        Farm tự động lặp lại → Vàng → Nâng Di Vật / tăng Sức Mạnh
-              │
-              ├─ Tiếp tục farm: không tự vượt cảnh N+1
-              └─ Chủ động thử lại: quay sang Cảnh N+1 / Thủ Lĩnh
-```
-
-Ví dụ: Huyết Ngục đã thắng 50/50 quái thường (cảnh 1), 10/10 tinh anh (cảnh 2), 5/5 tiểu thủ lĩnh (cảnh 3); chỉ khi chủ động thách đấu mới làm cảnh 4 Thủ Lĩnh. Nếu thua, tự lùi về cảnh farm hợp lệ gần nhất đã vượt (ví dụ cảnh 2 nếu tiểu thủ lĩnh không farm được). Không mất bộ đếm thắng hợp lệ đã ghi, không tự retry. Nếu thua bậc tinh anh/từng cảnh chưa vượt, tương tự lùi về cảnh farm trước. Tách counter tiến trình (giới hạn theo yêu cầu) khỏi số kill farm và Gold; persist atomic để không cộng trùng. Mỗi lượt farm chỉ thưởng Vàng cho quái đã hạ hợp lệ; không lặp lại thưởng mở vùng/Di Vật lần đầu.
-- Vertical slice đầu tiên: Huyết Ngục, bốn bậc cảnh, Huyết Vương và 5 Di Vật thường; ưu tiên trải nghiệm đầy đủ trước khi mở rộng hai vùng sau. Hàn Vực mở sau first-clear Huyết Vương; Vực Hư Không mở sau first-clear Băng Đế.
-
-## 3. Tài nguyên
-
-| Tài nguyên | Nguồn chính | Công dụng |
+## 2. Siêu Việt và Thiên Phú
+Mở ở 10 Tái Sinh VÒNG HIỆN TẠI, không reset tại thời điểm mở. Khởi Nguyên trung tâm (trái tim bốn màu, +10% Khuếch Đại đề xuất), bắt buộc trước bốn nhánh, mỗi nhánh 4 node (3 node chuẩn + capstone riêng), tổng 17 node. Đề xuất 3 điểm lúc 10 Tái Sinh, +1 mỗi 5, cap 9 tại 40; không mở được mọi nhánh cùng lúc; respec miễn phí ngoài reset/fight, không cấp điểm trùng. Giữ ID hiện có.
+| Nhánh | Node 1–3 (giá trị draft) | Capstone |
 |---|---|---|
-| Tinh Hoa (Essence) | Chu kỳ Ấn | Nâng cấp/mở Ấn |
-| Hồn Thạch (Soul Stones) | Tái Sinh | Nâng cấp vĩnh viễn trong Hồn Điện |
-| Vật Chất Tối (Dark Matter) | Dị Điểm | Tinh Hạch và hệ thống tương ứng |
-| **Vàng (Gold)** | **Hạ quái và Thủ Lĩnh trong Thám Hiểm** | **Mua và nâng cấp Di Vật** |
+| Phá Diệt | Huyết Nộ +10%, Cuồng Năng +15%, Thiên Phá +20% gain | Thần Phá +10% gain nếu Ấn đã Thăng Hoa |
+| Thời Không | Thời Lưu +5%, Gia Tốc +10%, Thời Vực +15% tốc độ | Vĩnh Hằng +20% với basePeriod ≥15s |
+| Hồn Sư | Tụ Hồn +10%, Nhiếp Hồn +20%, Vạn Hồn +30% thưởng Hồn Thạch | Luân Hồi +15% nếu ≥6 Ấn mở trước reset |
+| Sáng Thế | Khắc Ấn +0.003, Hư Không Pháp +0.005, Thiên Luật +0.007 số mũ | Thiên Luật Vô Cực +0.005 mỗi cặp Cộng Hưởng hiệu lực, tối đa 0.01 |
+Các mức đề xuất, AS-012 duyệt modifier order, cap, giá điểm, reset. Tinh Thông từng Ấn tích ngầm trước Siêu Việt, khi mở thưởng cao nhất 100/10k/1m chu kỳ (+1/3/5% gain, không cộng dồn, không hồi tố). Xem MVP2_MASTERY_PLAN.md.
 
-Vàng là economy riêng, không tự sinh từ Ấn và không thay thế Tinh Hoa. Không trao đổi giữa các loại tiền ở MVP2. Chi phí và thưởng phải dương, số dư không âm. Vàng dùng BigNumber (cần quyết định làm tròn số lượng nguyên trong review).
+## 3. Dị Điểm Đồ, Đột Phá và Hợp Nhất
+Điều kiện lần đầu mở màn: 10 Tái Sinh vòng hiện tại. Sau mở, màn Dị Điểm, tiến trình tầng cao và các tài nguyên tầng cao luôn còn; trước mỗi lần Đột Phá 1–9 phải hoàn thành lại 10 Tái Sinh vòng hiện tại và Tinh Hoa hiện có ≥1e300. Reward draft max(1,floor(sqrt(log10(E)-299))) grant một lần đúng lúc xác nhận; UI hiển thị quote giữ/mất ba cột. Thiên Phú/Siêu Việt và vòng Tái Sinh reset, lịch sử lifetime giữ riêng.
+| Mốc Đột Phá | Dị Điểm Đồ — thưởng vĩnh viễn (số liệu AS-012) |
+|---|---|
+| 1 | Tăng Tinh Hoa sinh ra |
+| 2 | Giảm chi phí nâng Ấn |
+| 3 | Mở Luyện Ấn, Thăng Hoa, Tái Sinh |
+| 4 | Tăng Hồn Thạch từ Tái Sinh |
+| 5 | Mở Phân Thân Hồn Điện |
+| 7 | Mở Phân Thân Thiên Phú |
+| 10 | Hợp Nhất và Thiên Thực |
+Ledger milestone derived count/claim atomic, không cộng lặp, không reset Đồ. Không tự Đột Phá. Tốc độ các vòng sau nhanh hơn nhưng phải chơi lại lower loop. AS-012 xác nhận mốc, tỷ lệ/stacking, reset thứ 10 ngoại lệ, không mốc bất khả thi.
+Hợp Nhất (Convergence) là mốc cuối, **không chuyển trừ bất kỳ Tinh Hoa nào**. Tinh Hoa không bị cap ở 1e300, tiếp tục tăng tới vô tận; sản lượng Dị Chất/giây là hàm tăng đơn điệu theo Tinh Hoa hiện có, bằng 0 dưới ngưỡng. Ví dụ draft k×sqrt(log10(E)-299) ở E≥1e300, k/tích phân tick cần duyệt. Không grant reward Đột Phá mỗi tick, không tự bấm reset, không dùng double overflow. Trước Hợp Nhất header preview thưởng khi đủ điều kiện và CTA Đột phá; sau Hợp Nhất header +x/s, badge Đã Hợp Nhất CTA không hoạt động. Rebirth/Thăng Hoa vẫn hoạt động khi người chơi chủ động; chỉ kết thúc reset tầng Dị Điểm. Thiên Thực mở vĩnh viễn.
 
-## 4. Di Vật (Relics)
+### Ma trận reset (AS-012 xác nhận)
+K=giữ, R=reset, +=nhận/mở, — không tác động. Siêu Việt là unlock, không reset. 
+| State | Thăng Hoa | Tái Sinh | Siêu Việt | Đột Phá 1–9 | Hợp Nhất lần 10 (đề xuất) |
+|---|---|---|---|---|---|
+| Tinh Hoa | K | R | K | R | K |
+| Ấn mở/cấp/power/phase | R Ấn mục tiêu, giữ unlock | R | K | R | K |
+| Thăng Hoa count theo Ấn | + | R | K | R | K |
+| Tinh Thông (counter vòng) | K | K | mở bonus | R | K |
+| Hồn Thạch | K | + | K | R | K |
+| Hồn Điện nâng cấp | K | K | K | R | K |
+| Cộng Hưởng | K | K | K | khóa lại; lưu preference cặp, không hiệu lực khi chưa mở lại | K |
+| Siêu Việt, điểm/alloc Thiên Phú | K | K/+ | + | R | K |
+| Tái Sinh vòng hiện tại | K | + | K | R | K |
+| Lifetime Tái Sinh/thống kê/cài đặt | K | +/K | K | K | K |
+| Dị Chất | K | K | K | + | +, sau đó passive |
+| Dị Điểm count, Đồ | K | K | K | + | +/final |
+| Tịnh Hóa, Nguyên Năng, Phân Thân sở hữu/bật tắt/ưu tiên | K | K | K | K; chờ feature hợp lệ | K |
+| Thiên Thực, Dị Vực, Vàng/Mật Ấn/Linh Năng, rương, Trang Bị, Cổ Vật, Hiến Tế | K | K | K | K | mở vĩnh viễn |
+Không giữ DPS cũ khi thấp tầng reset; kết thúc/tạm dừng lượt chiến đấu và recompute tại safe boundary, không phát thưởng hai lần. Không tự retry boss sau load/reset. Quyết định mastery reset vòng thay thế planning cũ giữ qua Dị Điểm.
 
-### Vòng lặp đã thống nhất
+## 4. Tịnh Hóa và Phân Thân
+Tịnh Hóa (Purification) dùng Dị Chất mua 4 tầng, giữ stable tier IDs và tài nguyên. Tên theo bậc:
+| Bậc | Tên VI | EN đề xuất | Art/sản xuất |
+|---|---|---|---|
+| IV | Tinh Giới | Star Realm | Tiểu vũ trụ tím-vàng, sinh Tinh Vân |
+| III | Tinh Vân | Nebula | Dải tinh vân tím, sinh Tinh Cầu |
+| II | Tinh Cầu | Star Orb | Cầu xanh, sinh Tinh Thể |
+| I | Tinh Thể | Crystal | Tinh thể xanh, sinh Nguyên Năng |
+Chuỗi snapshot tick IV→III→II→I, nhất quán online/offline; không đếm đôi sản lượng trong cùng tick. Giá/scaling, rates từ JSON. Khuếch Đại từ số dư Nguyên Năng hiện có, chi tiêu giảm hệ số, sản xuất phục hồi. Formula draft 1+0.5 log10(1+Energy), chưa final. Từng Phân Thân sở hữu vĩnh viễn bằng Nguyên Năng một lần, bật/tắt riêng, mặc định auto reset tắt:
+- Luyện Ấn: chế độ x1/x10/x100/MAX đang chọn, thứ tự deterministic và kiểm affordability.
+- Thăng Hoa khi cap và hợp lệ.
+- Tái Sinh: ngưỡng Hồn Thạch tối thiểu người dùng nhập, chỉ reset khi quote đạt; không offline auto reset.
+- Hồn Điện (mốc 5): tự mua nâng cấp hợp lệ theo ưu tiên do user chọn, không tiêu quá ví.
+- Thiên Phú (mốc 7): tự cộng điểm theo nhánh/priorities hợp lệ, không tự respec, không nhận lại điểm; chờ Siêu Việt của vòng hiện tại.
+Tối đa một reset/tick, cooldown/order do AS-012 chốt, no auto Đột Phá. Cảnh báo tiêu hao Nguyên Năng ba cột, checkbox Không hiện lại (mặc định off) chỉ lưu sau confirm thành công; tùy chọn cài đặt bật/tắt cảnh báo không bỏ validation.
 
-1. Kiếm Vàng qua Thám Hiểm.
-2. Mua Di Vật đã mở khóa trong Cửa Hàng Di Vật.
-3. Nâng cấp Di Vật bằng Vàng; mỗi cấp tăng hiệu ứng của Di Vật.
-4. Khi đạt cấp tối đa, cho phép **Hiến Tế Di Vật**.
-5. Hiến Tế đưa cấp Di Vật về 1, không mất quyền sở hữu, nhận thêm **% Sức Mạnh vĩnh viễn**.
-6. Tiếp tục nâng cấp và hiến tế, dùng sức mạnh mới để vượt vùng khó hơn.
+## 5. Thiên Thực — Dị Vực
+Mở vĩnh viễn ở Hợp Nhất/10 Đột Phá. 3 tab con: Dị Vực, Trang Bị, Cổ Vật. Chiến đấu viễn chinh auto, không biến game thành action RPG. Đội hình tối đa 3 Ấn đã mở, DPS lấy từ chu kỳ/nguyên tố, modifier từ Tinh Hoa/giây dùng log/sublinear để không lấn át đồ, nhân Trang Bị và Cổ Vật đúng một lần. Không lấy trực tiếp số dư Tinh Hoa làm DPS, không dùng Tinh Hoa mua đồ, không dùng Vàng nâng Ấn. Chốt damage/HP, kháng, thời hạn, snapshot/live, modifier ordering trong AS-012.
+| Vùng | Quái | Tinh Anh | Quái | Hộ Vệ | Thủ Lĩnh |
+|---|---:|---:|---:|---:|---|
+| Huyết Vực | 50 | 10 | 100 | 5 | 1 Huyết Vương |
+| Hàn Vực | 50 | 10 | 100 | 5 | 1 Băng Đế |
+| Hư Không Giới | 50 | 10 | 100 | 5 | 1 Hư Không Chi Chủ |
+Tăng HP/phần thưởng và drop theo vùng thay vì thay đổi số kills tùy tiện. Khó hơn và tier tinh anh/hộ vệ/thủ lĩnh có xác suất Mật Ấn cao hơn. User chủ động chọn thử cảnh hoặc thách đấu; thua lùi cảnh farm hợp lệ gần nhất đã vượt, bảo toàn tiến trình, không auto retry. Nếu chưa có cảnh farm thì dừng, không sinh Vàng/Mật Ấn ảo. Farm kill hợp lệ phát Vàng và roll Mật Ấn đúng một lần, không grant first-clear lần nữa. Ledger kill/reward/cảnh, RNG persist deterministic nếu cần, save/load atomic; offline combat cần AS-012 chốt parity/cap, không phát ảo. First clear Huyết Vương mở Hàn Vực, Băng Đế mở Hư Không Giới; sau Hư Không Chi Chủ có vùng tiếp theo 'Đang phát triển'. UI năm stage, icon theo tier, đã diệt huy hiệu, đang đánh kiếm chéo, khóa xích/Phong Ấn, HP, DPS, Vàng/kill/phút/lượt, counter, đội hình Ấn, retry/farm controls.
 
-### 15 Di Vật thường, chia 3 nhóm theo mốc vùng (định hướng nội dung)
+## 6. Trang Bị, Rương, Mật Ấn và Linh Năng
+- Tặng 10 Mật Ấn đúng một lần khi mở Thiên Thực. Hạ quái valid mới roll Mật Ấn; xác suất tăng theo map/tier, không thưởng khi thua. Mở Rương bằng Mật Ấn, không Vàng/tiền thật. Cost/odds/grade table AS-012 duyệt, deterministic RNG với persist ledger, không re-roll khi reload. Một rương mở trả 1 item theo loại và phẩm, có preview xác suất thực theo level.
+- Sáu slot cho CẢ đội hình: Nón, Giáp, Áo Choàng, Vũ Khí Chính, Vũ Khí Phụ, Giày. 9 phẩm F→E→D→C→B→A→S→SS→SSS. Vũ khí tăng damage; các slot còn lại có chỉ số chiến đấu hữu ích (crit, tốc độ, DPS theo config). Không tự giả định player-HP mechanic.
+- Rương level 1–9 đề xuất, phẩm cao mở dần theo cấp + mốc map (Huyết Vực ≤A, Hàn Vực S/SS, Hư Không Giới SSS là hướng; AS-012 chốt). Phẩm thấp vẫn có ích, odds minh bạch, không đảm bảo SSS.
+- Khi mở đồ: popup Hiện tại/Mới (DPS & stats có ↑ xanh/↓ đỏ), Trang bị hoặc Phân rã. Đồ cũ chuyển kho, không tự thay; item chưa dùng hoặc dư vào kho. Gear đang trang bị không thể phân rã trực tiếp. Phân rã nhận Linh Năng theo phẩm/giá trị một lần, tiêu item atomic; không hoàn Vàng. Đủ ngưỡng Linh Năng thì trả Vàng nâng Rương, dùng đúng ngưỡng và giữ dư, tăng cấp/odds; không mất dư hoặc trả phí hai lần.
+- Kho đồ, chest level/XP, equipped slot, roll results, balances and once-only gift persist, save versions backward-compatible; không hardcode rarity percentages; AS-021/024 đo pacing, rơi, cost và DPS.
 
-**Điều kiện mở nhóm:** đủ điều kiện vào Huyết Ngục (Thiên Thực) mở 5 món đầu; first-clear Huyết Vương mở Hàn Vực và 5 món tiếp theo; first-clear Băng Đế mở Vực Hư Không và 5 món cuối. Đã mở nhóm không có nghĩa đã sở hữu: mỗi món vẫn phải mua bằng Vàng. Di Vật Thủ Lĩnh đặc trưng Huyết Tâm, Băng Phách, Hư Vô Chi Nhãn là thưởng first-clear riêng, không tính vào 15 món thường. Tên/hiệu ứng sau là đề xuất cho review AS-012; không cam kết giá/%.
-
-| Mốc | Di Vật thường | Hiệu ứng đề xuất |
+## 7. Cổ Vật
+| Mốc | 5 Cổ Vật thường mua bằng Vàng (effect dự kiến) | Siêu cấp first-clear |
 |---|---|---|
-| Huyết Ngục | Huyết Phù | Sát thương Thám Hiểm |
-| Huyết Ngục | Linh Vũ | Tốc độ Ấn |
-| Huyết Ngục | Kim Ấn | Thưởng Vàng hợp lệ |
-| Huyết Ngục | Hắc Tinh | Tinh Hoa/giây |
-| Huyết Ngục | Huyết Châu | Sức Mạnh mỗi chu kỳ |
-| Hàn Vực | Băng Nha | Sát thương Thám Hiểm |
-| Hàn Vực | Hàn Vũ | Tốc độ Ấn |
-| Hàn Vực | Ngân Chương | Thưởng Vàng hợp lệ |
-| Hàn Vực | Sương Ngọc | Tinh Hoa/giây |
-| Hàn Vực | Băng Liên | Sức Mạnh mỗi chu kỳ |
-| Vực Hư Không | Hư Không Phù | Sát thương Thám Hiểm |
-| Vực Hư Không | Tinh Vũ | Tốc độ Ấn |
-| Vực Hư Không | Thiên Kim Ấn | Thưởng Vàng hợp lệ |
-| Vực Hư Không | Tử Tinh | Tinh Hoa/giây |
-| Vực Hư Không | Hạch Hư Vô | Sức Mạnh mỗi chu kỳ |
+| Huyết Vực | Huyết Phù (DPS), Linh Vũ (tốc độ Ấn), Kim Ấn (Vàng), Hắc Tinh (Tinh Hoa/s), Huyết Châu (gain/chu kỳ) | Huyết Tâm |
+| Hàn Vực | Băng Nha, Hàn Vũ, Ngân Chương, Sương Ngọc, Băng Liên tương ứng cùng 5 nhóm effect | Băng Phách |
+| Hư Không Giới | Hư Không Phù, Tinh Vũ, Thiên Kim Ấn, Tử Tinh, Hạch Hư Vô tương ứng cùng 5 nhóm effect | Hư Vô Chi Nhãn |
+Mở nhóm 5 theo tiến độ vùng; mua mỗi món bằng Vàng. Tách 10 Cổ Vật hiếm triệu hồi (pool mở theo mốc, không trùng/không tiền thật; đề xuất Vàng, giá tăng dần theo số món, tên/effect/odds cần owner duyệt AS-012); 3 Cổ Vật siêu cấp tự thưởng 1 lần khi first-clear, không bán như thường. Không thêm Tối Thượng trong MVP2. Tổng scope 28 Cổ Vật.
+Sở hữu→ nâng bằng Vàng tới cap→ Hiến Tế. Preview cấp hiện/mới, effect giảm, cap tăng, vĩnh viễn tăng (ba cột). Reset level về 1, giữ ownership, tăng sacrifice count/bonus/cap atomic. Draft cap khởi đầu 10, +5 mỗi hiến tế đến cap 30 rồi vẫn hiến tế lấy +1% vĩnh viễn mỗi lần (đề xuất; cần cân bằng). Không reset game/vùng/Vàng; bonus layer riêng không chồng nhân giàu nhanh vô hạn. Áp dụng modifier đúng vị trí: GainPerCycle, Essence/sec, Speed, reward Gold/DPS; không tính hai lần. Dữ liệu JSON, TRES art.
 
-Ưu tiên buff Tinh Hoa/giây ở đầu MVP2; tạo lớp modifier một lần, phân biệt với GainPerCycle và bonus vĩnh viễn. Tốc độ Ấn ảnh hưởng số chu kỳ, có nguy cơ tăng trưởng chồng nhau nên cần curve giá/cap hoặc diminishing returns và parity. Không tự chốt toán học.
-
-**Giá cân bằng:** dựa vào Vàng/phút thực đo theo DPS/HP/tốc độ kill và cấp vùng. Target thử nghiệm: mua Di Vật đầu sau 5–10 phút farm hữu ích; nâng cấp nhỏ sau 1–3 phút, giá tăng về cap theo curve; mốc/tỷ lệ thưởng được chốt giá trị ban đầu ở AS-012 và đo/tune ở AS-021/024, ưu tiên không grind vô ích. Số 5%, giá mua, cap, số vàng và DPS trong mockup chỉ minh họa. Không duyệt balance MVP2 từ ảnh.
-
-### Hiến Tế: chi tiết đề xuất
-
-- Điều kiện: sở hữu Di Vật, cấp hiện tại = cấp tối đa; không hiến tế liên tiếp khi chưa nâng lại tới cap.
-- Hiển thị trước khi xác nhận: cấp cũ/mới, hiệu ứng cấp bị giảm, % vĩnh viễn cũ/mới.
-- Tăng bộ đếm hiến tế và bonus vĩnh viễn đúng một lần trong cùng giao dịch với reset cấp. Không reset game, Ấn, Vàng hay tài nguyên khác.
-- Đề xuất cộng dồn theo một lớp multiplier riêng, không tự nhân lũy tiến giữa từng hiến tế. Ví dụ mỗi lần +5 điểm phần trăm: 1 lần = +5%, 10 lần = +50%, hệ số 1.5. **5% là ví dụ minh họa, chưa phải balance cuối.**
-- Đề xuất giữ điểm thưởng hiến tế, quyền sở hữu, cấp Di Vật, Vàng và mốc khu vực qua Tái Sinh/Dị Điểm; chính sách reset Thiên Thực/Khai Nguyên và reset matrix cần phê duyệt trước code.
-- Hiệu ứng Di Vật thường có thể tăng damage, GainPerCycle, Speed hoặc reward; phân biệt rõ effect cấp hiện tại và bonus hiến tế vĩnh viễn. Vị trí chính xác của bonus trong công thức sức mạnh chiến đấu/income phải được phê duyệt để tránh đếm đôi vào exponential growth.
-- Cần cân bằng giá mua, cấp tối đa, giá tăng cấp, độ khó và phần thưởng Thủ Lĩnh, tốc độ farm Vàng, bonus/chi phí theo số lần hiến tế. Không hardcode giá trị thử nghiệm vào gameplay.
-
-### Ví dụ nội dung (chưa duyệt)
-
-| Khu vực | Thủ Lĩnh | Di Vật đặc trưng |
+## 8. Bảy tài nguyên, UI và phạm vi
+| Tài nguyên | Nguồn | Công dụng |
 |---|---|---|
-| Huyết Ngục | Huyết Vương | Huyết Tâm |
-| Hàn Vực | Băng Đế | Băng Phách |
-| Vực Hư Không | Hư Không Chi Chủ | Hư Vô Chi Nhãn |
+| Tinh Hoa | Ấn | Mở/nâng Ấn; liên kết DPS qua tốc độ, Hợp Nhất sinh Dị Chất theo số dư không tiêu hao |
+| Hồn Thạch | Tái Sinh | Hồn Điện |
+| Dị Chất | Đột Phá trước Hợp Nhất; sau đó passive | Tịnh Hóa |
+| Nguyên Năng | Tinh Thể | Khuếch Đại và mua Phân Thân |
+| Vàng | kill hợp lệ | nâng Rương, mua/nâng/triệu hồi Cổ Vật |
+| Mật Ấn | quà đầu + drop kill | mở rương Trang Bị |
+| Linh Năng | phân rã | tiến trình nâng rương, dùng Vàng thanh toán |
+Không quy đổi làm giảm Tinh Hoa sau Hợp Nhất; không trộn economy hay trả phí thật.
 
-Tên Băng Phách và art vùng đã được Huy duyệt. Tên Tiểu Thủ Lĩnh: Băng Kỵ Sĩ và Hư Không Kỵ Sĩ. Băng Đế dùng Cung Băng trong art; không suy ra cơ chế tầm xa hoặc damage từ hình ảnh. Giá trị và công thức gameplay vẫn cần review AS-012.
+Footer 5 icon cố định Ấn / Cộng Hưởng / Hồn Điện / Dị Điểm / Cài đặt, tab khóa xích; vào Dị Điểm dùng header hai ví Dị Chất, Nguyên Năng không tên riêng, cùng baseline, chạm mở chú thích. Các subpage Dị Điểm | Dị Điểm Đồ | Tịnh Hóa | Phân Thân; lối vào Thiên Thực sau Hợp Nhất không thêm icon thứ sáu, AS-020 chốt chuyển trang contextual. Thiên Thực dùng tài nguyên theo ngữ cảnh, tab Dị Vực|Trang Bị|Cổ Vật. So sánh 3 cột: nhãn/Hiện tại/Mới, tăng xanh đậm ↑, giảm đỏ đậm ↓; popup nhỏ, không che thao tác; close x nhỏ. Áp dụng approved concept baseline UI_DESIGN.md; ảnh cũ chỉ tham khảo art, không là visual spec. Chuỗi icon Tịnh Hóa khác silhouette, luồng năng lượng qua ấn chú thay mũi tên. Stable technical IDs và tên file art hiện hữu không đổi vì thuật ngữ.
 
-## 5. UI và thuật ngữ
-
-Footer MVP1 cố định bốn icon Ấn, Cộng Hưởng, Hồn Điện, Cài đặt. Cộng Hưởng và Hồn Điện hiện xích viền và ấn chú Phong Ấn trước Tái Sinh đầu tiên; không đổi vị trí khi mở. Khi AS-014 triển khai, footer MVP2 cố định năm icon Ấn, Cộng Hưởng, Hồn Điện, Dị Điểm, Cài đặt. Dị Điểm khóa đến 10 Tái Sinh (Siêu Việt); vào màn chưa có nghĩa đủ 1e300 Tinh Hoa để reset. Không tăng số icon footer.
-
-Màn Dị Điểm là UI riêng, header chỉ có Vật Chất Tối (+thưởng dự kiến khi đủ điều kiện) và Năng Lượng (+sản lượng thực khi AS-015 triển khai), chú thích Khuếch Đại từ Năng Lượng. Ba trang con Dị Điểm/Tinh Hạch/Phân Thân dùng chung header: Dị Điểm hiển thị Tinh Hoa hiện tại/yêu cầu, số lần và preview thưởng, xác nhận reset; Tinh Hạch hiển thị 4 tầng IV→III→II→I→Năng Lượng, sở hữu, sản lượng/s và nút mua theo dữ liệu. Chọn icon khác khôi phục header Tinh Hoa/Hồn Thạch; Ấn về Quỹ đạo Ấn. Phân Thân là tab con thứ ba khi đủ 3 lần Dị Điểm và đã triển khai AS-016; Thám Hiểm, Thủ Lĩnh, Di Vật đặt trong subpage/menu tầng tương ứng, chốt tại AS-020; không thêm icon footer thứ sáu. Không lấy số/giá từ ảnh minh họa.
-
-- Mục Thám Hiểm: chọn vùng, tiến trình cảnh, HP mục tiêu, DPS thực đo, đội hình Ấn, Vàng trên từng map (Vàng/kill, Vàng/phút và tổng Vàng lượt farm), số thắng/yêu cầu (50/100, 10, 5, 1). Stage icon 4 bậc; đã vượt thay huy hiệu Đã diệt, đang đánh/farm dùng hai kiếm; chưa mở giữ icon tier mờ + khóa. Giữ số cảnh, tooltip/accessible name và trạng thái, không chữ tier dưới node. Hiển thị rõ cảnh đang farm, cảnh bị chặn và trạng thái farm lặp lại. Nút **Thử lại cảnh** / **Thách đấu Thủ Lĩnh** để người chơi chủ động tiến lên; cho phép tiếp tục farm mà không tự retry.
-- Mục Di Vật: tab Cửa hàng và Sở hữu, nhóm mua 5/10/15 theo mốc mở vùng, icon/tên/hiệu ứng/giá Vàng/trạng thái thiếu Vàng hoặc khóa, Di Vật thưởng Thủ Lĩnh riêng; chi tiết sở hữu, cấp/cap, preview hiệu ứng cấp sau/chi phí, nâng cấp, xác nhận Hiến Tế và tổng % vĩnh viễn.
-- Dùng theme dark fantasy, UI portrait, số lớn scientific notation, reduced motion, tooltip chỉ rõ điểm mất/giữ.
-- Bổ sung khóa EN/VI vào LOCALIZATION.md và resource dịch ở thời điểm triển khai; giữ ID/save key tiếng Anh ổn định.
-
-| Key đề xuất | EN | VI |
-|---|---|---|
-| currency.gold | Gold | Vàng |
-| nav.expedition | Expedition | Thám Hiểm |
-| feature.abyss_expedition | Abyss Expedition | Thám Hiểm Vực Thẳm |
-| enemy.elite | Elite | Quái tinh anh |
-| enemy.boss | Boss | Thủ Lĩnh |
-| enemy.mini_boss | Mini Boss | Tiểu Thủ Lĩnh |
-| action.retry_stage | Retry Stage | Thử lại cảnh |
-| action.challenge_boss | Challenge Boss | Thách đấu Thủ Lĩnh |
-| status.farming_stage | Farming Stage | Đang farm cảnh |
-| nav.relic_shop | Relic Shop | Cửa Hàng Di Vật |
-| action.sacrifice_relic | Sacrifice Relic | Hiến Tế Di Vật |
-| stat.permanent_power_bonus | Permanent Power Bonus | Thưởng Sức Mạnh vĩnh viễn |
-
-## 6. Backlog triển khai đề xuất (AS-012–024)
-
-| Thứ tự | Hạng mục | Điều kiện hoàn thành |
-|---|---|---|
-| 0 | Review sau MVP1 | Playtest MVP1; chốt GDD, công thức, reset matrix, schema và tiêu chí QA |
-| 1 | Siêu Việt | Gate, Thiên Phú, giới hạn điểm, respec |
-| 2 | Dị Điểm + Tinh Hạch | Reward/reset đúng, sản xuất theo tick, economy ổn định |
-| 3 | Phân Thân (Echo) | Sau 3 Dị Điểm, mua 3 kỹ năng bằng Năng Lượng, bật/tắt riêng, ngưỡng thưởng Tái Sinh, thứ tự/cooldown nội bộ an toàn |
-| 4 | Thiên Thực + Thám Hiểm | Gate, battle state, cảnh, Thủ Lĩnh first-clear, lùi cảnh + farm lặp, chủ động retry, một vùng playable |
-| 5 | Gold economy | Chỉ phát thưởng cho kill hợp lệ; mua/nâng cấp không âm số dư |
-| 6 | Di Vật + Hiến Tế | Sở hữu, cap, giao dịch atomic, bonus vĩnh viễn, preview, save/load |
-| 7 | UI/QA/Balance | Android portrait, game loop chiến đấu ↔ tăng trưởng Ấn; thêm vùng sau playtest |
-| Sau vertical slice | Thử Thách / Chiều Không Gian | Thiết kế và duyệt riêng, không chặn vertical slice |
-
-Thứ tự và model chính thức được lập trong ROADMAP.md (AS-012–024, chưa triển khai) và MODEL_ROUTING.md. AS-012 duyệt contract và giá trị cấu hình ban đầu trước code, chỉ kiểm ranh giới an toàn/khả thi tối thiểu (không sweep nhiều build, tuning lặp hoặc benchmark dài). AS-021 cân bằng/QA vertical slice Huyết Ngục trước AS-022 Hàn Vực, AS-023 Vực Hư Không; AS-024 cân bằng nhịp chơi toàn bộ MVP2 và full QA. Không tự đánh dấu hoàn thành hoặc bump phiên bản. Thử Thách/Chiều Không Gian tách scope sau MVP2. Art/UI tham khảo nằm ở [art/mvp2](art/mvp2/README.md), được loại khỏi Godot import/export MVP1 cho đến khi từng feature được duyệt tích hợp.
-
-## 7. Kiến trúc, dữ liệu và kiểm thử cần chuẩn bị
-
-- Feature-owned modules đề xuất: expedition/combat, gold economy, relics/sacrifice. GameManager chỉ điều phối; UI không sửa state trực tiếp; luồng sự kiện sau commit; tránh phụ thuộc vòng. Duyệt các thay đổi contract trước khi code.
-- JSON cấu hình gameplay cho region/stage/enemy/reward/relic, stable ID, tham chiếu được validate và cache typed ở startup; TRES cho icon/visual/audio. Không lưu dữ liệu gameplay vào TRES.
-- Save state cần có gold, khu vực/cảnh đã mở, ledger first-clear, sở hữu/cấp/số lần hiến tế Di Vật, trạng thái viễn chinh nếu resume được duyệt (cảnh farm hiện tại, cảnh bị chặn, trạng thái chờ người chơi retry, counter thắng theo bậc và ledger kill/first-clear; không tự retry do load). Migration có default an toàn cho save MVP1; dùng BigNumber string m/e; version, backup và recovery theo AS-006.
-- Online theo fixed tick; không nhân thưởng từ event trùng, reload hoặc claim nhiều lần. Cần quyết định rõ trước khi thêm offline combat: có chạy viễn chinh khi offline không, cap, resume, thất bại và reward parity. MVP1 offline contract giữ nguyên.
-- Tests: gate, chuyển cảnh, first-clear chỉ một lần, thua cảnh/thủ lĩnh lùi đúng cảnh farm hợp lệ; farm lặp không tự retry, chỉ tiến khi người chơi chủ động thử lại; cảnh đầu thất bại không sinh Vàng ảo; reward không trùng, chi phí đúng ranh giới, MaxLevel, hiến tế sai điều kiện, reset cấp + thưởng atomic, không đếm đôi bonus, persist qua save/load và reset, số lớn, deterministic tick, offline (nếu được duyệt), Android UI.
-- Tuân thủ AGENTS.md, GDD.md, ROADMAP.md, DATA_DESIGN.md, MODULAR_ARCHITECTURE.md, CODE_QUALITY.md, MODEL_ROUTING.md và GIT_WORKFLOW.md. Feature dùng Sol mức phù hợp, critical economy/reset/migration review theo routing. Không tự mở Codex task chỉ vì đọc tài liệu này; làm theo task được giao. Mỗi PR cần CI pass và Huy duyệt đúng head SHA trước merge.
-
-## 8. Các quyết định cần chốt trước khi code
-
-- Damage/HP/nguyên tố và chiến đấu lấy snapshot hay cập nhật live; phạm vi đội hình, tiêu chí thất bại (HP/thời hạn); cơ chế lùi cảnh, farm lặp và retry thủ công đã thống nhất.
-- Cách phát thưởng Thủ Lĩnh first-clear, nguồn và mức Vàng, danh sách Di Vật, giá, cap, curve nâng cấp/hiến tế.
-- Bonus hiến tế áp vào chỉ số nào, stacking/cap/diminishing returns; reset matrix của các tầng sau, dữ liệu và offline.
-- Thông số số trận thắng từng vùng, giá/curve Gold/Di Vật, hiệu ứng/stacking; 3 vùng và 5+5+5 Di Vật thường theo milestone, art và UX đã có hướng; cần duyệt công thức, cấu hình ban đầu và kết quả kiểm an toàn/khả thi hẹp tại AS-012 trước production; chỉ tuning bằng dữ liệu chơi/mô phỏng ở AS-021/024.
-- Sau review, cập nhật GDD/ROADMAP/LOCALIZATION và các contract liên quan bằng PR riêng, rồi mới triển khai.
+## 9. Handoff, QA và scope gate
+Mỗi hạng mục mở AS riêng (ROADMAP.md), branch từ release, PR, Godot import/start + kiểm đường thay đổi và invariant critical khi đụng save/reset/RNG/currency; UI đối chiếu concept trước review. Không broad simulation ở AS-012; full balance & device QA tại AS-021/024. Giữ BigNumber, fixed tick snapshot, schema/data validation, migration backup, after-commit events, ownership boundaries. Mọi milestone claim/drop/first-clear/summon/upgrade/sacrifice/chest/equip phải atomic idempotent và không âm ví. Feature mới chưa có công thức/cost/effects/rarity/drop/UX cụ thể: đề xuất ở AS-012, Huy duyệt trước production. Không triển khai trước MVP1 exit QA và balance approval. 
