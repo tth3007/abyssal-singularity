@@ -33,8 +33,8 @@ Use ROADMAP.md acceptance gates and MVP2_DESIGN.md. Prefer sequential critical p
 | 012 | CONTRACT / focused safety review | Sol medium for contract and minimal deterministic checks | Astra high only for unresolved save/reset/economy invariants; no broad balance sweeps or repeated tuning |
 | 013 | FEATURE | Sol medium | Astra high only if persistent/reset or cross-system invariants |
 | 014 | CRITICAL | Astra high | Singularity reset, BigNumber reward, migration/atomicity |
-| 015 | FEATURE with numeric risks | Sol medium | Astra high for generator parity/overflow or economy invariants |
-| 016 | FEATURE / reset safety | Sol medium | Astra high for reset-rule invariant review, never unrestricted automation |
+| 015 | FEATURE with numeric risks | Sol medium | Astra high for Tinh Hạch production parity/overflow or Energy economy invariants |
+| 016 | FEATURE / currency and reset safety | Sol medium for fixed Phân Thân skills and UI | Astra high for Energy spend/ownership/save/reset invariants, never unrestricted automation |
 | 017 | CRITICAL | Astra high | Combat state/kill reward Gold/first-clear/retry/save; Sol for reviewable UI plumbing |
 | 018 | FEATURE | Sol medium | Astra high if Gold transaction, migration or modifier invariants require it |
 | 019 | CRITICAL | Astra high | Sacrifice reset/atomic persistent permanent bonus and modifier ordering |

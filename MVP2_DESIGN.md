@@ -16,8 +16,8 @@ MVP2 (sau MVP1)
 │  └─ Tinh Thông: kích hoạt thưởng riêng từng Ấn (sau review AS-012)
 ├─ DỊ ĐIỂM — mở màn sau 10 Tái Sinh (Siêu Việt); reset khi đủ 1e300 Tinh Hoa
 │  ├─ Vật Chất Tối
-│  ├─ Lõi Vực Thẳm IV → III → II → I → Năng Lượng
-│  └─ Tự Động hóa
+│  ├─ Tinh Hạch IV → III → II → I → Năng Lượng
+│  └─ Phân Thân — mở sau 3 lần Dị Điểm; mua bằng Năng Lượng
 └─ THIÊN THỰC — 10 lần Dị Điểm
    ├─ Thám Hiểm Vực Thẳm
    │  ├─ Quái thường (50/100) → Quái tinh anh (10) → Tiểu Thủ Lĩnh (5) → Thủ Lĩnh (1)
@@ -36,6 +36,17 @@ Khai Nguyên (Genesis), tái tạo vũ trụ, quy luật vũ trụ và dung hợ
 ### Tinh Thông MVP2 (planning đã duyệt)
 
 Tinh Thông tiếp tục tích lũy ngầm từ MVP1 (không hiển thị trong chi tiết Ấn); khi Siêu Việt mở, hiện mốc, tiến trình và áp dụng bonus Sức Mạnh sinh mỗi chu kỳ riêng từng Ấn theo mốc cao nhất, tự động, không cộng dồn và không hồi tố Sức Mạnh đã sinh. Mốc thử nghiệm 100 / 10.000 / 1.000.000 tương ứng +1% / +3% / +5% tổng mức hiện hành; phải duyệt tỷ lệ khởi điểm và kiểm các invariant/tính khả thi tại AS-012 trước khi triển khai AS-013; đánh giá nhịp và tỷ lệ khi tuning AS-021/024. Chi tiết contract, UI, reset/online-offline và QA trong [MVP2_MASTERY_PLAN.md](MVP2_MASTERY_PLAN.md).
+
+### Tinh Hạch và Phân Thân (AS-015/016 — hướng đã duyệt)
+- Đổi tên hiển thị Lõi Vực Thẳm thành **Tinh Hạch (Stellar Core)** I–IV; giữ stable IDs, tên file artwork và chuỗi IV→III→II→I→Năng Lượng. Vật Chất Tối mua Tinh Hạch theo cấu hình được duyệt. Năng Lượng tạo Khuếch Đại toàn cục theo số dư hiện có, tiêu hao sẽ giảm hệ số; Tinh Hạch tiếp tục sinh Năng Lượng.
+- Sau **3 lần Dị Điểm**, mở tab Phân Thân (Echo) trong màn Dị Điểm. Triệu hồi bằng Năng Lượng một lần cho từng kỹ năng, sở hữu vĩnh viễn, bật/tắt độc lập. Không dùng trình tạo quy tắc, preset phức tạp hay script tùy ý:
+  - **Phân Thân Tụ Ấn**: mua Ấn hợp lệ theo chế độ mua chung đang chọn x1/x10/x100/MAX; chọn Ấn và thứ tự xử lý cần chốt AS-012.
+  - **Phân Thân Thăng Hoa**: khi Ấn đạt cấp tối đa và domain cho phép.
+  - **Phân Thân Tái Sinh**: ô nhập thưởng Hồn Thạch tối thiểu, chỉ cho phép khi đã triệu hồi; quote thật phải đạt ngưỡng và đủ mọi điều kiện Tái Sinh. Auto reset mặc định tắt; không tự Dị Điểm trong MVP2.
+- Trước khi mua, popup cảnh báo tiêu hao Năng Lượng: bảng 3 cột (nhãn / Hiện tại / Mới), số dư Năng Lượng và hệ số Khuếch Đại trước/sau theo quote thực, kỹ năng sở hữu mới; hộp Không hiện lại cảnh báo này mặc định bỏ chọn, lưu preference sau giao dịch xác nhận hợp lệ; có công tắc Bật/Tắt cảnh báo trong Cài đặt. Hủy không trừ tiền. Tắt cảnh báo không bỏ qua kiểm tra mua, tài nguyên, ownership hay reset. Thông tin Khuếch Đại từ Năng Lượng giải thích số dư, sản lượng và hệ số thực, không giả định công thức khi chưa duyệt.
+- Khi đủ 3 Dị Điểm, body Phân Thân chỉ giữ 3 thẻ kỹ năng: bỏ tiêu đề/count lặp, dòng đã mở sau 3 lần, dòng Triệu hồi bằng Năng Lượng và các ghi chú lặp ở cuối. Trước mốc vẫn hiện khóa và điều kiện; chưa sở hữu hiện icon Năng Lượng + giá, đã sở hữu nút Bật/Tắt; ô Hồn Thạch chỉ chỉnh được khi đã sở hữu.
+- AS-012 chốt giá khởi điểm, công thức Khuếch Đại theo Energy khả dụng, reset matrix (bao gồm quyền sở hữu/ví/thiết lập), thứ tự hành động nội bộ deterministic, cooldown và offline. Tối đa một reset/tick, không reset liên tục, không thưởng/trừ trùng, không tự chạy reset offline nếu chưa duyệt. Kiểm hẹp invariant ở task liên quan; tuning nhịp chơi AS-021/024. Giá, hệ số mockup chỉ minh họa.
+- Mọi preview thay đổi dùng bảng 3 cột chung theo UI_DESIGN.md, kể cả Di Vật/Hiến Tế về sau: nhãn không có tiêu đề, Hiện tại, Mới; tăng xanh đậm + ↑, giảm đỏ đậm + ↓, không đổi trung tính.
 
 ## 2. Thám Hiểm Vực Thẳm (Abyss Expedition)
 
@@ -75,7 +86,7 @@ Ví dụ: Huyết Ngục đã thắng 50/50 quái thường (cảnh 1), 10/10 ti
 |---|---|---|
 | Tinh Hoa (Essence) | Chu kỳ Ấn | Nâng cấp/mở Ấn |
 | Hồn Thạch (Soul Stones) | Tái Sinh | Nâng cấp vĩnh viễn trong Tiệm Linh Hồn |
-| Vật Chất Tối (Dark Matter) | Dị Điểm | Lõi Vực Thẳm và hệ thống tương ứng |
+| Vật Chất Tối (Dark Matter) | Dị Điểm | Tinh Hạch và hệ thống tương ứng |
 | **Vàng (Gold)** | **Hạ quái và Thủ Lĩnh trong Thám Hiểm** | **Mua và nâng cấp Di Vật** |
 
 Vàng là economy riêng, không tự sinh từ Ấn và không thay thế Tinh Hoa. Không trao đổi giữa các loại tiền ở MVP2. Chi phí và thưởng phải dương, số dư không âm. Vàng dùng BigNumber (cần quyết định làm tròn số lượng nguyên trong review).
@@ -141,7 +152,7 @@ Tên Băng Phách và art vùng đã được Huy duyệt. Tên Tiểu Thủ Lĩ
 
 Footer MVP1 cố định bốn icon Ấn, Cộng Hưởng, Tiệm Linh Hồn, Cài đặt. Cộng Hưởng và Tiệm hiện khóa nhẹ góc trên phải trước Tái Sinh đầu tiên; không đổi vị trí khi mở. Khi AS-014 triển khai, footer MVP2 cố định năm icon Ấn, Cộng Hưởng, Tiệm Linh Hồn, Dị Điểm, Cài đặt. Dị Điểm khóa đến 10 Tái Sinh (Siêu Việt); vào màn chưa có nghĩa đủ 1e300 Tinh Hoa để reset. Không tăng số icon footer.
 
-Màn Dị Điểm là UI riêng, header chỉ có Vật Chất Tối (+thưởng dự kiến khi đủ điều kiện) và Năng Lượng (+sản lượng thực khi AS-015 triển khai), chú thích Khuếch Đại từ Năng Lượng. Hai trang con Dị Điểm/Lõi Vực Thẳm dùng chung header: Dị Điểm hiển thị Tinh Hoa hiện tại/yêu cầu, số lần và preview thưởng, xác nhận reset; Lõi hiển thị 4 tầng IV→III→II→I→Năng Lượng, sở hữu, sản lượng/s và nút mua theo dữ liệu. Chọn icon khác khôi phục header Tinh Hoa/Hồn Thạch; Ấn về Quỹ đạo Ấn. Thám Hiểm, Thủ Lĩnh, Di Vật và Tự Động hóa đặt trong subpage/menu tầng tương ứng, chốt tại AS-016/020; không thêm icon footer thứ sáu. Không lấy số/giá từ ảnh minh họa.
+Màn Dị Điểm là UI riêng, header chỉ có Vật Chất Tối (+thưởng dự kiến khi đủ điều kiện) và Năng Lượng (+sản lượng thực khi AS-015 triển khai), chú thích Khuếch Đại từ Năng Lượng. Ba trang con Dị Điểm/Tinh Hạch/Phân Thân dùng chung header: Dị Điểm hiển thị Tinh Hoa hiện tại/yêu cầu, số lần và preview thưởng, xác nhận reset; Tinh Hạch hiển thị 4 tầng IV→III→II→I→Năng Lượng, sở hữu, sản lượng/s và nút mua theo dữ liệu. Chọn icon khác khôi phục header Tinh Hoa/Hồn Thạch; Ấn về Quỹ đạo Ấn. Phân Thân là tab con thứ ba khi đủ 3 lần Dị Điểm và đã triển khai AS-016; Thám Hiểm, Thủ Lĩnh, Di Vật đặt trong subpage/menu tầng tương ứng, chốt tại AS-020; không thêm icon footer thứ sáu. Không lấy số/giá từ ảnh minh họa.
 
 - Mục Thám Hiểm: chọn vùng, tiến trình cảnh, HP mục tiêu, DPS thực đo, đội hình Ấn, Vàng trên từng map (Vàng/kill, Vàng/phút và tổng Vàng lượt farm), số thắng/yêu cầu (50/100, 10, 5, 1). Stage icon 4 bậc; đã vượt thay huy hiệu Đã diệt, đang đánh/farm dùng hai kiếm; chưa mở giữ icon tier mờ + khóa. Giữ số cảnh, tooltip/accessible name và trạng thái, không chữ tier dưới node. Hiển thị rõ cảnh đang farm, cảnh bị chặn và trạng thái farm lặp lại. Nút **Thử lại cảnh** / **Thách đấu Thủ Lĩnh** để người chơi chủ động tiến lên; cho phép tiếp tục farm mà không tự retry.
 - Mục Di Vật: tab Cửa hàng và Sở hữu, nhóm mua 5/10/15 theo mốc mở vùng, icon/tên/hiệu ứng/giá Vàng/trạng thái thiếu Vàng hoặc khóa, Di Vật thưởng Thủ Lĩnh riêng; chi tiết sở hữu, cấp/cap, preview hiệu ứng cấp sau/chi phí, nâng cấp, xác nhận Hiến Tế và tổng % vĩnh viễn.
@@ -169,8 +180,8 @@ Màn Dị Điểm là UI riêng, header chỉ có Vật Chất Tối (+thưởng
 |---|---|---|
 | 0 | Review sau MVP1 | Playtest MVP1; chốt GDD, công thức, reset matrix, schema và tiêu chí QA |
 | 1 | Siêu Việt | Gate, Thiên Phú, giới hạn điểm, respec |
-| 2 | Dị Điểm + Lõi Vực Thẳm | Reward/reset đúng, sản xuất theo tick, economy ổn định |
-| 3 | Tự Động | Priority, cooldown, không reset vô hạn, trạng thái hợp lệ |
+| 2 | Dị Điểm + Tinh Hạch | Reward/reset đúng, sản xuất theo tick, economy ổn định |
+| 3 | Phân Thân (Echo) | Sau 3 Dị Điểm, mua 3 kỹ năng bằng Năng Lượng, bật/tắt riêng, ngưỡng thưởng Tái Sinh, thứ tự/cooldown nội bộ an toàn |
 | 4 | Thiên Thực + Thám Hiểm | Gate, battle state, cảnh, Thủ Lĩnh first-clear, lùi cảnh + farm lặp, chủ động retry, một vùng playable |
 | 5 | Gold economy | Chỉ phát thưởng cho kill hợp lệ; mua/nâng cấp không âm số dư |
 | 6 | Di Vật + Hiến Tế | Sở hữu, cap, giao dịch atomic, bonus vĩnh viễn, preview, save/load |
