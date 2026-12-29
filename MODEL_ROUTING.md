@@ -30,7 +30,7 @@ Use ROADMAP.md acceptance gates and MVP2_DESIGN.md. Prefer sequential critical p
 
 | AS | Classification | Default route | Escalation / reason |
 |---|---|---|---|
-| 012 | BALANCE / CRITICAL review | Sol medium for simulator and documents | Astra high reviews save/reset/economy contracts before implementation |
+| 012 | CONTRACT / focused safety review | Sol medium for contract and minimal deterministic checks | Astra high only for unresolved save/reset/economy invariants; no broad balance sweeps or repeated tuning |
 | 013 | FEATURE | Sol medium | Astra high only if persistent/reset or cross-system invariants |
 | 014 | CRITICAL | Astra high | Singularity reset, BigNumber reward, migration/atomicity |
 | 015 | FEATURE with numeric risks | Sol medium | Astra high for generator parity/overflow or economy invariants |
@@ -39,15 +39,15 @@ Use ROADMAP.md acceptance gates and MVP2_DESIGN.md. Prefer sequential critical p
 | 018 | FEATURE | Sol medium | Astra high if Gold transaction, migration or modifier invariants require it |
 | 019 | CRITICAL | Astra high | Sacrifice reset/atomic persistent permanent bonus and modifier ordering |
 | 020 | UI_BUILD | Sol medium | Terra low/medium for screenshots; image tool for separately approved art |
-| 021 | BALANCE | Sol medium | Astra high for hard economy analysis; require measured progression |
+| 021 | BALANCE | Sol medium | Huyết Ngục measured vertical-slice tuning; Astra high for hard economy analysis |
 | 022–023 | ROUTINE / FEATURE | Luna or Terra low for data-only content and mapping | Sol medium if loaders/new mechanics/complex tests; Image Generation for approved sprites/relic visual batch |
-| 024 | FEATURE / QA / BALANCE | Sol medium | Astra high for critical regressions, device evidence required |
+| 024 | FEATURE / QA / BALANCE | Sol medium | integrated MVP2 pacing/balance, regression and device evidence; Astra high for critical regressions |
 
 A model tier is not approval to ship. Critical tasks need evidence and the same exact-head owner review. Reuse staged art, do not regenerate approved assets. Keep private drafts and source-scope art separate from production exports until activated in the approved task.
 
 ## Context and usage rules
 - Read only relevant source files/contract sections after initial project orientation; use task ID, targeted search and diffs; do not paste whole repo, large logs or generated assets into prompts.
-- Reuse stable docs, summarize handoff in <= 200 words, keep one task per session when practical. Do not duplicate tests or reread unchanged files unnecessarily. From MVP2, AGENTS.md phased QA scopes local checks to Godot import/start, changed entry path and minimal critical invariant tests; let required CI run instead of repeatedly running the full local checklist. Run the full checklist at the integrated MVP gate, not every routine AS.
+- Reuse stable docs, summarize handoff in <= 200 words, keep one task per session when practical. Do not duplicate tests or reread unchanged files unnecessarily. From MVP2, AGENTS.md phased QA scopes local checks to Godot import/start, changed entry path and minimal critical invariant tests; let required CI run instead of repeatedly running the full local checklist. Run the full checklist at the integrated MVP gate, not every routine AS. AS-012 is a contract gate with initial approved values and only minimum feasibility/safety checks; defer broad balance simulation and iterative tuning to AS-021 and AS-024.
 - Log task ID, class, score, recommended/actual model (unknown if unavailable), effort, attempts, input/output/reasoning tokens and elapsed time if exposed, result and test status. Do not fabricate usage. Compare cost per successful task over at least 10 representative tasks; API usage does not imply Codex quota.
 - Example: `AS-009 | UI_BUILD | 3 | Sol/unknown | medium | 1 | usage unavailable | tests pending`.
 
@@ -59,8 +59,8 @@ References (checked 2026-12-28):
 - https://developers.openai.com/api/docs/guides/agents-api/multi-agent
 - https://developers.openai.com/api/docs/guides/agents-api/observability
 
-## Data tasks (V4)
+## Data tasks (DATA_DESIGN.md)
 JSON content edits and simple TRES token changes: cheapest suitable model, low. Typed loader/validator, Resource classes, simulator implementation: Sol or equivalent low/medium. Save migration, BigNumber serialization, cross-system economy invariants: critical routing; stronger model when justified. Follow DATA_DESIGN.md. Measure actual usage if exposed; no promised savings.
 
-## Modular refactoring (V5)
+## Modular refactoring (MODULAR_ARCHITECTURE.md, CODE_QUALITY.md)
 Classify localized script extraction/rename as routine or standard by risk; simple unchanged-behavior cleanup cheapest suitable model low, feature extraction Sol or equivalent medium, cross-module dependency/invariant/save refactor critical (stronger model as justified, owner approval first). Read affected feature, public contracts and tests only; no whole-repository refactor for LOC. Quality checks and deterministic regression evidence required. Runtime model availability and escalation rules remain unchanged.

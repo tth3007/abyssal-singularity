@@ -1,8 +1,8 @@
 # MVP2 — Kế hoạch Tinh Thông (Mastery)
-**Huy đã duyệt hướng planning ngày 2026-12-29; tỷ lệ là phương án đề xuất để AS-012 mô phỏng trước khi duyệt triển khai. Chưa thay đổi balance.** Tích hợp chốt contract ở AS-012 và triển khai cùng AS-013 (Siêu Việt + Thiên Phú) sau khi duyệt thiết kế.
+**Huy đã duyệt hướng planning ngày 2026-12-29; tỷ lệ là phương án đề xuất để AS-012 duyệt cấu hình ban đầu và kiểm an toàn/khả thi hẹp trước khi triển khai; tuning nhịp/hiệu ứng ở AS-021/024. Chưa thay đổi balance.** Tích hợp chốt contract ở AS-012 và triển khai cùng AS-013 (Siêu Việt + Thiên Phú) sau khi duyệt thiết kế.
 
 ## 1. Hiện trạng MVP1
-- Mastery của mỗi Ấn là tổng chu kỳ sản xuất hợp lệ (BigNumber); lưu và hiển thị các mốc 100, 10.000, 1.000.000. Chưa có passive thưởng.
+- Mastery của mỗi Ấn là tổng chu kỳ sản xuất hợp lệ (BigNumber); lưu và tích lũy ngầm theo các mốc 100, 10.000, 1.000.000; UI đã ẩn từ V8. Chưa có passive thưởng.
 - Giữ Tinh Thông qua Thăng Hoa và Tái Sinh. GDD nháp giữ qua Dị Điểm, cần chốt cả reset matrix tại AS-012.
 - Không thay đổi cách tích chu kỳ hoặc balance của MVP1. Tiếp tục tích cho từng Ấn cả khi bonus chưa mở.
 
@@ -31,8 +31,8 @@ Chỉ lấy mức thưởng cao nhất, **không cộng dồn các hàng**, tứ
 - Không dùng icon màu sắc là cách duy nhất thể hiện đạt/khóa. EN/VI, reduced motion, số lớn.
 
 ## 5. Roadmap và model
-1. AS-012 — contract/simulator: đo 3 lối chơi và nhịp lên các mốc 100 / 1e4 / 1e6, các bonus 0%, 1/3/5 và phương án thấp hơn/cao hơn; đo 10 lần Tái Sinh, thời gian tới Dị Điểm, tích lũy offline, tỷ lệ tác động ~10 Rune. Cân bằng modifier chồng Di Vật, Thiên Phú. **Sol Medium**, Astra High review invariant nếu cần. Duyệt giá trị trước implementation.
+1. AS-012 — contract + kiểm an toàn hẹp: chốt mốc 100 / 1e4 / 1e6, tỷ lệ khởi điểm 0/1/3/5% nếu được duyệt, modifier order, batch qua ngưỡng, phạm vi số lớn, reset và online/offline. Kiểm vài fixture ranh giới, không chạy sweep 3 lối chơi, đo 10 Tái Sinh, thời gian tới Dị Điểm hoặc tuning nhiều tỷ lệ trước code. **Sol Medium**, Astra High review invariant nếu có vấn đề critical. Duyệt giá trị trước implementation.
 2. AS-013 — triển khai phần thưởng khi Siêu Việt nếu AS-012 được duyệt. **Sol Medium**, Astra High nếu phải sửa core BigNumber/tick/reset/offline.
-3. QA cuối MVP2 — kiểm thử 99→100, 9999→10000, 999999→1000000; tick vượt nhiều ngưỡng; save/load cũ; reset giữ counter, ẩn UI trước Siêu Việt, retroactive đúng sau mở, không cộng hai lần, online/offline parity, bất hoạt Rune; tất cả 10 Rune và build kết hợp. UI portrait không cuộn, kiểm tra trên Android thật. CI giữ nguyên.
+3. AS-021/024 — đo tác động tích lũy 10 Ấn, thời gian milestone, modifier Di Vật/Thiên Phú và nhịp tiến triển trong vertical slice/tích hợp; đề xuất tuning dựa trên số liệu, duyệt trước chỉnh. QA cuối MVP2 — kiểm thử 99→100, 9999→10000, 999999→1000000; tick vượt nhiều ngưỡng; save/load cũ; reset giữ counter, ẩn UI trước Siêu Việt, đạt trước Siêu Việt áp dụng đúng mốc cho gain mới sau mở, không hồi tố Sức Mạnh đã sinh, không cộng hai lần, online/offline parity, bất hoạt Rune; tất cả 10 Rune và build kết hợp. UI portrait không cuộn, kiểm tra trên Android thật. CI giữ nguyên.
 
 **Chưa chốt:** tỷ lệ thưởng cuối cùng, cơ chế chính xác vượt ngưỡng trong batch và reset matrix ở tầng Thiên Thực. Không thay đổi production code ở bước planning.

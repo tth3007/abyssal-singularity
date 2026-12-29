@@ -2,7 +2,7 @@
 
 **Abyssal Singularity | Bản thiết kế V3 — roadmap và art chuẩn bị | 2026-12-29**
 
-Tài liệu ghi lại các ý tưởng hậu MVP1 để chuẩn bị review AS-012+. Không phải lệnh triển khai, không thay đổi GDD, ROADMAP, công thức, save schema hoặc scope AS-006–AS-011. MVP1 phải hoàn tất và được playtest trước. Các mốc/công thức đã có lấy từ GDD; mọi thông số mới bên dưới chỉ là đề xuất để cân bằng và duyệt sau.
+Tài liệu ghi lại các ý tưởng hậu MVP1 để chuẩn bị review AS-012+. Không phải lệnh triển khai, không thay đổi GDD, ROADMAP, công thức, save schema hoặc scope AS-006–AS-011. MVP1 phải hoàn tất và được playtest trước. Các mốc/công thức đã có lấy từ GDD; mọi thông số mới bên dưới là đề xuất: AS-012 chốt công thức và giá trị cấu hình ban đầu, kiểm an toàn/khả thi hẹp; tuning nhịp chơi theo dữ liệu thực tại AS-021/024. Không triển khai thông số chưa được duyệt.
 
 ## 1. Cây mở khóa dự kiến
 
@@ -35,7 +35,7 @@ Khai Nguyên (Genesis), tái tạo vũ trụ, quy luật vũ trụ và dung hợ
 
 ### Tinh Thông MVP2 (planning đã duyệt)
 
-Tinh Thông tiếp tục tích lũy ngầm từ MVP1 (không hiển thị trong chi tiết Ấn); khi Siêu Việt mở, hiện mốc, tiến trình và áp dụng bonus Sức Mạnh sinh mỗi chu kỳ riêng từng Ấn theo mốc cao nhất, tự động, không cộng dồn và không hồi tố Sức Mạnh đã sinh. Mốc thử nghiệm 100 / 10.000 / 1.000.000 tương ứng +1% / +3% / +5% tổng mức hiện hành; phải mô phỏng và duyệt tỷ lệ tại AS-012 trước khi triển khai AS-013. Chi tiết contract, UI, reset/online-offline và QA trong [MVP2_MASTERY_PLAN.md](MVP2_MASTERY_PLAN.md).
+Tinh Thông tiếp tục tích lũy ngầm từ MVP1 (không hiển thị trong chi tiết Ấn); khi Siêu Việt mở, hiện mốc, tiến trình và áp dụng bonus Sức Mạnh sinh mỗi chu kỳ riêng từng Ấn theo mốc cao nhất, tự động, không cộng dồn và không hồi tố Sức Mạnh đã sinh. Mốc thử nghiệm 100 / 10.000 / 1.000.000 tương ứng +1% / +3% / +5% tổng mức hiện hành; phải duyệt tỷ lệ khởi điểm và kiểm các invariant/tính khả thi tại AS-012 trước khi triển khai AS-013; đánh giá nhịp và tỷ lệ khi tuning AS-021/024. Chi tiết contract, UI, reset/online-offline và QA trong [MVP2_MASTERY_PLAN.md](MVP2_MASTERY_PLAN.md).
 
 ## 2. Thám Hiểm Vực Thẳm (Abyss Expedition)
 
@@ -115,7 +115,7 @@ Vàng là economy riêng, không tự sinh từ Ấn và không thay thế Tinh 
 
 Ưu tiên buff Tinh Hoa/giây ở đầu MVP2; tạo lớp modifier một lần, phân biệt với GainPerCycle và bonus vĩnh viễn. Tốc độ Ấn ảnh hưởng số chu kỳ, có nguy cơ tăng trưởng chồng nhau nên cần curve giá/cap hoặc diminishing returns và parity. Không tự chốt toán học.
 
-**Giá cân bằng:** dựa vào Vàng/phút thực đo theo DPS/HP/tốc độ kill và cấp vùng. Target thử nghiệm: mua Di Vật đầu sau 5–10 phút farm hữu ích; nâng cấp nhỏ sau 1–3 phút, giá tăng về cap theo curve; mốc/tỷ lệ thưởng cần đo ở AS-012/021, ưu tiên không grind vô ích. Số 5%, giá mua, cap, số vàng và DPS trong mockup chỉ minh họa. Không duyệt balance MVP2 từ ảnh.
+**Giá cân bằng:** dựa vào Vàng/phút thực đo theo DPS/HP/tốc độ kill và cấp vùng. Target thử nghiệm: mua Di Vật đầu sau 5–10 phút farm hữu ích; nâng cấp nhỏ sau 1–3 phút, giá tăng về cap theo curve; mốc/tỷ lệ thưởng được chốt giá trị ban đầu ở AS-012 và đo/tune ở AS-021/024, ưu tiên không grind vô ích. Số 5%, giá mua, cap, số vàng và DPS trong mockup chỉ minh họa. Không duyệt balance MVP2 từ ảnh.
 
 ### Hiến Tế: chi tiết đề xuất
 
@@ -175,7 +175,7 @@ Footer MVP2 gồm tối đa năm icon theo thứ tự Ấn, Cộng Hưởng, V�
 | 7 | UI/QA/Balance | Android portrait, game loop chiến đấu ↔ tăng trưởng Ấn; thêm vùng sau playtest |
 | Sau vertical slice | Thử Thách / Chiều Không Gian | Thiết kế và duyệt riêng, không chặn vertical slice |
 
-Thứ tự và model chính thức được lập trong ROADMAP.md (AS-012–024, chưa triển khai) và MODEL_ROUTING.md. AS-012 review contract trước code; AS-021 hoàn thành Huyết Ngục/QA vertical slice trước AS-022 Hàn Vực, AS-023 Vực Hư Không; AS-024 QA cuối. Không tự đánh dấu hoàn thành hoặc bump phiên bản. Thử Thách/Chiều Không Gian tách scope sau MVP2. Art/UI tham khảo nằm ở [art/mvp2](art/mvp2/README.md), được loại khỏi Godot import/export MVP1 cho đến khi từng feature được duyệt tích hợp.
+Thứ tự và model chính thức được lập trong ROADMAP.md (AS-012–024, chưa triển khai) và MODEL_ROUTING.md. AS-012 duyệt contract và giá trị cấu hình ban đầu trước code, chỉ kiểm ranh giới an toàn/khả thi tối thiểu (không sweep nhiều build, tuning lặp hoặc benchmark dài). AS-021 cân bằng/QA vertical slice Huyết Ngục trước AS-022 Hàn Vực, AS-023 Vực Hư Không; AS-024 cân bằng nhịp chơi toàn bộ MVP2 và full QA. Không tự đánh dấu hoàn thành hoặc bump phiên bản. Thử Thách/Chiều Không Gian tách scope sau MVP2. Art/UI tham khảo nằm ở [art/mvp2](art/mvp2/README.md), được loại khỏi Godot import/export MVP1 cho đến khi từng feature được duyệt tích hợp.
 
 ## 7. Kiến trúc, dữ liệu và kiểm thử cần chuẩn bị
 
@@ -184,12 +184,12 @@ Thứ tự và model chính thức được lập trong ROADMAP.md (AS-012–024
 - Save state cần có gold, khu vực/cảnh đã mở, ledger first-clear, sở hữu/cấp/số lần hiến tế Di Vật, trạng thái viễn chinh nếu resume được duyệt (cảnh farm hiện tại, cảnh bị chặn, trạng thái chờ người chơi retry, counter thắng theo bậc và ledger kill/first-clear; không tự retry do load). Migration có default an toàn cho save MVP1; dùng BigNumber string m/e; version, backup và recovery theo AS-006.
 - Online theo fixed tick; không nhân thưởng từ event trùng, reload hoặc claim nhiều lần. Cần quyết định rõ trước khi thêm offline combat: có chạy viễn chinh khi offline không, cap, resume, thất bại và reward parity. MVP1 offline contract giữ nguyên.
 - Tests: gate, chuyển cảnh, first-clear chỉ một lần, thua cảnh/thủ lĩnh lùi đúng cảnh farm hợp lệ; farm lặp không tự retry, chỉ tiến khi người chơi chủ động thử lại; cảnh đầu thất bại không sinh Vàng ảo; reward không trùng, chi phí đúng ranh giới, MaxLevel, hiến tế sai điều kiện, reset cấp + thưởng atomic, không đếm đôi bonus, persist qua save/load và reset, số lớn, deterministic tick, offline (nếu được duyệt), Android UI.
-- Tuân thủ AGENTS.md, GDD.md, ROADMAP.md, DATA_DESIGN.md, MODULAR_ARCHITECTURE.md, CODE_QUALITY.md, MODEL_ROUTING.md và GIT_WORKFLOW.md. Feature dùng Sol mức phù hợp, critical economy/reset/migration review theo routing. Không tự mở Codex task cho tài liệu này. Mỗi PR cần CI pass và Huy duyệt đúng head SHA trước merge.
+- Tuân thủ AGENTS.md, GDD.md, ROADMAP.md, DATA_DESIGN.md, MODULAR_ARCHITECTURE.md, CODE_QUALITY.md, MODEL_ROUTING.md và GIT_WORKFLOW.md. Feature dùng Sol mức phù hợp, critical economy/reset/migration review theo routing. Không tự mở Codex task chỉ vì đọc tài liệu này; làm theo task được giao. Mỗi PR cần CI pass và Huy duyệt đúng head SHA trước merge.
 
 ## 8. Các quyết định cần chốt trước khi code
 
 - Damage/HP/nguyên tố và chiến đấu lấy snapshot hay cập nhật live; phạm vi đội hình, tiêu chí thất bại (HP/thời hạn); cơ chế lùi cảnh, farm lặp và retry thủ công đã thống nhất.
 - Cách phát thưởng Thủ Lĩnh first-clear, nguồn và mức Vàng, danh sách Di Vật, giá, cap, curve nâng cấp/hiến tế.
 - Bonus hiến tế áp vào chỉ số nào, stacking/cap/diminishing returns; reset matrix của các tầng sau, dữ liệu và offline.
-- Thông số số trận thắng từng vùng, giá/curve Gold/Di Vật, hiệu ứng/stacking; 3 vùng và 5+5+5 Di Vật thường theo milestone, art và UX đã có hướng; cần kiểm duyệt kết quả simulator trước production.
+- Thông số số trận thắng từng vùng, giá/curve Gold/Di Vật, hiệu ứng/stacking; 3 vùng và 5+5+5 Di Vật thường theo milestone, art và UX đã có hướng; cần duyệt công thức, cấu hình ban đầu và kết quả kiểm an toàn/khả thi hẹp tại AS-012 trước production; chỉ tuning bằng dữ liệu chơi/mô phỏng ở AS-021/024.
 - Sau review, cập nhật GDD/ROADMAP/LOCALIZATION và các contract liên quan bằng PR riêng, rồi mới triển khai.

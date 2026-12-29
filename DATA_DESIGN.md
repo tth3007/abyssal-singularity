@@ -1,6 +1,6 @@
 # Abyssal Singularity — Data Design
 
-V4 | Godot 4.x | Contract triển khai; thông số gameplay theo GDD, chưa playtest.
+Godot 4.x | Contract triển khai; thông số gameplay theo GDD, chưa playtest.
 
 ## 1. Quyết định định dạng
 | Dữ liệu | Định dạng / nguồn chuẩn |
@@ -100,6 +100,7 @@ Giữ schema save hiện tại trong ARCHITECTURE: schema_version, saved_at_unix
 Load → validate envelope → migrate tuần tự vN→vN+1 → validate state/references → tính derived stats → offline simulation → commit snapshot. Migration deterministic, có fixture từng version, không cộng reward; thêm Rune mới theo initial state, rename ID bằng mapping rõ, không silently xóa dữ liệu. Nếu ID đã xóa hoặc balance thay đổi làm state vượt cap, cần policy được duyệt. Save mới hơn app: không ghi đè. Save hỏng: thử backup hợp lệ, báo lỗi nếu không phục hồi được. Ghi tmp/flush/close/readback/backup/replace theo ARCHITECTURE; không tuyên bố atomic tuyệt đối. Không lưu secret hoặc thông tin cá nhân.
 
 ## 8. Balancing pipeline
+AS-012 chốt công thức và cấu hình ban đầu có thể triển khai, kiểm tra hẹp schema, ranh giới và tính khả thi; không yêu cầu broad balance sweep hoặc tối ưu nhịp chơi. Pipeline đo và tuning toàn diện bên dưới áp dụng tại AS-021 (Huyết Ngục) và AS-024 (MVP2 tích hợp); giữ nguyên CI và các kiểm thử invariant bị tác động ở mỗi AS.
 1. Sửa JSON trên task branch từ latest release; giữ GDD đồng bộ khi đổi contract đã duyệt.
 2. Validate schema/reference và chạy unit/integration tests.
 3. Python simulator đọc cùng JSON, dùng số lớn tương thích và tick/order theo GDD; đối chiếu golden fixtures với Godot để tránh lệch công thức.
@@ -111,5 +112,5 @@ AS-003: valid config load, malformed/duplicate/reference/version rejected, cache
 
 Routine JSON/TRES tuning: cheapest suitable model (Luna/Terra nếu khả dụng), low; loader/validator/Resource class: Sol low/medium; migration/BigNumber/invariants: Astra hoặc model mạnh phù hợp, high khi cần. Theo MODEL_ROUTING, không giả định runtime tự chuyển model; không gọi API trả phí khi chưa được duyệt.
 
-## 10. Feature data ownership (V5)
-Each feature owns typed config/state types and domain validation; shared ConfigService reads/validates JSON and resolves references at startup; visual repository under infrastructure/resources owns TRES lookup. Feature-specific repos are typed views over validated data, not independent file loaders. GameManager coordinates state mutation and snapshot aggregate; SaveService owns codec/migration/I/O with explicit feature field mappings. Preserve V4 JSON paths, IDs, schema and m/e exactly; modularization alone does not require migration. No duplicate config or mutable resource state. See MODULAR_ARCHITECTURE.md.
+## 10. Feature data ownership (MODULAR_ARCHITECTURE.md)
+Each feature owns typed config/state types and domain validation; shared ConfigService reads/validates JSON and resolves references at startup; visual repository under infrastructure/resources owns TRES lookup. Feature-specific repos are typed views over validated data, not independent file loaders. GameManager coordinates state mutation and snapshot aggregate; SaveService owns codec/migration/I/O with explicit feature field mappings. Preserve the JSON paths, IDs, schema and m/e specified in DATA_DESIGN.md and ARCHITECTURE.md; modularization alone does not require migration. No duplicate config or mutable resource state. See MODULAR_ARCHITECTURE.md.

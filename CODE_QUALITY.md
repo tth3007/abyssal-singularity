@@ -1,4 +1,4 @@
-# Abyssal Singularity — Code Quality & CI (V5)
+# Abyssal Singularity — Code Quality & CI
 
 ## 1. Policy
 Typed GDScript, explicit responsibilities, small cohesive scripts, SOLID/Composition, no circular dependencies. Follow MODULAR_ARCHITECTURE.md, DATA_DESIGN.md and GDD.md. Quality gates do not replace owner approval. No arbitrary refactor, generated code inflation or moving the God Object to a different file.
@@ -34,7 +34,7 @@ tools/quality/
   unit-tests.yml
   data-validation.yml
 ```
-AS-001 establishes dependency-free checker or small approved tools and fixture tests (pass/fail cases); progressively add rules as modules exist. Pin supported Godot 4.x version and runner/tool versions in setup/CI once decided. From MVP2 onwards follow AGENTS.md phased QA: local per-AS Godot import/start and changed-path smoke; add focused checks for changed critical contracts. Use existing CI for required broad checks, rather than duplicating the full local checklist. Run integrated full regression and device QA at the MVP gate. Scripts accept repo root and explicit changed paths/base as appropriate, produce file/line/rule/severity, deterministic nonzero exit for blocking violations. Exclude generated/import cache, third-party vendor and build output; test scripts checked for appropriate naming/syntax, size reported separately. Do not treat regex-only guesses as definitive semantic violations.
+AS-001 establishes dependency-free checker or small approved tools and fixture tests (pass/fail cases); progressively add rules as modules exist. Pin supported Godot 4.x version and runner/tool versions in setup/CI once decided. From MVP2 onwards follow AGENTS.md phased QA: local per-AS Godot import/start and changed-path smoke; add focused checks for changed critical contracts. Use existing CI for required broad checks, rather than duplicating the full local checklist. Run integrated full regression and device QA at the MVP gate. AS-012 uses only minimal focused contract/safety/feasibility checks, not broad balance simulation; AS-021 balances the Huyết Ngục vertical slice, AS-024 handles integrated tuning and QA per ROADMAP.md. Scripts accept repo root and explicit changed paths/base as appropriate, produce file/line/rule/severity, deterministic nonzero exit for blocking violations. Exclude generated/import cache, third-party vendor and build output; test scripts checked for appropriate naming/syntax, size reported separately. Do not treat regex-only guesses as definitive semantic violations.
 
 ## 5. Validation matrix
 | Gate | Enforcement |

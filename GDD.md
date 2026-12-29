@@ -54,7 +54,7 @@ Mở Resonance sau Rebirth đầu tiên; tối đa 2 liên kết, mỗi Rune ch�
 | Shadow–Soul | Soul reward x4 |
 | Time–Void | Exponent +0.03 |
 | Light–Nature | Upgrade cost x0.85 toàn cục |
-Mastery theo tổng chu kỳ; mốc 100/1e4/1e6 thử nghiệm. MVP1 lưu và tích chu kỳ ngầm, không thưởng; UI chi tiết Ấn sẽ ẩn Tinh Thông theo thiết kế đã chốt (thực hiện trong hotfix header kế tiếp). MVP2 đã duyệt hướng [planning Tinh Thông](MVP2_MASTERY_PLAN.md): bonus riêng Ấn chỉ kích hoạt khi Siêu Việt mở, AS-012 mô phỏng và duyệt tỷ lệ trước AS-013; không thay đổi balance MVP1.
+Mastery theo tổng chu kỳ; mốc 100/1e4/1e6 thử nghiệm. MVP1 lưu và tích chu kỳ ngầm, không thưởng; UI chi tiết Ấn ẩn Tinh Thông theo thiết kế đã chốt và đã merge ở V8. MVP2 đã duyệt hướng [planning Tinh Thông](MVP2_MASTERY_PLAN.md): bonus riêng Ấn chỉ kích hoạt khi Siêu Việt mở, AS-012 chốt tỷ lệ ban đầu, thứ tự modifier và kiểm an toàn/khả thi tối thiểu trước AS-013; tuning nhịp và tỷ lệ thực tế ở AS-021/024; không thay đổi balance MVP1.
 
 ## 5. Các tầng mở rộng
 | Layer | Gate dự kiến | Reward / tính năng |
@@ -94,8 +94,11 @@ Offline cap 8h thử nghiệm; không có auto reset khi offline MVP; mô phỏn
 ## 10. MVP acceptance
 10 Rune, mua lẻ/bulk, Ascension, Rebirth, Soul shop, Resonance, mastery tracking, local save, offline, UI Android. Không có server, ads, combat, talent, generators hay endgame trong MVP. Kiểm thử cold start, unlock, cap, reset matrix, save/load, offline parity, số >1e308, pause/resume và UI trên màn hình nhỏ. Chỉ mở rộng sau khi core loop được playtest.
 
-## 11. Data implementation contract (V4)
+## 11. Data implementation contract (DATA_DESIGN.md)
 Gameplay parameters are stored in JSON as specified in DATA_DESIGN.md; formulas and reset semantics remain unchanged. TRES is presentation only. All balancing values above remain provisional and require review before tuning.
 
-## 12. Modular implementation (V5)
+## 12. Modular implementation (MODULAR_ARCHITECTURE.md, CODE_QUALITY.md)
 Implement gameplay through feature-owned handlers under MODULAR_ARCHITECTURE.md; preserve GDD values, fixed-step ordering, reset matrix and MVP. MVP1 dùng footer chỉ có icon cho Ấn, Tiệm Linh Hồn và Cài đặt. Thêm Cộng Hưởng sau khi mở ở AS-010. Màn Ấn hiển thị một bảng chi tiết theo lựa chọn trên quỹ đạo. Tái Sinh xuất hiện khi đủ điều kiện và mở xác nhận phần thưởng cùng nội dung đặt lại/giữ lại. Xem UI_DESIGN.md. No gameplay or balancing changes introduced by modular architecture.
+
+## 13. MVP2 contract and balancing policy
+Sau MVP1 exit gate, AS-012 chốt thiết kế theo MVP2_DESIGN.md và MVP2_MASTERY_PLAN.md: công thức, giá trị cấu hình khởi điểm, điều kiện mở, reset matrix, dữ liệu và offline đã được Huy duyệt. Chỉ kiểm tra các ranh giới an toàn/khả thi cần thiết trước code; không bắt buộc đo hoặc tối ưu thời gian progression nhiều lối chơi. AS-013–020 triển khai theo contract đã duyệt, giữ kiểm thử invariant hẹp và CI. AS-021 đo/tune Huyết Ngục; AS-024 đo/tune toàn bộ MVP2 và QA Android. Không suy ra giá/% từ mockup, không đổi công thức hoặc balance đã duyệt mà không có review.

@@ -71,5 +71,5 @@ Please approve this PR before merge.
 ## 7. Parallel work
 Each task starts from latest remote release at creation time. Do not stack task branches. If a task depends on another unmerged PR, wait for that PR to be approved and merged before branching. Never modify other agents' branches without authorization.
 
-## 8. Architecture quality gate (V5)
+## 8. Architecture quality gate (MODULAR_ARCHITECTURE.md, CODE_QUALITY.md)
 Follow CODE_QUALITY.md and MODULAR_ARCHITECTURE.md. Before PR attach changed modules/dependency summary, size/complexity findings, validation and actual test status. Required failures or unavailable checks block merge; draft PR allowed. Owner-approved exceptions for >400 LOC or cross-module refactor must be documented (not a bypass of required tests). CI checks do not constitute approval. No auto-merge; all original branch naming, base, SHA-specific approval and verification rules remain unchanged. Standalone refactor uses features/update-<english-slug> unless primary task is bug/test.
