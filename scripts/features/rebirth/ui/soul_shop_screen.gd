@@ -4,8 +4,6 @@ extends VBoxContainer
 signal purchase_requested(id: String)
 
 var _heading: Label
-var _wallet: Label
-var _gate: Label
 var _upgrades: VBoxContainer
 var _rows := {}
 
@@ -16,22 +14,11 @@ func _ready() -> void:
 	_heading = UiParts.wrapped("", 20)
 	_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	heading.add_child(_heading)
-	_wallet = UiParts.wrapped("", 16)
-	add_child(_wallet)
-	_gate = UiParts.wrapped("", 14, true)
-	add_child(_gate)
 	_upgrades = UiParts.stack(self)
 
 
 func refresh(view: Dictionary) -> void:
 	_heading.text = tr("nav.soul_shop")
-	_wallet.text = tr("header.shards_format") % UiParts.number(view.economy.soul_shards)
-	var unlocked: bool = view.rebirth_count > 0
-	_gate.visible = not unlocked
-	_gate.text = tr("shop.locked")
-	_upgrades.visible = unlocked
-	if not unlocked:
-		return
 	for upgrade: Dictionary in view.shop_actions:
 		if not _rows.has(upgrade.id):
 			_add_row(upgrade.id)

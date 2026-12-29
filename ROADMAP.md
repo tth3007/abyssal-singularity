@@ -26,7 +26,7 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 - [x] AS-009 Main UI, Rune orbit, buy modes, reset preview (implementation merged in PR #15).
 - [x] AS-009 Android playtest hotfix (merged in #16): visible, dismissible dialogs with old-save/offline recovery, compact header, selectable orbit and single detail, and icon-only footer.
 - [x] AS-010 Resonance, mastery, tooltip, reduced motion (implementation verified in PR #17).
-- [ ] AS-011 Android export, device QA, balance playtest. PR #18 đã bổ sung export CI; PR #19 đã merge cấu hình cân bằng A. Xem [kết quả đo và checklist QA](MVP1_QA.md). Kiểm thử trên Android thật vẫn chờ.
+- [ ] AS-011 Android export, device QA, balance playtest. Hotfix UX V2 đã được duyệt phạm vi sau lượt chơi thử Xiaomi 14T. Cần kiểm tra APK mới trên thiết bị sau khi duyệt và merge PR, gồm Rune không cuộn và vùng an toàn cho cả hai chế độ điều hướng Android. PR #18 đã bổ sung export CI; PR #19 đã merge cấu hình cân bằng A. Xem [kết quả đo và checklist QA](MVP1_QA.md). Kiểm thử trên Android thật vẫn chờ.
 
 
 ## MVP2 — backlog chốt thứ tự ưu tiên (chưa triển khai)

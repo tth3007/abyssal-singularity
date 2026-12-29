@@ -70,8 +70,8 @@ func _check_layout(
 ) -> void:
 	tree.root.size = viewport
 	tree.root.content_scale_size = viewport
-	await tree.process_frame
-	await tree.process_frame
+	for frame: int in 4:
+		await tree.process_frame
 	var shell: Control = tree.current_scene.get_node("MainShell") as Control
 	var content: Control = shell.get_node("%SafeContent") as Control
 	var bounds: Rect2 = content.get_global_rect().grow(0.5)
@@ -79,8 +79,8 @@ func _check_layout(
 		failures.append("%s (%s): safe content %s exceeds shell %s." % [viewport, TranslationServer.get_locale(), content.get_global_rect(), shell.get_global_rect()])
 	var title := shell.find_child("Title", true, false) as Control
 	var resource := shell.find_child("ResourceHeader", true, false) as Control
-	var runes := shell.find_child("PageScroll", true, false) as Control
-	var tabs: Array[Button] = shell._nav.filter(func(tab: Button) -> bool: return tab.visible)
+	var runes: Control = (shell as MainShell)._runes
+	var tabs: Array[Button] = shell._navigation.tabs.filter(func(tab: Button) -> bool: return tab.visible)
 	for control: Control in [title, resource, runes] + tabs:
 		if control == null or not bounds.encloses(control.get_global_rect()):
 			failures.append("%s: a shell section is clipped or missing." % viewport)

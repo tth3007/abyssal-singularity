@@ -181,7 +181,7 @@ msgid "rune.blood.name"
 msgstr "Huyết Ấn"
 
 msgid "rune.buy_format"
-msgstr "Mua +%d · %s"
+msgstr "Mua +%d | %s"
 
 msgid "rune.cost_format"
 msgstr "Chi phí %s"
@@ -205,7 +205,7 @@ msgid "rune.nature.name"
 msgstr "Mộc Ấn"
 
 msgid "rune.power_format"
-msgstr "Sức Mạnh %s"
+msgstr "Sức mạnh: %s"
 
 msgid "rune.shadow.name"
 msgstr "Ảnh Ấn"
@@ -407,3 +407,15 @@ msgstr "Tắt hiệu ứng chuyển động trang trí của liên kết."
 
 msgid "resonance.dormant"
 msgstr "Đã kết nối · chờ mở khóa cả hai Ấn"
+
+msgid "rune.level_tooltip"
+msgstr "Cấp %s"
+
+msgid "rune.ascension_tooltip"
+msgstr "Thăng Hoa %s"
+
+msgid "rune.cycle_short"
+msgstr "%ss"
+
+msgid "mastery.total_compact"
+msgstr "Tinh Thông: %s"

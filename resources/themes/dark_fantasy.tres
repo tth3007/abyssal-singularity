@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=12 format=3]
+[gd_resource type="Theme" load_steps=16 format=3]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 16.0
@@ -173,6 +173,59 @@ corner_radius_top_right = 8
 corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
 
+[sub_resource type="StyleBoxFlat" id="orbit_toggle"]
+bg_color = Color(0.15, 0.11, 0.21, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.57, 0.41, 0.70, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+expand_margin_left = -9.0
+expand_margin_top = -9.0
+expand_margin_right = -9.0
+expand_margin_bottom = -9.0
+
+[sub_resource type="StyleBoxFlat" id="rune_cycle_track"]
+bg_color = Color(0.12, 0.085, 0.17, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.69, 0.53, 0.79, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="rune_cycle_fill"]
+bg_color = Color(0.72, 0.46, 0.83, 1)
+corner_radius_top_left = 3
+corner_radius_bottom_left = 3
+expand_margin_left = -2.0
+expand_margin_right = -2.0
+expand_margin_top = -2.0
+expand_margin_bottom = -2.0
+
+[sub_resource type="StyleBoxFlat" id="short_rune_panel"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.07, 0.055, 0.097, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.39, 0.32, 0.43, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
 [resource]
 default_font_size = 16
 CoreLabel/base_type = &"Label"
@@ -221,3 +274,12 @@ StoneWallet/base_type = &"PanelContainer"
 StoneWallet/styles/panel = SubResource("stone_wallet")
 HeaderStats/base_type = &"PanelContainer"
 HeaderStats/styles/panel = SubResource("header_stats")
+OrbitToggle/base_type = &"Button"
+OrbitToggle/styles/normal = SubResource("orbit_toggle")
+OrbitToggle/styles/hover = SubResource("orbit_toggle")
+OrbitToggle/styles/pressed = SubResource("orbit_toggle")
+RuneCycleTrack/base_type = &"ProgressBar"
+RuneCycleTrack/styles/background = SubResource("rune_cycle_track")
+RuneCycleTrack/styles/fill = SubResource("rune_cycle_fill")
+ShortRunePanel/base_type = &"PanelContainer"
+ShortRunePanel/styles/panel = SubResource("short_rune_panel")
