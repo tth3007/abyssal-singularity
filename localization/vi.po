@@ -22,10 +22,10 @@ msgid "action.confirm"
 msgstr "Xác nhận"
 
 msgid "action.connect"
-msgstr "Kết nối"
+msgstr "Nối"
 
 msgid "action.disconnect"
-msgstr "Ngắt kết nối"
+msgstr "Ngắt"
 
 msgid "action.load"
 msgstr "Tải"
@@ -322,13 +322,13 @@ msgid "status.unlocked"
 msgstr "Đã mở"
 
 msgid "upgrade.ascension_gain"
-msgstr "Sức Mạnh Thăng Hoa"
+msgstr "Sức mạnh Thăng Hoa"
 
 msgid "upgrade.exponent"
-msgstr "Số Mũ"
+msgstr "Lũy Thừa"
 
 msgid "upgrade.multiplier"
-msgstr "Hệ Số Nhân"
+msgstr "Khuếch Đại"
 
 msgid "upgrade.speed"
 msgstr "Tốc Độ"
@@ -370,7 +370,7 @@ msgid "resonance.no_slot"
 msgstr "Hãy ngắt một liên kết trước"
 
 msgid "resonance.effect.power_gain_multiplier"
-msgstr "×%s Sức Mạnh mỗi chu kỳ cho cả hai"
+msgstr "×%s Sức Mạnh/chu kỳ cho cả hai"
 
 msgid "resonance.effect.speed_multiplier"
 msgstr "×%s Tốc Độ cho cả hai"
@@ -455,3 +455,24 @@ msgstr "Bật"
 
 msgid "settings.effects_off"
 msgstr "Tắt"
+
+msgid "shop.subtitle"
+msgstr "Nâng cấp vĩnh viễn"
+
+msgid "shop.effect_label"
+msgstr "Hiệu ứng"
+
+msgid "shop.previous_page"
+msgstr "Trang nâng cấp trước"
+
+msgid "shop.next_page"
+msgstr "Trang nâng cấp sau"
+
+msgid "resonance.locked"
+msgstr "Tái Sinh lần đầu để mở Cộng Hưởng."
+
+msgid "resonance.choose_pairs"
+msgstr "Chọn tối đa %d cặp Ấn"
+
+msgid "resonance.activation_note"
+msgstr "Hiệu ứng chỉ hoạt động khi cả hai Ấn đã mở."

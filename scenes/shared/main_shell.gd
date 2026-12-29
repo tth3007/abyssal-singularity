@@ -97,7 +97,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	pages.add_child(_resonance)
 	_shop = SoulShopScreen.new()
 	_shop.purchase_requested.connect(_buy_soul)
-	pages.add_child(_shop)
+	_stack.add_child(_shop)
 	_settings = LanguageSettings.new()
 	_settings.language_selected.connect(_choose_language)
 	_settings.motion_selected.connect(_set_reduced_motion)
@@ -126,7 +126,7 @@ func _refresh() -> void:
 		_notice if not _notice.is_empty() else "status.unavailable"
 	))
 	_runes.visible = _section == "runes"
-	_scroll.visible = not _runes.visible
+	_scroll.visible = _section in ["resonance", "settings"]
 	_resonance.visible = _section == "resonance"
 	_shop.visible = _section == "soul_shop"
 	_settings.visible = _section == "settings"

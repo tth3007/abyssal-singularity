@@ -16,10 +16,14 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	await _tap(shell._navigation.tabs[1])
 	_check(shell._resonance.visible, "Touch must open Resonance after the first Rebirth.")
 	var rows := shell._resonance._rows
+	_check(rows.size() == 5 and shell._resonance._count.text == "0 / 2",
+		"Resonance starts with five configured pairs and two empty slots.")
 	await _tap(rows.blood_flame.action)
 	_check(game.snapshot().resonance_links == ["blood_flame"] and
 		rows.blood_flame._status.text == shell.tr("resonance.dormant"), "A locked pair waits for its Runes.")
 	await _tap(rows.frost_storm.action)
+	_check(shell._resonance._count.text == "2 / 2", "Dormant links occupy slots.")
+	await driver._capture("resonance-dormant")
 	_check(rows.time_void.action.disabled and not rows.time_void.action.tooltip_text.is_empty(),
 		"A full set of links explains the disabled action.")
 	await _tap(rows.blood_flame.action)
@@ -99,6 +103,9 @@ func _portraits(driver: RefCounted) -> void:
 					"Resonance row clipped at %s (%s)." % [viewport, locale])
 				_check(rect.encloses(row.action.get_global_rect()) and row.action.size.y >= 48,
 					"Resonance action outside its touch area at %s (%s)." % [viewport, locale])
+			if viewport == Vector2i(360, 800):
+				_check(shell._scroll.get_global_rect().grow(1.0).encloses(
+					shell._resonance._note.get_global_rect()), "All five pairs and the note fit at reference size.")
 			var suffix := "%dx%d-%s" % [viewport.x, viewport.y, locale]
 			await driver._capture("resonance-" + suffix)
 			await _tap(shell._navigation.tabs[0])

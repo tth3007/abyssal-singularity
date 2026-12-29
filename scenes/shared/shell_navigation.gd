@@ -32,14 +32,13 @@ func _ready() -> void:
 
 
 func refresh(section: String, rebirth_unlocked: bool) -> void:
-	tabs[1].visible = rebirth_unlocked
 	for index: int in SECTIONS.size():
 		var destination: String = SECTIONS[index]
 		var button := tabs[index] as FooterTab
-		var locked := destination == "soul_shop" and not rebirth_unlocked
+		var locked := not is_available(destination, rebirth_unlocked)
 		button.set_locked(locked)
 		button.accessibility_name = tr("nav." + destination)
-		button.accessibility_description = tr("shop.locked") if locked else ""
+		button.accessibility_description = tr(("shop" if destination == "soul_shop" else destination) + ".locked") if locked else ""
 		button.tooltip_text = button.accessibility_description if locked else button.accessibility_name
 		button.set_pressed_no_signal(destination == section)
 

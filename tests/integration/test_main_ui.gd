@@ -1,6 +1,7 @@
 extends RefCounted
 
 const HOTFIX_LAYOUT = preload("res://tests/integration/test_rune_hotfix_layout.gd")
+const SOUL_SHOP_UI_TEST = preload("res://tests/integration/test_soul_shop_ui.gd")
 const RESONANCE_UI_TEST = preload("res://tests/integration/test_resonance_ui.gd")
 
 var _failures := PackedStringArray()
@@ -95,16 +96,7 @@ func _purchases() -> void:
 				UiParts.localized_number(_game.ui_snapshot("x1", "runes").rune_actions[id].cost)),
 				"Locked %s must show its actual unlock requirement." % id)
 	await _capture("runes-locked")
-	await _click(_shell._navigation.tabs[2])
-	_check(_shell._navigation.tabs[2].disabled and not _shell._shop.is_visible_in_tree()
-		and _shell._navigation.tabs[2].accessibility_description == _shell.tr("shop.locked"),
-		"Locked Soul Shop must explain its gate and keep Runes visible.")
-	_shell._section = "soul_shop"
-	_shell._refresh()
-	_check(_shell._section == "runes" and runes.visible, "Stale Soul Shop selection must fall back to Runes.")
-	_shell._section = "resonance"
-	_shell._refresh()
-	_check(_shell._section == "runes", "Stale Resonance selection must fall back to Runes.")
+	await SOUL_SHOP_UI_TEST.check_locked_tabs(self, _shell)
 	await _click(_shell._navigation.tabs[0])
 	await _click(runes._orbit._buttons[0])
 	_game._process(10.0)
@@ -265,6 +257,7 @@ func _reset_and_shop() -> void:
 		and dialog._body.text.contains(UiParts.localized_number(quoted)), "Wallet and modal display the same quote.")
 	_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	_check(not _shell._dialog.is_open() and _game.snapshot() == before, "Back dismisses Rebirth and preserves progress.")
+	var locked_rects := SOUL_SHOP_UI_TEST.footer_rects(_shell)
 	await _click(runes._orbit._core)
 	await _click(dialog._confirm)
 	_check(_shell._dialog._mode == "reward" and _shell._dialog._gain == quoted,
@@ -274,11 +267,11 @@ func _reset_and_shop() -> void:
 	dialog.confirmed.emit()
 	_check(_game.snapshot().rebirth_count == 1, "A duplicate confirmation must be ignored.")
 	await _click(dialog._cancel)
+	SOUL_SHOP_UI_TEST.check_unlocked_tabs(self, _shell, locked_rects)
 	await _click(_shell._navigation.tabs[2])
-	_check(_shell._shop._upgrades.visible and _shell._shop._rows.size() == 4, "First Rebirth opens four Soul upgrades.")
 	await _click(_shell._shop._rows.multiplier.action)
 	_check(_game.snapshot().soul_upgrades.get("multiplier") == 1, "Soul Shop must commit a permanent upgrade.")
-	await _click(_shell._navigation.tabs[0])
+	_failures.append_array(await SOUL_SHOP_UI_TEST.new().run(self, _tree, _shell, _game))
 
 
 func _offline() -> void:
