@@ -34,11 +34,11 @@ Scene images are 768×512 RGB PNG. Enemy sprites are 512×512 RGBA PNG with tran
 All six PNGs under `assets/abyss/ui/stage_icons/` have transparent 256×256 canvases: `normal.png` (Quái), `elite.png` (Tinh Anh), `mini_boss.png` (Tiểu Thủ Lĩnh), `boss.png` (Thủ Lĩnh), `cleared.png` (achievement/defeated shield with check), and `battling.png` (two crossed swords). In the stage tree render one icon per node, keep the numeric stage label. A cleared node uses the cleared badge, the currently active fight/farm node uses the crossed swords (active takes precedence over previously cleared); an unattempted or waiting node uses the corresponding tier icon, with state text/visuals where needed. Do not show tier-name text below the stage node; provide localized accessible name/tooltip including original type and state, and do not rely on color alone. Farm and manual-retry behavior remains as specified in MVP2_DESIGN.md. Stage count and reward numbers in previews are examples only.
 
 ## Additional staged region and common relic art
-- Hàn Vực `regions/han_vuc/cover.png`, `regions/han_vuc/bang_de_encounter.png` (Băng Đế; revised display name).
+- Hàn Vực `regions/han_vuc/cover.png`, `regions/han_vuc/bang_de_encounter.png` (Băng Đế; approved ice-bow design).
 - Vực Hư Không `regions/vuc_hu_khong/cover.png`, `regions/vuc_hu_khong/hu_khong_chi_chu_encounter.png`.
 - Hàn Vực sprites: `enemies/han_vuc/bang_ve.png` (Băng Vệ), `enemies/han_vuc/bang_ve_tinh_anh.png` (Băng Vệ Tinh Anh).
 - Vực Hư Không sprites: `enemies/vuc_hu_khong/anh_ve_hu_khong.png` (Ảnh Vệ Hư Không), `enemies/vuc_hu_khong/hu_khong_ve_tinh_anh.png` (Hư Không Vệ Tinh Anh).
-- All 15 ordinary relic icons are grouped below. Huyết Tâm remains a separate first-clear reward. The ordinary relic names and effects below are proposed content; final IDs, pricing, effects and balancing require the AS-012/021 contract and simulator review.
+- All 15 ordinary relic icons are grouped below. Huyết Tâm, Băng Phách and Hư Vô Chi Nhãn remain separate first-clear rewards. The ordinary relic names and effects below are proposed content; final IDs, pricing, effects and balancing require the AS-012/021 contract and simulator review.
 
 | Unlock gate | Ordinary relic icons (under `relics/common/`) |
 |---|---|
@@ -48,3 +48,9 @@ All six PNGs under `assets/abyss/ui/stage_icons/` have transparent 256×256 canv
 
 Opening a group does not grant the items; every ordinary relic is bought/upgraded using Vàng. No gameplay config or stats are supplied.
 - All existing paths in this README indicate intended runtime paths, while the staged deliverables live under `art/mvp2/assets`. Do not introduce gameplay config in this PR.
+
+## Approved supplemental boss art
+- `enemies/han_vuc/bang_ky_si.png` Băng Kỵ Sĩ (mini-boss), `enemies/han_vuc/bang_de.png` Băng Đế (boss, holding an ice bow). `regions/han_vuc/bang_de_encounter.png` is revised to match the bow design.
+- `enemies/vuc_hu_khong/hu_khong_ky_si.png` Hư Không Kỵ Sĩ (mini-boss), `enemies/vuc_hu_khong/hu_khong_chi_chu.png` Hư Không Chi Chủ (boss).
+- `relics/bang_phach.png` Băng Phách (frozen soul crystal, previously named Băng Tinh), unlocked on Băng Đế first-clear; `relics/hu_vo_chi_nhan.png` Hư Vô Chi Nhãn, unlocked on Hư Không Chi Chủ first-clear. Both are unique boss relics, excluded from the 15 common relic pool.
+- All four new sprites are transparent 512×512; both icons are transparent 256×256; the replacement encounter is RGB 768×512. No damage, mechanics, timing or balance constraints are implied by art.

@@ -88,7 +88,7 @@ Vàng là economy riêng, không tự sinh từ Ấn và không thay thế Tinh 
 
 ### 15 Di Vật thường, chia 3 nhóm theo mốc vùng (định hướng nội dung)
 
-**Điều kiện mở nhóm:** đủ điều kiện vào Huyết Ngục (Thiên Thực) mở 5 món đầu; first-clear Huyết Vương mở Hàn Vực và 5 món tiếp theo; first-clear Băng Đế mở Vực Hư Không và 5 món cuối. Đã mở nhóm không có nghĩa đã sở hữu: mỗi món vẫn phải mua bằng Vàng. Di Vật Thủ Lĩnh đặc trưng Huyết Tâm, Băng Tinh, Hư Vô Chi Nhãn là thưởng first-clear riêng, không tính vào 15 món thường. Tên/hiệu ứng sau là đề xuất cho review AS-012; không cam kết giá/%.
+**Điều kiện mở nhóm:** đủ điều kiện vào Huyết Ngục (Thiên Thực) mở 5 món đầu; first-clear Huyết Vương mở Hàn Vực và 5 món tiếp theo; first-clear Băng Đế mở Vực Hư Không và 5 món cuối. Đã mở nhóm không có nghĩa đã sở hữu: mỗi món vẫn phải mua bằng Vàng. Di Vật Thủ Lĩnh đặc trưng Huyết Tâm, Băng Phách, Hư Vô Chi Nhãn là thưởng first-clear riêng, không tính vào 15 món thường. Tên/hiệu ứng sau là đề xuất cho review AS-012; không cam kết giá/%.
 
 | Mốc | Di Vật thường | Hiệu ứng đề xuất |
 |---|---|---|
@@ -127,10 +127,10 @@ Vàng là economy riêng, không tự sinh từ Ấn và không thay thế Tinh 
 | Khu vực | Thủ Lĩnh | Di Vật đặc trưng |
 |---|---|---|
 | Huyết Ngục | Huyết Vương | Huyết Tâm |
-| Hàn Vực | Băng Đế | Băng Tinh |
+| Hàn Vực | Băng Đế | Băng Phách |
 | Vực Hư Không | Hư Không Chi Chủ | Hư Vô Chi Nhãn |
 
-Tên, hình ảnh, nguyên tố và số lượng vùng là đề xuất, không phải danh sách asset bắt buộc.
+Tên Băng Phách và art vùng đã được Huy duyệt. Tên Tiểu Thủ Lĩnh: Băng Kỵ Sĩ và Hư Không Kỵ Sĩ. Băng Đế dùng Cung Băng trong art; không suy ra cơ chế tầm xa hoặc damage từ hình ảnh. Giá trị và công thức gameplay vẫn cần review AS-012.
 
 ## 5. UI và thuật ngữ
 
