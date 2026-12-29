@@ -476,3 +476,45 @@ msgstr "Choose up to %d Rune pairs"
 
 msgid "resonance.activation_note"
 msgstr "A link takes effect when both Runes are unlocked."
+
+msgid "comparison.current"
+msgstr "Current"
+
+msgid "comparison.new"
+msgstr "New"
+
+msgid "comparison.increase"
+msgstr "Increases to %s"
+
+msgid "comparison.decrease"
+msgstr "Decreases to %s"
+
+msgid "comparison.confirm_ascension"
+msgstr "Confirm Ascension"
+
+msgid "comparison.speed_per_second"
+msgstr "Speed / s"
+
+msgid "comparison.ascension_keep"
+msgstr "Free. Cycle progress resets. Essence and Rune unlocks are kept."
+
+msgid "comparison.unlocked_runes"
+msgstr "Unlocked Runes"
+
+msgid "comparison.blood_level"
+msgstr "Blood Rune level"
+
+msgid "comparison.rebirth_count"
+msgstr "Rebirth count"
+
+msgid "comparison.rebirth_reward"
+msgstr "Reward: +%s Soul Stones."
+
+msgid "comparison.rebirth_keep"
+msgstr "Rune levels, power, cycle progress and Ascension reset. Permanent upgrades and Resonance settings are kept."
+
+msgid "comparison.shop_title"
+msgstr "%s details"
+
+msgid "comparison.soul_cost"
+msgstr "Upgrade cost: %s Soul Stones."

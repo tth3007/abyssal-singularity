@@ -114,6 +114,19 @@ func preview_ascension(id: String) -> AscensionHandler.Preview:
 	return _progression.preview_ascension(_state, _runtime, id)
 
 
+func ascension_comparison(id: String) -> Dictionary:
+	var quote := preview_ascension(id)
+	var rune: RuneState = _state.runes.get(id) if is_started() else null
+	var before := rune.snapshot() if rune != null else {}
+	var view := {"error_code": quote.error_code, "ok": quote.ok, "before": before, "after": {}}
+	if quote.ok:
+		var after := _progression.stage_ascension(_state, id, quote).runes[id].snapshot()
+		before.merge({"cap": quote.current_level_cap, "speed": quote.speed_before, "gain": quote.gain_before.serialize()})
+		after.merge({"cap": quote.next_level_cap, "speed": quote.speed_after, "gain": quote.gain_after.serialize()})
+		view["after"] = after
+	return view
+
+
 func ascend(id: String) -> ProgressionResult:
 	if not _can_mutate():
 		return _progression_unavailable()
@@ -132,6 +145,15 @@ func preview_rebirth() -> RebirthHandler.Preview:
 		_state.economy.essence, _state.economy.soul_shards, _state.rebirth_count,
 		_runtime.resonance_bonuses().soul_reward
 	)
+
+
+func rebirth_comparison() -> Dictionary:
+	var quote := preview_rebirth()
+	var view := {"error_code": quote.error_code, "ok": quote.ok, "before": snapshot(), "after": {}}
+	if quote.ok:
+		view["after"] = _progression.stage_rebirth(_state, quote).snapshot()
+		view["reward"] = quote.reward.serialize()
+	return view
 
 
 func rebirth() -> ProgressionResult:

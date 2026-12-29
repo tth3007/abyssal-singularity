@@ -65,5 +65,7 @@ static func shop_actions(
 			"before": current.get(upgrade.effect_type), "after": next.get(upgrade.effect_type),
 			"cost": quote.cost.serialize() if quote.cost != null else {},
 			"allowed": quote.ok, "maxed": quote.error_code == ProgressionResult.Code.LEVEL_CAP,
+			"error_code": quote.error_code,
+			"balance_after": quote.balance_after.serialize() if quote.balance_after != null else {},
 		})
 	return actions

@@ -69,13 +69,13 @@ static func row(parent: Node, gap: int = 6) -> HBoxContainer:
 	return node
 
 
-static func number(value: Dictionary) -> String:
+static func number(value: Dictionary, decimals := 2) -> String:
 	var amount := BigNumber.deserialize(value)
 	if amount == null:
 		return "—"
 	var exponent := int(value.e)
 	if exponent >= -2 and exponent < 6:
-		return String.num(String(value.m).to_float() * pow(10.0, exponent), 2).trim_suffix(".0")
+		return String.num(String(value.m).to_float() * pow(10.0, exponent), decimals).trim_suffix(".0")
 	return "%se%s" % [String.num(String(value.m).to_float(), 3).trim_suffix(".0"), value.e]
 
 
@@ -83,8 +83,8 @@ static func localized_decimal(value: String) -> String:
 	return value.replace(".", ",") if TranslationServer.get_locale().begins_with("vi") else value
 
 
-static func localized_number(value: Dictionary) -> String:
-	return localized_decimal(number(value))
+static func localized_number(value: Dictionary, decimals := 2) -> String:
+	return localized_decimal(number(value, decimals))
 
 
 static func amount(amount_value: BigNumber) -> String:

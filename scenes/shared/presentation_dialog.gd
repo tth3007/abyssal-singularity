@@ -8,9 +8,15 @@ enum Mode { CONFIRMATION, REPORT, OFFLINE }
 const PADDING := 16
 const GAP := 10
 
+var _top: HBoxContainer
 var _heading: Label
 var _icon: TextureRect
 var _body: Label
+var _intro: Label
+var _table: ComparisonTable
+var _copy: VBoxContainer
+var _close: Button
+var _comparison := false
 var _cancel: Button
 var _confirm: Button
 var _panel: Panel
@@ -25,6 +31,7 @@ func _ready() -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(0.02, 0.016, 0.04, 0.78)
 	add_child(shade)
+	shade.gui_input.connect(_dismiss_outside)
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_panel = Panel.new()
 	_panel.add_theme_stylebox_override(&"panel", get_theme_stylebox(&"panel", &"RuneDetailPanel"))
@@ -35,19 +42,48 @@ func _ready() -> void:
 	_panel.add_child(margins)
 	margins.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var stack := UiParts.stack(margins, GAP)
-	var top := UiParts.row(stack, 8)
+	_build_content(stack)
+	_build_actions(stack)
+	resized.connect(_layout)
+	_layout()
+	hide()
+
+
+func _build_content(stack: VBoxContainer) -> void:
+	_top = UiParts.row(stack, 8)
+	_top.minimum_size_changed.connect(_queue_layout)
 	_icon = UiParts.icon(null, 42)
-	top.add_child(_icon)
+	_top.add_child(_icon)
 	_heading = UiParts.wrapped("", 19)
 	_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	top.add_child(_heading)
+	_top.add_child(_heading)
+	_close = UiParts.button("×")
+	_close.name = "CloseComparison"
+	_close.theme_type_variation = &"CompactDismiss"
+	_close.add_theme_font_size_override(&"font_size", 15)
+	_close.pressed.connect(func() -> void: dismissed.emit())
+	_top.add_child(_close)
+	_close.hide()
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_scroll.scroll_deadzone = 8
 	stack.add_child(_scroll)
+	_copy = UiParts.stack(_scroll, 9)
+	_copy.size_flags_horizontal = SIZE_EXPAND_FILL
+	_copy.minimum_size_changed.connect(_queue_layout)
+	_intro = UiParts.wrapped("", 14, true)
+	_copy.add_child(_intro)
+	_intro.hide()
+	_table = ComparisonTable.new()
+	_table.name = "ComparisonTable"
+	_copy.add_child(_table)
+	_table.hide()
 	_body = UiParts.wrapped("", 14)
-	_scroll.add_child(_body)
+	_copy.add_child(_body)
+
+
+func _build_actions(stack: VBoxContainer) -> void:
 	var buttons := UiParts.row(stack)
 	_cancel = UiParts.button("")
 	_cancel.theme_type_variation = &"RuneDetailAction"
@@ -59,9 +95,6 @@ func _ready() -> void:
 	_confirm.theme_type_variation = &"RuneAscendAction"
 	_confirm.pressed.connect(func() -> void: confirmed.emit())
 	buttons.add_child(_confirm)
-	resized.connect(_layout)
-	_layout()
-	hide()
 
 
 func set_insets(insets: Vector4) -> void:
@@ -70,6 +103,10 @@ func set_insets(insets: Vector4) -> void:
 
 
 func show_details(title: String, body: String, icon: Texture2D, allow_confirm: bool, mode: Mode = Mode.CONFIRMATION) -> void:
+	_comparison = false
+	_close.hide()
+	_intro.hide()
+	_table.hide()
 	_heading.text = title
 	_body.text = body
 	_icon.texture = icon
@@ -88,12 +125,53 @@ func show_details(title: String, body: String, icon: Texture2D, allow_confirm: b
 		_cancel.grab_focus()
 
 
+func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
+	_comparison = true
+	_compact_report = false
+	_heading.text = quote.title
+	_icon.texture = quote.icon
+	_intro.text = quote.intro
+	_intro.visible = not _intro.text.is_empty()
+	_table.display(quote.rows)
+	_table.show()
+	_body.text = quote.body if error.is_empty() else quote.body + "\n" + error
+	_close.accessibility_name = tr("action.close")
+	_close.show()
+	_cancel.text = tr("action.close" if quote.action == "action.buy" else "action.cancel")
+	_confirm.text = tr(quote.action)
+	_confirm.show()
+	_confirm.disabled = not quote.ready or busy
+	_layout()
+	if not visible:
+		_scroll.scroll_vertical = 0
+		show()
+		_cancel.grab_focus()
+	elif _confirm.disabled and _confirm.has_focus():
+		_cancel.grab_focus()
+
+
+func _queue_layout() -> void:
+	if _comparison:
+		_layout.call_deferred()
+
+
+func _dismiss_outside(event: InputEvent) -> void:
+	if _comparison and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT \
+			and not event.pressed:
+		dismissed.emit()
+
+
 func _layout() -> void:
 	var start := Vector2(_insets.x, _insets.y) + Vector2(12, 12)
 	var end := size - Vector2(_insets.z, _insets.w) - Vector2(12, 12)
 	var available := (end - start).max(Vector2.ZERO)
 	var width := minf(available.x, 380.0)
-	var height := _report_height(width) if _compact_report else 330.0
+	var height := 330.0
+	if _comparison:
+		height = PADDING * 2 + GAP * 2 + _top.get_combined_minimum_size().y \
+			+ _cancel.get_combined_minimum_size().y + _copy.get_combined_minimum_size().y + 2.0
+	elif _compact_report:
+		height = _report_height(width)
 	_panel.size = Vector2(width, minf(available.y, height))
 	_panel.position = start + (available - _panel.size) * 0.5
 

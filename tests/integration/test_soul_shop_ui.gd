@@ -20,6 +20,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		game._state.soul_upgrades[id] = 1 if id in ["exponent", "speed"] else 2
 	await driver._click(shell._navigation.tabs[2])
 	await _portraits(driver, game)
+	await _upgrade_details(driver, game)
 	await _pagination(driver, game)
 	game._state.economy.soul_shards = wallet
 	game._state.soul_upgrades = levels
@@ -53,6 +54,33 @@ func _portraits(driver: RefCounted, game: GameManagerNode) -> void:
 		_check(reached == _shop._ids, "Short portrait can reach every upgrade in catalog order.")
 		for page: int in range(1, _shop._page_count):
 			await driver._click(_shop._previous)
+
+
+func _upgrade_details(driver: RefCounted, game: GameManagerNode) -> void:
+	await _resize(Vector2i(360, 800), Vector4.ZERO)
+	var dialog := _shell._dialog._dialog
+	var before := game.snapshot()
+	var exponent := _shop._rows.exponent
+	await driver._click(exponent.action)
+	_check(not dialog.visible and game.snapshot() == before, "Disabled price does not open detail or purchase.")
+	await driver._click(exponent.detail)
+	_check(dialog.visible and dialog._confirm.disabled and dialog._table._rows[2][2] == "—",
+		"An unaffordable card still opens a detail with no projected wallet balance.")
+	_check(dialog._body.text.contains(_shell.tr("status.insufficient_soul_shards")),
+		"The detail explains the disabled purchase.")
+	await driver._capture("soul-upgrade-insufficient")
+	await driver._click(dialog._close)
+	_check(not dialog.visible and exponent.detail.has_focus() and game.snapshot() == before,
+		"Close restores card focus and preserves the wallet and upgrade level.")
+	await driver._click(_shop._rows.multiplier.detail)
+	_check(not dialog._confirm.disabled and dialog._table._rows[2][3] == -1,
+		"An affordable detail shows the quoted wallet decrease.")
+	await driver._capture("soul-upgrade-detail")
+	await driver._click(dialog._confirm)
+	dialog.confirmed.emit()
+	var after := game.snapshot()
+	_check(not dialog.visible and after.soul_upgrades.multiplier == before.soul_upgrades.multiplier + 1
+		and UiParts.number(after.economy.soul_shards) == "8", "Confirm charges once and closes the detail.")
 
 
 func _check_quotes(game: GameManagerNode) -> void:

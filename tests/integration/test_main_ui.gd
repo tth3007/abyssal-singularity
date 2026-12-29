@@ -124,6 +124,10 @@ func _ascension(card: RuneCard) -> void:
 	var before := _game.snapshot()
 	await _click(card._ascend)
 	_check(modal._mode == "ascension", "A maxed Rune should open Ascension confirmation.")
+	var rows := modal._dialog._table._rows
+	_check(rows[0] == [modal.tr("stat.level"), "100", "1", -1]
+		and rows[1] == [modal.tr("stat.max_level"), "100", "125", 1],
+		"Ascension compares the reset level and new cap from the staged command.")
 	_check_dialog()
 	_check(not modal._dialog._body.text.contains(_shell.tr("stat.mastery")), "Ascension hides Mastery copy.")
 	await _capture("ascension")
@@ -243,6 +247,9 @@ func _reset_and_shop() -> void:
 	_check(_game.snapshot() == before_preview and not dialog._body.text.contains(_shell.tr("stat.mastery")),
 		"Core opens a preview without granting reward or naming Mastery.")
 	_check(not dialog._confirm.disabled and _shell._header._essence.text == "1e1000", "Show eligible Rebirth and long values.")
+	var essence_row: Array = dialog._table._rows[0]
+	_check(essence_row[1] == "1e1000" and essence_row[2] == "0" and essence_row[3] == -1,
+		"Rebirth marks a large BigNumber reset as a decrease.")
 	_check_dialog()
 	await _capture("rebirth")
 	var large_preview := dialog._body.text
