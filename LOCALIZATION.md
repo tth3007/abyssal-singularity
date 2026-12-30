@@ -154,6 +154,9 @@ The glossary is the baseline for MVP labels and reserved future names only. Addi
 | currency.gold | Gold | Vàng |
 | currency.seal | Secret Seal | Mật Ấn |
 | currency.spirit_energy | Spirit Energy | Linh Năng |
+| currency.ancient_talisman | Ancient Talisman | Cổ Phù |
+| relic.fragment | Artifact Fragment | Mảnh Cổ Vật |
+| relic.summon_pity | New Artifact Guarantee | Bảo hiểm Cổ Vật mới |
 | relic.common | Common | Thường |
 | relic.rare | Rare | Hiếm |
 | relic.supreme | Supreme | Siêu Cấp |
