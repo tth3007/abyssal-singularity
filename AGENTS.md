@@ -48,7 +48,7 @@ Inspect existing project and tests. GDD takes precedence over concept for gamepl
 - Write tests for formulas and boundary conditions and use deterministic clocks/fixtures where applicable; defer broad execution to the end gate when not required immediately. If Godot executable or device is unavailable, report limitation and reproducible verification, never pretend to verify. This policy applies starting MVP2, not retroactively to MVP1 QA already scheduled.
 
 ## Scope guard
-MVP1 ends at Rebirth + Soul shop + Resonance + mastery tracking + save/offline + Android UI. MVP2 and later scope follow current MVP2_DESIGN V4, ROADMAP and GDD; no older V3 draft/mockup is a source of gameplay values. AS-012 must approve reset matrix including Hợp Nhất, equipment/RNG, 7 currency and Cổ Vật before code. Do not implement speculative features before their contracts are approved or begin MVP2 before MVP1 exit gates. All v0.1 balance values are provisional; do not silently tune them.
+MVP1 ends at Rebirth + Soul shop + Resonance + mastery tracking + save/offline + Android UI. MVP2 and later scope follow current MVP2_DESIGN V4, ROADMAP and GDD; no older V3 draft/mockup is a source of gameplay values. AS-012 must approve reset matrix including Hợp Nhất, equipment/RNG, 8 currency, per-rare-artifact fragments/pity and Cổ Vật before code. Do not implement speculative features before their contracts are approved or begin MVP2 before MVP1 exit gates. All v0.1 balance values are provisional; do not silently tune them.
 
 ## Completion report
 Task ID; changed files; behavior; tests run and results; limitations; next recommended task. Keep concise. For a new project, begin AS-001, then AS-002, not all phases at once.
