@@ -79,11 +79,6 @@ func _update_row(cells: Array, values: Array, header: bool) -> void:
 			label.accessibility_name = tr("comparison.increase" if upward else "comparison.decrease") % value
 
 
-static func content_height(row_count: int, grouped: bool) -> float:
-	# Include the current/new header, one-pixel panel margins and the group divider.
-	return (CELL_HEIGHT + 3.0) * (row_count + 1) - 1.0 + (8.0 if grouped else 0.0)
-
-
 static func row(key: String, before: Variant, after: Variant = null, suffix := "", prefix := "") -> Array:
 	var direction := 0
 	if before is BigNumber and after is BigNumber:

@@ -9,18 +9,20 @@ Idle incremental single-player offline, Dark Cosmic Fantasy. Người chơi khai
 Rune chạy → tăng Power → sinh Essence → mua level/mở Rune → Ascension → Rebirth → mua bonus vĩnh viễn → lặp nhanh hơn. Các tầng sau bổ sung lựa chọn thay vì chỉ tăng số. Không yêu cầu thao tác liên tục; không phạt người chơi vì offline.
 
 ## 3. Rune và economy (giá trị thử nghiệm)
-| ID | Unlock Essence | Chu kỳ giây | Base upgrade cost |
-|---|---:|---:|---:|
-| blood | 0 | 1 | 10 |
-| flame | 100 | 2 | 25 |
-| light | 1e3 | 4 | 250 |
-| nature | 1e5 | 6 | 2e4 |
-| frost | 1e8 | 8 | 2e7 |
-| storm | 1e12 | 10 | 2e11 |
-| shadow | 1e18 | 15 | 2e17 |
-| soul | 1e25 | 20 | 2e24 |
-| time | 1e40 | 30 | 2e39 |
-| void | 1e60 | 60 | 2e59 |
+Các ID trong cột đầu là định danh ổn định của JSON, save, visual resource và gameplay; không phải tên hiển thị. Tên EN/VI lấy từ `LOCALIZATION.md` và `localization/en.po`, `localization/vi.po`. V11 chỉ đổi tên/art của `shadow` → Moon / Nguyệt Ấn, `soul` → Sun / Nhật Ấn, `time` → Age / Tuế Ấn; **không đổi ID, key dịch, save, giá hay hiệu ứng**.
+
+| Stable ID | English | Tiếng Việt | Unlock Essence | Chu kỳ giây | Base upgrade cost |
+|---|---|---|---:|---:|---:|
+| `blood` | Blood Rune | Huyết Ấn | 0 | 1 | 10 |
+| `flame` | Flame Rune | Viêm Ấn | 100 | 2 | 25 |
+| `light` | Light Rune | Quang Ấn | 1e3 | 4 | 250 |
+| `nature` | Nature Rune | Mộc Ấn | 1e5 | 6 | 2e4 |
+| `frost` | Frost Rune | Băng Ấn | 1e8 | 8 | 2e7 |
+| `storm` | Storm Rune | Lôi Ấn | 1e12 | 10 | 2e11 |
+| `shadow` | Moon Rune | Nguyệt Ấn | 1e18 | 15 | 2e17 |
+| `soul` | Sun Rune | Nhật Ấn | 1e25 | 20 | 2e24 |
+| `time` | Age Rune | Tuế Ấn | 1e40 | 30 | 2e39 |
+| `void` | Void Rune | Hư Không Ấn | 1e60 | 60 | 2e59 |
 
 Blood mở sẵn level 1; Essence ban đầu 0; Rune khác mở bằng cách trả giá unlock, bắt đầu level 1, Power=1, phase=0. Rune chưa mở không tham gia sản xuất. Mỗi Rune có level L, ascension A, power P, phase (0..1), mastery cycles.
 
@@ -47,13 +49,13 @@ Soul Hall: Multiplier (cost=2^level), Exponent (cost=10*3^level, cap 20), Speed 
 
 ## 4. Resonance và Mastery
 Mở Resonance sau Rebirth đầu tiên; tối đa 2 liên kết, mỗi Rune chỉ thuộc một liên kết. Chỉ có hiệu lực khi cả hai Rune đã mở. Đổi miễn phí ngoài challenge, không tích lũy bonus trùng.
-| Pair | Bonus |
-|---|---|
-| Blood–Flame | GainPerCycle x3 cho hai Rune |
-| Frost–Storm | Speed x2 cho hai Rune |
-| Moon–Sun (Nguyệt Ấn · Nhật Ấn) | Soul reward x4 |
-| Age–Void (Tuế Ấn · Hư Không Ấn) | Exponent +0.03 |
-| Light–Nature | Upgrade cost x0.85 toàn cục |
+| Stable pair ID | Cặp hiển thị EN / VI | Bonus |
+|---|---|---|
+| `blood_flame` | Blood–Flame (Huyết Ấn · Viêm Ấn) | GainPerCycle x3 cho hai Rune |
+| `frost_storm` | Frost–Storm (Băng Ấn · Lôi Ấn) | Speed x2 cho hai Rune |
+| `shadow_soul` | Moon–Sun (Nguyệt Ấn · Nhật Ấn) | Soul reward x4 |
+| `time_void` | Age–Void (Tuế Ấn · Hư Không Ấn) | Exponent +0.03 |
+| `light_nature` | Light–Nature (Quang Ấn · Mộc Ấn) | Upgrade cost x0.85 toàn cục |
 
 MVP1 keeps all five current pairs, two active links and their current behavior unchanged. In MVP2, the same footer slot becomes Thức Tỉnh with Cộng Hưởng, Linh Trận and Tinh Luyện tabs; see [MVP2_THUC_TINH_DESIGN.md](MVP2_THUC_TINH_DESIGN.md). Do not implement the feature before MVP1 acceptance and AS-012.
 Mastery theo tổng chu kỳ; mốc 100/1e4/1e6 thử nghiệm. MVP1 lưu và tích chu kỳ ngầm, không thưởng; UI chi tiết Ấn ẩn Tinh Thông theo thiết kế đã chốt và đã merge ở V8. MVP2 đã duyệt hướng [planning Tinh Thông](MVP2_MASTERY_PLAN.md): bonus riêng Ấn chỉ kích hoạt khi Siêu Việt mở, AS-012 chốt tỷ lệ ban đầu, thứ tự modifier và kiểm an toàn/khả thi tối thiểu trước AS-013; tuning nhịp và tỷ lệ thực tế ở AS-021/024; không thay đổi balance MVP1.
@@ -106,7 +108,7 @@ Gameplay parameters are stored in JSON as specified in DATA_DESIGN.md; formulas 
 Implement gameplay through feature-owned handlers under MODULAR_ARCHITECTURE.md; preserve GDD values, fixed-step ordering, reset matrix and MVP. MVP1 dùng footer icon cố định Ấn, Cộng Hưởng, Hồn Điện, Cài đặt; Cộng Hưởng/Hồn Điện khóa trước Tái Sinh lần đầu. MVP2 thêm Dị Điểm trước Cài đặt theo UI_DESIGN.md, không thay vị trí icon khi mở khóa. Màn Ấn hiển thị một bảng chi tiết theo lựa chọn trên quỹ đạo. Tái Sinh xuất hiện khi đủ điều kiện và mở xác nhận phần thưởng cùng nội dung đặt lại/giữ lại. Xem UI_DESIGN.md. Preview thay đổi/confirmation sử dụng bảng so sánh 3 cột: nhãn không có tiêu đề, Hiện tại, Mới; màu và mũi tên theo chiều thay đổi thực. No gameplay or balancing changes introduced by modular architecture.
 
 ## 13. MVP2 contract and balancing policy
-Sau MVP1 exit gate, AS-012 chốt thiết kế theo MVP2_DESIGN.md và MVP2_MASTERY_PLAN.md: công thức, giá trị cấu hình khởi điểm, điều kiện mở, reset matrix, dữ liệu và offline đã được Huy duyệt. Chỉ kiểm tra các ranh giới an toàn/khả thi cần thiết trước code; không bắt buộc đo hoặc tối ưu thời gian progression nhiều lối chơi. AS-013–020 triển khai theo contract đã duyệt, giữ kiểm thử invariant hẹp và CI. AS-021 đo/tune Huyết Vực; AS-024 đo/tune toàn bộ MVP2 và QA Android. Không suy ra giá/% từ mockup, không đổi công thức hoặc balance đã duyệt mà không có review.
+Sau MVP1 exit gate, AS-012 chốt thiết kế theo MVP2_DESIGN.md, MVP2_MASTERY_PLAN.md và MVP2_THUC_TINH_DESIGN.md; tham khảo [MVP2_RESOURCE_PROPOSAL.md](MVP2_RESOURCE_PROPOSAL.md) cho tham số ứng viên chưa được duyệt: công thức, giá trị cấu hình khởi điểm, điều kiện mở, reset matrix, dữ liệu và offline đã được Huy duyệt. Chỉ kiểm tra các ranh giới an toàn/khả thi cần thiết trước code; không bắt buộc đo hoặc tối ưu thời gian progression nhiều lối chơi. AS-013–020 triển khai theo contract đã duyệt, giữ kiểm thử invariant hẹp và CI. AS-021 đo/tune Huyết Vực; AS-024 đo/tune toàn bộ MVP2 và QA Android. Không suy ra giá/% từ mockup, không đổi công thức hoặc balance đã duyệt mà không có review.
 
 
 ## MVP2 Thức Tỉnh contract update

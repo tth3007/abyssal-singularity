@@ -1,4 +1,4 @@
-# Model routing and token budget — v0.2
+# Model routing and token budget — v0.3
 
 Goal: lowest cost per accepted task, not lowest model price alone. Model names are preferred families, not guaranteed Codex entitlements. Resolve against runtime-supported models/efforts; never invent model IDs. API pricing and subscription quota are different. No measured savings yet.
 
@@ -29,25 +29,28 @@ AS-001 Sol low; AS-002 Astra high; AS-003 Luna/Terra low (Sol if schema logic co
 Read ROADMAP.md and MVP2_DESIGN.md V4. Critical path follows approved/merged dependencies and exact-head review. No extra tasks unless approved. 
 | AS | Classification | Default | Escalation reason |
 |---|---|---|---|
-| 012 | CONTRACT | Sol Medium | Astra High only unresolved invariant; no broad simulations |
-| 012A | CRITICAL | Astra High | Thức Tỉnh migration, reset and atomic Hồn Thạch/rank transactions |
+| 012 | CONTRACT | Sol Medium | Reuse sound proposal formulas and candidate data after narrow checks. Astra High only for targeted unresolved modifier, reset, save or BigNumber invariants. No code, mandatory second full review or broad simulation. |
+| 012A | CRITICAL | Astra High | Thức Tỉnh migration, reset and atomic Hồn Thạch/rank transactions. If the Rebirth reward needs a missing BigNumber log10 helper, implement it first in this PR with boundary tests. |
 | 012B | UI_BUILD | Sol Medium | Thức Tỉnh three-tab integration; concept art is a separately approved asset task |
-| 013 | FEATURE | Sol Medium | talent/mastery/reset counters |
-| 014/014A | CRITICAL | Astra High | atomic lower reset, reward, final Hợp Nhất non-consuming passive, migration |
-| 015 | FEATURE | Sol Medium | Astra High Tịnh Hóa tick/BigNumber/parity |
-| 016 | FEATURE | Sol Medium | Astra High Phân Thân currency/reset hazards |
+| 013 | FEATURE / HYBRID | Sol Medium | Astra High designs unresolved mastery crossing, parity or reset invariants, then Sol Medium implements. With a clear contract, start in Sol and verify invariants directly. |
+| 014/014A | CRITICAL | Astra High | Atomic lower reset, reward, final Hợp Nhất passive and migration. AS-014 reuses the log10 helper and adds sqrt only if required by the approved contract. |
+| 015 | FEATURE / HYBRID | Sol Medium | Astra High designs unresolved snapshot tick, BigNumber or parity invariants, then Sol Medium implements. Escalate implementation on evidence. |
+| 016 | FEATURE / HYBRID | Sol Medium | Astra High designs unresolved currency, ordering or reset guards, then Sol Medium implements. Escalate implementation on evidence. |
 | 017 | CRITICAL | Astra High | combat ledger, RNG drop, Vàng/Mật Ấn/Cổ Phù, first-clear |
 | 017A | CRITICAL | Astra High | equipment chest RNG persistence and atomic inventory |
 | 017B | FEATURE | Sol Medium | Astra High dismantle/currency/XP/upgrade rollback |
-| 018/018A | FEATURE | Sol Medium | Astra High rare summon RNG/ledger/ownership/pity/fragment transactions |
-| 019 | CRITICAL | Astra High | Hiến Tế cap/permanent bonus/atomic reset |
-| 020 | UI_BUILD | Sol Medium | ~80% concept resemblance; faithful frames/borders/background/icons; Terra Low scoped screenshot review |
+| 018/018A | FEATURE / CRITICAL | Sol Medium if AS-018A reuses AS-017/017A RNG and transaction infrastructure | Otherwise Astra High for AS-018A. Preserve Cổ Phù, per-ID fragments on duplicates, ten-draw pity, one owned instance per ID and atomic persistence. |
+| 019 | FEATURE / CRITICAL | Sol Medium with clear contract and shared atomic transactions | Use targeted Astra High review or implementation where invariants require it. Verify cap, currency, ledger and reset. |
+| 020 | UI_BUILD | Sol Medium | Split into 2–3 PRs only if scope proves too large and Huy approves. Preserve faithful frames, backgrounds and icons and make one scoped visual comparison. |
 | 021 | BALANCE | Sol Medium | Astra High complex pacing/economy analysis |
-| 022–023 | DATA/FEATURE | Terra/Luna Low | Sol Medium for new mechanic or critical integration |
+| 022–023 | DATA/FEATURE | Luna/Terra Low for data-only | Sol when logic is needed. |
 | 024 | QA/BALANCE | Sol Medium | Astra High critical regression |
+AS-012 confirms available BigNumber log10, sqrt and threshold helpers and records required boundaries. It implements no helpers. AS-012A handles its log10 dependency in the same PR before the reward formula, with zero, threshold and large-exponent tests as applicable.
+
 Critical boundary checks and exact-head PR owner approval remain required. No premium default for routine. Reuse approved art; no speculative changes.
 
 ## Context and usage rules
+- Pure Markdown-only tasks follow the AGENTS.md/GIT_WORKFLOW.md documentation verification rule: ROUTINE / low effort, inspect diff and links/contract references, no local Godot or simulation. AS-012 reuses sound proposal formulas/values after narrow invariant and feasibility checks rather than re-deriving or retuning them; record concrete exceptions for review. Do not bypass required CI; one validation batch where possible, read only summaries and failed steps.
 - Read only relevant source files/contract sections after initial project orientation; use task ID, targeted search and diffs; do not paste whole repo, large logs or generated assets into prompts.
 - Reuse stable docs, summarize handoff in <= 200 words, keep one task per session when practical. Do not duplicate tests or reread unchanged files unnecessarily. From MVP2, AGENTS.md phased QA scopes local checks to Godot import/start, changed entry path and minimal critical invariant tests; let required CI run instead of repeatedly running the full local checklist. Run the full checklist at the integrated MVP gate, not every routine AS. AS-012 is a contract gate with initial approved values and only minimum feasibility/safety checks; defer broad balance simulation and iterative tuning to AS-021 and AS-024.
 - Log task ID, class, score, recommended/actual model (unknown if unavailable), effort, attempts, input/output/reasoning tokens and elapsed time if exposed, result and test status. Do not fabricate usage. Compare cost per successful task over at least 10 representative tasks; API usage does not imply Codex quota.

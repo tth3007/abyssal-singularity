@@ -52,6 +52,9 @@ gh pr create --base release --head features/new-rune-system --title "feat(runes)
 Use connector equivalents when available; commands are examples, not a requirement to install gh. PR body may be supplied inline; do not commit temporary PR files.
 7. Send owner PR URL, branch/base, commit SHA, task summary, changed modules, tests/results, mandatory scoped comparison of approved concept vs representative actual Godot screenshots for directly changed UI screens/states, known limitations, model used if known, and explicit request for approval. Stop and wait. Failed/unrun required checks block merge; draft PR may be used for review.
 
+### Pure documentation changes (owner direction)
+For Markdown-only changes verify diff, links/references, terminology and agreement with the approved contract. Do not run Godot or broad tests locally without a runtime/config/asset/workflow change. Bundle coherent changes before a single validation push; mixed tasks still run relevant runtime checks. Keep GitHub Actions enabled, required checks green and exact-head owner approval. Review only CI summaries and relevant failed steps; no repeated green logs, unnecessary reruns or bypassing required checks.
+
 ## 5. Approval and merge gate
 - Status: IMPLEMENTING → TESTING → PR_OPEN → AWAITING_APPROVAL → APPROVED → MERGED.
 - Only explicit owner approval of the specific PR and reviewed head SHA permits merge. A request to implement, push, review, or a passing CI check is not merge approval. Never enable auto-merge or bypass branch protection.

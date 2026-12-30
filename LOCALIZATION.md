@@ -42,7 +42,7 @@ Tone: Hán Việt for lore, celestial artifacts, abilities and progression; clea
 
 ## 3. Ten Runes
 
-The IDs below are immutable gameplay/config/save IDs. Translate the display name using the corresponding localization key. Never use a translated display name as an ID.
+The IDs below are immutable gameplay/config/save IDs. Translate the display name using the corresponding localization key. Never use a translated display name as an ID. V11 renames only presentation: legacy IDs `shadow`, `soul`, `time` keep their existing localization keys, visual IDs, save references, and resonance pair IDs `shadow_soul` / `time_void`. The approved names are Moon Rune / Nguyệt Ấn, Sun Rune / Nhật Ấn, Age Rune / Tuế Ấn. Do not rename these IDs or migrate saves merely to match display names.
 
 | ID | Stable key | English | Vietnamese |
 |---|---|---|---|

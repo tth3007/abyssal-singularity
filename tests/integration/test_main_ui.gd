@@ -62,7 +62,7 @@ func _check_settings_controls(locale: String) -> void:
 		await _tree.process_frame
 		var group := settings._title.get_parent() as Control
 		_check(absf(group.get_global_rect().get_center().x - settings.get_global_rect().get_center().x) <= 0.5
-			and not group.get_global_rect().intersects(settings._cross.get_global_rect()),
+			and settings.find_child("CloseSettings", true, false) == null,
 			"Settings title group and independent Close fit at %s (%s)." % [portrait, locale])
 		var rect := _shell._scroll.get_global_rect().grow(0.5)
 		for control: Control in [settings._options, settings._motion_on, settings._motion_off]:
@@ -102,7 +102,7 @@ func _purchases() -> void:
 	await _click(runes._modes[2])
 	await _click(card._action)
 	_check(_game.snapshot().runes.blood.level == 100, "Buy x100 must stop at the cap.")
-	_check(card._action.disabled and not card._ascend.disabled, "At the cap, only Ascension is enabled.")
+	_check(card._action.disabled and card._action.text == "MAX" and not card._ascend.disabled, "At the cap, only Ascension is enabled.")
 	await _capture("runes-maxed-ascend")
 	await _ascension(card)
 	_fund("1e12")
@@ -123,6 +123,8 @@ func _ascension(card: RuneCard) -> void:
 		"Ascension compares the reset level and new cap from the staged command.")
 	_check_dialog()
 	_check(not modal._dialog._body.text.contains(_shell.tr("stat.mastery")), "Ascension hides Mastery copy.")
+	await _check_reset_portraits("ascension", ResetPreview.ASCEND_ICON,
+		"comparison.ascension_title", UiParts.rune_name(card.entry))
 	await _capture("ascension")
 	_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _tree.process_frame
@@ -173,6 +175,7 @@ func _check_energy_and_large_values() -> void:
 	await _click(_shell._settings._motion_off)
 	await _click(_shell._navigation.tabs[0])
 	_check(not energy.is_processing(), "Reduced motion keeps the orbit static.")
+	_check(runes._card._cycle_bar.bar.reduced_motion, "Reduced motion also freezes cycle dust.")
 	await _capture("runes-reduced-motion")
 	await _click(_shell._navigation.tabs[3])
 	await _click(_shell._settings._motion_on)
@@ -250,17 +253,17 @@ func _reset_and_shop() -> void:
 	_check(essence_row[1] == "1e1000" and essence_row[2] == "0" and essence_row[3] == -1,
 		"Rebirth marks a large BigNumber reset as a decrease.")
 	_check_dialog()
+	_check(dialog._summary.visible and dialog._summary_rows.size() == 2, "Rebirth has a shared two-row summary.")
+	await _check_reset_portraits("rebirth", ResetPreview.REBIRTH_ICON, "layer.rebirth")
 	await _capture("rebirth")
-	var large_preview := dialog._reward_value.text
 	_fund("1e16")
-	_check(dialog._reward_value.text != large_preview, "The reward text must follow the current live quote.")
+	_check(not dialog._reward_chip.visible, "The live preview has no duplicate reward chip.")
 	var before := _game.snapshot()
 	await _click(dialog._cancel)
 	_check(_game.snapshot() == before and not _shell._dialog.is_open(), "Rebirth Cancel must preserve all progress.")
 	await _click(runes._orbit._core)
-	var quoted := _game.preview_rebirth().reward.serialize()
-	_check(_shell._header._secondary[1].text == (_shell.tr("header.rebirth_reward") % UiParts.localized_number(quoted))
-		and dialog._reward_value.text == "+" + UiParts.localized_number(quoted), "Wallet and modal display the same quote.")
+	_check(dialog._table._rows[3][2] == UiParts.localized_number(_game.preview_rebirth().balance_after.serialize(), 4),
+		"Table shows the quoted wallet after Rebirth.")
 	_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	_check(not _shell._dialog.is_open() and _game.snapshot() == before, "Back dismisses Rebirth and preserves progress.")
 	var locked_rects := SOUL_SHOP_UI_TEST.footer_rects(_shell)
@@ -269,23 +272,51 @@ func _reset_and_shop() -> void:
 	_game._state.runes.blood.power = BigNumber.parse("1e13")
 	_game.state_changed.emit()
 	await LIVE_RESET_TOUCH.verify(self, _tree, _game, dialog, 0)
-	_check(_shell._dialog._mode == "reward" and not _shell._runes._orbit._energy._rebirth_ready,
-		"The report must show the committed reward.")
+	_check(not _shell._dialog.is_open() and not runes._orbit._energy._rebirth_ready
+		and runes._orbit._buttons[1]._seal._state != SealOverlay.State.OPEN, "Rebirth restores seals and normal core with no follow-up popup.")
 	dialog.confirmed.emit()
 	_check(_game.snapshot().rebirth_count == 1, "A duplicate confirmation must be ignored.")
-	await _click(dialog._close)
 	SOUL_SHOP_UI_TEST.check_unlocked_tabs(self, _shell, locked_rects)
 	await _click(_shell._navigation.tabs[2])
-	await _click(_shell._shop._rows.multiplier.action)
-	_check(_game.snapshot().soul_upgrades.get("multiplier") == 1, "Soul Shop must commit a permanent upgrade.")
+	var price := _shell._shop._rows.multiplier
+	_check(not price.action.disabled, "Rebirth balance enables the initial purchase on tab entry.")
+	await _click(price.action)
+	_check(_game.snapshot().soul_upgrades.get("multiplier") == 1 and price._price.text == "2", "One purchase updates the level and price.")
 	_failures.append_array(await SOUL_SHOP_UI_TEST.new().run(self, _tree, _shell, _game))
+
+
+func _check_reset_portraits(mode: String, icon: Texture2D, title_key: String, rune_name: String = "") -> void:
+	var dialog := _shell._dialog._dialog
+	var original := _tree.root.size
+	var language := TranslationServer.get_locale()
+	for locale: String in ["vi", "en"]:
+		_shell._set_language(locale)
+		for portrait: Vector2i in [Vector2i(320, 568), Vector2i(360, 800), Vector2i(412, 915)]:
+			_tree.root.size = portrait
+			_tree.root.content_scale_size = portrait
+			await _tree.process_frame
+			await _tree.process_frame
+			await _tree.process_frame
+			var expected := _shell.tr(title_key)
+			if not rune_name.is_empty():
+				expected = expected % UiParts.rune_name(_shell._runes._card.entry)
+			_check_dialog()
+			_check(dialog._heading.text == expected and dialog._icon.texture == icon
+				and UiParts.text_width(dialog._heading, dialog._heading.get_theme_font_size(&"font_size")) <= dialog._heading.size.x
+				and not dialog._scroll.get_v_scroll_bar().visible,
+				"%s title, icon and table fit in %s at %s. Title: %s, width: %s, scrollbar: %s." % [mode, locale, portrait, dialog._heading.text, dialog._heading.size.x, dialog._scroll.get_v_scroll_bar().visible])
+	_tree.root.size = original
+	_tree.root.content_scale_size = original
+	_shell._set_language(language)
+	await _tree.process_frame
+	await _tree.process_frame
 
 
 func _check_dialog() -> void:
 	var dialog := _shell._dialog._dialog
 	var panel := dialog._panel.get_global_rect()
 	_check(dialog.is_visible_in_tree() and _shell.get_global_rect().encloses(panel)
-		and panel.size.y <= 440.0 and dialog._scroll.size.y > 0.0
+		and panel.size.y <= (460.0 if dialog._summary.visible else 440.0) and dialog._scroll.size.y > 0.0
 		and panel.encloses(dialog._close.get_global_rect()),
 		"%s dialog geometry: panel %s, scroll %s, dismiss %s." % [
 			_shell._dialog._mode, panel, dialog._scroll.size, dialog._cancel.get_global_rect(),
@@ -342,11 +373,15 @@ func _click(button: Button) -> void:
 		_shell._scroll.ensure_control_visible(button)
 	await _tree.process_frame
 	await _tree.process_frame
+	await _click_at(button.get_global_rect().get_center())
+
+
+func _click_at(position: Vector2) -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = pressed
-		event.position = button.get_global_rect().get_center()
+		event.position = position
 		_tree.root.push_input(event, true)
 	await _tree.process_frame
 

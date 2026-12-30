@@ -1,8 +1,8 @@
 class_name ResetPreview
 extends RefCounted
 
-const ASCEND_ICON := preload("res://assets/ui/icons/ascension.png")
-const REBIRTH_ICON := preload("res://assets/ui/icons/rebirth.png")
+const ASCEND_ICON := preload("res://assets/ui/icons/rune_detail_ascension.png")
+const REBIRTH_ICON := preload("res://assets/ui/concept/core.png")
 
 
 static func ascension(game: GameManagerNode, entry: Dictionary) -> Dictionary:
@@ -19,8 +19,8 @@ static func ascension(game: GameManagerNode, entry: Dictionary) -> Dictionary:
 	]
 	var body: String = TranslationServer.translate("comparison.ascension_keep") if view.ok else error_text(ProgressionResult.new(view.error_code))
 	return {
-		"title": TranslationServer.translate("comparison.confirm_ascension"),
-		"intro": UiParts.rune_name(entry), "body": body, "rows": rows,
+		"title": TranslationServer.translate("comparison.ascension_title") % UiParts.rune_name(entry),
+		"body": body, "rows": rows,
 		"layout_note": TranslationServer.translate("comparison.ascension_keep"),
 		"icon": ASCEND_ICON, "divider_after": 3, "ready": view.ok, "action": "layer.ascension",
 	}
@@ -39,18 +39,19 @@ static func rebirth(game: GameManagerNode, threshold: Dictionary) -> Dictionary:
 	var view := game.rebirth_comparison()
 	var rows := _rebirth_rows(view.before, view.after)
 	var body: String
-	var chip := ComparisonTable.EMPTY_VALUE
 	if view.ok:
-		chip = "+" + UiParts.localized_number(view.reward)
-		body = TranslationServer.translate("comparison.rebirth_keep")
+		body = ""
 	elif view.error_code == ProgressionResult.Code.BELOW_THRESHOLD:
 		body = TranslationServer.translate("reset.threshold_format") % UiParts.localized_number(threshold)
 	else:
 		body = error_text(ProgressionResult.new(view.error_code))
 	return {
-		"title": TranslationServer.translate("reset.rebirth_preview"), "intro": "",
-		"body": body, "rows": rows, "layout_note": TranslationServer.translate("comparison.rebirth_keep"),
-		"icon": REBIRTH_ICON, "chip": chip, "divider_after": 3, "ready": view.ok, "action": "layer.rebirth",
+		"title": TranslationServer.translate("layer.rebirth"),
+		"body": body, "rows": rows, "summary": [
+			TranslationServer.translate("comparison.rebirth_reset"),
+			TranslationServer.translate("comparison.rebirth_keep"),
+		],
+		"icon": REBIRTH_ICON, "divider_after": 3, "ready": view.ok, "action": "layer.rebirth",
 	}
 
 

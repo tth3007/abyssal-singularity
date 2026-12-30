@@ -495,8 +495,8 @@ msgstr "Tăng lên %s"
 msgid "comparison.decrease"
 msgstr "Giảm xuống %s"
 
-msgid "comparison.confirm_ascension"
-msgstr "Xác nhận Thăng Hoa"
+msgid "comparison.ascension_title"
+msgstr "%s Thăng Hoa"
 
 msgid "comparison.speed_per_second"
 msgstr "Tốc độ / giây"
@@ -516,8 +516,11 @@ msgstr "Lần Tái Sinh"
 msgid "comparison.rebirth_reward"
 msgstr "Thưởng: +%s Hồn Thạch."
 
+msgid "comparison.rebirth_reset"
+msgstr "Đặt lại: Tinh Hoa, Ấn (cấp, sức mạnh, chu kỳ, Thăng Hoa)."
+
 msgid "comparison.rebirth_keep"
-msgstr "Đặt lại cấp Ấn, Sức Mạnh, tiến độ chu kỳ và Thăng Hoa. Giữ nâng cấp vĩnh viễn và thiết lập Cộng Hưởng."
+msgstr "Giữ: nâng cấp vĩnh viễn, thiết lập Cộng Hưởng (hiệu ứng chỉ hoạt động khi đủ Ấn)."
 
 msgid "comparison.shop_title"
 msgstr "Chi tiết %s"

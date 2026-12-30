@@ -30,6 +30,8 @@ Huy ghi nhận số tăng nhanh trong playtest 0.1.0 và báo Huyết Ấn 100/1
 
 Mỗi tick 0,25 giây cộng income từ snapshot đầu tick rồi mới cộng Power và Tinh Thông. Mỗi lần thao tác, mở các Ấn đủ tiền theo thứ tự hiển thị rồi mua MAX từng Ấn theo thứ tự đó. Active làm mỗi 2 giây, check-in mỗi 30 giây. Blood-first làm mỗi 5 giây và dồn tiền vào Huyết Ấn đến cấp 100 rồi bắt đầu mua các Ấn khác. Mỗi lượt Thăng Hoa Huyết Ấn một lần ngay khi đạt cap. Ghi thời điểm Tái Sinh đầu tiên khả dụng trước lượt mua tiếp theo. Phép thử Godot thực hiện Tái Sinh trên bản sao trạng thái ở tick đó để xác nhận thưởng. Lượt đo unlock giữ tiến độ trước Tái Sinh đến 60 phút, vì Tái Sinh thật đặt lại các Ấn. Không dùng Soul Hall, Cộng Hưởng hay offline trong các lượt đo.
 
+Tên Ấn trong kết quả đo được cập nhật theo tên hiển thị V11 (ID và số đo lịch sử không thay đổi).
+
 | Mốc (giây) | Active | Check-in | Blood-first |
 |---|---:|---:|---:|
 | Nâng cấp đầu | 8 | 30 | 10 |
@@ -41,17 +43,17 @@ Mỗi tick 0,25 giây cộng income từ snapshot đầu tick rồi mới cộng
 | Băng Ấn | 108 | 180 | 1710 |
 | Tái Sinh đầu | 123,75 | 229,75 | 1734 |
 | Lôi Ấn | 124 | 240 | 1735 |
-| Ảnh Ấn | 170 | 300 | 1780 |
-| Hồn Ấn | 330 | 480 | 1940 |
-| Thời Ấn và Hư Không Ấn | >3600 | >3600 | >3600 |
+| Nguyệt Ấn | 170 | 300 | 1780 |
+| Nhật Ấn | 330 | 480 | 1940 |
+| Tuế Ấn và Hư Không Ấn | >3600 | >3600 | >3600 |
 | Tinh Hoa ở phút 60 | 6,025e38 | 4,340e38 | 1,911e36 |
 
-Mốc Thời Ấn là 1e40 và Hư Không Ấn là 1e60. Đây là giới hạn quan sát theo các lộ trình đã nêu. Hai Ấn được mở và kiểm tra chu kỳ trong regression với fixture đủ Tinh Hoa. Lượt thử tự nhiên dài hơn hoặc có Tái Sinh/Cộng Hưởng có thể cho kết quả khác.
+Mốc Tuế Ấn là 1e40 và Hư Không Ấn là 1e60. Đây là giới hạn quan sát theo các lộ trình đã nêu. Hai Ấn được mở và kiểm tra chu kỳ trong regression với fixture đủ Tinh Hoa. Lượt thử tự nhiên dài hơn hoặc có Tái Sinh/Cộng Hưởng có thể cho kết quả khác.
 
 | Tham số giả lập | Thăng Hoa đầu active / check-in / Blood-first (giây) | Tái Sinh đầu active / check-in / Blood-first (giây) | Đánh đổi |
 |---|---|---|---|
-| Gain mỗi chu kỳ 0,1 → 0,05 | 146 / 240 / 2365 | 182 / 303,5 / 2452,5 | Mốc nâng cấp đầu active 8 → 10 giây, Hồn Ấn 330 → 556 giây, Tái Sinh active chậm 47%. Blood-first chậm hơn khoảng 12 phút. |
-| Hệ số giá 1,15 → 1,17 | 112 / 180 / 3515 | 134 / 224 / 3573,25 | Check-in đủ Tái Sinh sớm hơn 5,75 giây do số tiền không bị chi vào các level đắt hơn. Blood-first mất gần 1 giờ và chưa mở Ảnh/Hồn trong khung đo. |
+| Gain mỗi chu kỳ 0,1 → 0,05 | 146 / 240 / 2365 | 182 / 303,5 / 2452,5 | Mốc nâng cấp đầu active 8 → 10 giây, Nhật Ấn 330 → 556 giây, Tái Sinh active chậm 47%. Blood-first chậm hơn khoảng 12 phút. |
+| Hệ số giá 1,15 → 1,17 | 112 / 180 / 3515 | 134 / 224 / 3573,25 | Check-in đủ Tái Sinh sớm hơn 5,75 giây do số tiền không bị chi vào các level đắt hơn. Blood-first mất gần 1 giờ và chưa mở Nguyệt/Nhật trong khung đo. |
 | Ngưỡng Tái Sinh 1e12 → 1e15 | 100 / 180 / 1680 | 140 / 255,25 / 1751,75 | Active chậm thêm 16,25 giây. Nhịp mở Ấn ở lượt không reset giữ nguyên. Ngưỡng cao hơn còn làm đổi phần thưởng ở cùng số dư Tinh Hoa vì nằm trong công thức thưởng. |
 
 GDD đặt mục tiêu thử nghiệm Thăng Hoa đầu 5–20 phút và Tái Sinh đầu 20–60 phút. Cả ba biến thể đơn lẻ vẫn cho lượt active Tái Sinh dưới 4 phút. Giảm Gain có tác động rõ nhất lên tốc độ tăng số và mốc Ấn giữa lượt, phù hợp làm ứng viên thử A/B nếu Huy muốn giảm nhịp chung. Nếu Huy muốn giữ nhịp mở Ấn và chỉ lùi Tái Sinh, ngưỡng cao hơn có tác dụng hẹp, với đánh đổi về thưởng. Tăng giá level đẩy lộ trình Blood-first xa nhất và ảnh hưởng ít lên active/check-in. Các biến thể này chỉ tồn tại trong simulator của PR #18.

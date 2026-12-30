@@ -2,15 +2,14 @@ class_name SoulUpgradeCard
 extends PanelContainer
 
 signal pressed
-signal detail_requested
 
-const HEIGHT := 78
+const HEIGHT := 56
 const PRICE_WIDTH := 72
 const ART := {
-	"multiplier": preload("res://assets/ui/icons/stat_multiplier.png"),
-	"exponent": preload("res://assets/ui/icons/stat_exponent.png"),
-	"speed": preload("res://assets/ui/icons/stat_speed.png"),
-	"ascension_gain": preload("res://assets/ui/icons/ascension.png"),
+	"multiplier": preload("res://assets/ui/concept/multiplier.png"),
+	"exponent": preload("res://assets/ui/concept/exponent.png"),
+	"speed": preload("res://assets/ui/concept/speed.png"),
+	"ascension_gain": preload("res://assets/ui/icons/rune_detail_ascension.png"),
 }
 const ACCENTS := {
 	"multiplier": Color("#c8a5ff"),
@@ -22,19 +21,21 @@ const STONES := preload("res://assets/ui/concept/soul_stones.png")
 
 var upgrade_id: String
 var action: Button
-var detail: Button
+var _last_quote: Dictionary
+var _last_active := false
+var _last_locale := ""
 var _title: Label
 var _level: Label
 var _heading: HBoxContainer
 var _effect: Label
 var _price: Label
 var _price_content: HBoxContainer
+var _stone: TextureRect
 
 
 func _ready() -> void:
 	theme_type_variation = &"ShopRow"
 	custom_minimum_size.y = HEIGHT
-	_build_detail_target()
 	var row := UiParts.row(self, 6)
 	row.mouse_filter = MOUSE_FILTER_IGNORE
 	var artwork := UiParts.icon(ART.get(upgrade_id, STONES), 30)
@@ -63,22 +64,11 @@ func _ready() -> void:
 	_build_price(row)
 
 
-func _build_detail_target() -> void:
-	detail = UiParts.button("")
-	detail.name = "OpenDetail"
-	detail.theme_type_variation = &"ProgressionAction"
-	var transparent := StyleBoxEmpty.new()
-	for state: StringName in [&"normal", &"hover", &"pressed"]:
-		detail.add_theme_stylebox_override(state, transparent)
-	detail.pressed.connect(func() -> void: detail_requested.emit())
-	add_child(detail)
-
-
 func _build_price(parent: HBoxContainer) -> void:
 	action = UiParts.button("")
 	action.name = "Purchase"
 	action.theme_type_variation = &"ShopPrice"
-	action.custom_minimum_size.x = PRICE_WIDTH
+	action.custom_minimum_size = Vector2(PRICE_WIDTH, 44)
 	action.size_flags_vertical = SIZE_SHRINK_CENTER
 	action.pressed.connect(func() -> void: pressed.emit())
 	parent.add_child(action)
@@ -86,9 +76,9 @@ func _build_price(parent: HBoxContainer) -> void:
 	_price_content.mouse_filter = MOUSE_FILTER_IGNORE
 	_price_content.alignment = BoxContainer.ALIGNMENT_CENTER
 	_price_content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var stone := UiParts.icon(STONES, 16)
-	stone.size_flags_vertical = SIZE_SHRINK_CENTER
-	_price_content.add_child(stone)
+	_stone = UiParts.icon(STONES, 16)
+	_stone.size_flags_vertical = SIZE_SHRINK_CENTER
+	_price_content.add_child(_stone)
 	_price = UiParts.label("", 12)
 	_price.clip_text = true
 	_price.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -97,8 +87,13 @@ func _build_price(parent: HBoxContainer) -> void:
 
 
 func refresh(upgrade: Dictionary, enabled: bool) -> void:
+	var locale := TranslationServer.get_locale()
+	if _last_quote == upgrade and _last_active == enabled and _last_locale == locale:
+		return
+	_last_quote = upgrade
+	_last_active = enabled
+	_last_locale = locale
 	_title.text = tr("upgrade.%s" % upgrade_id)
-	detail.accessibility_name = tr("comparison.shop_title") % _title.text
 	_level.text = tr("shop.capped_level") % [upgrade.level, upgrade.cap] if upgrade.cap >= 0 \
 		else tr("shop.level") % upgrade.level
 	var prefix := "+" if upgrade.effect == "exponent" else "×"
@@ -107,11 +102,13 @@ func refresh(upgrade: Dictionary, enabled: bool) -> void:
 	_fit_heading()
 	UiParts.fit_text(_effect, current if upgrade.cost.is_empty() else "%s → %s" % [current, next], 12)
 	_effect.accessibility_name = "%s · %s" % [tr("shop.effect_label"), _effect.text]
-	_price.text = "—" if upgrade.cost.is_empty() else UiParts.localized_number(upgrade.cost)
+	_price.text = "MAX" if upgrade.maxed else UiParts.localized_number(upgrade.cost)
+	_stone.visible = not upgrade.maxed
 	var minimum_price_width := UiParts.text_width(_price, 9) + 27.0
 	action.custom_minimum_size.x = maxf(PRICE_WIDTH, minimum_price_width)
 	UiParts.fit_inline([_price], [12], action.custom_minimum_size.x - 27.0)
-	action.disabled = not enabled or not upgrade.allowed
+	action.disabled = not enabled or not upgrade.allowed or upgrade.maxed
+	action.queue_redraw()
 	_price_content.modulate.a = 0.74 if action.disabled else 1.0
 	_describe_purchase(upgrade, enabled)
 

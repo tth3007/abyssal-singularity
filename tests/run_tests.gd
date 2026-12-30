@@ -8,6 +8,7 @@ const SAVE_CODEC_TEST = preload("res://tests/unit/test_save_codec.gd")
 const SAVE_SERVICE_TEST = preload("res://tests/integration/test_save_service.gd")
 const PLAYTEST_SAVE_TEST = preload("res://tests/integration/test_playtest_save.gd")
 const STARTUP_TEST = preload("res://tests/integration/test_startup.gd")
+const IDLE_UI_TEST = preload("res://tests/integration/test_idle_presentation.gd")
 const BIG_NUMBER_TEST = preload("res://tests/unit/test_big_number.gd")
 const CONFIG_TEST = preload("res://tests/integration/test_config.gd")
 const RUNTIME_TEST = preload("res://tests/integration/test_game_runtime.gd")
@@ -35,7 +36,8 @@ func _run() -> void:
 			if FileAccess.file_exists(path):
 				DirAccess.remove_absolute(path)
 	elif "--ui-only" in flags:
-		failures = await STARTUP_TEST.new().run(self)
+		failures = await IDLE_UI_TEST.new().run(self)
+		failures.append_array(await STARTUP_TEST.new().run(self))
 		for name: String in [SaveService.MAIN, SaveService.BACKUP]:
 			var path := directory.path_join(name)
 			if FileAccess.file_exists(path):
@@ -60,6 +62,7 @@ func _run() -> void:
 
 func _run_regressions(directory: String) -> PackedStringArray:
 	var failures: PackedStringArray = await STARTUP_TEST.new().run(self)
+	failures.append_array(await IDLE_UI_TEST.new().run(self))
 	failures.append_array(BIG_NUMBER_TEST.new().run())
 	failures.append_array(CONFIG_TEST.new().run())
 	failures.append_array(RUNTIME_TEST.new().run())

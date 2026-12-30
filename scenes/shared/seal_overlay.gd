@@ -10,6 +10,7 @@ var medallion := false
 var _state := State.OPEN
 var _break_progress := 1.0
 var _release: Tween
+var _seal_opacity := 1.0
 
 
 func _ready() -> void:
@@ -18,15 +19,20 @@ func _ready() -> void:
 
 
 func display(state: State, reduced_motion: bool) -> void:
-	if _state == state and not (reduced_motion and _break_progress < 1.0):
+	if _state == state and not (reduced_motion and (_break_progress < 1.0 or _seal_opacity < 1.0)):
 		return
 	if _release != null:
 		_release.kill()
 	_break_progress = 1.0
+	_seal_opacity = 1.0
 	if _state != State.OPEN and state == State.OPEN and not reduced_motion:
 		_break_progress = 0.0
 		_release = create_tween()
 		_release.tween_method(_animate_break, 0.0, 1.0, 0.28)
+	elif medallion and _state == State.OPEN and state != State.OPEN and not reduced_motion:
+		_set_seal_opacity(0.25)
+		_release = create_tween()
+		_release.tween_method(_set_seal_opacity, 0.25, 1.0, 0.22)
 	_state = state
 	queue_redraw()
 
@@ -36,12 +42,17 @@ func _animate_break(progress: float) -> void:
 	queue_redraw()
 
 
+func _set_seal_opacity(opacity: float) -> void:
+	_seal_opacity = opacity
+	queue_redraw()
+
+
 func _draw() -> void:
 	if _state == State.OPEN and _break_progress >= 1.0:
 		return
 	var center := size * 0.5
 	var tint := SEALED
-	tint.a = 1.0 - (0.85 * _break_progress if _break_progress < 1.0 else 0.0)
+	tint.a = _seal_opacity * (1.0 - (0.85 * _break_progress if _break_progress < 1.0 else 0.0))
 	var reach := (size * 0.5 - Vector2.ONE * 4.0) * (0.72 if medallion else 0.89)
 	var links := tint
 	if _state == State.READY:

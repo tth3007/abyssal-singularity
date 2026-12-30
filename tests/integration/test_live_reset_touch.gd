@@ -39,7 +39,7 @@ static func verify(driver: RefCounted, tree: SceneTree, game: GameManagerNode,
 	await tree.process_frame
 	Input.emulate_mouse_from_touch = previous_emulation
 	if not reward.is_empty():
-		driver._check(driver._shell._dialog._gain == reward, "Rebirth uses the reward at touch release.")
+		driver._check(BigNumber.deserialize(game.snapshot().economy.soul_shards).compare(BigNumber.deserialize(reward)) == 0, "Rebirth uses the reward at touch release.")
 	var backup := FileAccess.get_file_as_bytes(save_directory.path_join(SaveService.BACKUP))
 	driver._check(not previous_save.is_empty() and backup == previous_save, "Reset rotates the save exactly once.")
 	var saved := game._saves.load_game()

@@ -20,8 +20,8 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		game._state.soul_upgrades[id] = 1 if id in ["exponent", "speed"] else 2
 	await driver._click(shell._navigation.tabs[2])
 	await _portraits(driver, game)
-	await _upgrade_details(driver, game)
-	await _pagination(driver, game)
+	await _purchase_targets(driver, game)
+	await _capped(game)
 	game._state.economy.soul_shards = wallet
 	game._state.soul_upgrades = levels
 	tree.root.size = viewport
@@ -35,60 +35,37 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 func _portraits(driver: RefCounted, game: GameManagerNode) -> void:
 	for locale: String in ["en", "vi"]:
 		_shell._set_language(locale)
-		await _resize(Vector2i(360, 800), Vector4.ZERO)
-		_check(_visible_ids().size() == 4 and _shop._pager.visible and _shop._page_label.text == "1/1"
-			and _shop._previous.disabled and _shop._next.disabled,
-			"Exactly four upgrades fit at 360x800 with a disabled one-page pager. Body %s, intro %s, page %s/%s." %
-			[_shop._body.size, _shop._intro.get_combined_minimum_size(), _shop._page_size, _shop._page_count])
-		_check_quotes(game)
-		_check_bounds()
-		await driver._capture("soul-shop-360x800-" + locale)
-		await _resize(Vector2i(320, 568), Vector4(0, 24, 0, 48))
-		_check(_shop._pager.visible and _visible_ids().size() < 4, "Short safe area must paginate.")
-		_check_bounds()
-		await driver._capture("soul-shop-320x568-safe-" + locale)
-		var reached := _visible_ids()
-		for page: int in range(1, _shop._page_count):
-			await driver._click(_shop._next)
-			_check_bounds()
-			reached.append_array(_visible_ids())
-		_check(reached == _shop._ids, "Short portrait can reach every upgrade in catalog order.")
-		for page: int in range(1, _shop._page_count):
-			await driver._click(_shop._previous)
-		for size: Vector2i in [Vector2i(320, 640), Vector2i(412, 915)]:
-			await _resize(size, Vector4.ZERO)
-			_check_bounds()
+		for size: Vector2i in [Vector2i(320, 568), Vector2i(360, 800), Vector2i(412, 915)]:
+			var insets := Vector4(0, 24, 0, 48) if size.x == 320 else Vector4.ZERO
+			await _resize(size, insets)
+			_check(_visible_ids().size() == 4 and _shop._body.get_child_count() == 2,
+				"All four rows are in one page body without pagination.")
 			_check_quotes(game)
+			_check_bounds()
+			if size.x == 360:
+				await driver._capture("soul-shop-360x800-" + locale)
 
 
-func _upgrade_details(driver: RefCounted, game: GameManagerNode) -> void:
+func _purchase_targets(driver: RefCounted, game: GameManagerNode) -> void:
 	await _resize(Vector2i(360, 800), Vector4.ZERO)
 	var dialog := _shell._dialog._dialog
+	game._state.economy.soul_shards = BigNumber.parse("4")
+	game.state_changed.emit()
 	var before := game.snapshot()
 	var exponent := _shop._rows.exponent
 	await driver._click(exponent.action)
 	_check(not dialog.visible and game.snapshot() == before, "Disabled price does not open detail or purchase.")
-	await driver._click(exponent.detail)
-	_check(dialog.visible and dialog._confirm.disabled and dialog._table._rows[2][2] == "—",
-		"An unaffordable card still opens a detail with no projected wallet balance.")
-	_check(dialog._body.text.contains(_shell.tr("status.insufficient_soul_shards")),
-		"The detail explains the disabled purchase.")
-	await driver._capture("soul-upgrade-insufficient")
-	await driver._click(dialog._close)
-	_check(not dialog.visible and not exponent.detail.has_focus() and game.snapshot() == before,
-		"Touch close clears card focus and preserves the wallet and upgrade level.")
-	await driver._click(_shop._rows.multiplier.detail)
-	_check(not dialog._confirm.visible and dialog._table._rows[2][3] == -1
-		and not dialog._scroll.get_v_scroll_bar().visible,
-		"An affordable detail shows the quoted wallet decrease.")
-	await driver._capture("soul-upgrade-detail")
-	dialog.confirmed.emit()
-	_check(game.snapshot() == before and dialog.visible, "Detail has no spend action.")
-	await driver._click(dialog._close)
+	for id: String in ["exponent", "multiplier"]:
+		var card := _shop._rows[id]
+		await driver._click_at(card._title.get_global_rect().get_center())
+		_check(not dialog.visible and game.snapshot() == before,
+			"Tapping an item leaves its quote inline without spending or opening a popup.")
 	await driver._click(_shop._rows.multiplier.action)
 	var after := game.snapshot()
+	await driver._click(_shop._rows.multiplier.action)
+	_check(game.snapshot() == after and _shop._rows.multiplier.action.disabled, "Repeated tap cannot spend after the wallet drops below the new price.")
 	_check(not dialog.visible and after.soul_upgrades.multiplier == before.soul_upgrades.multiplier + 1
-		and UiParts.number(after.economy.soul_shards) == "8", "Price tap charges once without opening a dialog.")
+		and UiParts.number(after.economy.soul_shards) == "0", "Price tap charges once without opening a dialog.")
 
 
 func _check_quotes(game: GameManagerNode) -> void:
@@ -102,30 +79,13 @@ func _check_quotes(game: GameManagerNode) -> void:
 	_check(exponent._level.text == _shop.tr("shop.capped_level") % [1, 20], "Show the configured level cap.")
 
 
-func _pagination(driver: RefCounted, game: GameManagerNode) -> void:
-	await _resize(Vector2i(360, 800), Vector4.ZERO)
+func _capped(game: GameManagerNode) -> void:
 	var view := game.ui_snapshot("x1", "soul_shop")
-	var extra: Dictionary = view.shop_actions[0].duplicate()
-	extra.id = "pagination_fixture"
-	view.shop_actions.append(extra)
-	_shop.refresh(view)
-	await _tree.process_frame
-	await _tree.process_frame
-	var pager_rect := _shop._pager.get_global_rect()
-	_check(_shop._page_label.text == "1/2" and _shop._previous.disabled and _visible_ids().size() == 4,
-		"A five-item fixture shows four cards and a centered first-page pager.")
-	await driver._capture("soul-shop-pagination-fixture")
-	await driver._click(_shop._next)
-	_check(_visible_ids() == ["pagination_fixture"] and _shop._page_label.text == "2/2"
-		and _shop._next.disabled and _shop._pager.get_global_rect() == pager_rect,
-		"The last page has the final upgrade and the pager stays fixed.")
-	await driver._click(_shop._previous)
-	_check(_visible_ids().size() == 4, "The previous arrow returns to the first page.")
 	var capped: Dictionary = view.shop_actions[1]
 	capped.merge({"level": capped.cap, "allowed": false, "maxed": true, "cost": {}}, true)
 	_shop.refresh(view)
 	var card := _shop._rows.exponent
-	_check(card.action.disabled and card._price.text == "—" and not card._effect.text.contains("→")
+	_check(card.action.disabled and card._price.text == "MAX" and not card._effect.text.contains("→")
 		and card.action.accessibility_description.contains(_shop.tr("status.maxed")),
 		"Maxed cards show their current effect and disable purchases with an accessible reason.")
 
@@ -150,12 +110,8 @@ func _check_bounds() -> void:
 		_check(absf(_shop._heading.get_parent().get_global_rect().get_center().x
 			- _shop._intro.get_global_rect().get_center().x) <= 0.5, "Soul Hall centers the complete icon and title.")
 		_check(list_rect.encloses(card.get_global_rect()) and card.get_global_rect().grow(1.0)
-			.encloses(card.action.get_global_rect()) and card.action.size.y >= 48,
+			.encloses(card.action.get_global_rect()) and card.action.size.y >= 44 and card.size.y == 56,
 			"Every visible card and purchase target must fit inside the shop.")
-	if _shop._pager.visible:
-		var pager := _shop._pager.get_global_rect()
-		_check(pager.position.y >= list_rect.end.y - 1.0 and
-			pager.end.y <= _shell._navigation.get_global_rect().position.y, "Pager stays outside the list.")
 
 
 func _visible_ids() -> Array[String]:

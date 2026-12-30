@@ -79,6 +79,15 @@ static func close_button() -> Button:
 	return node
 
 
+static func page_frame(parent: Container, expand := false) -> PanelContainer:
+	var frame := PanelContainer.new()
+	frame.theme_type_variation = &"ProgressionPair"
+	if expand:
+		frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(frame)
+	return frame
+
+
 static func page_heading(frame: Control, texture: Texture2D, trailing: Control = null) -> Label:
 	frame.custom_minimum_size.y = 48
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -195,14 +204,45 @@ static func row(parent: Node, gap: int = 6) -> HBoxContainer:
 	return node
 
 
+const IDLE_SUFFIXES := ["K", "M", "B", "T", "Qa", "Qu", "Sx", "Sp", "Oc", "No",
+	"Dc", "UDc", "DDc", "TDc", "QaDc", "QuDc", "SxDc", "SpDc", "OcDc", "NoDc", "Vg"]
+
+
 static func number(value: Dictionary, decimals := 2) -> String:
 	var amount := BigNumber.deserialize(value)
 	if amount == null:
 		return "—"
-	var exponent := int(value.e)
-	if exponent >= -2 and exponent < 6:
-		return String.num(String(value.m).to_float() * pow(10.0, exponent), decimals).trim_suffix(".0")
-	return "%se%s" % [String.num(String(value.m).to_float(), 3).trim_suffix(".0"), value.e]
+	var normalized := amount.serialize()
+	var mantissa: String = normalized.m
+	var exponent := int(normalized.e)
+	if exponent >= -2 and exponent < 3:
+		var small := String.num(mantissa.to_float() * pow(10.0, exponent), decimals).trim_suffix(".0")
+		return "1K" if small == "1000" else small
+	if exponent >= 3 and exponent < 66:
+		var group := floori(exponent / 3.0) - 1
+		var scaled := _rounded_thousandths(mantissa, 1 + exponent % 3)
+		if scaled < 1000000:
+			return _print_thousandths(scaled) + IDLE_SUFFIXES[group]
+		if group + 1 < IDLE_SUFFIXES.size():
+			return "1" + IDLE_SUFFIXES[group + 1]
+		return "1e66"
+	var scientific := _rounded_thousandths(mantissa, 1)
+	if scientific == 10000 and exponent < BigNumber.MAX_EXP:
+		scientific = 1000
+		exponent += 1
+	return "%se%d" % [_print_thousandths(scientific), exponent]
+
+
+static func _rounded_thousandths(mantissa: String, whole_digits: int) -> int:
+	# Move the decimal point within the normalized digits.
+	var digits := mantissa.replace(".", "").rpad(whole_digits + 4, "0")
+	var count := whole_digits + 3
+	return digits.left(count).to_int() + int(digits.substr(count, 1).to_int() >= 5)
+
+
+@warning_ignore("integer_division")
+static func _print_thousandths(value: int) -> String:
+	return ("%d.%03d" % [value / 1000, value % 1000]).rstrip("0").trim_suffix(".")
 
 
 static func localized_decimal(value: String) -> String:
@@ -231,7 +271,9 @@ static func full_number(value: Dictionary) -> String:
 	if mantissa == "0" or String(value.e) == "0":
 		return localized_decimal(mantissa)
 	var exponent := int(value.e)
-	if exponent >= -2 and exponent < 6:
+	if exponent >= 3:
+		return localized_number(value)
+	if exponent >= -2:
 		var parts := mantissa.split(".")
 		var digits := parts[0] + (parts[1] if parts.size() > 1 else "")
 		var point := parts[0].length() + exponent

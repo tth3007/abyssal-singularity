@@ -33,7 +33,9 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	if game.is_catching_up():
 		await driver._capture("offline-loading-vi")
 	while game.is_catching_up():
+		var previous := dialog._loading.value
 		game._process(0.0)
+		driver._check(dialog._loading.value >= previous, "Offline progress advances monotonically.")
 	game.offline_completed.disconnect(record)
 	driver._check(shell._dialog._mode == "offline" and reports == [1200] and not dialog._loading.visible,
 		"Committed catch-up must replace its loading modal with one reward report.")

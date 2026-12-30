@@ -3,7 +3,7 @@
 Baseline AS-001 uses Godot 4.7.2 stable and targets Android in portrait. Open `project.godot` in that editor and run the main scene to see the placeholder shell.
 
 ## Project guidance
-Read the latest `AGENTS.md`, `ROADMAP.md`, `GDD.md`, `ARCHITECTURE.md`, `DATA_DESIGN.md`, `MODULAR_ARCHITECTURE.md`, `CODE_QUALITY.md`, `MODEL_ROUTING.md` and `GIT_WORKFLOW.md` in this repository. For MVP2 also use `MVP2_DESIGN.md` and the relevant feature plans; for UI use `UI_DESIGN.md` and `LOCALIZATION.md`. Do not rely on a separate documentation bundle.
+Read the latest `AGENTS.md`, `ROADMAP.md`, `GDD.md`, `ARCHITECTURE.md`, `DATA_DESIGN.md`, `MODULAR_ARCHITECTURE.md`, `CODE_QUALITY.md`, `MODEL_ROUTING.md` and `GIT_WORKFLOW.md` in this repository. For MVP2 also use `MVP2_DESIGN.md` and the relevant feature plans; at AS-012 consult `MVP2_RESOURCE_PROPOSAL.md` for provisional parameters only (approved designs take precedence); for UI use `UI_DESIGN.md` and `LOCALIZATION.md`. Do not rely on a separate documentation bundle.
 
 ## Checks
 
