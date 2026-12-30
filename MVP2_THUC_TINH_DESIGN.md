@@ -1,6 +1,6 @@
 # Thức Tỉnh — MVP2 Feature Design
 
-**Status:** Owner-approved design and initial values; implementation is gated behind MVP1 acceptance and AS-012. Values are starting values, not balance-tuned results. AS-012 owns the initial modifier ordering, save migration, deterministic transaction, reset and offline contracts. AS-021/AS-024 own broader balance and integrated QA.
+**Status:** Owner-approved design and initial values; implementation is gated behind MVP1 acceptance and AS-012. Values are starting values, not balance-tuned results. AS-012 owns the initial modifier ordering, save migration, deterministic transaction, reset and offline contracts. AS-021/AS-024 own broader balance and integrated QA. Here, TS means the current-cycle Tái Sinh count.
 
 Thức Tỉnh is the MVP2 evolution of the current Cộng Hưởng screen. MVP1 keeps its current five pairs, two active links, effects and behavior unchanged. When the MVP2 feature is implemented, the existing Cộng Hưởng footer slot becomes **Thức Tỉnh** with three internal tabs: **Cộng Hưởng**, **Linh Trận**, and **Tinh Luyện**. It occupies the same fixed footer position; no sixth footer destination is added.
 
@@ -14,7 +14,7 @@ Thức Tỉnh is the MVP2 evolution of the current Cộng Hưởng screen. MVP1 
 
 ## 2. Cộng Hưởng pairs and activation
 
-The five existing pair IDs remain stable in `data/resonance/resonance.json`. Two are available by default. The other three are purchased once with Hồn Thạch in Hồn Điện after reaching their current-cycle Tái Sinh threshold.
+The five existing pair IDs remain stable in `data/resonance/resonance.json`. Two are available by default. The current localization keys `feature.resonance` and `nav.resonance` (plus their associated explanatory text) remain unchanged during MVP1; the MVP2 UI task updates EN/VI labels and copy when this feature is implemented. This docs PR leaves both `.po` files untouched. The other three are purchased once with Hồn Thạch in Hồn Điện after reaching their current-cycle Tái Sinh threshold.
 
 | Stable pair ID | Rune pair | Access | Effect when active |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Template matching uses fixed, labeled position IDs and the explicit adjacency/op
 
 Tinh Luyện opens at current-cycle TS6. Each Rune has an independent rank from 0 to 5. The next rank requires that Rune's current-cycle Ascension count to be at least the rank being purchased. Prices by next rank are 1, 2, 4, 8, and 16 Hồn Thạch.
 
-Each owned rank gives that Rune +5% GainPerCycle after that Rune has Ascended at least once in the current cycle. The rank effects add linearly within this feature, for up to +25% at rank 5; they do not add exponent. A rank persists through Tái Sinh but is dormant until its Rune Ascends once in the new cycle. Purchase is an atomic Hồn Thạch spend and rank grant; a retry or duplicate input cannot charge twice.
+Tinh Luyện is separate from Tinh Thông: Tinh Luyện is the per-Rune Hồn Thạch purchase system opening at TS6, while Tinh Thông remains the mastery milestone reward that becomes available after Siêu Việt/current-cycle TS10. They use separate progression and do not share ranks or counters. Each owned rank gives that Rune +5% GainPerCycle after that Rune has Ascended at least once in the current cycle. The rank effects add linearly within this feature, for up to +25% at rank 5; they do not add exponent. A rank persists through Tái Sinh but is dormant until its Rune Ascends once in the new cycle. Purchase is an atomic Hồn Thạch spend and rank grant; a retry or duplicate input cannot charge twice.
 
 ## 5. Save, reset and modifier contracts
 
