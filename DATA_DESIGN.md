@@ -51,14 +51,14 @@ Mỗi file có `schema_version: 1`, payload có tên rõ ràng. ID ổn định,
       "name": "Blood Rune",
       "unlock_cost": "0",
       "base_upgrade_cost": "10",
-      "base_period": 1.0,
+      "base_period": 10,
       "base_power": "1",
       "visual_id": "blood_visual"
     }
   ]
 }
 ```
-`base_period` tính bằng giây, là tên canonical (không thêm alias `base_cycle_seconds`). 10 Rune theo bảng GDD. Các tham số chung như cost_growth=1.095, speed_per_level=0.02, base_power_gain="0.0012", ascension_gain_factor="15", ascension_cost_factor="10", max_level=100, ascension_level_bonus=25 lưu một lần trong economy/ascension config; không lặp mỗi Rune. Base power và initial state phải khớp GDD.
+`base_period` tính bằng giây, là tên canonical (không thêm alias `base_cycle_seconds`). 10 Rune theo bảng GDD. Các tham số chung như cost_growth=1.095, speed_per_level=0.02, base_power_gain="0.0036", base_multiplier=4, ascension_gain_factor="15", ascension_cost_factor="10", max_level=100, ascension_level_bonus=25 lưu một lần trong economy/ascension config; không lặp mỗi Rune. Base power và initial state phải khớp GDD. Save tiếp tục giữ phase dưới dạng phần chu kỳ và giữ Power, Essence đã tích lũy. Cấu hình V15 chỉ áp dụng cho tốc độ, gain và thu nhập từ các tick kế tiếp, kể cả catch-up.
 
 | File | Payload và validation chính |
 |---|---|

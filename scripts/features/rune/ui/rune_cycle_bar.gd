@@ -13,17 +13,15 @@ func _ready() -> void:
 	bar.size_flags_horizontal = SIZE_EXPAND_FILL
 	bar.size_flags_vertical = SIZE_SHRINK_CENTER
 	add_child(bar)
-	bar.draw.connect(_draw_end_caps)
 	remaining = UiParts.label("", 13)
 	remaining.custom_minimum_size.x = 48
 	remaining.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(remaining)
 
 
-func refresh(phase: float, seconds: float, tint: Color, reduced_motion: bool) -> void:
+func refresh(phase: float, seconds: float, period: float, tint: Color) -> void:
 	bar.tint = tint
-	bar.reduced_motion = reduced_motion
-	bar.display_fraction(phase)
+	bar.display_fraction(1.0 if period <= 1.0 else phase)
 	var full := tr("status.not_producing")
 	remaining.text = full
 	if seconds >= 0.0:
@@ -33,13 +31,3 @@ func refresh(phase: float, seconds: float, tint: Color, reduced_motion: bool) ->
 	bar.accessibility_name = tr("stat.cycle")
 	bar.accessibility_description = full
 	remaining.accessibility_name = full
-
-
-func _draw_end_caps() -> void:
-	var y := bar.size.y * 0.5
-	for x: float in [2.0, bar.size.x - 2.0]:
-		var center := Vector2(x, y)
-		bar.draw_colored_polygon(PackedVector2Array([
-			center + Vector2(0, -4), center + Vector2(3, 0),
-			center + Vector2(0, 4), center + Vector2(-3, 0),
-		]), Color("#d6b9ee"))

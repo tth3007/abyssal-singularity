@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=48 format=3]
+[gd_resource type="Theme" load_steps=49 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/concept/panel.png" id="1_plate"]
 [ext_resource type="Texture2D" path="res://assets/ui/concept/wallet.png" id="2_wallet"]
@@ -196,14 +196,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_left = 4
 corner_radius_bottom_right = 4
 
-[sub_resource type="StyleBoxFlat" id="rune_cycle_fill"]
-bg_color = Color(0.72, 0.46, 0.83, 1)
-corner_radius_top_left = 3
-corner_radius_bottom_left = 3
-expand_margin_left = -2.0
-expand_margin_right = -2.0
-expand_margin_top = -2.0
-expand_margin_bottom = -2.0
+[sub_resource type="StyleBoxEmpty" id="rune_cycle_fill"]
 
 [sub_resource type="StyleBoxTexture" id="void_panel"]
 content_margin_left = 8.0
@@ -221,7 +214,18 @@ content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-texture = ExtResource("1_plate")
+texture = ExtResource("2_wallet")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="selected_rune_panel"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+texture = ExtResource("2_wallet")
 texture_margin_left = 15.0
 texture_margin_top = 15.0
 texture_margin_right = 15.0
@@ -637,6 +641,8 @@ RuneCycleTrack/styles/background = SubResource("rune_cycle_track")
 RuneCycleTrack/styles/fill = SubResource("rune_cycle_fill")
 RuneDetailPanel/base_type = &"PanelContainer"
 RuneDetailPanel/styles/panel = SubResource("void_panel")
+SelectedRunePanel/base_type = &"PanelContainer"
+SelectedRunePanel/styles/panel = SubResource("selected_rune_panel")
 ShortRunePanel/base_type = &"PanelContainer"
 ShortRunePanel/styles/panel = SubResource("void_panel_short")
 OrbitToggle/base_type = &"Button"

@@ -114,16 +114,16 @@ func _check_multiple_production(catalog: ConfigCatalog, failures: PackedStringAr
 	if not manager.buy_rune("flame").ok:
 		failures.append("Unable to unlock the second Rune for the production fixture.")
 	manager._process(0.125)
-	_expect_value(manager.snapshot().economy.essence, "0.375", "First two-Rune tick", failures)
-	manager._process(1.75)
+	_expect_income(manager.snapshot().economy.essence, 1.0 / 6.0, "First two-Rune tick", failures)
+	manager._process(14.75)
 	var boundary := manager.snapshot()
-	_expect_value(boundary.economy.essence, "3.0018", "Two-Rune income at cycle boundary", failures)
-	_expect_value(boundary.runes.blood.power, "1.0024", "Blood Power at second cycle", failures)
-	_expect_value(boundary.runes.flame.power, "1.0012", "Flame Power at first cycle", failures)
+	_expect_income(boundary.economy.essence, 10.012, "Two-Rune income at cycle boundary", failures)
+	_expect_value(boundary.runes.blood.power, "1.0036", "Blood Power after one cycle", failures)
+	_expect_value(boundary.runes.flame.power, "1.0036", "Flame Power at first cycle", failures)
 	_expect_value(boundary.runes.flame.mastery, "1", "Flame mastery at first cycle", failures)
 	_expect_value(boundary.runes.light.mastery, "0", "Locked Rune mastery", failures)
 	manager._process(0.25)
-	_expect_value(manager.snapshot().economy.essence, "3.37815108", "Income after both cycle gains", failures)
+	_expect_income(manager.snapshot().economy.essence, 10.1798688266667, "Income after both cycle gains", failures)
 	manager.free()
 
 
@@ -138,17 +138,24 @@ func _check_all_runes(catalog: ConfigCatalog, failures: PackedStringArray) -> vo
 		if not manager.buy_rune(id).ok:
 			failures.append("Unable to unlock %s at its exact configured cost." % id)
 		_expect_value(manager.snapshot().economy.essence, "0", "%s unlock debit" % id, failures)
-	manager._process(60.25)
+	manager._process(120.25)
 	var snapshot := manager.snapshot()
 	for id: String in snapshot.runes:
-		var cycles := floori(60.25 / catalog.rune(id).base_period)
+		var cycles := floori(120.25 / catalog.rune(id).base_period)
 		var rune: Dictionary = snapshot.runes[id]
-		_expect_value(rune.mastery, str(cycles), "%s mastery after 60.25s" % id, failures)
-		var expected_power := 1.0 + 0.0012 * cycles
+		_expect_value(rune.mastery, str(cycles), "%s mastery after 120.25s" % id, failures)
+		var expected_power := 1.0 + 0.0036 * cycles
 		var power := BigNumber.deserialize(rune.power)
 		if power == null or absf(power.log10() - log(expected_power) / log(10.0)) > 1e-12:
-			failures.append("%s Power differs from expected %s after 60.25s." % [id, expected_power])
+			failures.append("%s Power differs from expected %s after 120.25s." % [id, expected_power])
 	manager.free()
+
+
+func _expect_income(actual: Dictionary, expected: float, label: String, failures: PackedStringArray) -> void:
+	var number := BigNumber.deserialize(actual)
+	# Flame's 1/15 cycles per second introduces decimal rounding before each tick.
+	if number == null or absf(number.log10() - log(expected) / log(10.0)) > 1e-13:
+		failures.append("%s: expected %.15f, got %s." % [label, expected, actual])
 
 
 func _expect_value(

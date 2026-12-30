@@ -35,7 +35,8 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	while game.is_catching_up():
 		var previous := dialog._loading.value
 		game._process(0.0)
-		driver._check(dialog._loading.value >= previous, "Offline progress advances monotonically.")
+		driver._check(dialog._loading.value >= previous and (not game.is_catching_up() or dialog._loading.ratio < 1.0),
+			"Offline progress advances monotonically and stays partial during catch-up.")
 	game.offline_completed.disconnect(record)
 	driver._check(shell._dialog._mode == "offline" and reports == [1200] and not dialog._loading.visible,
 		"Committed catch-up must replace its loading modal with one reward report.")
@@ -69,11 +70,20 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 			"Offline report must fit its two localized lines without redundant copy or an empty body.")
 		driver._check(dialog._body.text == OfflineReport.duration(shell._dialog._seconds)
 			and dialog._reward_value.text == "+" + UiParts.localized_number(shell._dialog._gain)
-			and dialog._close.get_theme_stylebox(&"focus") is StyleBoxFlat
+			and not dialog._close.is_visible_in_tree()
+			and not dialog._cancel.is_visible_in_tree() and not dialog._confirm.is_visible_in_tree()
 			and dialog._claim.visible and dialog._claim.text == shell.tr("offline.claim")
 			and dialog._claim.global_position.y >= dialog._reward_chip.get_global_rect().end.y,
-			"The compact report includes the credited Essence and a themed Close focus.")
+			"The compact report includes the credited Essence and only the Claim action.")
 		await driver._capture("offline-" + locale)
+	var back := InputEventAction.new()
+	back.action = &"ui_cancel"
+	back.pressed = true
+	shell._dialog._input(back)
+	tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await driver._click(shell._navigation.tabs[3])
+	driver._check(shell._dialog._mode == "offline" and shell._section == "runes",
+		"Offline report stays open until Claim.")
 	await driver._click(dialog._claim)
 	await driver._click(dialog._claim)
 	dialog._claim.pressed.emit()

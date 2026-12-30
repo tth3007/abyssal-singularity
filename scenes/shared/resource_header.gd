@@ -60,7 +60,6 @@ func _build_wallet(parent: HBoxContainer, index: int) -> void:
 	var secondary := _value(values, SECONDARY_SIZE, Color("#adf55b"))
 	secondary.custom_minimum_size.y = ceilf(secondary.get_theme_font(&"font").get_height(SECONDARY_SIZE))
 	_secondary.append(secondary)
-	UiParts.trim_gem(button)
 
 
 func _build_stats() -> void:
@@ -90,10 +89,6 @@ func _build_stats() -> void:
 		button.pressed.connect(stat_requested.emit.bind(index))
 		_stats.append(button)
 		button.resized.connect(_fit_stat.bind(button))
-	var ornament := Control.new()
-	ornament.mouse_filter = MOUSE_FILTER_IGNORE
-	case.add_child(ornament)
-	UiParts.trim_gem(ornament, 4)
 
 
 func refresh(view: Dictionary, quote: Dictionary) -> void:
@@ -115,12 +110,12 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 	stat_values = [
 		UiParts.compact_number(view.stats.multiplier),
 		UiParts.localized_decimal(String.num(view.stats.exponent, 4)),
-		UiParts.localized_decimal(String.num(view.stats.speed, 3)) + "/s",
+		tr("header.speed_format") % UiParts.localized_decimal(String.num(view.stats.speed, 3)),
 	]
 	full_stat_values = [
 		UiParts.full_number(view.stats.multiplier),
 		UiParts.localized_decimal(String.num(view.stats.exponent, 12)),
-		UiParts.localized_decimal(String.num(view.stats.speed, 12)) + "/s",
+		tr("header.speed_format") % UiParts.localized_decimal(String.num(view.stats.speed, 12)),
 	]
 	for index: int in _stats.size():
 		var button := _stats[index]

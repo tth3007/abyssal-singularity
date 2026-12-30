@@ -101,8 +101,8 @@ func display_stats() -> Dictionary:
 	return _income.display_stats(powers, total_speed, bonuses.multiplier, bonuses.exponent + links.exponent)
 
 
-func cycle_seconds() -> Dictionary[String, float]:
-	var seconds: Dictionary[String, float] = {}
+func cycle_timing() -> Dictionary[String, Dictionary]:
+	var timing: Dictionary[String, Dictionary] = {}
 	var step := _clock.step_seconds
 	var remainder := simulation_remainder()
 	var soul_speed := soul_bonuses().speed
@@ -112,11 +112,12 @@ func cycle_seconds() -> Dictionary[String, float]:
 		if not rune.unlocked:
 			continue
 		var speed_bonus: float = soul_speed * links.speed_by_rune.get(id, 1.0)
-		var advance := _production[id].speed(rune.level, speed_bonus) * step
+		var speed := _production[id].speed(rune.level, speed_bonus)
+		var advance := speed * step
 		if advance > 0.0 and is_finite(advance):
 			var steps := _production[id].steps_to_cycle(rune, advance, speed_bonus)
-			seconds[id] = maxf(0.0, steps * step - remainder)
-	return seconds
+			timing[id] = {"remaining": maxf(0.0, steps * step - remainder), "period": 1.0 / speed}
+	return timing
 
 
 func _step() -> bool:

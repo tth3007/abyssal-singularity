@@ -60,6 +60,9 @@ msgstr "Vực Thẳm Vô Tận"
 msgid "generator.name"
 msgstr "Lõi Vực Thẳm"
 
+msgid "header.speed_format"
+msgstr "%s / giây"
+
 msgid "header.income_format"
 msgstr "+%s / giây"
 
@@ -355,7 +358,7 @@ msgid "rune.requires_format"
 msgstr "Chưa mở · Cần %s Tinh Hoa"
 
 msgid "rune.cycle_seconds"
-msgstr "Còn %ss"
+msgstr "Còn %s giây"
 
 msgid "status.not_producing"
 msgstr "Chưa tạo Sức Mạnh"
@@ -415,7 +418,7 @@ msgid "rune.ascension_tooltip"
 msgstr "Thăng Hoa %s"
 
 msgid "rune.cycle_short"
-msgstr "%ss"
+msgstr "%s giây"
 
 msgid "mastery.total_compact"
 msgstr "Tinh Thông: %s"

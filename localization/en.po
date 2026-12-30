@@ -60,6 +60,9 @@ msgstr "Abyssal Singularity"
 msgid "generator.name"
 msgstr "Generator"
 
+msgid "header.speed_format"
+msgstr "%s / s"
+
 msgid "header.income_format"
 msgstr "+%s / s"
 
@@ -355,7 +358,7 @@ msgid "rune.requires_format"
 msgstr "Locked · Requires %s Essence"
 
 msgid "rune.cycle_seconds"
-msgstr "%ss remaining"
+msgstr "%s s remaining"
 
 msgid "status.not_producing"
 msgstr "Inactive"
@@ -415,7 +418,7 @@ msgid "rune.ascension_tooltip"
 msgstr "Ascension %s"
 
 msgid "rune.cycle_short"
-msgstr "%ss"
+msgstr "%s s"
 
 msgid "mastery.total_compact"
 msgstr "Mastery: %s"

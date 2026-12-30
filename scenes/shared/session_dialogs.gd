@@ -35,7 +35,7 @@ func is_open() -> bool:
 func show_loading(fraction: float) -> void:
 	if _mode != "loading":
 		_open("loading")
-	_dialog.show_loading(fraction, _game.snapshot().get("reduced_motion", false))
+	_dialog.show_loading(fraction)
 
 
 func dismiss_loading() -> void:
@@ -135,14 +135,15 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		_close()
+		if _mode != "offline":
+			_close()
 	elif event.is_action_pressed(&"ui_accept") and get_viewport().gui_get_focus_owner() == null:
-		var safe_action := _dialog._cancel if _dialog._cancel.is_visible_in_tree() else _dialog._close
+		var safe_action := _dialog._claim if _mode == "offline" else _dialog._cancel
 		safe_action.grab_focus()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_open() and _mode != "loading":
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_open() and _mode not in ["loading", "offline"]:
 		_close(false)
 		_restore_back_behavior.call_deferred()
 

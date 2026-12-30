@@ -11,6 +11,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	_tree = tree
 	_shell = shell
 	_game = game
+	_check_liquid_and_footer()
 	await _header_help()
 	await _wallet_help()
 	await _extended_amounts()
@@ -24,7 +25,7 @@ func _header_help() -> void:
 		for index: int in header._stats.size():
 			var button := header._stats[index]
 			_driver._check(not button.text.begins_with("×") and not button.text.begins_with("^")
-				and (index != 2 or button.text.ends_with("/s")), "Header shows an unprefixed value with the correct unit.")
+				and (index != 2 or button.text.ends_with(" / giây" if locale == "vi" else " / s")), "Header shows an unprefixed value with the correct unit.")
 			await _driver._click(button)
 			_driver._check(popover.visible and popover._index == index, "Each stat opens its own explanation.")
 			_driver._check(popover._example.visible and not popover._example.text.is_empty()
@@ -32,7 +33,7 @@ func _header_help() -> void:
 				"Each explanation shows a concise worked example.")
 			if index == 0 and locale == "en":
 				var mastery: Dictionary = _game.snapshot().runes.blood.mastery
-				_game._process(1.0)
+				_game._process(10.0)
 				_driver._check(popover.visible and _game.snapshot().runes.blood.mastery != mastery,
 					"Production and hidden Mastery must advance while the stat explanation is open.")
 			if index == 0 and locale == "vi":
@@ -96,6 +97,7 @@ func _extended_amounts() -> void:
 	view.economy.essence = huge
 	view.stats.income = huge
 	view.stats.multiplier = huge
+	view.stats.speed = 7.058
 	var quote := {"ok": true, "reward": huge}
 	for locale: String in ["en", "vi"]:
 		_shell._set_language(locale)
@@ -109,9 +111,49 @@ func _extended_amounts() -> void:
 			for label: Label in [header._amounts[0], header._secondary[0], header._secondary[1]]:
 				_driver._check(UiParts.text_width(label, label.get_theme_font_size(&"font_size")) <= label.size.x,
 					"Compact scientific values fit at %s (%s): %s." % [portrait, locale, label.text])
+			var countdown := _shell._runes._card._cycle_bar.remaining
+			_driver._check(UiParts.text_width(countdown, countdown.get_theme_font_size(&"font_size")) <= countdown.size.x
+				and countdown.get_line_count() == 1,
+				"Localized Rune countdown fits at %s (%s)." % [portrait, locale])
+			var speed := header._stats[2]
+			var speed_width := speed.get_theme_font(&"font").get_string_size(speed.text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, speed.get_theme_font_size(&"font_size")).x
+			var occupied := speed.get_theme_constant(&"icon_max_width") + speed.get_theme_constant(&"h_separation") \
+				+ speed.get_theme_stylebox(&"normal").get_minimum_size().x
+			_driver._check(speed_width + occupied <= speed.size.x
+				and speed.text == ("7,058 / giây" if locale == "vi" else "7.058 / s"),
+				"Localized speed fits at %s (%s)." % [portrait, locale])
 			_driver._check(header._full_wallet_values[0].ends_with(huge.e),
 				"The wallet note retains the full exponent.")
 	_tree.root.size = original
 	_tree.root.content_scale_size = original
 	_shell._refresh()
 	await _tree.process_frame
+
+
+func _check_liquid_and_footer() -> void:
+	var tabs := _shell._navigation.tabs
+	var edges := [-1, 0, 0, 1]
+	for index: int in tabs.size():
+		var tab := tabs[index] as FooterTab
+		_driver._check(tab.rail_edge == edges[index] and tab.show_separator == (index > 0),
+			"Only the rail owns the outer footer corners, with dividers between all tabs.")
+	var state := _game._state.runes.blood
+	var original_phase := state.phase
+	var cycle := _shell._runes._card._cycle_bar
+	for case: Vector2 in [Vector2(89, 0.2), Vector2(89, 0.8), Vector2(89, 0.04),
+			Vector2(90, 0.25), Vector2(90, 0.50), Vector2(91, 0.1)]:
+		_game._state.soul_upgrades.speed = int(case.x)
+		state.phase = case.y
+		_shell._refresh()
+		var expected := 1.0 if case.x >= 90 else case.y
+		_driver._check(is_equal_approx(cycle.bar.ratio, expected) and state.phase == case.y,
+			"The visual period cap preserves phase and wraps immediately below one cycle per second.")
+		var view := _game.ui_snapshot("x1", "runes")
+		var seconds: float = view.cycle_timing.blood.remaining
+		var expected_time := UiParts.localized_decimal("%.1f" % (ceilf(seconds * 10.0) / 10.0))
+		_driver._check(cycle.remaining.text == _shell.tr("rune.cycle_short") % expected_time,
+			"The visual cap leaves the live countdown intact.")
+	state.phase = original_phase
+	_game._state.soul_upgrades.erase("speed")
+	_shell._refresh()

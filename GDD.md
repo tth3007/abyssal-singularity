@@ -13,29 +13,29 @@ Các ID trong cột đầu là định danh ổn định của JSON, save, visua
 
 | Stable ID | English | Tiếng Việt | Unlock Essence | Chu kỳ giây | Base upgrade cost |
 |---|---|---|---:|---:|---:|
-| `blood` | Blood Rune | Huyết Ấn | 0 | 1 | 10 |
-| `flame` | Flame Rune | Viêm Ấn | 100 | 2 | 25 |
-| `light` | Light Rune | Quang Ấn | 1e3 | 4 | 250 |
-| `nature` | Nature Rune | Mộc Ấn | 1e5 | 6 | 2e4 |
-| `frost` | Frost Rune | Băng Ấn | 1e8 | 8 | 2e7 |
-| `storm` | Storm Rune | Lôi Ấn | 1e12 | 10 | 2e11 |
-| `shadow` | Moon Rune | Nguyệt Ấn | 1e18 | 15 | 2e17 |
-| `soul` | Sun Rune | Nhật Ấn | 1e25 | 20 | 2e24 |
-| `time` | Age Rune | Tuế Ấn | 1e40 | 30 | 2e39 |
-| `void` | Void Rune | Hư Không Ấn | 1e60 | 60 | 2e59 |
+| `blood` | Blood Rune | Huyết Ấn | 0 | 10 | 10 |
+| `flame` | Flame Rune | Viêm Ấn | 100 | 15 | 25 |
+| `light` | Light Rune | Quang Ấn | 1e3 | 20 | 250 |
+| `nature` | Nature Rune | Mộc Ấn | 1e5 | 30 | 2e4 |
+| `frost` | Frost Rune | Băng Ấn | 1e8 | 40 | 2e7 |
+| `storm` | Storm Rune | Lôi Ấn | 1e12 | 50 | 2e11 |
+| `shadow` | Moon Rune | Nguyệt Ấn | 1e18 | 65 | 2e17 |
+| `soul` | Sun Rune | Nhật Ấn | 1e25 | 80 | 2e24 |
+| `time` | Age Rune | Tuế Ấn | 1e40 | 100 | 2e39 |
+| `void` | Void Rune | Hư Không Ấn | 1e60 | 120 | 2e59 |
 
 Blood mở sẵn level 1; Essence ban đầu 0; Rune khác mở bằng cách trả giá unlock, bắt đầu level 1, Power=1, phase=0. Rune chưa mở không tham gia sản xuất. Mỗi Rune có level L, ascension A, power P, phase (0..1), mastery cycles.
 
-### Công thức v0.1 · cân bằng AS-011
-Giá trị thử nghiệm sau cân bằng lấy từ `data/config/economy.json`: `base_power_gain = "0.0012"` và `cost_growth = 1.095`. Baseline trước cân bằng dùng `"0.1"` và `1.15`. Xem [kết quả đo AS-011](MVP1_QA.md#cân-bằng-as-011).
+### Công thức v0.1 · cân bằng MVP1 V15 phương án B
+Cấu hình V15 trong `data/config/economy.json` dùng `base_multiplier = 4`, `base_power_gain = "0.0036"` và `cost_growth = 1.095`. Chu kỳ cơ bản dài hơn để dễ theo dõi từng Ấn. Hệ số và gain bù thời gian chờ khi mở đầu, giữ nguyên giá và công thức. Xem [đo V14 và V15](MVP1_QA.md#mvp1-v15--cân-bằng-b).
 
 - MaxLevel = 100 + 25*A.
 - Speed = (1/basePeriod) * (1+0.02*(L-1)) * speedBonus.
-- GainPerCycle = 0.0012 * L * 15^A * gainBonus.
+- GainPerCycle = 0.0036 * L * 15^A * gainBonus.
 - cycles = floor(phase + speed*dt); phase mới = phase + speed*dt - cycles.
 - Power mới = Power cũ + cycles*GainPerCycle; mastery += cycles.
 - Income = (product(Power của Rune đã mở)*GlobalMultiplier)^Exponent * sum(Speed).
-- GlobalMultiplier = 1 + 0.5*multiplierUpgradeLevel, nhân thêm bonus từ các tầng sau; Exponent = 1 + 0.01*exponentUpgradeLevel + resonanceBonus.
+- GlobalMultiplier = 4 * (1 + 0.5*multiplierUpgradeLevel), nhân thêm bonus từ các tầng sau; Exponent = 1 + 0.01*exponentUpgradeLevel + resonanceBonus.
 - Upgrade cost tại level L = baseCost * 1.095^(L-1) * 10^A * costModifier.
 - Bulk cost k level = cost(L)*(1.095^k-1)/0.095; giới hạn k bởi max level. Buy Max tìm k lớn nhất đủ tiền bằng binary search. Không cho số dư âm.
 - Mô phỏng tick 0.25s: tính income từ trạng thái đầu tick, cộng Essence, sau đó cập nhật Power/phase. Mọi bonus áp dụng nhất quán ở tick tiếp theo. Không loop từng vòng quay.

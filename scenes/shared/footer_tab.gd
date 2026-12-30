@@ -4,6 +4,7 @@ extends Button
 var artwork: Texture2D
 var wide_art := false
 var show_separator := false
+var rail_edge := 0
 var _image: TextureRect
 var _seal: SealOverlay
 
@@ -54,8 +55,17 @@ func _draw() -> void:
 	if not button_pressed:
 		return
 	var frame := Rect2(Vector2(1.5, 2), size - Vector2(3, 4))
-	draw_rect(frame, Color(0.74, 0.42, 1.0, 0.15), false, 1.0, true)
+	# On either end, the rail supplies the outer edge and both outer corners.
+	var line_color := Color(0.74, 0.42, 1.0, 0.15)
+	var left := frame.position.x + (13.0 if rail_edge == -1 else 0.0)
+	var right := frame.end.x - (13.0 if rail_edge == 1 else 0.0)
+	for y: float in [frame.position.y, frame.end.y]:
+		draw_line(Vector2(left, y), Vector2(right, y), line_color, 1.0, true)
 	for x: float in [-1.0, 1.0]:
+		if x == rail_edge:
+			continue
+		var side := frame.get_center().x + frame.size.x * x * 0.5
+		draw_line(Vector2(side, frame.position.y), Vector2(side, frame.end.y), line_color, 1.0, true)
 		for y: float in [-1.0, 1.0]:
 			var center := frame.get_center() + frame.size * Vector2(x, y) * 0.5
 			var dx := Vector2(-x, 0)

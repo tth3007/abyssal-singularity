@@ -2,6 +2,7 @@ extends RefCounted
 
 const LEGACY_POWER := "1.276e3"
 const LEGACY_ESSENCE := "3.751e10"
+const LEGACY_PHASE := 0.4375
 
 var _failures := PackedStringArray()
 var _now := 0
@@ -44,6 +45,7 @@ func _seed_fixture(catalog: ConfigCatalog, path: String) -> bool:
 		return false
 	var state := GameBootstrap.create_state(catalog)
 	state.runes.blood.level = 100
+	state.runes.blood.phase = LEGACY_PHASE
 	state.runes.blood.power = BigNumber.parse(LEGACY_POWER)
 	state.economy.essence = BigNumber.parse(LEGACY_ESSENCE)
 	var codec := SaveCodec.new(catalog, GameBootstrap.create_pricing(catalog))
@@ -57,8 +59,9 @@ func _startup_report() -> void:
 	_check(loaded.runes.blood.level == 100 and loaded.runes.blood.ascension == 0,
 		"Cold start must preserve the original Blood progression.")
 	_check(loaded.runes.blood.power == BigNumber.parse(LEGACY_POWER).serialize()
-		and loaded.economy.essence == BigNumber.parse(LEGACY_ESSENCE).serialize(),
-		"Cold start must preserve Power and Essence earned with the original balance.")
+		and loaded.economy.essence == BigNumber.parse(LEGACY_ESSENCE).serialize()
+		and loaded.runes.blood.phase == LEGACY_PHASE,
+		"Cold start must preserve phase, Power and Essence earned with the original balance.")
 	_check(_manager.is_catching_up(), "Old save must trigger startup catch-up.")
 	_finish_catch_up()
 	await _settle()
@@ -68,9 +71,9 @@ func _startup_report() -> void:
 	var after := _manager.snapshot()
 	var checkpoint := _manager._clock.checkpoint
 	var dialog := _shell._dialog._dialog
-	_check(dialog._close.has_focus() and dialog._close.get_theme_stylebox(&"focus") is StyleBoxFlat,
-		"The startup report focuses its themed Close button.")
-	await _tap_close(dialog._close)
+	_check(dialog._claim.has_focus() and not dialog._close.is_visible_in_tree(),
+		"The startup report focuses Claim and hides Close.")
+	await _tap(dialog._claim)
 	_check(not _shell._dialog.is_open() and not dialog.visible and _manager.snapshot() == after,
 		"Touch dismissal clears the startup overlay and preserves credited progress.")
 	await _capture("playtest-offline-dismissed-360x800-vi")
@@ -99,7 +102,7 @@ func _resume_and_ascend() -> void:
 	_check(_shell._dialog._mode == "offline", "Resume must replace the stale confirmation with the committed report.")
 	_check_dialog()
 	var report_state := _manager.snapshot()
-	_check(not dialog._close.has_focus(), "A report replacing a touch-opened preview keeps pointer focus clear.")
+	_check(not dialog._claim.has_focus(), "A report replacing a touch-opened preview keeps pointer focus clear.")
 	await _press_enter()
 	_check(not dialog.visible and action.has_focus() and _manager.snapshot() == report_state,
 		"Keyboard dismissal restores the prior action and preserves the credited state.")
@@ -125,7 +128,7 @@ func _check_dialog() -> void:
 	var bounds := dialog._panel.get_global_rect()
 	_check(dialog.is_visible_in_tree() and _shell.get_global_rect().encloses(bounds)
 		and bounds.size.y <= 440.0 and dialog._scroll.size.y > 0.0
-		and bounds.encloses(dialog._close.get_global_rect()),
+		and bounds.encloses((dialog._claim if _shell._dialog._mode == "offline" else dialog._close).get_global_rect()),
 		"Cold startup and resume dialogs must fit and show a dismiss action.")
 
 
@@ -142,7 +145,7 @@ func _click(button: Button) -> void:
 	await _settle()
 
 
-func _tap_close(button: Button) -> void:
+func _tap(button: Button) -> void:
 	var previous := Input.emulate_mouse_from_touch
 	Input.emulate_mouse_from_touch = true
 	for pressed: bool in [true, false]:
