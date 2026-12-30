@@ -65,7 +65,7 @@ func ui_snapshot(mode: String, section: String) -> Dictionary:
 		view["pair_states"] = _runtime.resonance.pair_states(_state.resonance_links, _state.unlocked_rune_ids())
 	match section:
 		"runes":
-			view["cycle_seconds"] = _runtime.cycle_seconds() if active else {}
+			view["cycle_timing"] = _runtime.cycle_timing()
 			var actions := GameUiQueries.rune_actions(_catalog, _state, _purchases, mode, _runtime.resonance_bonuses().upgrade_cost)
 			for id: String in actions:
 				actions[id]["ascend_allowed"] = actions[id].maxed and preview_ascension(id).ok

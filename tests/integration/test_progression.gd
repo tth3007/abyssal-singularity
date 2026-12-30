@@ -35,9 +35,9 @@ func _ascension() -> void:
 	var before := state.snapshot()
 	var quote := manager.preview_ascension("blood")
 	_check(quote.ok and quote.next_level_cap == 125 and quote.next_ascension == 1, "Ascension preview cap")
-	_check(is_equal_approx(quote.speed_before, 2.98) and quote.speed_after == 1.0, "Ascension speed preview")
-	_number(quote.gain_before, "0.144", "Ascension gain before")
-	_number(quote.gain_after, "0.0216", "Ascension gain after")
+	_check(is_equal_approx(quote.speed_before, 0.298) and quote.speed_after == 0.1, "Ascension speed preview")
+	_number(quote.gain_before, "0.432", "Ascension gain before")
+	_number(quote.gain_after, "0.0648", "Ascension gain after")
 	_check(state.snapshot() == before and manager.ascend("blood").ok, "Ascension preview and command")
 	var after := manager.snapshot()
 	var blood: Dictionary = after.runes.blood
@@ -117,15 +117,15 @@ func _effects() -> void:
 	var manager := _start(state)
 	state.runes.blood.ascension = 1
 	state.runes.blood.power = BigNumber.parse("2")
-	state.runes.blood.phase = 0.75
+	state.runes.blood.phase = 0.975
 	state.economy.soul_shards = BigNumber.parse("19")
 	for id: String in ["multiplier", "exponent", "speed", "ascension_gain"]:
 		_check(manager.buy_soul_upgrade(id).ok, "Effect purchase " + id)
 	manager._process(0.25)
-	var expected := BigNumber.parse(String.num((3.0 ** 1.01) * 0.275, 15))
+	var expected := BigNumber.parse(String.num((12.0 ** 1.01) * 0.0275, 15))
 	_check(state.economy.essence.compare(expected) == 0, "Multiplier, exponent and speed use start-of-tick power")
-	_number(state.runes.blood.power, "2.0216", "Ascension Gain affects the cycle")
-	_check(is_equal_approx(state.runes.blood.phase, 0.025), "Speed affects phase")
+	_number(state.runes.blood.power, "2.0648", "Ascension Gain affects the cycle")
+	_check(is_equal_approx(state.runes.blood.phase, 0.0025), "Speed affects phase")
 	_number(state.runes.blood.mastery, "1", "Boosted cycle retains mastery tracking")
 	_check(manager.preview_rebirth().error_code == CODE.BELOW_THRESHOLD, "Soul effects do not alter Rebirth gate")
 	manager.free()

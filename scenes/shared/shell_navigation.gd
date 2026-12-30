@@ -27,6 +27,7 @@ func _ready() -> void:
 		button.pressed.connect(func() -> void: section_requested.emit(section))
 		button.artwork = ICONS[tabs.size()]
 		button.show_separator = not tabs.is_empty()
+		button.rail_edge = -1 if tabs.is_empty() else (1 if tabs.size() == SECTIONS.size() - 1 else 0)
 		button.wide_art = section == "resonance"
 		add_child(button)
 		tabs.append(button)

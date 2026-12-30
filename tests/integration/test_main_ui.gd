@@ -92,7 +92,7 @@ func _purchases() -> void:
 	await SOUL_SHOP_UI_TEST.check_locked_tabs(self, _shell)
 	await _click(_shell._navigation.tabs[0])
 	await _click(runes._orbit._buttons[0])
-	_game._process(10.0)
+	_game._process(16.0)
 	await _click(card._action)
 	_check(_game.snapshot().runes.blood.level == 2, "Buy x1 must buy the first Blood level.")
 	_fund("1e9")
@@ -155,7 +155,7 @@ func _unlock_and_check_cycles() -> void:
 				await _capture("runes-unlock-ready")
 			await _click(runes._card._action)
 		_check(_game.snapshot().runes[id].unlocked, "%s must unlock via the selected action." % id)
-		_check(runes._card._cycle_bar.visible and runes._card._cycle_bar.remaining.text.contains("s"),
+		_check(runes._card._cycle_bar.visible and runes._card._cycle_bar.remaining.text.ends_with(" giây" if TranslationServer.get_locale() == "vi" else " s"),
 			"%s must show its phase and remaining seconds." % id)
 	_game._process(0.5)
 	_check_cycle_projection()
@@ -175,7 +175,6 @@ func _check_energy_and_large_values() -> void:
 	await _click(_shell._settings._motion_off)
 	await _click(_shell._navigation.tabs[0])
 	_check(not energy.is_processing(), "Reduced motion keeps the orbit static.")
-	_check(runes._card._cycle_bar.bar.reduced_motion, "Reduced motion also freezes cycle dust.")
 	await _capture("runes-reduced-motion")
 	await _click(_shell._navigation.tabs[3])
 	await _click(_shell._settings._motion_on)
@@ -202,11 +201,11 @@ func _check_energy_and_large_values() -> void:
 
 
 func _check_cycle_projection() -> void:
-	var predictions := _game.ui_snapshot("x1", "runes").cycle_seconds as Dictionary
+	var predictions := _game.ui_snapshot("x1", "runes").cycle_timing as Dictionary
 	var states := _game.snapshot().runes as Dictionary
 	var step := _game._catalog.game.tick_seconds
 	for id: String in states:
-		var elapsed: float = predictions[id]
+		var elapsed: float = predictions[id].remaining
 		var state: RuneState = _game._state.runes[id]
 		var production := _game._runtime.production(id)
 		var advance := production.speed(state.level, _game._runtime.soul_bonuses().speed) * step
@@ -317,7 +316,7 @@ func _check_dialog() -> void:
 	var panel := dialog._panel.get_global_rect()
 	_check(dialog.is_visible_in_tree() and _shell.get_global_rect().encloses(panel)
 		and panel.size.y <= (460.0 if dialog._summary.visible else 440.0) and dialog._scroll.size.y > 0.0
-		and panel.encloses(dialog._close.get_global_rect()),
+		and panel.encloses((dialog._claim if _shell._dialog._mode == "offline" else dialog._close).get_global_rect()),
 		"%s dialog geometry: panel %s, scroll %s, dismiss %s." % [
 			_shell._dialog._mode, panel, dialog._scroll.size, dialog._cancel.get_global_rect(),
 		])

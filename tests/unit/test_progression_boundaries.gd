@@ -75,17 +75,17 @@ func _boosted_cycles() -> void:
 	state.runes.blood.level = 26
 	state.soul_upgrades.speed = 2
 	var runtime := GameBootstrap.create_runtime(_catalog, state)
-	runtime.advance(4.75)
+	runtime.advance(49.75)
 	var blood := state.runes.blood
-	if blood.mastery.compare(BigNumber.parse("8")) != 0 or blood.phase != 0.55:
-		_failures.append("Boosted Blood should have 8 cycles and 0.55 phase at tick 19.")
+	if blood.mastery.compare(BigNumber.parse("8")) != 0 or blood.phase != 0.955:
+		_failures.append("Boosted Blood should have 8 cycles and 0.955 phase at tick 199.")
 	var codec := SaveCodec.new(_catalog, GameBootstrap.create_pricing(_catalog))
 	var restored := codec.decode(codec.encode(state, 100, 0.0)).state
 	var offline := runtime.fork_for_elapsed(restored, 1)
 	runtime.advance(0.25)
 	blood = state.runes.blood
 	if blood.mastery.compare(BigNumber.parse("9")) != 0 or blood.phase != 0.0:
-		_failures.append("Boosted Blood should reach cycle 9 exactly at tick 20.")
+		_failures.append("Boosted Blood should reach cycle 9 exactly at tick 200.")
 	runtime.advance(0.75)
 	offline.drain()
 	if runtime.snapshot() != offline.snapshot():
@@ -94,10 +94,10 @@ func _boosted_cycles() -> void:
 	if runtime.soul_bonuses().speed != 1.7:
 		_failures.append("Exact decimal speed factors should stay on the microsecond grid.")
 	var production := runtime.production("blood")
-	var rune := RuneState.new(BigNumber.parse("1"), 0.55)
+	var rune := RuneState.new(BigNumber.parse("1"), 0.955)
 	rune.level = 26
-	var short_step := production.after_tick(rune, 0.4499999999999997, 1.2)
-	rune.phase = 0.5499999999999997
+	var short_step := production.after_tick(rune, 0.0449999999999997, 1.2)
+	rune.phase = 0.9549999999999997
 	var short_phase := production.after_tick(rune, production.speed(26, 1.2) * 0.25, 1.2)
 	if short_step.mastery.compare(BigNumber.new()) != 0 or short_phase.mastery.compare(BigNumber.new()) != 0:
 		_failures.append("Boosted off-grid steps and phases must not complete a cycle early.")

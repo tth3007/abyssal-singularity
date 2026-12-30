@@ -26,7 +26,7 @@ var _stat_row: HBoxContainer
 
 
 func _ready() -> void:
-	theme_type_variation = &"RuneDetailPanel"
+	theme_type_variation = &"SelectedRunePanel"
 	_stack = UiParts.stack(self, 3)
 	var medallion_row := UiParts.row(_stack, 8)
 	_icon = RunePortrait.new()
@@ -53,10 +53,6 @@ func _ready() -> void:
 	_cycle_bar.remaining.reparent(_info, false)
 	_cycle_bar.remaining.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_build_actions()
-	var ornament := Control.new()
-	ornament.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(ornament)
-	UiParts.trim_gem(ornament)
 
 
 func _build_actions() -> void:
@@ -94,7 +90,7 @@ func _build_price_row() -> void:
 
 
 func set_compact(compact: bool, short: bool) -> void:
-	theme_type_variation = &"ShortRunePanel" if compact else &"RuneDetailPanel"
+	theme_type_variation = &"ShortRunePanel" if compact else &"SelectedRunePanel"
 	var portrait_size := 40.0 if short else 53.0
 	_icon.custom_minimum_size = Vector2.ONE * portrait_size
 	_fit_title()
@@ -162,7 +158,9 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_info.visible = _power.visible or _status.visible
 	_cycle_bar.visible = state.unlocked
 	_cycle_bar.remaining.visible = state.unlocked
-	_cycle_bar.refresh(state.phase, view.cycle_seconds.get(entry.id, -1.0), tint, view.reduced_motion)
+	var timing: Dictionary = view.cycle_timing.get(entry.id, {})
+	var remaining: float = timing.get("remaining", -1.0) if view.active else -1.0
+	_cycle_bar.refresh(state.phase, remaining, timing.get("period", INF), tint)
 	_action.text = _action_text(quote)
 	_action.tooltip_text = _action.text
 	_action.accessibility_description = _status.text

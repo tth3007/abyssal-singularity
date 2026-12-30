@@ -16,21 +16,23 @@ Tên hiển thị EN/VI theo V11; ID dữ liệu/save bất biến theo GDD và 
 
 | Stable ID | English | Tiếng Việt | Màu | Giá mở khóa (Essence) | Chu kỳ cơ bản |
 |---|---|---|---|---:|---:|
-| `blood` | Blood Rune | Huyết Ấn | Đỏ | 0 | 1s |
-| `flame` | Flame Rune | Viêm Ấn | Cam | 100 | 2s |
-| `light` | Light Rune | Quang Ấn | Vàng | 1e3 | 4s |
-| `nature` | Nature Rune | Mộc Ấn | Xanh lá | 1e5 | 6s |
-| `frost` | Frost Rune | Băng Ấn | Xanh băng | 1e8 | 8s |
-| `storm` | Storm Rune | Lôi Ấn | Xanh dương | 1e12 | 10s |
-| `shadow` | Moon Rune | Nguyệt Ấn | Tím | 1e18 | 15s |
-| `soul` | Sun Rune | Nhật Ấn | Hồng tím | 1e25 | 20s |
-| `time` | Age Rune | Tuế Ấn | Bạc | 1e40 | 30s |
-| `void` | Void Rune | Hư Không Ấn | Trắng đen | 1e60 | 60s |
+| `blood` | Blood Rune | Huyết Ấn | Đỏ | 0 | 10 giây |
+| `flame` | Flame Rune | Viêm Ấn | Cam | 100 | 15 giây |
+| `light` | Light Rune | Quang Ấn | Vàng | 1e3 | 20 giây |
+| `nature` | Nature Rune | Mộc Ấn | Xanh lá | 1e5 | 30 giây |
+| `frost` | Frost Rune | Băng Ấn | Xanh băng | 1e8 | 40 giây |
+| `storm` | Storm Rune | Lôi Ấn | Xanh dương | 1e12 | 50 giây |
+| `shadow` | Moon Rune | Nguyệt Ấn | Tím | 1e18 | 65 giây |
+| `soul` | Sun Rune | Nhật Ấn | Hồng tím | 1e25 | 80 giây |
+| `time` | Age Rune | Tuế Ấn | Bạc | 1e40 | 100 giây |
+| `void` | Void Rune | Hư Không Ấn | Trắng đen | 1e60 | 120 giây |
 
 Thuộc tính Rune: Level, Speed, Power, Power Gain, Ascension, Resonance, Mastery.
 
 Công thức sản xuất dự kiến:
 `Essence/s = (Product(UnlockedRune.Power) * GlobalMultiplier)^Exponent * TotalSpeed`
+
+V15 kéo dài chu kỳ để dễ đọc nhịp từng Ấn. Hệ số cơ bản 4 và gain cơ bản `"0.0036"` bù thời gian chờ, với tăng giá 1.095. Xem [đo nhịp V14 và V15](MVP1_QA.md#mvp1-v15--cân-bằng-b).
 
 Hỗ trợ Buy x1/x10/x100/MAX, milestone và achievement. Các công thức và thông số trong tài liệu là giả thuyết thiết kế, cần chốt contract và giá trị ban đầu, kiểm khả thi/an toàn hẹp, sau đó đo và tune ở mốc QA/balance trong ROADMAP.md.
 

@@ -7,6 +7,7 @@ func run() -> PackedStringArray:
 	if catalog == null:
 		return ["Runtime tests could not load the project config."]
 	_check_tick_order(catalog, failures)
+	_check_first_upgrade(catalog, failures)
 	_check_frame_partitioning(catalog, failures)
 	_check_batched_cycles(catalog, failures)
 	_check_periods(catalog, failures)
@@ -38,20 +39,34 @@ func _check_tick_order(catalog: ConfigCatalog, failures: PackedStringArray) -> v
 	if runtime.advance(0.125) != 1:
 		failures.append("Two half ticks must commit one fixed tick.")
 	var first := runtime.snapshot()
-	_expect_value(first.economy.essence, "0.25", "First tick Essence", failures)
-	if first.runes.blood.phase != 0.25:
-		failures.append("First tick must advance Blood Rune to phase 0.25.")
+	_expect_value(first.economy.essence, "0.1", "First tick Essence", failures)
+	if first.runes.blood.phase != 0.025:
+		failures.append("First tick must advance Blood Rune to phase 0.025.")
 
 	if runtime.advance(0.75) != 3:
 		failures.append("A frame covering three ticks must commit all three.")
+	if runtime.advance(9.0) != 36:
+		failures.append("The remaining nine seconds must commit 36 ticks.")
 	var cycle := runtime.snapshot()
-	_expect_value(cycle.economy.essence, "1", "Essence on the first cycle boundary", failures)
-	_expect_value(cycle.runes.blood.power, "1.0012", "Power after the first cycle", failures)
+	_expect_value(cycle.economy.essence, "4", "Essence on the first cycle boundary", failures)
+	_expect_value(cycle.runes.blood.power, "1.0036", "Power after the first cycle", failures)
 	_expect_value(cycle.runes.blood.mastery, "1", "Mastery after the first cycle", failures)
 	if cycle.runes.blood.phase != 0.0:
 		failures.append("A completed cycle must wrap Blood Rune back to phase zero.")
 	runtime.advance(0.25)
-	_expect_value(runtime.snapshot().economy.essence, "1.2503", "Essence after the boundary", failures)
+	_expect_value(runtime.snapshot().economy.essence, "4.10036", "Essence after the boundary", failures)
+
+
+func _check_first_upgrade(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
+	var manager := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(manager, catalog, GameBootstrap.create_state(catalog))
+	manager._process(24.0)
+	if manager.buy_levels("blood", "x1").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE:
+		failures.append("The first active-policy upgrade must remain unaffordable at 24 seconds.")
+	manager._process(2.0)
+	if not manager.buy_levels("blood", "x1").ok or manager.snapshot().runes.blood.level != 2:
+		failures.append("The first active-policy upgrade must be affordable at 26 seconds.")
+	manager.free()
 
 
 func _check_frame_partitioning(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
@@ -87,7 +102,7 @@ func _check_batched_cycles(catalog: ConfigCatalog, failures: PackedStringArray) 
 		failures.append("Rune production could not advance a million cycles in one step.")
 		return
 	_expect_value(advanced.mastery.serialize(), "1000000", "Batched mastery", failures)
-	_expect_value(advanced.power.serialize(), "1201", "Batched Power", failures)
+	_expect_value(advanced.power.serialize(), "3601", "Batched Power", failures)
 	if advanced.phase != 0.75 or current.phase != 0.25:
 		failures.append("Batched production must preserve the fraction and leave input state intact.")
 
@@ -106,14 +121,14 @@ func _check_failed_tick(catalog: ConfigCatalog, failures: PackedStringArray) -> 
 			BigNumber.parse("9e9223372036854775807"), gain_factor
 		),
 	}
-	var clock := GameClock.new(4.0)
+	var clock := GameClock.new(30.0)
 	var runtime := GameRuntime.new(
 		state, clock, EconomyIncomeSystem.new(economy), production, SoulUpgradeEffects.new([])
 	)
 	var initial := runtime.snapshot()
-	if runtime.advance(4.0) != 0 or not runtime.has_failed():
+	if runtime.advance(30.0) != 0 or not runtime.has_failed():
 		failures.append("An overflowing Power update must fail the complete tick.")
-	if runtime.snapshot() != initial or clock.remainder_seconds != 4.0:
+	if runtime.snapshot() != initial or clock.remainder_seconds != 30.0:
 		failures.append("A failed Rune update must preserve Essence, Rune state and elapsed time.")
 
 
@@ -128,18 +143,18 @@ func _check_notifications(catalog: ConfigCatalog, failures: PackedStringArray) -
 	manager._process(0.125)
 	if not notifications.is_empty():
 		failures.append("A partial tick must not publish a state change.")
-	manager._process(0.875)
+	manager._process(9.875)
 	if notifications.size() != 1:
 		failures.append("Committed ticks must publish once and suppress reentrant advancement.")
 	else:
 		var notified := notifications[0]
-		_expect_value(notified.economy.essence, "1", "Published Essence", failures)
-		_expect_value(notified.runes.blood.power, "1.0012", "Published Blood Power", failures)
+		_expect_value(notified.economy.essence, "4", "Published Essence", failures)
+		_expect_value(notified.runes.blood.power, "1.0036", "Published Blood Power", failures)
 		notified.economy.essence.m = "999"
 		notified.runes.blood.mastery.e = "99"
 		notified.runes.erase("blood")
 		var current := manager.snapshot()
-		_expect_value(current.economy.essence, "1", "Isolated Essence", failures)
+		_expect_value(current.economy.essence, "4", "Isolated Essence", failures)
 		_expect_value(current.runes.blood.mastery, "1", "Isolated mastery", failures)
 	manager.free()
 
@@ -156,8 +171,14 @@ func _expect_value(
 func _check_periods(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
 	var config := catalog.economy
 	var step := catalog.game.tick_seconds
+	var expected_periods := {
+		"blood": 10, "flame": 15, "light": 20, "nature": 30, "frost": 40,
+		"storm": 50, "shadow": 65, "soul": 80, "time": 100, "void": 120,
+	}
 	for id: String in catalog.rune_ids():
 		var rune := catalog.rune(id)
+		if rune.base_period != float(expected_periods[id]):
+			failures.append("%s does not use its approved V15 base period." % id)
 		var production := RuneProductionSystem.new(
 			rune, config.speed_per_level, config.base_power_gain, catalog.ascension.ascension_gain_factor
 		)
@@ -178,7 +199,7 @@ func _check_periods(catalog: ConfigCatalog, failures: PackedStringArray) -> void
 					failures.append("%s missed the boundary at tick %d." % [id, tick])
 					break
 				if tick == ticks:
-					_expect_value(state.power.serialize(), "1.0012", id + " first cycle", failures)
+					_expect_value(state.power.serialize(), "1.0036", id + " first cycle", failures)
 
 
 func _check_rune_order(catalog: ConfigCatalog, failures: PackedStringArray) -> void:

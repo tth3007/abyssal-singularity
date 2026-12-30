@@ -143,7 +143,7 @@ func set_insets(insets: Vector4) -> void:
 
 func show_details(title: String, body: String, icon: Texture2D, allow_confirm: bool, mode: Mode = Mode.CONFIRMATION) -> void:
 	_comparison = false
-	_close.show()
+	_close.visible = mode != Mode.OFFLINE
 	_close.accessibility_name = tr("action.close")
 	_summary.hide()
 	_table.hide()
@@ -167,13 +167,13 @@ func show_details(title: String, body: String, icon: Texture2D, allow_confirm: b
 		_scroll.scroll_vertical = 0
 		show()
 	if _compact_report:
-		if not _close.has_focus() and not _claim.has_focus():
-			UiParts.grab_navigation_focus(_close)
+		if not _claim.has_focus():
+			UiParts.grab_navigation_focus(_claim)
 	else:
 		UiParts.grab_navigation_focus(_close if report else _cancel)
 
 
-func show_loading(fraction: float, reduced_motion: bool) -> void:
+func show_loading(fraction: float) -> void:
 	if not _loading.is_visible_in_tree():
 		_comparison = false
 		_compact_report = false
@@ -190,7 +190,6 @@ func show_loading(fraction: float, reduced_motion: bool) -> void:
 		_scroll.scroll_vertical = 0
 		_layout()
 		show()
-	_loading.reduced_motion = reduced_motion
 	_loading.display_fraction(fraction, true)
 
 
@@ -253,7 +252,7 @@ func _apply_report_style() -> void:
 
 func _dismiss_outside(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT \
-			and not event.pressed and not _loading.visible:
+			and not event.pressed and not _loading.visible and not _compact_report:
 		dismissed.emit()
 
 
@@ -325,8 +324,10 @@ func _heading_height(body_width: float) -> float:
 
 
 func _title_width(body_width: float) -> float:
-	return body_width - _icon.custom_minimum_size.x - _close.custom_minimum_size.x \
-		- 3 * _top.get_theme_constant(&"separation")
+	var close_width := _close.custom_minimum_size.x if _close.visible else 0.0
+	var gaps := 3 if _close.visible else 2
+	return body_width - _icon.custom_minimum_size.x - close_width \
+		- gaps * _top.get_theme_constant(&"separation")
 
 
 func _text_height(label: Label, width: float, text: String) -> float:

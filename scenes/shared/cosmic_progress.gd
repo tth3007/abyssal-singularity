@@ -2,17 +2,14 @@ class_name CosmicProgress
 extends ProgressBar
 
 var tint := Color("#b571fc")
-var reduced_motion := false
 var percent_label := false
 var _caption: Label
-var _fill: StyleBoxFlat
 
 
 func _ready() -> void:
 	theme_type_variation = &"RuneCycleTrack"
 	show_percentage = false
-	_fill = get_theme_stylebox(&"fill").duplicate() as StyleBoxFlat
-	add_theme_stylebox_override(&"fill", _fill)
+	step = 0.0
 	if percent_label:
 		_caption = UiParts.label("", 13)
 		_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -30,23 +27,40 @@ func display_fraction(fraction: float, monotonic := false) -> void:
 
 
 func _update_visual() -> void:
-	_fill.bg_color = tint.darkened(0.45)
 	if _caption != null:
-		_caption.text = "%d%%" % floori(ratio * 100.0 + 0.00001)
+		_caption.text = "%d%%" % (100 if ratio >= 1.0 else mini(99, floori(ratio * 100.0 + 0.00001)))
 	queue_redraw()
 
 
 func _draw() -> void:
-	var end := lerpf(2.0, size.x - 2.0, ratio)
-	if end < 4 or size.y < 5:
-		return
+	var left := 2.0
+	var right := size.x - 2.0
 	var middle := size.y * 0.5
-	var bright := tint.lightened(0.75)
-	var time_offset := 0.0 if reduced_motion else fposmod(Time.get_ticks_msec() * 0.00018, 1.0)
-	for index: int in 24:
-		var along := fposmod(index * 0.618 + time_offset, 1.0)
-		var y := middle + (fposmod(index * 0.37, 1.0) - 0.5) * (size.y - 5.0)
-		draw_circle(Vector2(lerpf(2.0, end - 1.0, along), y), 0.55, Color(bright, 0.78), true, -1, true)
-	draw_line(Vector2(maxf(2.0, end - 7.0), middle), Vector2(end, middle),
-		Color(bright, 0.65), 2.0, true)
-	draw_line(Vector2(end, 2.0), Vector2(end, size.y - 2.0), bright, 1.0, true)
+	var extent := (right - left) * ratio
+	if extent > 0.0 and size.y > 4.0:
+		_draw_liquid(left, middle, extent)
+	for x: float in [left, right]:
+		var center := Vector2(x, middle)
+		draw_colored_polygon(PackedVector2Array([
+			center + Vector2(0, -4), center + Vector2(3, 0),
+			center + Vector2(0, 4), center + Vector2(-3, 0),
+		]), Color("#d6b9ee"))
+
+
+func _draw_liquid(left: float, middle: float, extent: float) -> void:
+	var half_height := middle - 2.0
+	var radius := minf(half_height, extent * 0.5)
+	var curve_x := left + extent - radius
+	var upper := tint.lightened(0.22)
+	var lower := tint.darkened(0.52)
+	var polygon := PackedVector2Array([Vector2(left, 2.0)])
+	var colors := PackedColorArray([upper])
+	# Sample the right-hand meniscus and shade only across the height.
+	for index: int in 13:
+		var angle := lerpf(-PI * 0.5, PI * 0.5, float(index) / 12.0)
+		var point := Vector2.from_angle(angle)
+		polygon.append(Vector2(curve_x + point.x * radius, middle + point.y * half_height))
+		colors.append(upper.lerp(lower, (point.y + 1.0) * 0.5))
+	polygon.append(Vector2(left, size.y - 2.0))
+	colors.append(lower)
+	draw_polygon(polygon, colors)

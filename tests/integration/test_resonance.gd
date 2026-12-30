@@ -61,15 +61,15 @@ func _production() -> void:
 	var unlinked := _state.simulation_copy()
 	unlinked.resonance_links.clear()
 	var plain := GameBootstrap.create_runtime(_catalog, unlinked)
-	var before := plain.cycle_seconds()
-	var after := runtime.cycle_seconds()
+	var before := plain.cycle_timing()
+	var after := runtime.cycle_timing()
 	_check_countdown(after)
 	for id: String in ["frost", "storm"]:
-		_check(after[id] < before[id], "Linked %s countdown must use doubled speed." % id)
+		_check(after[id].remaining < before[id].remaining and after[id].period < before[id].period, "Linked %s countdown must use doubled speed." % id)
 	for id: String in ["blood", "flame"]:
 		_check(after[id] == before[id], "Gain links must leave %s countdown alone." % id)
-	runtime.advance(12.0)
-	plain.advance(12.0)
+	runtime.advance(52.0)
+	plain.advance(52.0)
 	for id: String in ["blood", "flame"]:
 		var gain := _state.runes[id].power.sub(BigNumber.parse("1"))
 		var normal := unlinked.runes[id].power.sub(BigNumber.parse("1"))
@@ -81,13 +81,13 @@ func _production() -> void:
 			"Linked %s must complete more actual cycles." % id)
 
 
-func _check_countdown(seconds: Dictionary[String, float]) -> void:
+func _check_countdown(timing: Dictionary[String, Dictionary]) -> void:
 	var step := _catalog.game.tick_seconds
 	for id: String in ["frost", "storm"]:
 		var staged := _state.simulation_copy()
 		var runtime := GameBootstrap.create_runtime(_catalog, staged)
 		var starting := staged.runes[id].mastery
-		runtime.advance(seconds[id] - step)
+		runtime.advance(timing[id].remaining - step)
 		_check(staged.runes[id].mastery.compare(starting) == 0, "Linked countdown must not skip a cycle.")
 		runtime.advance(step)
 		_check(staged.runes[id].mastery.compare(starting) > 0, "Linked countdown must end on the cycle tick.")

@@ -67,7 +67,7 @@ func _check_invalid_catalogs(service: ConfigService) -> void:
 	_reject(service, root, rune_path, source.replace("\"flame\"", "\"blood\""), "duplicate id")
 	_reject(service, root, rune_path, source.replace("\"flame\"", "\"ember\""), "unknown rune")
 	_reject(service, root, rune_path, source.replace("\"base_period\"", "\"base_cycle_seconds\""), "unknown field")
-	_reject(service, root, rune_path, source.replace("\"base_period\": 1", "\"base_period\": 0"), "base_period")
+	_reject(service, root, rune_path, source.replace("\"base_period\": 10,", "\"base_period\": 0,"), "base_period")
 	_write(rune_path, source)
 	_expect(service.load_catalog(root) != null and service.errors().is_empty(), "Recover after invalid config")
 	for key: String in paths:

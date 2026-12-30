@@ -24,6 +24,19 @@ python tools/simulation/mvp1_balance.py --all-candidates
 
 Kiến trúc AS-011 thêm công cụ QA, CI, cấu hình export và phép đo trong test offline sẵn có. Lớp production giữ hợp đồng cũ về simulation, UI và save. Checker ghi 0 lỗi và 6 cảnh báo kích thước có từ baseline ở MainShell, GameBootstrap, GameManager, BigNumber và hai suite UI/progression.
 
+## MVP1 V15 · cân bằng B
+
+Đo hẹp bằng Python simulator của repo trên save mới, dùng policy Active 2 giây và Check-in 30 giây. V14 là dữ liệu release trước V15. Config B dùng chu kỳ 10 / 15 / 20 / 30 / 40 / 50 / 65 / 80 / 100 / 120 giây theo thứ tự trong [GDD](GDD.md#3-rune-và-economy-giá-trị-thử-nghiệm), hệ số cơ bản 4 và gain chu kỳ `"0.0036"`. Công thức, giá, hệ số tăng giá 1.095 và schema save giữ nguyên.
+
+| Build / policy | Nâng cấp đầu | Viêm Ấn | Quang Ấn | Thăng Hoa đầu | Đủ Tái Sinh đầu |
+|---|---:|---:|---:|---:|---:|
+| V14 · Active | 10 | 274 | 462 | 708 | 1288,75 |
+| V14 · Check-in | 30 | 180 | 390 | 840 | 1557,75 |
+| V15 B · Active | 26 | 778 | 1278 | 1814 | 2991,5 |
+| V15 B · Check-in | 30 | 660 | 1140 | 2010 | 3400,75 |
+
+Đơn vị trong bảng là giây. Khi chỉ kéo dài chu kỳ, policy Active cần 100 giây đến nâng cấp đầu, 2814 giây đến Viêm Ấn và 9890 giây đến Tái Sinh đầu. B rút các khoảng chờ đó trong khi vẫn kéo dài lộ trình so với V14. Các con số mô tả policy đã đo trên simulator. Nhịp chơi thực tế cần xác nhận trên Android.
+
 ## Baseline balance từ PR #18
 
 Huy ghi nhận số tăng nhanh trong playtest 0.1.0 và báo Huyết Ấn 100/100 ở khoảng 3.751e10 Tinh Hoa lúc gặp lỗi hộp thoại. Handoff không ghi thời gian hoặc lịch mua của lượt đó. Các thời điểm dưới đây đo từ save mới của simulator, không phải thời gian chơi trên máy Huy.
