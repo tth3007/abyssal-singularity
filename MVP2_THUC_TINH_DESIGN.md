@@ -10,7 +10,7 @@ Thức Tỉnh is the MVP2 evolution of the current Cộng Hưởng screen. MVP1 
 - Linh Trận opens at current-cycle Tái Sinh 3.
 - Tinh Luyện opens at current-cycle Tái Sinh 6.
 - Đột Phá 1–9 resets current-cycle progression and returns these tabs to their cycle gates. Hợp Nhất/Đột Phá 10 preserves the build and keeps the feature open.
-- Keep the approved cosmic silver-violet visual language and current V10/V11/V12 concept baseline. The five owner-approved concept references are tracked in `art/mvp2/concepts/thuc_tinh/README.md`; they are reference art, excluded from Godot import. This docs PR changes no runtime UI implementation.
+- Use the approved V16 shell with four footer slots until AS-014. Reuse its frames, icons and 56 logical px rows where applicable. The feature references provide the approved cosmic silver-violet art direction. The five owner-approved concept references are tracked in `art/mvp2/concepts/thuc_tinh/README.md`; they are reference art, excluded from Godot import. This docs PR changes no runtime UI implementation.
 
 ## 2. Cộng Hưởng pairs and activation
 

@@ -55,6 +55,12 @@ Use connector equivalents when available; commands are examples, not a requireme
 ### Pure documentation changes (owner direction)
 For Markdown-only changes verify diff, links/references, terminology and agreement with the approved contract. Do not run Godot or broad tests locally without a runtime/config/asset/workflow change. Bundle coherent changes before a single validation push; mixed tasks still run relevant runtime checks. Keep GitHub Actions enabled, required checks green and exact-head owner approval. Review only CI summaries and relevant failed steps; no repeated green logs, unnecessary reruns or bypassing required checks.
 
+### Private cloud checkpoint
+
+Before ending a cloud session with unpublished task commits, verify a clean scoped worktree and save three private Library files: the complete patch from the exact base to local HEAD (`git diff --binary --full-index <base> <head>`), the proposed PR title and body, and a manifest. Record the branch, exact base, local HEAD and tree object IDs, changed paths, commit subject, check results and SHA-256 digests of the patch and draft in the manifest; report the three Library IDs after saving. Keep private evidence and identifiers outside the repository.
+
+Verify recovery with a fresh temporary index in the same repository. Set `GIT_INDEX_FILE` to a nonexistent path in a temporary directory, then run `git read-tree <base>`, `git apply --cached --check --binary <patch>`, `git apply --cached --binary <patch>` and `git write-tree` under that index. Compare the result to `git rev-parse <head>^{tree}`; verify artifact digests and record the result before ending. A recovered commit may have a different commit ID; compare its tree. Checkpointing is private preparation. Publication and merge follow their separate authorization gates.
+
 ## 5. Approval and merge gate
 - Status: IMPLEMENTING → TESTING → PR_OPEN → AWAITING_APPROVAL → APPROVED → MERGED.
 - Only explicit owner approval of the specific PR and reviewed head SHA permits merge. A request to implement, push, review, or a passing CI check is not merge approval. Never enable auto-merge or bypass branch protection.

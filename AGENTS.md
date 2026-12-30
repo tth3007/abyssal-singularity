@@ -26,6 +26,7 @@ Inspect existing project and tests. GDD takes precedence over concept for gamepl
 - Work on one task or coherent small change at a time; state task ID and affected modules.
 - Reuse existing code; avoid unrelated refactors, dependencies and mass formatting.
 - Implement, run the applicable verification level below, inspect diff, summarize changes and remaining issues. Report exact results; never claim unrun tests passed.
+- Before ending cloud work, save and verify a private recovery checkpoint for unpublished task commits under [GIT_WORKFLOW.md](GIT_WORKFLOW.md#private-cloud-checkpoint).
 - Update roadmap checkbox only when acceptance criteria are met. Update docs when approved contract changes.
 - Follow GIT_WORKFLOW.md for task-scoped commits, pushes and PR creation authorized by the owner. Never merge without explicit PR-specific approval, publish, delete user files or change credentials without separate authorization. Never overwrite unrelated local changes.
 
