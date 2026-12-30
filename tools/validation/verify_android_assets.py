@@ -42,27 +42,38 @@ def prepare_pack(apk_path: Path, pack_path: Path) -> None:
         pack.write(Path(__file__).with_name("smoke_android_pack.gd"), probe)
 
 
-def verify_launcher_icon(apk_path: Path, prior_path: Path) -> None:
-    # The approved export contains the Void Rune in both legacy and adaptive
-    # foreground variants. Compare the actual Android resources at every density.
+def verify_launcher_icon(apk_path: Path, prior_path: Path, output_dir: Path) -> None:
+    # Preserve the AS-009 historical signing/migration reference, but the approved
+    # 0.2.0 launcher replaces the old Void Rune. Extract every Android-density
+    # resource for pixel comparison with the new packaged PNGs in Godot.
+    densities = ("mipmap", "mipmap-mdpi-v4", "mipmap-hdpi-v4",
+                 "mipmap-xhdpi-v4", "mipmap-xxhdpi-v4", "mipmap-xxxhdpi-v4")
+    names = ("icon.webp", "icon_foreground.webp", "icon_background.webp")
+    output_dir.mkdir(parents=True, exist_ok=True)
     with ZipFile(apk_path) as apk, ZipFile(prior_path) as prior:
-        icons = sorted(name for name in prior.namelist()
-                       if name.startswith("res/mipmap")
-                       and PurePosixPath(name).name in ("icon.webp", "icon_foreground.webp"))
-        if not icons or not any(name.endswith("/icon_foreground.webp") for name in icons):
-            raise ValueError("Could not locate the approved Android launcher images")
-        for name in icons:
-            if apk.read(name) != prior.read(name):
-                raise ValueError(f"APK launcher image differs from the approved export: {name}")
-        print(f"Approved Void Rune launcher image matches in {len(icons)} Android resources.")
+        for density in densities:
+            for name in names:
+                entry = f"res/{density}/{name}"
+                image = apk.read(entry)
+                if len(image) < 12 or image[:4] != b"RIFF" or image[8:12] != b"WEBP":
+                    raise ValueError(f"Expected a WebP launcher resource: {entry}")
+                if entry in prior.namelist() and image == prior.read(entry):
+                    raise ValueError(f"APK still contains the old launcher resource: {entry}")
+                target = output_dir / density / name
+                target.parent.mkdir(exist_ok=True)
+                target.write_bytes(image)
+        print(f"New launcher resource inventory: {len(densities) * len(names)} WebP images.")
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("apk", type=Path)
     cli.add_argument("pack", type=Path)
-    cli.add_argument("--playtest-apk", type=Path, help="Compare launcher images against the approved AS-009 APK")
+    cli.add_argument("--playtest-apk", type=Path, help="Historical AS-009 APK; detect stale launcher resources")
+    cli.add_argument("--launcher-dir", type=Path, help="Extract launcher resources for Godot pixel validation")
     args = cli.parse_args()
     prepare_pack(args.apk, args.pack)
     if args.playtest_apk:
-        verify_launcher_icon(args.apk, args.playtest_apk)
+        if args.launcher_dir is None:
+            cli.error("--launcher-dir is required when --playtest-apk is supplied")
+        verify_launcher_icon(args.apk, args.playtest_apk, args.launcher_dir)

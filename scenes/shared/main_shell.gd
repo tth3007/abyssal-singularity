@@ -108,6 +108,8 @@ func _build_pages(visuals: Dictionary) -> void:
 	_awakening.action_requested.connect(_confirm_awakening)
 	_awakening.selector_requested.connect(func() -> void: _dialog.choose_formation())
 	pages.add_child(_awakening)
+	_awakening._subtabs.selection_changed.connect(func(_index: int) -> void:
+		_scroll.set_deferred("scroll_vertical", 0))
 	_shop = SoulShopScreen.new()
 	_shop.purchase_requested.connect(_buy_soul)
 	_stack.add_child(_shop)

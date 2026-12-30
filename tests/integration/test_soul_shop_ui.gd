@@ -19,6 +19,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	for id: String in ["multiplier", "exponent", "speed", "ascension_gain"]:
 		game._state.soul_upgrades[id] = 1 if id in ["exponent", "speed"] else 2
 	await driver._click(shell._navigation.tabs[2])
+	await driver._click(_shop._tabs.buttons[0])
 	await _portraits(driver, game)
 	await _purchase_targets(driver, game)
 	await _capped(game)
@@ -38,10 +39,11 @@ func _portraits(driver: RefCounted, game: GameManagerNode) -> void:
 		for size: Vector2i in [Vector2i(320, 568), Vector2i(360, 800), Vector2i(412, 915)]:
 			var insets := Vector4(0, 24, 0, 48) if size.x == 320 else Vector4.ZERO
 			await _resize(size, insets)
-			_check(_visible_ids().size() == 4 and _shop._body.get_child_count() == 2,
-				"All four rows are in one page body without pagination.")
+			_check(_visible_ids().size() == 4 and _shop._tabs.buttons[0].button_pressed
+				and _shop._tabs.buttons.size() == 3,
+				"All four original upgrades belong to the first of the three shop tabs.")
 			_check_quotes(game)
-			_check_bounds()
+			await _check_bounds(size.y - insets.y - insets.w < 500)
 			if size.x == 360:
 				await driver._capture("soul-shop-360x800-" + locale)
 
@@ -99,7 +101,10 @@ func _resize(viewport: Vector2i, insets: Vector4) -> void:
 		await _tree.process_frame
 
 
-func _check_bounds() -> void:
+func _check_bounds(short_safe_area: bool) -> void:
+	var scrollbar := _shop._scroll.get_v_scroll_bar()
+	_check(not scrollbar.visible or short_safe_area,
+		"A Soul Hall list that fits its frame must not show a scrollbar.")
 	var list_rect := _shop._scroll.get_global_rect().grow(1.0)
 	for id: String in _visible_ids():
 		var card := _shop._rows[id]
@@ -109,9 +114,13 @@ func _check_bounds() -> void:
 			"Upgrade title and level must fit on one line with a small fixed gap.")
 		_check(absf(_shop._heading.get_parent().get_global_rect().get_center().x
 			- _shop._intro.get_global_rect().get_center().x) <= 0.5, "Soul Hall centers the complete icon and title.")
+		if short_safe_area and scrollbar.visible:
+			_shop._scroll.ensure_control_visible(card)
+			await _tree.process_frame
 		_check(list_rect.encloses(card.get_global_rect()) and card.get_global_rect().grow(1.0)
 			.encloses(card.action.get_global_rect()) and card.action.size.y >= 44 and card.size.y == 56,
-			"Every visible card and purchase target must fit inside the shop.")
+			"Every card can come fully into view with its original row height and purchase target.")
+	_shop._scroll.scroll_vertical = 0
 
 
 func _visible_ids() -> Array[String]:

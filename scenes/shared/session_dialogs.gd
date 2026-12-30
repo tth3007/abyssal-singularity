@@ -4,6 +4,7 @@ extends Control
 signal modal_changed(open: bool)
 
 var _game: GameManagerNode
+var _formation_gate: int
 var _dialog: PresentationDialog
 var _rebirth_quote: RebirthQuote
 var _requirements: RebirthRequirements
@@ -19,6 +20,7 @@ var _quit_on_back := true
 
 func bind(game: GameManagerNode, config: Dictionary) -> void:
 	_game = game
+	_formation_gate = config.forms.tu_linh.ts
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_dialog = PresentationDialog.new()
@@ -66,10 +68,14 @@ func preview_rebirth() -> void:
 
 
 func choose_formation() -> void:
-	if is_open() or _game.is_catching_up():
+	if is_open() or _game.is_catching_up() or not _formation_available():
 		return
 	_open("formation")
 	refresh()
+
+
+func _formation_available() -> bool:
+	return _game.ui_snapshot("x1", "awakening").awakening.ts >= _formation_gate
 
 
 func refresh() -> void:
@@ -88,7 +94,10 @@ func refresh() -> void:
 		"requirements":
 			_render_requirements()
 		"formation":
-			_render_selector()
+			if _formation_available():
+				_render_selector()
+			else:
+				_close()
 		"offline":
 			_dialog.show_offline(OfflineReport.duration(_seconds), UiParts.localized_number(_gain))
 

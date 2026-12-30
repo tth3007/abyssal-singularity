@@ -8,7 +8,9 @@ var _rows: Array[Array] = []
 var _locale := ""
 var _bold: FontVariation
 var _cells: Array[Array] = []
-var _notes: Dictionary[int, Label] = {}
+var column_gap := 4
+var caption_ratio := 1.35
+var wrap_long_cells := false
 var _row_notes: Dictionary[int, String] = {}
 
 
@@ -27,18 +29,15 @@ func display(rows: Array[Array], divider_after := 0, row_notes: Dictionary[int, 
 	_rows = rows
 	_locale = locale
 	_row_notes = row_notes.duplicate()
-	if _cells.size() != rows.size() + 1 or _notes.keys() != _row_notes.keys():
+	if _cells.size() != rows.size() + 1:
 		_build_rows(rows.size(), divider_after)
 	_update_row(_cells[0], ["", tr("comparison.current"), tr("comparison.new"), 0], true)
 	for index: int in rows.size():
-		_update_row(_cells[index + 1], rows[index], false)
-		if _notes.has(index):
-			_notes[index].text = _row_notes[index]
+		_update_row(_cells[index + 1], rows[index], false, index)
 
 
 func _build_rows(count: int, divider_after: int) -> void:
 	_cells.clear()
-	_notes.clear()
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -49,37 +48,44 @@ func _build_rows(count: int, divider_after: int) -> void:
 			add_child(UiParts.diamond_rule())
 		add_child(background)
 		var row_cells: Array[Label] = []
-		var container := UiParts.row(background, 4)
+		var container := UiParts.row(background, column_gap)
 		for column: int in 3:
 			var label := UiParts.label("", 14, column == 0 and index > 0)
 			label.clip_text = true
 			label.custom_minimum_size.y = CELL_HEIGHT
 			label.size_flags_horizontal = SIZE_EXPAND_FILL
-			label.size_flags_stretch_ratio = 1.35 if column == 0 else 1.0
+			label.size_flags_stretch_ratio = caption_ratio if column == 0 else 1.0
 			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			if column > 0:
 				label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			if column == 0 and _row_notes.has(index - 1):
-				_add_annotated_cell(container, label, index - 1)
-			else:
-				container.add_child(label)
-			label.resized.connect(func() -> void: UiParts.fit_text(label, label.text, 14))
+			container.add_child(label)
+			var row_index := index - 1
+			label.resized.connect(func() -> void: _fit_cell(label, row_index if column == 0 else -1))
 			row_cells.append(label)
 		_cells.append(row_cells)
 
 
-func _add_annotated_cell(container: HBoxContainer, label: Label, index: int) -> void:
-	var copy := UiParts.stack(container, 0)
-	copy.size_flags_horizontal = SIZE_EXPAND_FILL
-	copy.size_flags_stretch_ratio = label.size_flags_stretch_ratio
-	copy.size_flags_vertical = SIZE_SHRINK_CENTER
-	copy.add_child(label)
-	var note := UiParts.wrapped("", 11, true)
-	copy.add_child(note)
-	_notes[index] = note
+func _fit_cell(label: Label, row_index: int) -> void:
+	var name := label.accessibility_name
+	UiParts.fit_text(label, label.text, 14)
+	if wrap_long_cells and label.size.x > 0:
+		var font_size := label.get_theme_font_size(&"font_size")
+		while font_size > 9 and UiParts.text_width(label, font_size) > label.size.x:
+			font_size -= 1
+		label.add_theme_font_size_override(&"font_size", font_size)
+		var needs_wrap := UiParts.text_width(label, font_size) > label.size.x
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if needs_wrap else TextServer.AUTOWRAP_OFF
+		label.clip_text = not needs_wrap
+	if row_index >= 0:
+		var note: String = _row_notes.get(row_index, "")
+		label.tooltip_text = " · ".join([label.text, note]) if not note.is_empty() else label.text
+		label.accessibility_description = note
+		label.mouse_filter = MOUSE_FILTER_PASS if not note.is_empty() else MOUSE_FILTER_IGNORE
+	elif not name.is_empty():
+		label.accessibility_name = name
 
 
-func _update_row(cells: Array, values: Array, header: bool) -> void:
+func _update_row(cells: Array, values: Array, header: bool, row_index := -1) -> void:
 	for column: int in cells.size():
 		var label: Label = cells[column]
 		var direction: int = values[3] if column == 2 else 0
@@ -90,13 +96,16 @@ func _update_row(cells: Array, values: Array, header: bool) -> void:
 			label.remove_theme_font_override(&"font")
 		if direction == 0:
 			label.remove_theme_color_override(&"font_color")
-			UiParts.fit_text(label, value, 14)
+			label.text = value
+			label.accessibility_name = value
+			_fit_cell(label, row_index if column == 0 else -1)
 		else:
 			var upward := direction > 0
 			var token := &"increase" if upward else &"decrease"
 			label.add_theme_color_override(&"font_color", get_theme_color(token, &"ComparisonTokens"))
-			UiParts.fit_text(label, "%s %s" % ["↑" if upward else "↓", value], 14)
+			label.text = "%s %s" % ["↑" if upward else "↓", value]
 			label.accessibility_name = tr("comparison.increase" if upward else "comparison.decrease") % value
+			_fit_cell(label, -1)
 
 
 static func row(key: String, before: Variant, after: Variant = null, suffix := "", prefix := "") -> Array:

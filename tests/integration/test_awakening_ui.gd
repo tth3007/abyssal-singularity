@@ -1,6 +1,7 @@
 extends RefCounted
 
 const MAIN := "application/run/main_scene"
+const SUBTAB_TEST = preload("res://tests/integration/test_progression_subtabs.gd")
 
 var _tree: SceneTree
 var _shell: MainShell
@@ -25,13 +26,17 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	_dialog = _shell._dialog._dialog
 	if not _game.is_started() or _screen == null:
 		return ["AS-012B could not start the actual UI."]
+	var subtabs := SUBTAB_TEST.new()
+	subtabs.bind(self, tree, _shell, _game)
 	await _navigation_layout(false)
-	await _rebirth(directory)
+	await _rebirth(directory, subtabs)
+	await subtabs.check_locked_tabs()
 	await _resonance()
-	await _formation()
-	await _refinement()
-	await _later_gates()
+	await _formation(subtabs)
+	await _refinement(subtabs)
+	await subtabs.check_later_gates()
 	await _navigation_layout(true)
+	await subtabs.check_relock_after_refresh()
 	return _failures
 
 
@@ -130,7 +135,7 @@ func _check_formation_header() -> void:
 		"The localized Effects panel follows the formation grid and matching progress.")
 
 
-func _rebirth(directory: String) -> void:
+func _rebirth(directory: String, visual_checks: RefCounted) -> void:
 	var core := _shell._runes._orbit._core
 	await _tap(core)
 	var requirements := _shell._dialog._requirements
@@ -139,8 +144,7 @@ func _rebirth(directory: String) -> void:
 		"Fresh core opens both live requirements with a disabled reset button.")
 	await _capture("rebirth-requirements")
 	await _tap(_dialog._close)
-	_open_runes()
-	_fund("1e65")
+	await visual_checks.check_rebirth_core()
 	await _tap(core)
 	var quote := _game.preview_rebirth()
 	_check(_shell._dialog._mode == "rebirth" and quote.ok and not _dialog._reward_chip.visible,
@@ -169,6 +173,7 @@ func _rebirth(directory: String) -> void:
 	_check(not _dialog.visible and view.awakening.ts == 1 and view.rebirth_count == 1
 		and view.runes.blood.level == 1 and view.economy.soul_shards == BigNumber.parse("2").serialize(),
 		"Retry resets Blood to level 1 and commits the quote once.")
+	visual_checks.check_core_cleared()
 	_check(FileAccess.get_file_as_string(directory.path_join(SaveService.BACKUP)) == original,
 		"Successful retry rotates the original v2 save exactly once.")
 
@@ -195,7 +200,6 @@ func _resonance() -> void:
 		_check(pair_row.size.y == 56.0, "Resonance row %s is %s px instead of 56." % [pair_row.name, pair_row.size.y])
 	_game._state.runes.frost.unlocked = false
 	_game.state_changed.emit()
-	# The real unlock plays a 280 ms seal break. Capture after it has cleared.
 	await _tree.create_timer(0.36).timeout
 	for seal: SealOverlay in rows.blood_flame._seals:
 		_check(seal._state == SealOverlay.State.OPEN and seal._break_progress >= 1.0,
@@ -205,10 +209,15 @@ func _resonance() -> void:
 		"Only the actually locked member keeps its seal.")
 	await _capture("awakening-resonance")
 	_checkpoint(2)
+	_check(_screen._subtabs.is_locked(1), "TS2 still seals Formation.")
 	_open_runes()
 	await _tap(_shell._navigation.tabs[2])
+	await _tap(_shell._shop._tabs.buttons[0])
+	await _capture("soul-shop-basic")
+	await _tap(_shell._shop._tabs.buttons[1])
 	var price := _shell._shop.find_child("Buy_frost_storm", true, false) as Button
 	_check(not price.disabled and price.text == "2", "Soul Hall shows the real pair price at TS2.")
+	await _capture("soul-shop-resonance")
 	var balance := _game._state.economy.soul_shards
 	await _tap(price)
 	await _tap(price)
@@ -220,17 +229,20 @@ func _resonance() -> void:
 	_check(rows.frost_storm._was_active, "Owned pair can activate only after its two Runes open.")
 
 
-func _formation() -> void:
+func _formation(subtabs: RefCounted) -> void:
+	_checkpoint(3)
 	await _tap(_screen._tabs[1])
 	var page := _screen._formation
+	_check(not _screen._subtabs.is_locked(1) and not _screen._subtabs.seals[1].visible
+		and page._selector.is_visible_in_tree(),
+		"Formation grid and chooser become available at TS3.")
 	await _tap(page._selector)
 	var selector := _shell._dialog._selector
 	_check(selector._rows.size() == 3 and selector._rows.tu_linh.button.disabled
-		and selector._rows.ngung_hon.button.disabled, "Selector shows locked forms before their cycle gates.")
+		and selector._rows.luan_chuyen.button.disabled and selector._rows.ngung_hon.button.disabled,
+		"At TS3 the default form is already selected and paid forms remain gated.")
 	await _tap(_dialog._close)
-	_checkpoint(5)
-	await _tap(_shell._navigation.tabs[2])
-	await _tap(_shell._shop.find_child("Buy_luan_chuyen", true, false) as Button)
+	await subtabs.check_formation_prices()
 	await _tap(_shell._navigation.tabs[1])
 	await _tap(page._selector)
 	var form_textures := {}
@@ -290,17 +302,20 @@ func _formation() -> void:
 	await _capture("awakening-formation-active")
 
 
-func _refinement() -> void:
+func _refinement(subtabs: RefCounted) -> void:
 	await _tap(_screen._tabs[2])
 	var page := _screen._refinement
-	_check(page._buy.disabled, "Refinement purchase is gated until TS6.")
+	_check(_screen._subtabs.is_locked(2) and not page._buy.is_visible_in_tree(),
+		"TS5 Refinement hides the purchase and keeps the feature sealed.")
 	_checkpoint(6)
+	await _tree.process_frame
+	await _tree.process_frame
 	_check(page._buy.disabled, "Refinement also needs that Rune to Ascend.")
-	_check_refinement_requirement(page, 0, 1, &"danger")
+	subtabs.check_refinement_requirement(page, 0, 1, &"danger")
 	_game._state.runes.blood.ascension = 1
 	_game.state_changed.emit()
 	_check(not page._buy.disabled and page._quote.price == 1, "Rank 1 has the real price and Ascension gate.")
-	_check_refinement_requirement(page, 1, 1, &"success")
+	subtabs.check_refinement_requirement(page, 1, 1, &"success")
 	await _tap(page._buy)
 	await _tap(page._buy)
 	_check(_game.snapshot().awakening.ranks == {"blood": 1} and page._buy.disabled,
@@ -311,10 +326,11 @@ func _refinement() -> void:
 		_shell._set_language(locale)
 		await _tree.process_frame
 		await _tree.process_frame
-		_check_refinement_requirement(page, 0, 2, &"danger")
+		subtabs.check_refinement_requirement(page, 0, 2, &"danger")
 	_check(page._slots[0].get_theme_stylebox(&"normal") == page._slots[0]._selected
 		and page._slots[1].get_theme_stylebox(&"normal") == page._slots[1]._neutral,
 		"Refinement uses the shared selected and neutral tile frames.")
+	await subtabs.check_refinement_layout(page)
 	await _capture("awakening-refinement")
 	_game._state.awakening.ranks.blood = int(page._config.rank_cap)
 	_game.state_changed.emit()
@@ -322,37 +338,6 @@ func _refinement() -> void:
 		and page._buy_label.text == _shell.tr("action.buy_max"), "At the rank cap only the disabled MAX label is shown.")
 	_game._state.awakening.ranks.blood = 1
 	_game.state_changed.emit()
-
-
-func _check_refinement_requirement(page: RefinementScreen, current: int, next: int, color: StringName) -> void:
-	var detail := page._buy.get_parent() as Control
-	_check(page._requirement.text == _shell.tr("awakening.ascension_gate") % [current, next]
-		and page._requirement.get_theme_color(&"font_color") == page.get_theme_color(color, &"ShellTokens"),
-		"Ascension requirements display the live values and correct status color.")
-	_check(page._buy.size.x < detail.size.x and page._buy.size.y >= 44
-		and absf(page._buy.get_global_rect().get_center().x - detail.get_global_rect().get_center().x) <= 1.0,
-		"The compact Refinement button is centered and keeps a 44px touch height.")
-	if current == 0 and next == 2:
-		var note := page._comparison._notes[0]
-		var caption := page._comparison._cells[1][0] as Label
-		_check(note.text == "(%s)" % _shell.tr("awakening.refinement_dormant")
-			and note.get_parent() == caption.get_parent() and note.position.y >= caption.get_rect().end.y,
-			"The localized dormant note wraps beneath Gain per Cycle in the same comparison cell.")
-
-
-func _later_gates() -> void:
-	await _tap(_shell._navigation.tabs[0])
-	_checkpoint(2)
-	await _tap(_shell._runes._orbit._core)
-	var rows := _shell._dialog._requirements._rows
-	_check(rows[2].caption.text.contains("2") and rows[3].amounts.text == "1 / 2",
-		"Third Rebirth shows its subset Ascension and default-pair conditions.")
-	await _tap(_dialog._close)
-	_checkpoint(3)
-	await _tap(_shell._runes._orbit._core)
-	_check(rows[3].caption.text == _shell.tr("awakening.requirement.form"),
-		"Fourth Rebirth shows a formation condition from its live quote.")
-	await _tap(_dialog._close)
 
 
 func _checkpoint(ts: int) -> void:
@@ -374,9 +359,11 @@ func _fund(amount: String) -> void:
 
 
 func _tap(button: Button) -> void:
-	for scroll: ScrollContainer in [_shell._scroll, _shell._shop._scroll]:
-		if scroll.is_ancestor_of(button):
-			scroll.ensure_control_visible(button)
+	var parent := button.get_parent()
+	while parent != null:
+		if parent is ScrollContainer:
+			parent.ensure_control_visible(button)
+		parent = parent.get_parent()
 	await _tree.process_frame
 	await _tree.process_frame
 	for pressed: bool in [true, false]:

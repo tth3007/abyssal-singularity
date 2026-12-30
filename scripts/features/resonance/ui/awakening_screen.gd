@@ -6,12 +6,13 @@ signal action_requested(quote: AwakeningQuote)
 signal selector_requested
 
 const ICON := preload("res://assets/ui/icons/nav_awakening.png")
-const TABS := ["resonance", "formation", "refinement"]
+const TABS := ["feature.resonance", "feature.formation", "feature.refinement"]
 
 var _tabs: Array[Button] = []
 var _pages: Array[Control] = []
 var _title: Label
-var _selected := 0
+var _subtabs: ProgressionTabs
+var _gates: PackedInt32Array
 var _resonance: ResonanceScreen
 var _formation: FormationScreen
 var _refinement: RefinementScreen
@@ -29,6 +30,7 @@ func configure(game: GameManagerNode, catalog: Dictionary, runes: Array[Dictiona
 	_refinement.configure(game, catalog.awakening, runes)
 	_refinement.action_requested.connect(action_requested.emit)
 	_pages.assign([_resonance, _formation, _refinement])
+	_gates = [0, catalog.awakening.forms.tu_linh.ts, catalog.awakening.rank_ts]
 
 
 func _ready() -> void:
@@ -38,36 +40,20 @@ func _ready() -> void:
 	var heading := Control.new()
 	UiParts.page_frame(body).add_child(heading)
 	_title = UiParts.page_heading(heading, ICON)
-	var tabs := UiParts.row(body, 3)
-	for index: int in TABS.size():
-		var button := UiParts.button("")
-		button.custom_minimum_size.y = 44
-		button.size_flags_horizontal = SIZE_EXPAND_FILL
-		button.theme_type_variation = &"OrbitEffectChip"
-		button.toggle_mode = true
-		button.pressed.connect(_select.bind(index))
-		tabs.add_child(button)
-		_tabs.append(button)
-	var content := UiParts.page_frame(body, true)
-	for page: Control in _pages:
-		content.add_child(page)
-	_select(0)
+	_subtabs = ProgressionTabs.new()
+	body.add_child(_subtabs)
+	_subtabs.build(TABS, _pages, _gates)
+	_tabs = _subtabs.buttons
+	_subtabs.selection_changed.connect(func(_index: int) -> void: _formation.clear_slot_selection())
 
 
 func refresh(view: Dictionary) -> void:
 	_title.text = tr("layer.awakening")
-	for index: int in TABS.size():
-		_tabs[index].text = tr("feature." + TABS[index])
+	_subtabs.refresh(view.awakening.ts, view.reduced_motion)
 	_resonance.refresh(view)
-	_formation.refresh(view)
-	_refinement.refresh(view)
-
-
-func _select(index: int) -> void:
-	if _selected != index:
+	if _subtabs.is_locked(1):
 		_formation.clear_slot_selection()
-	_selected = index
-	for page: int in _pages.size():
-		_pages[page].visible = page == index
-		_tabs[page].theme_type_variation = &"ShopPrice" if page == index else &"OrbitEffectChip"
-		_tabs[page].set_pressed_no_signal(page == index)
+	else:
+		_formation.refresh(view)
+	if not _subtabs.is_locked(2):
+		_refinement.refresh(view)

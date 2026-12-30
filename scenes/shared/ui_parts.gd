@@ -88,6 +88,19 @@ static func page_frame(parent: Container, expand := false) -> PanelContainer:
 	return frame
 
 
+static func compact_inset(parent: Container) -> MarginContainer:
+	var inset := MarginContainer.new()
+	var frame := parent.get_theme_stylebox(&"panel")
+	var total := parent.get_theme_constant(&"spacing_12", &"ShellTokens")
+	var safe_inset := total / 2.0
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		inset.add_theme_constant_override(
+			["margin_left", "margin_top", "margin_right", "margin_bottom"][side],
+			maxi(0, ceili(safe_inset - frame.get_margin(side))))
+	parent.add_child(inset)
+	return inset
+
+
 static func page_heading(frame: Control, texture: Texture2D, trailing: Control = null) -> Label:
 	frame.custom_minimum_size.y = 48
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
