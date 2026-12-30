@@ -6,7 +6,7 @@
 
 Use the latest merged `release` Theme and `UI_DESIGN.md` as the final source of truth. PR #36 was still unmerged at the time this snapshot was recorded. Its V12 documents are read-only comparison inputs, not a reason to change `UI_DESIGN.md` here. Reconcile this table when PR #36 merges.
 
-Use Godot `Theme` resources (`.tres`) as shared design tokens, analogous to CSS variables. Reuse the shared StyleBox/StyleBoxTexture classes and components. Nine-slice frames preserve corners; use the configured texture margins instead of stretching the full frame. Reuse the exact approved nebula source and its existing TRES. Reuse original approved transparent PNG/icon art directly, identified by stable asset IDs in the concept manifest. Never bake a full mockup screenshot into a live screen.
+Use Godot `Theme` resources (`.tres`) as shared design tokens, analogous to CSS variables. Reuse the shared StyleBox/StyleBoxTexture classes and components. Nine-slice frames preserve corners; use the configured texture margins instead of stretching the full frame. Reuse the exact approved static orbit nebula source `assets/ui/backgrounds/rune_orbit_nebula.png` through its existing TRES `assets/ui/backgrounds/rune_nebula_cover.tres`; do not substitute a different board crop or regenerate it. Reuse original approved transparent PNG/icon art directly, identified by stable asset IDs in the concept manifest. Never bake a full mockup screenshot into a live screen.
 
 ## Verified V12 reference tokens (logical px)
 
