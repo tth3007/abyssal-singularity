@@ -87,3 +87,7 @@ No new phase; use existing task IDs and GitHub review gate.
 - [ ] MOD-003 (AS-005–010): feature ownership, tests, reset/save contracts preserved; no God Object/cycles.
 - [x] MOD-004 (AS-011): CI/architecture checks, Android export verification and MVP1 regressions passed.
 No additional phase; no task marked complete by this document. Every PR includes check output, warnings/exceptions and owner approval per GIT_WORKFLOW.
+
+
+### Owner-approved MVP2 Thức Tỉnh / cycle gate refinement
+AS-012A is the sequential domain/data/migration/reset contract task after MVP1 acceptance and AS-012; AS-012B is the dependent UI/integration task. AS-012B uses the approved five concept references in `art/mvp2/concepts/thuc_tinh/README.md`; they are reference-only and excluded from Godot imports. The five images are approved and may be used as this baseline. The shared implementation rules are in `UI_IMPLEMENTATION_SPEC.md`. AS-021/024 retain broad balance and integrated QA. No implementation before MVP1 acceptance. Optional Thử Thách Siêu Việt moves to MVP3.
