@@ -734,3 +734,183 @@ msgstr "Tái Sinh lần %d"
 
 msgid "shop.basic"
 msgstr "Cơ bản"
+
+msgid "talent.points"
+msgstr "Điểm Thiên Phú: %d/%d"
+
+msgid "talent.respec"
+msgstr "Đặt lại"
+
+msgid "talent.respec_hint"
+msgstr "Hoàn toàn bộ điểm Thiên Phú đã dùng?"
+
+msgid "talent.owned"
+msgstr "Đã mở"
+
+msgid "talent.available"
+msgstr "Có thể mở"
+
+msgid "talent.purchase"
+msgstr "Mở · 1 điểm"
+
+msgid "talent.no_points"
+msgstr "Cần 1 điểm"
+
+msgid "talent.prerequisite_short"
+msgstr "Đang khóa"
+
+msgid "talent.prerequisite"
+msgstr "Cần %s"
+
+msgid "talent.current"
+msgstr "Hiện tại"
+
+msgid "talent.next"
+msgstr "Mới"
+
+msgid "talent.branch.destruction"
+msgstr "Phá Diệt"
+
+msgid "talent.branch.chronomancer"
+msgstr "Thời Không"
+
+msgid "talent.branch.necromancer"
+msgstr "Hồn Sư"
+
+msgid "talent.branch.architect"
+msgstr "Sáng Thế"
+
+msgid "mastery.current_bonus"
+msgstr "+%d%% Sức Mạnh/chu kỳ"
+
+msgid "mastery.highest"
+msgstr "Chỉ áp dụng mốc cao nhất"
+
+msgid "mastery.title"
+msgstr "Tinh Thông · %s"
+
+msgid "mastery.action"
+msgstr "%s · +%d%%"
+
+msgid "mastery.max"
+msgstr "Tinh Thông tối đa"
+
+msgid "mastery.milestone"
+msgstr "Mốc chu kỳ"
+
+msgid "mastery.bonus"
+msgstr "Thưởng"
+
+msgid "mastery.status"
+msgstr "Trạng thái"
+
+msgid "mastery.state.reached"
+msgstr "Đã đạt"
+
+msgid "mastery.state.next"
+msgstr "Kế tiếp"
+
+msgid "mastery.state.locked"
+msgstr "Đang khóa"
+
+msgid "talent.node.khoi_nguyen"
+msgstr "Khởi Nguyên"
+
+msgid "talent.effect.khoi_nguyen"
+msgstr "Khuếch Đại +%d%%"
+
+msgid "talent.node.huyet_no"
+msgstr "Huyết Nộ"
+
+msgid "talent.effect.huyet_no"
+msgstr "Sức Mạnh/chu kỳ +%d%%"
+
+msgid "talent.node.cuong_nang"
+msgstr "Cuồng Năng"
+
+msgid "talent.effect.cuong_nang"
+msgstr "Sức Mạnh/chu kỳ +%d%%"
+
+msgid "talent.node.thien_pha"
+msgstr "Thiên Phá"
+
+msgid "talent.effect.thien_pha"
+msgstr "Sức Mạnh/chu kỳ +%d%%"
+
+msgid "talent.node.than_pha"
+msgstr "Thần Phá"
+
+msgid "talent.effect.than_pha"
+msgstr "Sức Mạnh/chu kỳ +%d%% cho Ấn đã Thăng Hoa"
+
+msgid "talent.node.thoi_luu"
+msgstr "Thời Lưu"
+
+msgid "talent.effect.thoi_luu"
+msgstr "Tốc độ Ấn +%d%%"
+
+msgid "talent.node.gia_toc"
+msgstr "Gia Tốc"
+
+msgid "talent.effect.gia_toc"
+msgstr "Tốc độ Ấn +%d%%"
+
+msgid "talent.node.thoi_vuc"
+msgstr "Thời Vực"
+
+msgid "talent.effect.thoi_vuc"
+msgstr "Tốc độ Ấn +%d%%"
+
+msgid "talent.node.vinh_hang"
+msgstr "Vĩnh Hằng"
+
+msgid "talent.effect.vinh_hang"
+msgstr "Tốc độ +%d%% nếu chu kỳ gốc ≥%d giây"
+
+msgid "talent.node.tu_hon"
+msgstr "Tụ Hồn"
+
+msgid "talent.effect.tu_hon"
+msgstr "Hồn Thạch +%d%%"
+
+msgid "talent.node.nhiep_hon"
+msgstr "Nhiếp Hồn"
+
+msgid "talent.effect.nhiep_hon"
+msgstr "Hồn Thạch +%d%%"
+
+msgid "talent.node.van_hon"
+msgstr "Vạn Hồn"
+
+msgid "talent.effect.van_hon"
+msgstr "Hồn Thạch +%d%%"
+
+msgid "talent.node.luan_hoi"
+msgstr "Luân Hồi"
+
+msgid "talent.effect.luan_hoi"
+msgstr "Hồn Thạch +%d%% khi đã mở ≥%d Ấn"
+
+msgid "talent.node.khac_an"
+msgstr "Khắc Ấn"
+
+msgid "talent.effect.khac_an"
+msgstr "Số mũ +%s"
+
+msgid "talent.node.hu_khong_phap"
+msgstr "Hư Không Pháp"
+
+msgid "talent.effect.hu_khong_phap"
+msgstr "Số mũ +%s"
+
+msgid "talent.node.thien_luat"
+msgstr "Thiên Luật"
+
+msgid "talent.effect.thien_luat"
+msgstr "Số mũ +%s"
+
+msgid "talent.node.thien_luat_vo_cuc"
+msgstr "Thiên Luật Vô Cực"
+
+msgid "talent.effect.thien_luat_vo_cuc"
+msgstr "Số mũ +%s mỗi cặp hiệu lực, tối đa +%s"

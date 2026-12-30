@@ -66,23 +66,7 @@ func _is_active() -> bool:
 func ui_snapshot(mode: String, section: String) -> Dictionary:
 	if not is_started():
 		return {}
-	var view := snapshot()
-	view["active"] = _is_active()
-	view["stats"] = _runtime.display_stats()
-	if section in ["runes", "awakening"] and _runtime.resonance != null:
-		view["pair_states"] = _runtime.resonance.pair_states(_state.resonance_links, _state.unlocked_rune_ids(), _state.awakening)
-	match section:
-		"runes":
-			view["cycle_timing"] = _runtime.cycle_timing()
-			var actions := GameUiQueries.rune_actions(_catalog, _state, _purchases, mode, _runtime.resonance_bonuses().upgrade_cost)
-			for id: String in actions:
-				actions[id]["ascend_allowed"] = actions[id].maxed and preview_ascension(id).ok
-			view["rune_actions"] = actions
-		"awakening":
-			view["formation_active"] = not _runtime.resonance_bonuses().form.is_empty()
-		"soul_shop":
-			view["shop_actions"] = GameUiQueries.shop_actions(_catalog, _state, _progression, _runtime)
-	return view
+	return GameUiQueries.view(_catalog, _state, _runtime, _progression, _purchases, mode, section, _is_active())
 
 
 func buy_rune(id: String) -> PurchaseResult:
@@ -152,17 +136,12 @@ func ascend(id: String) -> ProgressionResult:
 func preview_rebirth() -> RebirthQuote:
 	if not _can_preview_progression():
 		return RebirthQuote.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")
-	return _progression.preview_rebirth(_state, _runtime.resonance_bonuses())
+	var links := _runtime.resonance_bonuses()
+	return _progression.preview_rebirth(_state, links, _runtime.talent_bonuses(links).soul)
 
 
 func rebirth_comparison(quote: RebirthQuote = null) -> Dictionary:
-	if quote == null:
-		quote = preview_rebirth()
-	var view := {"error_code": quote.error_code, "ok": quote.ok, "before": snapshot(), "after": {}}
-	if quote.ok:
-		view["after"] = _progression.stage_rebirth(_state, quote).snapshot()
-		view["reward"] = quote.reward.serialize()
-	return view
+	return GameUiQueries.rebirth_comparison(_state, _progression, quote if quote != null else preview_rebirth())
 
 
 func rebirth(expected: RebirthQuote = null) -> ProgressionResult:
@@ -223,6 +202,25 @@ func confirm_awakening(expected: AwakeningQuote) -> ProgressionResult:
 	return _commit_progression(_progression.stage_awakening(_state, quote), quote)
 
 
+func mastery_detail(id: String) -> Dictionary:
+	return GameUiQueries.mastery_for(_catalog, _state, _runtime, id) if _is_active() else {}
+
+
+func preview_talent(action: String, id: String = "") -> TalentQuote:
+	if not _can_preview_progression() or _state.awakening == null:
+		return TalentQuote.new(ProgressionResult.Code.UNAVAILABLE)
+	return _catalog.talents.quote(_state.awakening.ts, _state.awakening.revision, _state.talents, action, id)
+
+
+func confirm_talent(expected: TalentQuote) -> ProgressionResult:
+	if not _can_mutate() or expected == null or _state.awakening == null:
+		return _progression_unavailable()
+	var quote := preview_talent(expected.action, expected.id)
+	if not expected.matches(quote):
+		return ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE)
+	return _commit_progression(_progression.stage_talent(_state, quote), quote)
+
+
 func set_reduced_motion(enabled: bool) -> ProgressionResult:
 	if not _can_mutate():
 		return _progression_unavailable()
@@ -232,7 +230,7 @@ func set_reduced_motion(enabled: bool) -> ProgressionResult:
 
 
 func _can_preview_progression() -> bool:
-	return _progression != null and not _runtime.has_failed() and not _paused and not _blocked and _job == null
+	return _progression != null and _is_active()
 
 
 func _progression_unavailable() -> ProgressionResult:

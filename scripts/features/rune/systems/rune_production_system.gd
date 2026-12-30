@@ -5,6 +5,7 @@ const MICROS := 1_000_000.0
 # Decimal phase values that survive Godot JSON without hidden tick state.
 const PHASE_SCALE := 1e14
 
+var base_period: float
 var _cycle_units: float
 var _base_speed: float
 var _speed_per_level: float
@@ -16,6 +17,7 @@ func _init(
 	config: RuneConfig, speed_per_level: float, base_power_gain: BigNumber,
 	ascension_gain_factor: BigNumber
 ) -> void:
+	base_period = config.base_period
 	_cycle_units = config.base_period * MICROS
 	_base_speed = 1.0 / config.base_period
 	_speed_per_level = speed_per_level
@@ -99,6 +101,7 @@ func after_tick(
 func _apply_cycles(current: RuneState, completed: int, phase: float, gain_bonus: float) -> RuneState:
 	var next_power := current.power
 	var next_mastery := current.mastery
+	var next_lifetime := current.mastery_lifetime
 	if completed > 0:
 		var cycles := BigNumber.parse(str(completed))
 		var level_gain := gain_per_cycle(current.level, current.ascension, gain_bonus)
@@ -106,10 +109,12 @@ func _apply_cycles(current: RuneState, completed: int, phase: float, gain_bonus:
 			return null
 		next_power = current.power.add(level_gain.mul(cycles))
 		next_mastery = current.mastery.add(cycles)
-		if next_power == null or next_mastery == null:
+		next_lifetime = current.mastery_lifetime.add(cycles)
+		if next_power == null or next_mastery == null or next_lifetime == null:
 			return null
 
 	var next := RuneState.new(next_power, phase, next_mastery)
+	next.mastery_lifetime = next_lifetime
 	next.level = current.level
 	next.ascension = current.ascension
 	return next

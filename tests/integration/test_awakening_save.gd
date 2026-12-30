@@ -16,7 +16,7 @@ func run(directory: String) -> PackedStringArray:
 	_catalog = ConfigService.new().load_catalog("res://data", true)
 	_legacy = SaveCodec.new(v16, GameBootstrap.create_pricing(v16))
 	_codec = SaveCodec.new(_catalog, GameBootstrap.create_pricing(_catalog))
-	_check(GameBootstrap.ENABLE_AWAKENING and not v16.awakening_enabled, "Actual boot enables v2; explicit V16 catalog stays v1")
+	_check(GameBootstrap.ENABLE_AWAKENING and not v16.awakening_enabled, "Actual boot enables MVP2; explicit V16 catalog stays v1")
 	var old := GameBootstrap.create_state(v16)
 	old.rebirth_count = 7
 	old.runes.blood.phase = 0.375
@@ -40,7 +40,7 @@ func run(directory: String) -> PackedStringArray:
 func _migration(text: String, old: GameState) -> void:
 	var v0 := _codec.decode(FileAccess.get_file_as_string("res://tests/fixtures/saves/v0.json"))
 	_check(v0.migrated and v0.state.awakening.ts == 0 and v0.state.runes.size() == 10
-		and v0.state.runes.blood.phase == 0.25 and v0.remainder == 0.0, "v0 through both migrations")
+		and v0.state.runes.blood.phase == 0.25 and v0.remainder == 0.0, "v0 through all migrations")
 	var migrated := _codec.decode(text)
 	var state := migrated.state
 	var build := state.awakening
@@ -104,7 +104,7 @@ func _backup(text: String) -> void:
 	var saves := SaveService.new(_codec, _directory)
 	_write(SaveService.MAIN, "{")
 	_check(saves.load_game().code == SaveResult.Code.RECOVERED_BACKUP, "Recover legacy backup")
-	_write(SaveService.TEMP, '{"schema_version":3}')
+	_write(SaveService.TEMP, JSON.stringify({"schema_version": SaveCodec.SCHEMA_VERSION + 1}))
 	_check(saves.load_game().code == SaveResult.Code.FUTURE_VERSION
 		and saves.save_game(GameBootstrap.create_state(_catalog), 1, 0.0) == SaveResult.Code.UNAVAILABLE
 		and _read(SaveService.BACKUP) == text, "Never overwrite newer schema")

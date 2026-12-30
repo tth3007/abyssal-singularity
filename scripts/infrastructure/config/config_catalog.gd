@@ -3,6 +3,8 @@ extends RefCounted
 
 var _tables: Dictionary
 
+var talents: TalentSystem:
+	get: return _tables.talents
 var awakening_enabled: bool:
 	get: return _tables.awakening_enabled
 var awakening: AwakeningConfig:

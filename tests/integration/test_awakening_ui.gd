@@ -157,7 +157,7 @@ func _rebirth(directory: String, visual_checks: RefCounted) -> void:
 	_check(_game.save_game() == SaveResult.Code.SAVED, "Fresh real entry writes the staged v2 fixture.")
 	var path := directory.path_join(SaveService.MAIN)
 	var original := FileAccess.get_file_as_string(path)
-	_check(int(JSON.parse_string(original).schema_version) == 2, "Fresh save uses schema v2.")
+	_check(int(JSON.parse_string(original).schema_version) == SaveCodec.SCHEMA_VERSION, "Fresh save uses current schema.")
 	var external := directory.path_join(SaveService.TEMP)
 	var file := FileAccess.open(external, FileAccess.WRITE)
 	file.store_string("external")

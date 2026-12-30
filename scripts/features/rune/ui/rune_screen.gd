@@ -3,6 +3,7 @@ extends VBoxContainer
 
 signal mode_changed(mode: String)
 signal action_requested(id: String, kind: String)
+signal mastery_requested(entry: Dictionary)
 signal rebirth_requested
 signal resonance_effect_requested(anchor: Button, title: String, effect: String, color: Color)
 
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_pair_chips.effect_requested.connect(resonance_effect_requested.emit)
 	_card = RuneCard.new()
 	_card.action_requested.connect(func(id: String, kind: String) -> void: action_requested.emit(id, kind))
+	_card.mastery_requested.connect(mastery_requested.emit)
 	add_child(_card)
 	_card.set_cycle_clock(cycle_remainder)
 

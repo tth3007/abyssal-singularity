@@ -1,5 +1,7 @@
 extends SceneTree
 
+const TRANSCENDENCE_UI_TEST = preload("res://tests/integration/test_transcendence_ui.gd")
+const TRANSCENDENCE_TEST = preload("res://tests/integration/test_transcendence.gd")
 const AWAKENING_UI_TEST = preload("res://tests/integration/test_awakening_ui.gd")
 const AWAKENING_TEST = preload("res://tests/integration/test_awakening.gd")
 const AWAKENING_SAVE_TEST = preload("res://tests/integration/test_awakening_save.gd")
@@ -33,8 +35,13 @@ func _run() -> void:
 	GameBootstrap.save_directory = directory
 	var flags := OS.get_cmdline_user_args()
 	var failures := PackedStringArray()
-	if "--awakening-ui" in flags:
-		failures = await AWAKENING_UI_TEST.new().run(self, directory)
+	if "--transcendence" in flags:
+		failures = TRANSCENDENCE_TEST.new().run(directory)
+	elif "--awakening-ui" in flags or "--transcendence-ui" in flags:
+		if "--transcendence-ui" in flags:
+			failures = await TRANSCENDENCE_UI_TEST.new().run(self, directory)
+		else:
+			failures = await AWAKENING_UI_TEST.new().run(self, directory)
 		for name: String in [SaveService.MAIN, SaveService.BACKUP, SaveService.TEMP]:
 			var path := directory.path_join(name)
 			if FileAccess.file_exists(path):
@@ -66,6 +73,7 @@ func _run() -> void:
 		failures.append_array(BOUNDARY_TEST.new().run())
 		failures.append_array(RESONANCE_TEST.new().run(directory))
 		if not "--progression" in flags:
+			failures.append_array(TRANSCENDENCE_TEST.new().run(directory))
 			failures.append_array(AWAKENING_TEST.new().run())
 			failures.append_array(AWAKENING_SAVE_TEST.new().run(directory))
 			failures.append_array(await _run_regressions(directory))

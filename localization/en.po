@@ -734,3 +734,183 @@ msgstr "Rebirth %d"
 
 msgid "shop.basic"
 msgstr "Basic"
+
+msgid "talent.points"
+msgstr "Talent Points: %d/%d"
+
+msgid "talent.respec"
+msgstr "Respec"
+
+msgid "talent.respec_hint"
+msgstr "Refund all allocated Talent Points?"
+
+msgid "talent.owned"
+msgstr "Allocated"
+
+msgid "talent.available"
+msgstr "Available"
+
+msgid "talent.purchase"
+msgstr "Unlock · 1 point"
+
+msgid "talent.no_points"
+msgstr "Need 1 point"
+
+msgid "talent.prerequisite_short"
+msgstr "Locked"
+
+msgid "talent.prerequisite"
+msgstr "Requires %s"
+
+msgid "talent.current"
+msgstr "Current"
+
+msgid "talent.next"
+msgstr "New"
+
+msgid "talent.branch.destruction"
+msgstr "Destruction"
+
+msgid "talent.branch.chronomancer"
+msgstr "Chronomancer"
+
+msgid "talent.branch.necromancer"
+msgstr "Necromancer"
+
+msgid "talent.branch.architect"
+msgstr "Architect"
+
+msgid "mastery.current_bonus"
+msgstr "+%d%% Power per cycle"
+
+msgid "mastery.highest"
+msgstr "Highest milestone applies"
+
+msgid "mastery.title"
+msgstr "Mastery · %s"
+
+msgid "mastery.action"
+msgstr "%s · +%d%%"
+
+msgid "mastery.max"
+msgstr "Maximum Mastery"
+
+msgid "mastery.milestone"
+msgstr "Cycles"
+
+msgid "mastery.bonus"
+msgstr "Bonus"
+
+msgid "mastery.status"
+msgstr "Status"
+
+msgid "mastery.state.reached"
+msgstr "Reached"
+
+msgid "mastery.state.next"
+msgstr "Next"
+
+msgid "mastery.state.locked"
+msgstr "Locked"
+
+msgid "talent.node.khoi_nguyen"
+msgstr "Origin"
+
+msgid "talent.effect.khoi_nguyen"
+msgstr "Multiplier +%d%%"
+
+msgid "talent.node.huyet_no"
+msgstr "Blood Fury"
+
+msgid "talent.effect.huyet_no"
+msgstr "Power per cycle +%d%%"
+
+msgid "talent.node.cuong_nang"
+msgstr "Raging Power"
+
+msgid "talent.effect.cuong_nang"
+msgstr "Power per cycle +%d%%"
+
+msgid "talent.node.thien_pha"
+msgstr "Heavenbreaker"
+
+msgid "talent.effect.thien_pha"
+msgstr "Power per cycle +%d%%"
+
+msgid "talent.node.than_pha"
+msgstr "Godbreaker"
+
+msgid "talent.effect.than_pha"
+msgstr "Power per cycle +%d%% for Ascended Runes"
+
+msgid "talent.node.thoi_luu"
+msgstr "Time Flow"
+
+msgid "talent.effect.thoi_luu"
+msgstr "Rune speed +%d%%"
+
+msgid "talent.node.gia_toc"
+msgstr "Acceleration"
+
+msgid "talent.effect.gia_toc"
+msgstr "Rune speed +%d%%"
+
+msgid "talent.node.thoi_vuc"
+msgstr "Time Domain"
+
+msgid "talent.effect.thoi_vuc"
+msgstr "Rune speed +%d%%"
+
+msgid "talent.node.vinh_hang"
+msgstr "Eternity"
+
+msgid "talent.effect.vinh_hang"
+msgstr "Speed +%d%% for base periods ≥%ds"
+
+msgid "talent.node.tu_hon"
+msgstr "Soul Gather"
+
+msgid "talent.effect.tu_hon"
+msgstr "Soul Shards +%d%%"
+
+msgid "talent.node.nhiep_hon"
+msgstr "Soul Capture"
+
+msgid "talent.effect.nhiep_hon"
+msgstr "Soul Shards +%d%%"
+
+msgid "talent.node.van_hon"
+msgstr "Myriad Souls"
+
+msgid "talent.effect.van_hon"
+msgstr "Soul Shards +%d%%"
+
+msgid "talent.node.luan_hoi"
+msgstr "Samsara"
+
+msgid "talent.effect.luan_hoi"
+msgstr "Soul Shards +%d%% with ≥%d open Runes"
+
+msgid "talent.node.khac_an"
+msgstr "Inscription"
+
+msgid "talent.effect.khac_an"
+msgstr "Exponent +%s"
+
+msgid "talent.node.hu_khong_phap"
+msgstr "Void Law"
+
+msgid "talent.effect.hu_khong_phap"
+msgstr "Exponent +%s"
+
+msgid "talent.node.thien_luat"
+msgstr "Celestial Law"
+
+msgid "talent.effect.thien_luat"
+msgstr "Exponent +%s"
+
+msgid "talent.node.thien_luat_vo_cuc"
+msgstr "Infinite Law"
+
+msgid "talent.effect.thien_luat_vo_cuc"
+msgstr "+%s exponent per active pair, max +%s"

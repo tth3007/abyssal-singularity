@@ -2,6 +2,7 @@ class_name RuneCard
 extends PanelContainer
 
 signal action_requested(id: String, kind: String)
+signal mastery_requested(entry: Dictionary)
 
 var entry: Dictionary
 var _kind := ""
@@ -18,6 +19,7 @@ var _action_price: Label
 var _price_icon: TextureRect
 var _price_row: HBoxContainer
 var _ascend: Button
+var _mastery: Button
 var _stack: VBoxContainer
 var _info: HBoxContainer
 var _details: VBoxContainer
@@ -75,6 +77,16 @@ func _build_actions() -> void:
 	_ascend.theme_type_variation = &"CompactConfirm"
 	_ascend.pressed.connect(func() -> void: action_requested.emit(entry.id, "ascend"))
 	actions.add_child(_ascend)
+	_mastery = UiParts.button("")
+	_mastery.name = "MasteryAction"
+	_mastery.theme_type_variation = &"CompactAction"
+	_mastery.icon = preload("res://assets/ui/icons/rune_detail_ascension.png")
+	_mastery.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mastery.expand_icon = true
+	_mastery.add_theme_constant_override(&"icon_max_width", 20)
+	_mastery.pressed.connect(func() -> void: mastery_requested.emit(entry))
+	_mastery.hide()
+	actions.add_child(_mastery)
 
 
 func _build_price_row() -> void:
@@ -177,6 +189,12 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_ascend.disabled = not quote.ascend_allowed
 	_ascend.tooltip_text = tr("reset.below_cap") if _ascend.disabled else _ascend.text
 	_ascend.accessibility_description = _ascend.tooltip_text
+	var mastery: Dictionary = view.get("mastery_details", {}).get(entry.id, {})
+	_mastery.visible = not mastery.is_empty()
+	_mastery.disabled = not view.active
+	_mastery.tooltip_text = tr("stat.mastery") if mastery.is_empty() else tr("mastery.action") % [
+		tr("stat.mastery"), roundi(mastery.bonus * 100)]
+	_mastery.accessibility_name = _mastery.tooltip_text
 
 
 func _fit_title() -> void:

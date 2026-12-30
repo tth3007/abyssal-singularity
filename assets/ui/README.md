@@ -62,3 +62,8 @@ V8 adds `icons/abyss_core_awakening.png`, the approved transparent Abyss-Core-Aw
 The concept textures isolate lettering-free artwork from the approved V9 Array, Soul Hall / Resonance, and header/dialog references. This includes ten Rune interiors, a bare orbiting crystal, wallet and stat silhouettes, navigation art, nebula fragments, an hourglass, and metallic trim edges. Godot nine-slice styleboxes use isolated bevels and tintable fill surfaces. The Soul Hall foil is a violet treatment of its separate chest icon. The approved transparent Resonance A icon remains in use. Seals are drawn independently of each portrait.
 
 Noto Serif is bundled under the SIL Open Font License 1.1. The font and notice are in [assets/fonts](../fonts). The UI scene renders localized content, current values, focus and interaction independently of these art textures.
+
+
+## MVP2 AS-013 — Thiên Phú
+
+Godot imports the six approved 256 × 256 icons from `assets/ui/icons/mvp2/`. These PNGs are byte-identical copies of the corresponding originals in `art/mvp2/assets/ui/icons/mvp2/`, which the editor excludes with `.gdignore`. Thiên Phú uses the approved Siêu Việt icon for Khởi Nguyên inside the four-branch tree. The V4 concept images remain design references.

@@ -9,6 +9,8 @@ var _dialog: PresentationDialog
 var _rebirth_quote: RebirthQuote
 var _requirements: RebirthRequirements
 var _selector: FormationSelector
+var _mastery: MasteryDetail
+var _respec_quote: TalentQuote
 var _entry: Dictionary
 var _mode := ""
 var _busy := false
@@ -31,6 +33,9 @@ func bind(game: GameManagerNode, config: Dictionary) -> void:
 	_selector.configure(game, config.get("forms", {}))
 	_selector.selected.connect(_select_form)
 	_dialog._extra.add_child(_selector)
+	_mastery = MasteryDetail.new()
+	_mastery.dismissed.connect(_close)
+	_dialog._extra.add_child(_mastery)
 	_dialog.confirmed.connect(_confirm)
 	_dialog.dismissed.connect(_close)
 	_game.offline_completed.connect(_received_offline)
@@ -67,6 +72,27 @@ func preview_rebirth() -> void:
 	refresh()
 
 
+func show_mastery(entry: Dictionary) -> void:
+	if is_open() or _game.is_catching_up():
+		return
+	var view := _game.mastery_detail(entry.id)
+	if view.is_empty():
+		return
+	_entry = entry
+	_open("mastery")
+	_dialog.show_panel(tr("mastery.title") % UiParts.rune_name(entry), entry.icon, "", _mastery)
+	_mastery.refresh(view, entry.color)
+	_dialog._layout()
+
+
+func preview_respec(quote: TalentQuote) -> void:
+	if is_open() or quote == null or not quote.ok:
+		return
+	_respec_quote = quote
+	_open("respec")
+	_render_respec()
+
+
 func choose_formation() -> void:
 	if is_open() or _game.is_catching_up() or not _formation_available():
 		return
@@ -98,8 +124,19 @@ func refresh() -> void:
 				_render_selector()
 			else:
 				_close()
+		"mastery":
+			var view := _game.mastery_detail(_entry.id)
+			if view.is_empty():
+				_close()
+			else:
+				_mastery.refresh(view, _entry.color)
 		"offline":
 			_dialog.show_offline(OfflineReport.duration(_seconds), UiParts.localized_number(_gain))
+
+
+func _render_respec() -> void:
+	var body := tr("talent.respec_hint") if _error.is_empty() else _error
+	_dialog.show_details(tr("talent.respec"), body, TalentScreen.POINT, _respec_quote.ok)
 
 
 func _render_requirements() -> void:
@@ -141,7 +178,7 @@ func _render_preview(quote: Dictionary) -> void:
 func _confirm() -> void:
 	if _busy or _dialog._confirm.disabled or _game.is_catching_up():
 		return
-	if _mode not in ["ascension", "rebirth"]:
+	if _mode not in ["ascension", "rebirth", "respec"]:
 		return
 	_busy = true
 	_dialog._confirm.disabled = true
@@ -151,10 +188,17 @@ func _confirm() -> void:
 			result = _game.ascend(_entry.id)
 		"rebirth":
 			result = _game.rebirth(_rebirth_quote)
+		"respec":
+			result = _game.confirm_talent(_respec_quote)
+			if not result.ok:
+				_respec_quote = _game.preview_talent("respec")
 	_busy = false
 	if not result.ok:
 		_error = ResetPreview.error_text(result)
-		refresh()
+		if _mode == "respec":
+			_render_respec()
+		else:
+			refresh()
 	else:
 		_close()
 
@@ -205,7 +249,7 @@ func _input(event: InputEvent) -> void:
 		var safe_action := _dialog._cancel
 		if _mode == "offline":
 			safe_action = _dialog._claim
-		elif _mode in ["requirements", "formation"]:
+		elif _mode in ["requirements", "formation", "mastery"]:
 			safe_action = _dialog._close
 		safe_action.grab_focus()
 

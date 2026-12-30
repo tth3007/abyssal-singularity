@@ -89,6 +89,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	for rune: Dictionary in _catalog.runes:
 		_runes.entries.append(rune.merged(visuals[rune.id]))
 	_runes.action_requested.connect(_rune_action)
+	_runes.mastery_requested.connect(func(entry: Dictionary) -> void: _dialog.show_mastery(entry))
 	_runes.mode_changed.connect(_set_mode)
 	_runes.rebirth_requested.connect(func() -> void: _dialog.preview_rebirth())
 	_stack.add_child(_runes)
@@ -113,7 +114,10 @@ func _build_pages(visuals: Dictionary) -> void:
 	_shop = SoulShopScreen.new()
 	_shop.purchase_requested.connect(_buy_soul)
 	_stack.add_child(_shop)
-	_shop.add_awakenings(_game, _catalog.awakening, _runes.entries)
+	_shop.add_awakenings(_game, _catalog.awakening, _runes.entries, _catalog.talents)
+	_shop._tabs.selection_changed.connect(func(_index: int) -> void: _refresh())
+	_shop.talent_requested.connect(_confirm_talent)
+	_shop.respec_requested.connect(func(quote: TalentQuote) -> void: _dialog.preview_respec(quote))
 	_shop.awakening_requested.connect(_confirm_awakening)
 	_settings = LanguageSettings.new()
 	_settings.language_selected.connect(_choose_language)
@@ -230,6 +234,14 @@ func _confirm_awakening(quote: AwakeningQuote) -> void:
 	if not _dialog.is_open() and quote != null:
 		_notice = ""
 		var result := _game.confirm_awakening(quote) if quote.ok else quote
+		if not result.ok:
+			_show_notice(ResetPreview.error_key(result))
+
+
+func _confirm_talent(quote: TalentQuote) -> void:
+	if not _dialog.is_open() and quote != null:
+		_notice = ""
+		var result := _game.confirm_talent(quote)
 		if not result.ok:
 			_show_notice(ResetPreview.error_key(result))
 

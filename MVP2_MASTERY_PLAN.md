@@ -20,9 +20,9 @@ Chỉ lấy mức thưởng cao nhất, **không cộng dồn các hàng**, tứ
 
 ## 3. Công thức và ràng buộc
 - effective_gain_per_cycle = gain_per_cycle_without_mastery × (1 + mastery_bonus_for_this_rune), với đúng một vị trí modifier trong production pipeline.
-- Tinh Thông là hàm dẫn xuất từ counter và mốc mở Siêu Việt, không lưu thêm tổng thưởng hoặc cờ nhận thưởng. Không đổi key save hiện tại, không grant lại khi load/hiến tế/reset.
+- Tinh Thông là hàm dẫn xuất từ counter và mốc mở Siêu Việt, không lưu thêm tổng thưởng hoặc cờ nhận thưởng. Save v3 giữ `mastery` làm counter vòng và thêm `mastery_lifetime`. Migration v0/v1/v2 khởi tạo cả hai từ counter hợp lệ cũ. Reload giữ số đã lưu và không cấp thưởng lại.
 - Thống nhất trình tự modifier với Cổ Vật, Thiên Phú, Cộng Hưởng, Thăng Hoa; tránh nhân trùng. Vì Sức Mạnh Ấn có thể được nhân với nhau, nếu cả 10 đạt +5% và mọi yếu tố khác giữ nguyên, phép nhân riêng các hệ số là 1.05^10 ≈ 1.63; không phải kết quả mô phỏng gameplay.
-- Không cộng bonus ngược vào lượng Sức Mạnh đã sinh. Khi một batch chu kỳ vượt ngưỡng trong cùng tick, chốt quy tắc hợp đồng đối với chu kỳ chạm mốc / phần còn lại, và online/offline phải giống nhau. Ưu tiên tính chunk theo ngưỡng (không loop từng chu kỳ) nếu cần áp dụng ngay, tránh sai lệch batch.
+- Không cộng bonus ngược vào lượng Sức Mạnh đã sinh. Snapshot đầu tick 0,25 giây chọn một tier cho toàn bộ batch. Khi vượt một hoặc nhiều mốc, tick kế tiếp mới dùng tier cao nhất mới. Online và offline dùng cùng một đường tính.
 - Phải giữ BigNumber, chặn NaN/Infinity và dữ liệu không hợp lệ; threshold và tỷ lệ là data config, không hardcode.
 
 ## 4. UI đề xuất
@@ -35,4 +35,4 @@ Chỉ lấy mức thưởng cao nhất, **không cộng dồn các hàng**, tứ
 2. AS-013 — triển khai phần thưởng khi Siêu Việt nếu AS-012 được duyệt. **Sol Medium**, Astra High nếu phải sửa core BigNumber/tick/reset/offline.
 3. AS-021/024 — đo tác động tích lũy 10 Ấn, thời gian milestone, modifier Cổ Vật/Thiên Phú và nhịp tiến triển trong vertical slice/tích hợp; đề xuất tuning dựa trên số liệu, duyệt trước chỉnh. QA cuối MVP2 — kiểm thử 99→100, 9999→10000, 999999→1000000; tick vượt nhiều ngưỡng; save/load cũ; Thăng Hoa/Tái Sinh giữ counter, Đột Phá 1–9 reset counter vòng và Siêu Việt, ẩn UI trước Siêu Việt, đạt trước Siêu Việt áp dụng đúng mốc cho gain mới sau mở, không hồi tố Sức Mạnh đã sinh, không cộng hai lần, online/offline parity, bất hoạt Rune; tất cả 10 Rune và build kết hợp. UI portrait không cuộn, kiểm tra trên Android thật. CI giữ nguyên.
 
-**Chưa chốt:** tỷ lệ thưởng cuối cùng, cơ chế chính xác vượt ngưỡng trong batch và reset matrix ở tầng Thiên Thực. Không thay đổi production code ở bước planning.
+AS-013 giữ cả hai bộ đếm qua Thăng Hoa và Tái Sinh. AS-014 sẽ xóa bộ đếm vòng và phân bổ Thiên Phú khi Đột Phá 1–9, giữ lịch sử lifetime. Hợp Nhất giữ cả hai bộ đếm và build. Tỷ lệ cuối cùng thuộc đợt tuning AS-021/024.
