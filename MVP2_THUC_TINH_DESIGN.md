@@ -10,7 +10,7 @@ Thức Tỉnh is the MVP2 evolution of the current Cộng Hưởng screen. MVP1 
 - Linh Trận opens at current-cycle Tái Sinh 3.
 - Tinh Luyện opens at current-cycle Tái Sinh 6.
 - Đột Phá 1–9 resets current-cycle progression and returns these tabs to their cycle gates. Hợp Nhất/Đột Phá 10 preserves the build and keeps the feature open.
-- Keep the approved cosmic silver-violet visual language and current V10/V11/V12 concept baseline. New Thức Tỉnh concept art is pending Huy's approval and will be a separate asset update. This design PR changes no artwork or UI implementation.
+- Keep the approved cosmic silver-violet visual language and current V10/V11/V12 concept baseline. The five owner-approved concept references are tracked in `art/mvp2/concepts/thuc_tinh/README.md`; they are reference art, excluded from Godot import. This docs PR changes no runtime UI implementation.
 
 ## 2. Cộng Hưởng pairs and activation
 
@@ -30,15 +30,17 @@ Legacy saves that already have a pair configured in `resonance_links` must retai
 
 ## 3. Linh Trận
 
-Linh Trận opens at current-cycle TS3. Its screen has a separate ten-position diagram. The player drags or swaps all ten Ấn into one of three predefined templates. Exactly one arrangement is selected at a time; switching is free.
+Linh Trận opens at current-cycle TS3 with a separate fixed 2×5 grid, row-major positions 1–10. The player swaps any two slots by tapping them. There is one selected form; changing to another owned form is free. The grid has a single top control, “Đồ án: <name> ▾”, opening a compact centered selector with owned/current/locked state, distinct form icon, bonus, small X, and Hồn Điện hint. The selector replaces permanent form buttons. Show the canonical target as two lines of Vietnamese Rune names and 0/10…10/10 progress. Correct slots use a thin mint outline, the selected slot gold, and wrong slots neutral. Form bonuses are active only when all ten current-cycle Runes are open and every slot matches exactly.
 
-- **Tụ Linh Trận:** all five linked Rune pairs occupy adjacent positions; +15% Tinh Hoa/second.
-- **Luân Chuyển Trận:** all five linked Rune pairs occupy opposite positions; +10% Speed.
-- **Ngưng Hồn Trận:** Nguyệt and Nhật occupy opposite positions, and the remaining eight Runes match the template; +20% Hồn Thạch reward.
+| Form | Fixed row-major template | Unlock/purchase | Active bonus |
+|---|---|---|---|
+| Tụ Linh Trận | Huyết, Viêm, Quang, Mộc, Băng / Lôi, Nguyệt, Nhật, Tuế, Hư Không | TS3, free | +15% Tinh Hoa/s |
+| Luân Chuyển Trận | Huyết, Quang, Băng, Nguyệt, Tuế / Viêm, Mộc, Lôi, Nhật, Hư Không | TS5, 3 Hồn Thạch | +10% Speed |
+| Ngưng Hồn Trận | Huyết, Quang, Băng, Viêm, Nguyệt / Mộc, Lôi, Tuế, Hư Không, Nhật | TS8, 6 Hồn Thạch | +20% Hồn Thạch reward |
 
-All ten current-cycle Runes must be open, and the selected arrangement must match its template exactly, before a bonus is active. A dormant or invalid arrangement grants no bonus. Only one template bonus can apply; bonuses do not stack. The selected arrangement persists through Tái Sinh and remains dormant until all ten Runes are open again.
+Purchase each additional form once in Hồn Điện. Only owned forms can be selected; no purchase confirmation modal. Positions are fixed row-major, with orthogonal adjacency and no wrap. Matching is exact: no rotation, reflection, or alternate permutation. Luân Chuyển puts each linked pair opposite by column; Ngưng Hồn puts Nhật/Nguyệt opposite by column, with the other eight matching its fixed template. One active form at a time; bonuses do not stack. Save the selected configuration by stable form/position/Rune IDs. It persists through Tái Sinh and is dormant until all ten Runes are open. Đột Phá 1–9 revokes purchased forms, may retain safe preferences, and grants no dormant bonus; Hợp Nhất 10 keeps the build.
 
-Template matching uses fixed, labeled position IDs and the explicit adjacency/opposite graph. The default contract is an exact orientation match: do not treat rotation, reflection, or a different slot permutation as equivalent. AS-012 records each template's full ten-slot Rune mapping and graph in data so the game has no inferred or ambiguous layouts. Save the selected arrangement by stable position/Rune IDs, not display order.
+AS-012 defines the template schema and validates all fixed mappings and graph relations; UI may not infer equivalence from display layout.
 
 ## 4. Tinh Luyện
 
@@ -58,3 +60,27 @@ Persist pair permissions, up to two active pair IDs, the selected Linh Trận ar
 AS-012 must define modifier order across GainPerCycle, Speed, global cost, Hồn Thạch reward and Exponent so no effect is duplicated, and must specify transaction rollback, migration fixtures, reset atomicity and online/offline invariants. Check only narrow safety and feasibility boundaries at AS-012; do not run broad progression or balance simulations. Evaluate aggregate multiplier, speed, reward and exponent interactions during AS-021/AS-024.
 
 For context, the current MVP1 baseline reports first Tái Sinh at 21–45 minutes and five Tái Sinh at 72–165 minutes in [MVP1_QA.md](MVP1_QA.md). These are existing baseline measurements, not measurements of Thức Tỉnh or predictions of its pacing.
+
+
+## 6. Approved MVP2 Rebirth gates and reward draft
+
+These gates apply only after MVP2 implementation; MVP1 behavior remains unchanged until then. Each cycle Rebirth requires all ten currently open plus the current-cycle Tinh Hoa threshold and listed Ascension/link/form conditions:
+
+| Next current-cycle TS | Tinh Hoa | Additional conditions |
+|---:|---:|---|
+| 1 | 1e65 | All ten open |
+| 2 | 1e80 | All ten Ascension ≥1 |
+| 3 | 1e100 | Any five Ascension ≥2; both default resonance links active |
+| 4 | 1e125 | All ten Ascension ≥1; one active Linh Trận (free Tụ Linh qualifies) |
+| 5 | 1e150 | All ten Ascension ≥2 |
+| 6 | 1e175 | All ten Ascension ≥2; at least five ≥3 |
+| 7 | 1e200 | All ten Ascension ≥3 |
+| 8 | 1e230 | All ten Ascension ≥3; at least five ≥4 |
+| 9 | 1e260 | All ten Ascension ≥4 |
+| 10 | 1e285 | All ten Ascension ≥4; at least five ≥5 |
+
+Siêu Việt unlocks at TS10 and does not reset. Further Rebirths after TS10 use these TS10 requirements unless AS-012 selects an explicit alternative; the contract must keep talent-point milestones at 15, 20, and later reachable. Đột Phá still requires cycle TS10 and Tinh Hoa ≥1e300.
+
+Candidate MVP2 reward base: `min(3, 1 + floor(max(0, (log10(E) - log10(T_i))/25)))`, where E is current Tinh Hoa and T_i is the threshold for this Rebirth. Apply approved Hồn Thạch gain/resonance modifiers after the bounded base, then floor using BigNumber-safe operations. AS-012 verifies economics, rounding, and cap. This replaces the MVP1 1e12-relative formula only after MVP2 implementation. AS-021/024 handle broad tuning; no broad simulation at AS-012.
+
+The core remains tappable while unready and opens a compact “Yêu cầu Tái Sinh” modal with met/total progress, per-condition icon/status, and current/required values. When ready, the core glows and opens the existing confirmation with actual reward. Viewing never mutates gameplay; no separate header icon. Offline/Phân Thân must not auto-Rebirth unless all gates pass and the user’s explicit minimum reward threshold is met. Quote, charge, reward and reset are one deterministic atomic transaction.
