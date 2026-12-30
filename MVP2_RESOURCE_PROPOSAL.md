@@ -1,7 +1,9 @@
 # MVP2 — Đề xuất công thức tài nguyên (cho AS-012)
 
-**Trạng thái:** Đề xuất, chưa được duyệt. Không phải hợp đồng. Mọi giá trị là điểm khởi đầu, chưa mô phỏng; chỉ có kiểm tra số học nhẩm. AS-012 chốt và chủ dự án duyệt trước khi code. AS-021/024 đo và tune.
+**Trạng thái:** Proposal lịch sử trước AS-012, không phải hợp đồng. Giá trị trong file này là ứng viên ban đầu; contract AS-012 được owner duyệt chốt giá trị khởi điểm, AS-021/024 đo và tune.
 **Phạm vi:** Bổ sung tham số dự kiến cho [MVP2_DESIGN.md](MVP2_DESIGN.md), bao gồm Vàng, Mật Ấn, Linh Năng, Cổ Phù, DPS/HP, Trang Bị, Cổ Vật, Tịnh Hóa, Phân Thân, Dị Chất sau Hợp Nhất. Không thay đổi MVP1. **Quy tắc đã duyệt trong MVP2_DESIGN.md / MVP2_THUC_TINH_DESIGN.md và PR #39 có ưu tiên; file này chỉ là đề xuất số liệu AS-012, không thay thế hợp đồng hoặc cấp quyền triển khai.** AS-012 tái sử dụng nguyên công thức và số liệu ứng viên nếu không mâu thuẫn thiết kế, vượt qua kiểm số học/guard/invariant và tính khả thi hẹp; chỉ sửa khi có lỗi, thiếu dữ liệu hoặc lý do cụ thể, không tính lại từ đầu hay chạy mô phỏng rộng. Báo bảng giữ nguyên/sửa/TBD để Huy duyệt. Tám ví chung; mảnh Cổ Vật hiếm theo từng ID, không phải ví thứ chín.
+
+Xem [bảng giữ/sửa của AS-012](MVP2_AS012_CONTRACT.md#1-phân-định-quyết-định) và contract baseline đã được Huy duyệt 2026-12-30. Khi PR AS-012 merge, contract này là chuẩn triển khai; file proposal giữ làm tham chiếu lịch sử, các giá trị cân bằng vẫn cần đo ở AS-021/024.
 
 ## 0. Nguyên tắc chung
 - Mọi giá trị nằm trong JSON, không hardcode. Dùng BigNumber cho Tinh Hoa/Power; `log10` cài đặt trên BigNumber, không qua `double`.
