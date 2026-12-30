@@ -55,6 +55,10 @@ func _ready() -> void:
 	_build_actions()
 
 
+func set_cycle_clock(read_remainder: Callable) -> void:
+	_cycle_bar.read_remainder = read_remainder
+
+
 func _build_actions() -> void:
 	var actions := UiParts.row(_stack, 4)
 	_action = UiParts.button("")
@@ -159,8 +163,7 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_cycle_bar.visible = state.unlocked
 	_cycle_bar.remaining.visible = state.unlocked
 	var timing: Dictionary = view.cycle_timing.get(entry.id, {})
-	var remaining: float = timing.get("remaining", -1.0) if view.active else -1.0
-	_cycle_bar.refresh(state.phase, remaining, timing.get("period", INF), tint)
+	_cycle_bar.refresh(state.phase, timing, tint, view.active, view.reduced_motion)
 	_action.text = _action_text(quote)
 	_action.tooltip_text = _action.text
 	_action.accessibility_description = _status.text

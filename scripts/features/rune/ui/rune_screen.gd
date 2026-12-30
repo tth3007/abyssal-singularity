@@ -8,6 +8,7 @@ signal resonance_effect_requested(anchor: Button, title: String, effect: String,
 
 const MODES := ["x1", "x10", "x100", "max"]
 
+var cycle_remainder: Callable
 var entries: Array[Dictionary] = []
 var pair_definitions: Array = []
 var pair_capacity := 0
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_card = RuneCard.new()
 	_card.action_requested.connect(func(id: String, kind: String) -> void: action_requested.emit(id, kind))
 	add_child(_card)
+	_card.set_cycle_clock(cycle_remainder)
 
 
 func _build_controls() -> void:

@@ -54,12 +54,20 @@ func ui_catalog() -> Dictionary:
 	return GameUiQueries.catalog(_catalog) if is_started() else {}
 
 
+# Read-only frame time for the selected Rune panel. Negative means simulation is unavailable.
+func cycle_presentation_remainder() -> float:
+	return _runtime.simulation_remainder() if _is_active() else -1.0
+
+
+func _is_active() -> bool:
+	return is_started() and not _paused and not _blocked and _job == null and not _runtime.has_failed()
+
+
 func ui_snapshot(mode: String, section: String) -> Dictionary:
 	if not is_started():
 		return {}
-	var active := not _paused and not _blocked and _job == null and not _runtime.has_failed()
 	var view := snapshot()
-	view["active"] = active
+	view["active"] = _is_active()
 	view["stats"] = _runtime.display_stats()
 	if section in ["runes", "resonance"] and _runtime.resonance != null:
 		view["pair_states"] = _runtime.resonance.pair_states(_state.resonance_links, _state.unlocked_rune_ids())

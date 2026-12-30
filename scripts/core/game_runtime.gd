@@ -115,8 +115,13 @@ func cycle_timing() -> Dictionary[String, Dictionary]:
 		var speed := _production[id].speed(rune.level, speed_bonus)
 		var advance := speed * step
 		if advance > 0.0 and is_finite(advance):
-			var steps := _production[id].steps_to_cycle(rune, advance, speed_bonus)
-			timing[id] = {"remaining": maxf(0.0, steps * step - remainder), "period": 1.0 / speed}
+			var committed_remaining := _production[id].steps_to_cycle(rune, advance, speed_bonus) * step
+			timing[id] = {
+				"remaining": maxf(0.0, committed_remaining - remainder),
+				"period": 1.0 / speed,
+				"committed_remaining": committed_remaining,
+				"step": step,
+			}
 	return timing
 
 

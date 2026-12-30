@@ -532,7 +532,7 @@ msgid "comparison.soul_cost"
 msgstr "Chi phí nâng cấp: %s Hồn Thạch."
 
 msgid "settings.version"
-msgstr "Phiên bản:"
+msgstr "Phiên bản"
 
 msgid "status.sealed"
 msgstr "Phong Ấn"
