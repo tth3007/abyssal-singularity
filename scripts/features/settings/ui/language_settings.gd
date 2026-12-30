@@ -22,19 +22,12 @@ var _cross: Button
 func _ready() -> void:
 	theme_type_variation = &"SettingsPanel"
 	var content := UiParts.stack(self, 5)
-	var heading := UiParts.row(content)
-	UiParts.nebula_heading(heading)
-	heading.add_child(UiParts.icon(preload("res://assets/ui/concept/settings.png"), 38))
-	_title = UiParts.wrapped("", 24)
-	_title.theme_type_variation = &"GildedHeading"
-	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	heading.add_child(_title)
-	var cross := UiParts.button("×")
-	cross.custom_minimum_size = Vector2(44, 44)
-	cross.theme_type_variation = &"CompactDismiss"
-	cross.pressed.connect(dismissed.emit)
+	var cross := UiParts.close_button()
 	cross.name = "CloseSettings"
-	heading.add_child(cross)
+	cross.pressed.connect(dismissed.emit)
+	var heading := Control.new()
+	content.add_child(heading)
+	_title = UiParts.page_heading(heading, preload("res://assets/ui/concept/settings.png"), cross)
 	content.add_child(UiParts.diamond_rule())
 	var languages := UiParts.row(content)
 	_language = _row_label(languages)

@@ -55,6 +55,10 @@ func _portraits(driver: RefCounted, game: GameManagerNode) -> void:
 		_check(reached == _shop._ids, "Short portrait can reach every upgrade in catalog order.")
 		for page: int in range(1, _shop._page_count):
 			await driver._click(_shop._previous)
+		for size: Vector2i in [Vector2i(320, 640), Vector2i(412, 915)]:
+			await _resize(size, Vector4.ZERO)
+			_check_bounds()
+			_check_quotes(game)
 
 
 func _upgrade_details(driver: RefCounted, game: GameManagerNode) -> void:
@@ -139,6 +143,12 @@ func _check_bounds() -> void:
 	var list_rect := _shop._scroll.get_global_rect().grow(1.0)
 	for id: String in _visible_ids():
 		var card := _shop._rows[id]
+		_check(is_equal_approx(card._level.get_global_rect().position.x - card._title.get_global_rect().end.x, 5.0)
+			and is_equal_approx(card._title.get_global_rect().get_center().y, card._level.get_global_rect().get_center().y)
+			and UiParts.text_width(card._title, card._title.get_theme_font_size(&"font_size")) <= card._title.size.x + 0.5,
+			"Upgrade title and level must fit on one line with a small fixed gap.")
+		_check(absf(_shop._heading.get_parent().get_global_rect().get_center().x
+			- _shop._intro.get_global_rect().get_center().x) <= 0.5, "Soul Hall centers the complete icon and title.")
 		_check(list_rect.encloses(card.get_global_rect()) and card.get_global_rect().grow(1.0)
 			.encloses(card.action.get_global_rect()) and card.action.size.y >= 48,
 			"Every visible card and purchase target must fit inside the shop.")

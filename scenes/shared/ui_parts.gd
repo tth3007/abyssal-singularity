@@ -29,6 +29,82 @@ static func fit_text(node: Label, value: String, preferred_size: int) -> void:
 		node.add_theme_font_size_override(&"font_size", clampi(fitted, 9, preferred_size))
 
 
+static func text_width(node: Label, font_size: int) -> float:
+	return ceilf(node.get_theme_font(&"font").get_string_size(
+		node.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+
+
+static func fit_inline(labels: Array[Label], sizes: Array[int], available: float) -> void:
+	if available <= 0.0:
+		return
+	# The parent assigns the row's width. Only the labels share its text budget.
+	var reduction := 0
+	var widths := PackedFloat32Array()
+	widths.resize(labels.size())
+	while true:
+		var total := 0.0
+		for index: int in labels.size():
+			widths[index] = text_width(labels[index], maxi(8, sizes[index] - reduction))
+			total += widths[index]
+		if total <= available or reduction >= sizes.max() - 8:
+			break
+		reduction += 1
+	for index: int in labels.size():
+		var caption := labels[index]
+		caption.add_theme_font_size_override(&"font_size", maxi(8, sizes[index] - reduction))
+		caption.custom_minimum_size.x = widths[index]
+
+
+static func close_button() -> Button:
+	var node := Button.new()
+	node.theme_type_variation = &"CompactDismiss"
+	node.custom_minimum_size = Vector2(48, 48)
+	node.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var no_focus := StyleBoxEmpty.new()
+	node.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventScreenTouch or event is InputEventMouseButton:
+			node.add_theme_stylebox_override(&"focus", no_focus)
+	)
+	node.focus_entered.connect(func() -> void:
+		if not node.get_viewport().get_meta(&"pointer_input", false):
+			node.remove_theme_stylebox_override(&"focus")
+	)
+	node.focus_exited.connect(func() -> void: node.remove_theme_stylebox_override(&"focus"))
+	node.draw.connect(func() -> void:
+		var center := node.size * 0.5
+		var tint := node.get_theme_color(&"font_color")
+		node.draw_line(center - Vector2(4, 4), center + Vector2(4, 4), tint, 1.5, true)
+		node.draw_line(center + Vector2(-4, 4), center + Vector2(4, -4), tint, 1.5, true)
+	)
+	return node
+
+
+static func page_heading(frame: Control, texture: Texture2D, trailing: Control = null) -> Label:
+	frame.custom_minimum_size.y = 48
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nebula_heading(frame)
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var group := row(center, 6)
+	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	group.add_child(icon(texture, 34))
+	var title := Label.new()
+	title.theme_type_variation = &"PageHeading"
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	group.add_child(title)
+	if trailing != null:
+		frame.add_child(trailing)
+		trailing.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+		var target := trailing.get_combined_minimum_size()
+		trailing.offset_left = -target.x
+		trailing.offset_right = 0
+		trailing.offset_top = -target.y * 0.5
+		trailing.offset_bottom = target.y * 0.5
+	return title
+
+
 static func button(value: String) -> Button:
 	var node := Button.new()
 	node.text = value
@@ -84,12 +160,25 @@ static func art(parent: Control, texture: Texture2D, opacity: float) -> TextureR
 
 
 static func nebula_heading(parent: Control) -> void:
-	var sky := preload("res://assets/ui/concept/heading_nebula.png")
+	var sky := art(parent, preload("res://assets/ui/concept/heading_nebula.png"), 0.70)
+	sky.show_behind_parent = true
+	sky.stretch_mode = TextureRect.STRETCH_SCALE
+	sky.self_modulate = Color(1, 0.87, 1)
+	feather_nebula(sky, Vector2(10, 8))
 	parent.draw.connect(func() -> void:
-		parent.draw_texture_rect(sky, Rect2(Vector2.ZERO, parent.size), false, Color(1, 0.87, 1, 0.70))
 		var y := parent.size.y - 0.5
 		parent.draw_line(Vector2(1, y), Vector2(parent.size.x - 1, y), Color("#674b7d"))
 	)
+
+
+static func feather_nebula(node: Control, feather: Vector2) -> void:
+	var fade := ShaderMaterial.new()
+	fade.shader = preload("res://assets/ui/backgrounds/nebula_feather.gdshader")
+	fade.set_shader_parameter(&"feather", feather)
+	node.material = fade
+	var update_size := func() -> void: fade.set_shader_parameter(&"draw_size", node.size)
+	node.resized.connect(update_size)
+	update_size.call()
 
 
 static func stack(parent: Node, gap: int = 8) -> VBoxContainer:
@@ -122,6 +211,17 @@ static func localized_decimal(value: String) -> String:
 
 static func localized_number(value: Dictionary, decimals := 2) -> String:
 	return localized_decimal(number(value, decimals))
+
+
+static func compact_number(value: Dictionary) -> String:
+	var exponent := String(value.get("e", ""))
+	var digits := exponent.trim_prefix("-")
+	if digits.length() <= 7:
+		return localized_number(value)
+	# Keep even a 19-digit exponent readable in a wallet. Notes use full_number.
+	var sign_prefix := "-" if exponent.begins_with("-") else ""
+	var short_exponent := "%s%s.%se%d" % [sign_prefix, digits.left(1), digits.substr(1, 1), digits.length() - 1]
+	return localized_decimal("%.1fe(%s)" % [String(value.m).to_float(), short_exponent])
 
 
 static func full_number(value: Dictionary) -> String:

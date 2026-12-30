@@ -13,6 +13,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	_game = game
 	await _header_help()
 	await _wallet_help()
+	await _extended_amounts()
 
 
 func _header_help() -> void:
@@ -84,3 +85,33 @@ func _wallet_help() -> void:
 			await _driver._capture("wallet-%d-%s" % [index, locale])
 			await _driver._click(popover._close)
 			_driver._check(not popover.visible and not header.wallets[index].has_focus(), "Touch close clears focus.")
+
+
+
+func _extended_amounts() -> void:
+	var original := _tree.root.size
+	var huge := {"m": "1.2345", "e": "9223372036854775806"}
+	var header := _shell._header
+	var view := _game.ui_snapshot("x1", "runes")
+	view.economy.essence = huge
+	view.stats.income = huge
+	view.stats.multiplier = huge
+	var quote := {"ok": true, "reward": huge}
+	for locale: String in ["en", "vi"]:
+		_shell._set_language(locale)
+		for portrait: Vector2i in [Vector2i(320, 568), Vector2i(320, 640), Vector2i(360, 800), Vector2i(412, 915)]:
+			_tree.root.size = portrait
+			_tree.root.content_scale_size = portrait
+			await _tree.process_frame
+			header.refresh(view, quote)
+			await _tree.process_frame
+			await _tree.process_frame
+			for label: Label in [header._amounts[0], header._secondary[0], header._secondary[1]]:
+				_driver._check(UiParts.text_width(label, label.get_theme_font_size(&"font_size")) <= label.size.x,
+					"Compact scientific values fit at %s (%s): %s." % [portrait, locale, label.text])
+			_driver._check(header._full_wallet_values[0].ends_with(huge.e),
+				"The wallet note retains the full exponent.")
+	_tree.root.size = original
+	_tree.root.content_scale_size = original
+	_shell._refresh()
+	await _tree.process_frame

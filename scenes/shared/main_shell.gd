@@ -33,11 +33,18 @@ func _ready() -> void:
 	resized.connect(_refresh_safe_area)
 	_refresh_safe_area()
 	if OS.has_feature("android"):
+		get_viewport().set_meta(&"pointer_input", true)
+		_enter_immersive_mode()
 		var poll := Timer.new()
 		poll.wait_time = 0.5
 		poll.timeout.connect(_refresh_safe_area)
 		add_child(poll)
 		poll.start()
+
+
+func _enter_immersive_mode() -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	_refresh_safe_area.call_deferred()
 
 
 func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, preferences: PresentationPreferences) -> void:
@@ -256,6 +263,8 @@ func _show_notice(message: String) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and OS.has_feature("android"):
+		_enter_immersive_mode()
 	if what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready():
 		_refresh_safe_area()
 		if _game != null and _game.is_started():

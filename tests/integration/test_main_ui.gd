@@ -60,6 +60,10 @@ func _check_settings_controls(locale: String) -> void:
 		_tree.root.content_scale_size = portrait
 		await _tree.process_frame
 		await _tree.process_frame
+		var group := settings._title.get_parent() as Control
+		_check(absf(group.get_global_rect().get_center().x - settings.get_global_rect().get_center().x) <= 0.5
+			and not group.get_global_rect().intersects(settings._cross.get_global_rect()),
+			"Settings title group and independent Close fit at %s (%s)." % [portrait, locale])
 		var rect := _shell._scroll.get_global_rect().grow(0.5)
 		for control: Control in [settings._options, settings._motion_on, settings._motion_off]:
 			_check(control.size.y == 44 and rect.encloses(control.get_global_rect()),

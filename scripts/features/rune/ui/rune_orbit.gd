@@ -20,6 +20,7 @@ var _core: Button
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
+	UiParts.feather_nebula(self, Vector2(24, 28))
 	custom_minimum_size.y = MINIMUM_HEIGHT
 	size_flags_vertical = SIZE_EXPAND_FILL
 	_energy = RuneOrbitEnergy.new()
@@ -82,8 +83,8 @@ func _position_runes() -> void:
 func _draw() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return
-	var backdrop_size := Vector2(get_viewport_rect().size.x, size.y)
-	var backdrop := Rect2(Vector2(-global_position.x, 0.0), backdrop_size)
+	var backdrop_size := size
+	var backdrop := Rect2(Vector2.ZERO, backdrop_size)
 	var crop_size := backdrop_size * (NEBULA.get_width() / maxf(backdrop_size.x, backdrop_size.y))
 	var crop := Rect2((NEBULA.get_size() - crop_size) * 0.5, crop_size)
 	draw_texture_rect_region(NEBULA, backdrop, crop, Color(1.03, 0.81, 1.05))

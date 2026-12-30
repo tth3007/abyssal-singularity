@@ -28,17 +28,18 @@ func run(tree: SceneTree, shell: MainShell, state_name: String) -> PackedStringA
 func _check_insets() -> void:
 	var surface := Vector2i(1080, 2400)
 	var logical := Vector2(360, 800)
-	var gesture := ShellSafeArea.from_pixels(surface, logical, Rect2i(0, 72, 1080, 2274), surface, 480)
-	var buttons := ShellSafeArea.from_pixels(surface, logical, Rect2i(0, 72, 1080, 2184), surface, 480)
-	var missing := ShellSafeArea.from_pixels(surface, logical, Rect2i(Vector2i.ZERO, surface), surface, 480)
+	var gesture := ShellSafeArea.from_pixels(surface, logical, Rect2i(0, 72, 1080, 2274))
+	var buttons := ShellSafeArea.from_pixels(surface, logical, Rect2i(0, 72, 1080, 2184))
+	var immersive := ShellSafeArea.from_pixels(surface, logical, Rect2i(Vector2i.ZERO, surface))
+	var cutout := ShellSafeArea.from_pixels(surface, logical, Rect2i(0, 72, 1080, 2328))
 	var outside := ShellSafeArea.from_pixels(Vector2i(1080, 2160), Vector2(360, 720),
-		Rect2i(0, 0, 1080, 2160), surface, 480)
+		Rect2i(0, 0, 1080, 2160))
 	if not gesture.is_equal_approx(Vector4(0, 24, 0, 18)):
-		_failures.append("Gesture bar did not map to the logical safe rect.")
+		_failures.append("Revealed gesture bar did not map to the logical safe rect.")
 	if not buttons.is_equal_approx(Vector4(0, 24, 0, 48)):
-		_failures.append("Three-button nav did not map to the logical safe rect.")
-	if not missing.is_equal_approx(Vector4(0, 24, 0, 48)):
-		_failures.append("Fallback did not reserve room for three-button nav.")
+		_failures.append("Revealed three-button nav did not map to the logical safe rect.")
+	if not immersive.is_equal_approx(Vector4.ZERO) or not cutout.is_equal_approx(Vector4(0, 24, 0, 0)):
+		_failures.append("Immersive mode keeps its real cutout and has no phantom bottom inset.")
 	if not outside.is_equal_approx(Vector4.ZERO):
 		_failures.append("System bars outside a shortened surface were double-counted.")
 

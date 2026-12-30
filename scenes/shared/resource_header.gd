@@ -10,7 +10,7 @@ const ICONS := [
 	preload("res://assets/ui/concept/soul_stones.png"),
 ]
 const ACCENTS := [Color("#eec980"), Color("#bdeafd")]
-const AMOUNT_SIZE := 20
+const AMOUNT_SIZE := 18
 const SECONDARY_SIZE := 11
 
 var wallets: Array[Button] = []
@@ -46,8 +46,8 @@ func _build_wallet(parent: HBoxContainer, index: int) -> void:
 	var row := UiParts.row(button, 4)
 	row.mouse_filter = MOUSE_FILTER_IGNORE
 	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	row.offset_left = 6
-	row.offset_right = -6
+	row.offset_left = 9
+	row.offset_right = -9
 	var image := UiParts.icon(ICONS[index], 43)
 	_crystals.append(image)
 	image.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -97,15 +97,15 @@ func _build_stats() -> void:
 
 
 func refresh(view: Dictionary, quote: Dictionary) -> void:
-	var income := UiParts.localized_number(view.stats.income)
-	var reward := UiParts.localized_number(quote.reward) if quote.ok else ""
-	wallet_values = [UiParts.localized_number(view.economy.essence), UiParts.localized_number(view.economy.soul_shards)]
+	var income := UiParts.compact_number(view.stats.income)
+	var reward := UiParts.compact_number(quote.reward) if quote.ok else ""
+	wallet_values = [UiParts.compact_number(view.economy.essence), UiParts.compact_number(view.economy.soul_shards)]
 	wallet_details = [income, reward if quote.ok else "—"]
 	_full_wallet_values = [UiParts.full_number(view.economy.essence), UiParts.full_number(view.economy.soul_shards)]
 	_full_wallet_details = [UiParts.full_number(view.stats.income),
 		UiParts.full_number(quote.reward) if quote.ok else "—"]
 	for index: int in wallets.size():
-		wallets[index].accessibility_name = tr(KEYS[index]) + " · " + wallet_values[index]
+		wallets[index].accessibility_name = tr(KEYS[index]) + " · " + _full_wallet_values[index]
 		wallets[index].accessibility_description = tr(KEYS[index] + "_help")
 		wallets[index].tooltip_text = wallets[index].accessibility_name
 		_amounts[index].text = wallet_values[index]
@@ -113,7 +113,7 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 	UiParts.fit_text(_secondary[0], tr("header.income_format") % income, SECONDARY_SIZE)
 	UiParts.fit_text(_secondary[1], tr("header.rebirth_reward") % reward if quote.ok else "", SECONDARY_SIZE)
 	stat_values = [
-		UiParts.localized_number(view.stats.multiplier),
+		UiParts.compact_number(view.stats.multiplier),
 		UiParts.localized_decimal(String.num(view.stats.exponent, 4)),
 		UiParts.localized_decimal(String.num(view.stats.speed, 3)) + "/s",
 	]
@@ -126,14 +126,14 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 		var button := _stats[index]
 		button.text = stat_values[index]
 		_fit_stat(button)
-		button.accessibility_name = "%s · %s" % [tr(StatPopover.KEYS[index]), button.text]
+		button.accessibility_name = "%s · %s" % [tr(StatPopover.KEYS[index]), full_stat_values[index]]
 		button.tooltip_text = button.accessibility_name
 
 
 func _fit_stat(button: Button) -> void:
-	var preferred := 12 if _compact else 14
+	var preferred := 12 if _compact else 13
 	var limit := button.size.x - button.get_theme_stylebox(&"normal").get_minimum_size().x
-	limit -= button.get_theme_constant(&"icon_max_width") + button.get_theme_constant(&"h_separation")
+	limit -= button.get_theme_constant(&"icon_max_width") + button.get_theme_constant(&"h_separation") + 2
 	var width := button.get_theme_font(&"font").get_string_size(button.text,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, preferred).x
 	var fitted := floori(preferred * limit / width) if width > 0.0 and limit > 0.0 else preferred

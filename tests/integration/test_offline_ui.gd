@@ -62,20 +62,30 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		tree.root.size = original_size
 		tree.root.content_scale_size = original_size
 		await tree.process_frame
-		driver._check(dialog._panel.size.y < 230.0 and not dialog._scroll.get_v_scroll_bar().visible
+		driver._check(dialog._panel.size.y < 260.0 and not dialog._scroll.get_v_scroll_bar().visible
 			and not dialog._body.text.contains(shell.tr("offline.claimed")),
 			"Offline report must fit its two localized lines without redundant copy or an empty body.")
 		driver._check(dialog._body.text == OfflineReport.duration(shell._dialog._seconds)
 			and dialog._reward_value.text == "+" + UiParts.localized_number(shell._dialog._gain)
-			and dialog._close.get_theme_stylebox(&"focus") is StyleBoxFlat,
+			and dialog._close.get_theme_stylebox(&"focus") is StyleBoxFlat
+			and dialog._claim.visible and dialog._claim.text == shell.tr("offline.claim")
+			and dialog._claim.global_position.y >= dialog._reward_chip.get_global_rect().end.y,
 			"The compact report includes the credited Essence and a themed Close focus.")
 		await driver._capture("offline-" + locale)
-	await driver._click(dialog._close)
-	dialog.dismissed.emit()
+	await driver._click(dialog._claim)
+	await driver._click(dialog._claim)
+	dialog._claim.pressed.emit()
 	driver._check(not shell._dialog.is_open() and not dialog.visible and committed == game.snapshot().economy.essence,
-		"Repeated offline acknowledgement leaves the already-applied balance intact and clears the overlay.")
+		"Repeated offline Claim leaves the already-applied balance intact and clears the overlay.")
 	driver._check(not selected.has_focus() and selected.get_theme_stylebox(&"focus") is StyleBoxEmpty,
 		"Closing a report by touch leaves the Rune free of pointer focus.")
+	driver._check(tree.root.gui_get_focus_owner() == null, "Touch Claim must leave no focus outline.")
+	var after_claim := GameManagerNode.new()
+	GameBootstrap.start_from_storage(after_claim, game._catalog, GameBootstrap.save_directory,
+		func() -> int: return wall_time + 1200)
+	driver._check(not after_claim.is_catching_up() and after_claim.snapshot().economy.essence == committed,
+		"Relaunch after repeated Claim restores the same committed Essence without catch-up.")
+	after_claim.free()
 	await driver._capture("offline-dismissed")
 	await driver._click(shell._navigation.tabs[3])
 	driver._check(shell._section == "settings", "Footer navigation resumes after the reward is dismissed.")

@@ -5,7 +5,7 @@ const CORE := preload("res://assets/ui/concept/core.png")
 const AWAKE_CORE := preload("res://assets/ui/icons/abyss_core_awakening.png")
 const TRAIL_SEGMENTS := 12
 const TRAVEL_SECONDS := 4.2
-const PAIR_SEGMENTS := 24
+const PAIR_SEGMENTS := 42
 const HIGHLIGHT_SEGMENTS := 4
 
 var _colors: Array[Color] = []
@@ -92,15 +92,16 @@ func _draw_trail(index: int, center: Vector2, core_radius: float, animating: boo
 	var end := center + direction * (core_radius * 0.83)
 	var tint := _colors[index]
 	var phase := TAU * _elapsed / TRAVEL_SECONDS if animating else 0.0
-	var transverse := direction.orthogonal() * 3.4
-	for strand: int in 2:
-		var points := PackedVector2Array()
-		for step: int in TRAIL_SEGMENTS + 1:
-			var along := float(step) / TRAIL_SEGMENTS
-			var wave := (sin(along * PI) * 2.5 + sin(along * TAU - phase + strand * PI)) * sin(along * PI)
-			points.append(start.lerp(end, along) + transverse * wave)
-		draw_polyline(points, Color(tint, 0.37), 6.0, true)
-		draw_polyline(points, Color(tint.lightened(0.48), 0.86), 1.2, true)
+	var bend := direction.orthogonal() * clampf(start.distance_to(end) * 0.13, 2.5, 8.0)
+	var points := PackedVector2Array()
+	for step: int in TRAIL_SEGMENTS + 1:
+		var along := float(step) / TRAIL_SEGMENTS
+		var wave := sin(PI * along) * sin(PI * along + 0.55 * sin(phase))
+		points.append(start.lerp(end, along) + bend * wave)
+	draw_polyline(points, Color(tint, 0.22), 4.0, true)
+	draw_polyline(points, Color(tint.lightened(0.42), 0.78), 1.15, true)
+	if animating:
+		_draw_highlight(points, _elapsed / TRAVEL_SECONDS, tint, 1.6)
 
 
 func _rune_offset(index: int) -> Vector2:
@@ -115,24 +116,35 @@ func _draw_crossing(center: Vector2, pair: Vector2i, animating: bool) -> void:
 	var edge := _portrait_radius + 1.0
 	var start := first + direction * edge
 	var end := second - direction * edge
-	var transverse := direction.orthogonal() * clampf(chord.length() * 0.19, 9.0, 21.0)
+	var span := start.distance_to(end)
+	var transverse := direction.orthogonal() * clampf(span * 0.15, 3.0, 12.0)
+	var turns := clampi(roundi(span / 30.0), 2, 5)
 	var phase := _elapsed / TRAVEL_SECONDS if animating else -1.0
-	_draw_strand(start, end, transverse, _colors[pair.x], phase)
-	_draw_strand(end, start, transverse, _colors[pair.y], fposmod(phase + 0.5, 1.0) if animating else -1.0)
+	_draw_strand(start, end, transverse, turns, _colors[pair.x], phase)
+	_draw_strand(start, end, -transverse, turns, _colors[pair.y], phase, true)
 
 
-func _draw_strand(start: Vector2, end: Vector2, transverse: Vector2, tint: Color, phase: float) -> void:
+func _draw_strand(start: Vector2, end: Vector2, transverse: Vector2, turns: int,
+		tint: Color, phase: float, reverse: bool = false) -> void:
 	var points := PackedVector2Array()
 	for step: int in PAIR_SEGMENTS + 1:
 		var along := float(step) / PAIR_SEGMENTS
-		points.append(start.lerp(end, along) + transverse * sin(TAU * along))
-	draw_polyline(points, Color(tint, 0.30), 5.0, true)
-	draw_polyline(points, tint.lightened(0.40), 1.35, true)
+		var taper := clampf(minf(along, 1.0 - along) * 10.0, 0.0, 1.0)
+		points.append(start.lerp(end, along) + transverse * sin(TAU * turns * along) * taper)
+	draw_polyline(points, Color(tint, 0.27), 4.5, true)
+	draw_polyline(points, tint.lightened(0.36), 1.4, true)
 	if phase >= 0.0:
-		var head := roundi(phase * PAIR_SEGMENTS)
-		var tail := maxi(0, head - HIGHLIGHT_SEGMENTS)
-		if head > tail:
-			draw_polyline(points.slice(tail, head + 1), tint.lightened(0.75), 2.2, true)
+		if reverse:
+			points.reverse()
+		_draw_highlight(points, phase, tint, 2.0)
+
+
+func _draw_highlight(points: PackedVector2Array, phase: float, tint: Color, width: float) -> void:
+	var end := roundi(phase * float(points.size() + HIGHLIGHT_SEGMENTS - 1))
+	var tail := maxi(0, end - HIGHLIGHT_SEGMENTS)
+	var head := mini(end, points.size() - 1)
+	if head > tail:
+		draw_polyline(points.slice(tail, head + 1), tint.lightened(0.7), width, true)
 
 
 static func radial_direction(index: int, count: int) -> Vector2:

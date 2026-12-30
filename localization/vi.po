@@ -126,6 +126,9 @@ msgstr "Thiên Phú"
 msgid "offline.catching_up"
 msgstr "Đang áp dụng tiến trình ngoại tuyến…"
 
+msgid "offline.claim"
+msgstr "Nhận thưởng"
+
 msgid "offline.claimed"
 msgstr "Đã nhận thưởng"
 

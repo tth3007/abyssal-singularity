@@ -103,18 +103,17 @@ func set_compact(compact: bool, short: bool) -> void:
 
 
 func _build_title_row(stack: VBoxContainer) -> void:
-	_title = UiParts.label("", 17)
-	_title.size_flags_horizontal = SIZE_EXPAND_FILL
+	_title = UiParts.label("", 16)
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_title.clip_text = true
-	_title.resized.connect(_fit_title)
 	_title.theme_type_variation = &"GildedHeading"
-	_title_row = UiParts.row(stack, 3)
+	_title_row = UiParts.row(stack, 6)
+	_title_row.custom_minimum_size.y = 24
+	_title_row.resized.connect(_fit_title)
 	_title_row.draw.connect(_draw_title_rule)
 	_title_row.add_child(_title)
 	_stat_row = UiParts.row(_title_row, 4)
 	_level = _stat_chip(_stat_row, preload("res://assets/ui/icons/rune_detail_level.png"))
-	_stat_row.add_child(VSeparator.new())
 	_ascension = _stat_chip(_stat_row, preload("res://assets/ui/icons/rune_detail_ascension.png"))
 
 
@@ -125,6 +124,7 @@ func _stat_chip(parent: HBoxContainer, texture: Texture2D) -> Label:
 	icon.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(icon)
 	var value := UiParts.label("", 12)
+	value.clip_text = true
 	value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(value)
 	return value
@@ -144,13 +144,13 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	var quote: Dictionary = view.rune_actions[entry.id]
 	var tint: Color = entry.color
 	_title.text = UiParts.rune_name(entry)
-	_fit_title()
 	_icon.texture = entry.icon
 	_icon.rim = tint
 	_icon.queue_redraw()
 	_icon.modulate = Color.WHITE if state.unlocked or quote.allowed else Color("#817388")
 	_kind = "buy" if state.unlocked else "unlock"
 	_refresh_stats(state, quote)
+	_fit_title()
 	_power.text = tr("rune.power_format") % UiParts.localized_number(state.power)
 	_fit_power()
 	_power.visible = state.unlocked
@@ -176,7 +176,8 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 
 
 func _fit_title() -> void:
-	UiParts.fit_text(_title, _title.text, 16 if theme_type_variation == &"ShortRunePanel" else 18)
+	var fixed_width := 50.0 # Two 18 px icons plus 6, 4 and two 2 px gaps.
+	UiParts.fit_inline([_title, _level, _ascension], [16, 12, 12], _title_row.size.x - fixed_width)
 
 
 func _fit_power() -> void:

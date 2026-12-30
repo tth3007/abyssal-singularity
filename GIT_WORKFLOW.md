@@ -5,6 +5,14 @@
 - The owner's request to implement a task under this workflow authorizes task-scoped branch creation, commits, pushes and PR creation only. Merge requires separate explicit approval for that PR and its reviewed head commit. Do not change repository settings, delete branches, force push or publish releases without separate permission.
 - If Git, connector, tests or permissions are unavailable, report the blocker and stop at the last safe step. Never claim a remote action succeeded without verification.
 
+
+## 1A. Publication preflight and rejection handling (token-efficient)
+- Before editing, verify the connected account, exact repository owner/name, visibility, origin, branch/base and current head. List the expected code/docs and asset paths. Distinguish existing public repository artwork and owner-approved generated assets from private device screenshots, QA captures, account data, logs and secrets. Keep private evidence in Library; do not commit it to the public repository.
+- When public publication or a binary payload requires additional authorization, prepare one concise request for the exact repository, branch/base, asset names/provenance and PR title/body scope before sending the payload. The owner can approve preparing/publishing that scoped PR separately from merge; approval of one asset or destination does not authorize another. Repository workflow is not an override of platform authorization or safety checks.
+- Finish a coherent local implementation and focused verification first; publish the smallest scoped batch once through supported Git/connector operations. Keep a compact manifest of changed paths, hashes and provenance where useful. Avoid dumping large base64 payloads or full successful logs into chat/context. Check the exact head and CI summary, not repeated green logs.
+- If a Git/API request fails, preserve local work. A missing blob (404) can mean an object is not present; check the expected object/branch and scope once rather than repeatedly calling it. If an automated review denies an action, stop that action. Read the reason, verify authorization or low risk (e.g. the same already-public asset with only transparent outer-edge alpha changes), obtain specific owner confirmation if required, and retry only when the new evidence addresses the denial. Never evade an automated rejection through another tool, workaround, indirect execution, or repeated identical payloads.
+- Report the concrete blocker and last verified local/remote state if still blocked; continue independent authorized work without rerunning successful tests. Keep the exact-head CI and separate explicit merge approval gate intact.
+
 ## 2. Initial bootstrap (one time)
 1. Inspect repository and existing history; do not overwrite existing main or release.
 2. Complete and test the initial agreed baseline of the game (scope confirmed by owner).
