@@ -5,6 +5,7 @@ extends RefCounted
 var soul_upgrades: Dictionary[String, int] = {}
 var resonance_links: Array[String] = []
 var rebirth_count: int = 0
+var awakening: AwakeningState
 var buy_mode := "x1"
 var reduced_motion := false
 
@@ -35,11 +36,35 @@ func snapshot() -> Dictionary:
 	var rune_snapshots := {}
 	for id: String in ordered_rune_ids():
 		rune_snapshots[id] = runes[id].snapshot()
-	return {
+	var result := {
 		"economy": economy.snapshot(), "runes": rune_snapshots,
 		"soul_upgrades": soul_upgrades.duplicate(), "rebirth_count": rebirth_count,
 		"resonance_links": resonance_links.duplicate(), "reduced_motion": reduced_motion,
 	}
+	if awakening != null:
+		result["awakening"] = awakening.snapshot()
+	return result
+
+
+func revision_full() -> bool:
+	return awakening != null and awakening.revision >= int(BigNumber.EXACT_FLOAT_LIMIT) - 1
+
+
+func progression_copy() -> GameState:
+	var staged := simulation_copy()
+	if staged.awakening != null:
+		staged.awakening.revision += 1
+	return staged
+
+
+func commit_progression(staged: GameState) -> void:
+	economy = staged.economy
+	runes = staged.runes
+	soul_upgrades = staged.soul_upgrades
+	rebirth_count = staged.rebirth_count
+	resonance_links = staged.resonance_links
+	reduced_motion = staged.reduced_motion
+	awakening = staged.awakening
 
 
 func simulation_copy() -> GameState:
@@ -52,6 +77,8 @@ func simulation_copy() -> GameState:
 	staged.soul_upgrades = soul_upgrades.duplicate()
 	staged.resonance_links = resonance_links.duplicate()
 	staged.rebirth_count = rebirth_count
+	if awakening != null:
+		staged.awakening = awakening.copy()
 	staged.buy_mode = buy_mode
 	staged.reduced_motion = reduced_motion
 	return staged

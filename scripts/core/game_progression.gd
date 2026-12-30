@@ -3,6 +3,8 @@ extends RefCounted
 
 var ascension: AscensionHandler
 var rebirth: RebirthHandler
+var awakening: AwakeningHandler
+var cycle: CycleRebirth
 var shop := SoulShopHandler.new()
 var _catalog: ConfigCatalog
 
@@ -11,6 +13,9 @@ func _init(catalog: ConfigCatalog, pricing: RuneUpgradePricing) -> void:
 	_catalog = catalog
 	ascension = AscensionHandler.new(pricing.level_cap)
 	rebirth = RebirthHandler.new(catalog.rebirth)
+	if catalog.awakening_enabled:
+		awakening = AwakeningHandler.new(catalog.awakening)
+		cycle = CycleRebirth.new(catalog.cycle_gates)
 
 
 func preview_ascension(state: GameState, runtime: GameRuntime, id: String) -> AscensionHandler.Preview:
@@ -22,20 +27,57 @@ func preview_ascension(state: GameState, runtime: GameRuntime, id: String) -> As
 	var links := runtime.resonance_bonuses()
 	return ascension.preview(
 		rune.unlocked, rune.level, rune.ascension,
-		production.speed.bind(effects.speed * links.speed_by_rune.get(id, 1.0)),
-		production.gain_per_cycle.bind(effects.ascension_gain * links.gain_by_rune.get(id, 1.0))
+		production.speed.bind(links.speed(id, effects.speed)),
+		func(level: int, count: int) -> BigNumber:
+			var gain := links.gain(id, effects.ascension_gain, runtime.refinement(id, count))
+			return production.gain_per_cycle(level, count, gain)
 	)
 
 
+func ascension_comparison(state: GameState, id: String, quote: AscensionHandler.Preview) -> Dictionary:
+	var rune: RuneState = state.runes.get(id) if state != null else null
+	var before := rune.snapshot() if rune != null else {}
+	var view := {"error_code": quote.error_code, "ok": quote.ok, "before": before, "after": {}}
+	if quote.ok:
+		var after := stage_ascension(state, id, quote).runes[id].snapshot()
+		before.merge({"cap": quote.current_level_cap, "speed": quote.speed_before, "gain": quote.gain_before.serialize()})
+		after.merge({"cap": quote.next_level_cap, "speed": quote.speed_after, "gain": quote.gain_after.serialize()})
+		view["after"] = after
+	return view
+
+
 func stage_ascension(state: GameState, id: String, quote: AscensionHandler.Preview) -> GameState:
-	var staged := state.simulation_copy()
+	var staged := state.progression_copy()
 	var rune := state.runes[id]
 	staged.runes[id] = rune.reset_progress(_catalog.rune(id).base_power, rune.unlocked, quote.next_ascension)
 	return staged
 
 
+func preview_rebirth(state: GameState, links: ResonanceHandler.Effects) -> RebirthHandler.Preview:
+	if cycle == null:
+		return rebirth.preview(state.economy.essence, state.economy.soul_shards, state.rebirth_count, links.soul_reward)
+	var source := CycleRebirth.Inputs.new()
+	source.ts = state.awakening.ts
+	source.revision = state.awakening.revision
+	source.lifetime = state.rebirth_count
+	source.balance = state.economy.soul_shards
+	source.essence = state.economy.essence
+	source.rune_count = _catalog.rune_ids().size()
+	for rune: RuneState in state.runes.values():
+		if rune.unlocked:
+			source.ascensions.append(rune.ascension)
+	source.default_count = _catalog.awakening.defaults.size()
+	for id: String in _catalog.awakening.defaults:
+		if id in links.active:
+			source.defaults_active += 1
+	source.form_active = not links.form.is_empty()
+	source.pair_reward = links.soul_reward
+	source.form_reward = links.form_reward
+	return cycle.preview(source)
+
+
 func stage_rebirth(state: GameState, quote: RebirthHandler.Preview) -> GameState:
-	var staged := state.simulation_copy()
+	var staged := state.progression_copy()
 	for id: String in state.runes:
 		var initial := RuneState.initial(_catalog.rune(id))
 		initial.mastery = state.runes[id].mastery
@@ -43,11 +85,20 @@ func stage_rebirth(state: GameState, quote: RebirthHandler.Preview) -> GameState
 	staged.economy.essence = BigNumber.new()
 	staged.economy.soul_shards = quote.balance_after
 	staged.rebirth_count += 1
+	if staged.awakening != null:
+		staged.awakening.ts += 1
+	return staged
+
+
+func stage_awakening(state: GameState, quote: AwakeningHandler.Preview) -> GameState:
+	var staged := state.progression_copy()
+	awakening.grant(staged.awakening, quote)
+	staged.economy.soul_shards = quote.balance_after
 	return staged
 
 
 func stage_purchase(state: GameState, id: String, quote: SoulShopHandler.Preview) -> GameState:
-	var staged := state.simulation_copy()
+	var staged := state.progression_copy()
 	staged.economy.soul_shards = quote.balance_after
 	staged.soul_upgrades[id] = quote.next_level
 	return staged

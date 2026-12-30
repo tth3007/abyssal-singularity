@@ -1,6 +1,9 @@
 class_name GameBootstrap
 extends RefCounted
 
+# AS-012B must ship the requirements UI and quote confirmation before enabling both rules and v2 saves.
+const ENABLE_AWAKENING := false
+
 static var save_directory := "user://"
 
 
@@ -8,7 +11,7 @@ static func start(manager: GameManagerNode) -> void:
 	if manager.is_started():
 		return
 	var service := ConfigService.new()
-	var catalog := service.load_catalog()
+	var catalog := service.load_catalog("res://data", ENABLE_AWAKENING)
 	if catalog == null:
 		for error: String in service.errors():
 			push_error(error)
@@ -68,7 +71,10 @@ static func create_state(catalog: ConfigCatalog) -> GameState:
 	ids.sort()
 	for id: String in ids:
 		runes[id] = RuneState.initial(catalog.rune(id))
-	return GameState.new(EconomyState.new(), runes)
+	var state := GameState.new(EconomyState.new(), runes)
+	if catalog.awakening_enabled:
+		state.awakening = AwakeningState.new(catalog.awakening)
+	return state
 
 
 static func create_runtime(
@@ -85,7 +91,7 @@ static func create_runtime(
 	return GameRuntime.new(
 		initial, GameClock.new(catalog.game.tick_seconds, remainder), EconomyIncomeSystem.new(economy),
 		production, SoulUpgradeEffects.new(catalog.upgrades()),
-		ResonanceHandler.new(catalog.resonance_pairs(), catalog.max_resonance_links)
+		ResonanceHandler.new(catalog.resonance_pairs(), catalog.max_resonance_links, catalog.awakening if catalog.awakening_enabled else null)
 	)
 
 

@@ -70,7 +70,7 @@ func ui_snapshot(mode: String, section: String) -> Dictionary:
 	view["active"] = _is_active()
 	view["stats"] = _runtime.display_stats()
 	if section in ["runes", "resonance"] and _runtime.resonance != null:
-		view["pair_states"] = _runtime.resonance.pair_states(_state.resonance_links, _state.unlocked_rune_ids())
+		view["pair_states"] = _runtime.resonance.pair_states(_state.resonance_links, _state.unlocked_rune_ids(), _state.awakening)
 	match section:
 		"runes":
 			view["cycle_timing"] = _runtime.cycle_timing()
@@ -86,6 +86,8 @@ func ui_snapshot(mode: String, section: String) -> Dictionary:
 func buy_rune(id: String) -> PurchaseResult:
 	if not _can_mutate():
 		return _unavailable()
+	if _state.revision_full():
+		return PurchaseResult.new(PurchaseResult.Code.NUMERIC_LIMIT)
 	var rune: RuneState = _state.runes.get(id)
 	if rune == null:
 		return _unknown_rune()
@@ -101,6 +103,8 @@ func buy_rune(id: String) -> PurchaseResult:
 func buy_levels(id: String, mode: String) -> PurchaseResult:
 	if not _can_mutate():
 		return _unavailable()
+	if _state.revision_full():
+		return PurchaseResult.new(PurchaseResult.Code.NUMERIC_LIMIT)
 	var rune: RuneState = _state.runes.get(id)
 	if rune == null:
 		return _unknown_rune()
@@ -127,15 +131,9 @@ func preview_ascension(id: String) -> AscensionHandler.Preview:
 
 func ascension_comparison(id: String) -> Dictionary:
 	var quote := preview_ascension(id)
-	var rune: RuneState = _state.runes.get(id) if is_started() else null
-	var before := rune.snapshot() if rune != null else {}
-	var view := {"error_code": quote.error_code, "ok": quote.ok, "before": before, "after": {}}
-	if quote.ok:
-		var after := _progression.stage_ascension(_state, id, quote).runes[id].snapshot()
-		before.merge({"cap": quote.current_level_cap, "speed": quote.speed_before, "gain": quote.gain_before.serialize()})
-		after.merge({"cap": quote.next_level_cap, "speed": quote.speed_after, "gain": quote.gain_after.serialize()})
-		view["after"] = after
-	return view
+	if _progression == null:
+		return {"ok": false, "error_code": quote.error_code, "before": {}, "after": {}}
+	return _progression.ascension_comparison(_state, id, quote)
 
 
 func ascend(id: String) -> ProgressionResult:
@@ -152,10 +150,7 @@ func ascend(id: String) -> ProgressionResult:
 func preview_rebirth() -> RebirthHandler.Preview:
 	if not _can_preview_progression():
 		return RebirthHandler.Preview.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")
-	return _progression.rebirth.preview(
-		_state.economy.essence, _state.economy.soul_shards, _state.rebirth_count,
-		_runtime.resonance_bonuses().soul_reward
-	)
+	return _progression.preview_rebirth(_state, _runtime.resonance_bonuses())
 
 
 func rebirth_comparison() -> Dictionary:
@@ -167,10 +162,12 @@ func rebirth_comparison() -> Dictionary:
 	return view
 
 
-func rebirth() -> ProgressionResult:
+func rebirth(expected: RebirthHandler.Preview = null) -> ProgressionResult:
 	if not _can_mutate():
 		return _progression_unavailable()
 	var quote := preview_rebirth()
+	if _state.awakening != null and (expected == null or not expected.matches(quote)):
+		return ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE)
 	if not quote.ok:
 		return quote
 	return _commit_progression(
@@ -197,19 +194,36 @@ func set_resonance(links: Array[String]) -> ProgressionResult:
 	if not _can_mutate() or _runtime.resonance == null:
 		return _progression_unavailable()
 	var status := _runtime.resonance.validate_change(links, _state.resonance_links,
-		_state.unlocked_rune_ids(), _state.rebirth_count)
+		_state.unlocked_rune_ids(), _state.rebirth_count, _state.awakening)
 	var result := ProgressionResult.new(status)
 	if not result.ok or links == _state.resonance_links:
 		return result
-	var staged := _state.simulation_copy()
+	var staged := _state.progression_copy()
 	staged.resonance_links = links.duplicate()
 	return _commit_progression(staged, result)
+
+
+func preview_awakening(action: AwakeningHandler.Action, id: String, other: String = "") -> AwakeningHandler.Preview:
+	if not _can_preview_progression() or _progression.awakening == null:
+		return AwakeningHandler.Preview.new(ProgressionResult.Code.UNAVAILABLE)
+	var rune: RuneState = _state.runes.get(id)
+	var count := rune.ascension if rune != null and rune.unlocked else -1
+	return _progression.awakening.preview(_state.awakening, _state.economy.soul_shards, count, action, id, other)
+
+
+func confirm_awakening(expected: AwakeningHandler.Preview) -> ProgressionResult:
+	if not _can_mutate() or expected == null or _state.awakening == null:
+		return _progression_unavailable()
+	var quote := preview_awakening(expected.action, expected.id, expected.other)
+	if not expected.matches(quote):
+		return ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE)
+	return _commit_progression(_progression.stage_awakening(_state, quote), quote)
 
 
 func set_reduced_motion(enabled: bool) -> ProgressionResult:
 	if not _can_mutate():
 		return _progression_unavailable()
-	var staged := _state.simulation_copy()
+	var staged := _state.progression_copy()
 	staged.reduced_motion = enabled
 	return _commit_progression(staged, ProgressionResult.new(ProgressionResult.Code.OK))
 
@@ -223,6 +237,8 @@ func _progression_unavailable() -> ProgressionResult:
 
 
 func _commit_progression(staged: GameState, result: ProgressionResult, notify: Callable = Callable()) -> ProgressionResult:
+	if _state.revision_full():
+		return ProgressionResult.new(ProgressionResult.Code.NUMERIC_LIMIT)
 	_mutating = true
 	if _saves != null:
 		var timestamp := _clock.now()
@@ -233,12 +249,7 @@ func _commit_progression(staged: GameState, result: ProgressionResult, notify: C
 			return ProgressionResult.new(ProgressionResult.Code.SAVE_FAILED, "Could not save progression.")
 		_clock.checkpoint = timestamp
 		_since_save = 0.0
-	_state.economy = staged.economy
-	_state.runes = staged.runes
-	_state.soul_upgrades = staged.soul_upgrades
-	_state.rebirth_count = staged.rebirth_count
-	_state.resonance_links = staged.resonance_links
-	_state.reduced_motion = staged.reduced_motion
+	_state.commit_progression(staged)
 	state_changed.emit()
 	if notify.is_valid():
 		notify.call()
@@ -252,6 +263,8 @@ func _can_mutate() -> bool:
 
 
 func _publish_purchase() -> void:
+	if _state.awakening != null:
+		_state.awakening.revision += 1
 	_mutating = true
 	state_changed.emit()
 	_mutating = false

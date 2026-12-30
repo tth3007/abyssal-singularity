@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AWAKENING_TEST = preload("res://tests/integration/test_awakening.gd")
+const AWAKENING_SAVE_TEST = preload("res://tests/integration/test_awakening_save.gd")
 const V16_TEST = preload("res://tests/integration/test_v16_presentation.gd")
 const RESONANCE_TEST = preload("res://tests/integration/test_resonance.gd")
 const BOUNDARY_TEST = preload("res://tests/unit/test_progression_boundaries.gd")
@@ -39,6 +41,12 @@ func _run() -> void:
 			var path := directory.path_join(name)
 			if FileAccess.file_exists(path):
 				DirAccess.remove_absolute(path)
+	elif "--awakening" in flags:
+		failures = AWAKENING_TEST.new().run()
+		failures.append_array(AWAKENING_SAVE_TEST.new().run(directory))
+		failures.append_array(CONFIG_TEST.new().run())
+		failures.append_array(SAVE_CODEC_TEST.new().run())
+		failures.append_array(RESONANCE_TEST.new().run(directory))
 	elif "--ui-only" in flags:
 		failures = await IDLE_UI_TEST.new().run(self)
 		failures.append_array(await STARTUP_TEST.new().run(self))
@@ -51,6 +59,8 @@ func _run() -> void:
 		failures.append_array(BOUNDARY_TEST.new().run())
 		failures.append_array(RESONANCE_TEST.new().run(directory))
 		if not "--progression" in flags:
+			failures.append_array(AWAKENING_TEST.new().run())
+			failures.append_array(AWAKENING_SAVE_TEST.new().run(directory))
 			failures.append_array(await _run_regressions(directory))
 	var preferences_path := directory.path_join(PresentationPreferences.FILE_NAME)
 	if FileAccess.file_exists(preferences_path):

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "ts": 6,
+  "gain_per_rank": 0.05,
+  "prices": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ]
+}

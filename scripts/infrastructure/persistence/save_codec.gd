@@ -2,7 +2,9 @@ class_name SaveCodec
 extends RefCounted
 
 # Independent of ConfigService.VERSION and the application version.
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
+var _version := 1
+var _awakening: AwakeningCodec
 const FIELDS := [
 	"schema_version", "saved_at_unix", "simulation_remainder", "essence", "soul_shards",
 	"runes", "soul_upgrades", "resonance_links", "lifetime", "settings",
@@ -10,7 +12,6 @@ const FIELDS := [
 const RUNE_FIELDS := ["unlocked", "level", "ascension", "power", "phase", "mastery"]
 
 # Godot accepts duplicate keys, trailing commas and rounded fractional counts.
-# Schema strings contain only stable IDs, modes and decimal strings.
 var _trailing_comma := RegEx.create_from_string(r",\s*[}\]]")
 var _numeric_field := RegEx.create_from_string(r'"(\w+)"\s*:\s*([-+.eE0-9]+)')
 var _count_literal := RegEx.create_from_string(r"^(0|[1-9][0-9]*)(\.0+)?$")
@@ -21,6 +22,9 @@ var _pricing: RuneUpgradePricing
 func _init(catalog: ConfigCatalog, pricing: RuneUpgradePricing) -> void:
 	_catalog = catalog
 	_pricing = pricing
+	if catalog.awakening_enabled:
+		_version = SCHEMA_VERSION
+		_awakening = AwakeningCodec.new(catalog)
 
 
 func encode(state: GameState, saved_at_unix: int, remainder: float) -> String:
@@ -28,7 +32,7 @@ func encode(state: GameState, saved_at_unix: int, remainder: float) -> String:
 	for id: String in state.ordered_rune_ids():
 		runes[id] = state.runes[id].snapshot()
 	var data := {
-		"schema_version": SCHEMA_VERSION,
+		"schema_version": _version,
 		"saved_at_unix": saved_at_unix,
 		"simulation_remainder": remainder,
 		"essence": state.economy.essence.serialize(),
@@ -39,6 +43,10 @@ func encode(state: GameState, saved_at_unix: int, remainder: float) -> String:
 		"lifetime": {"rebirth_count": state.rebirth_count},
 		"settings": {"buy_mode": state.buy_mode, "reduced_motion": state.reduced_motion},
 	}
+	if (state.awakening == null) != (_awakening == null):
+		return ""
+	if state.awakening != null:
+		data["awakening"] = state.awakening.snapshot()
 	return JSON.stringify(data, "", true, true)
 
 
@@ -51,17 +59,19 @@ func decode(text: String) -> SaveResult:
 	var version: Variant = data.get("schema_version")
 	if not (version is float or version is int):
 		return invalid
-	if version > SCHEMA_VERSION:
+	if version > _version:
 		return SaveResult.new(SaveResult.Code.FUTURE_VERSION)
-	var token_status := _check_tokens(text, data)
+	var legacy := _awakening.legacy_range(text) if _awakening != null and version < 2 else Vector2i()
+	var token_status := _check_tokens(text, data, legacy)
 	if token_status != SaveResult.Code.LOADED:
 		return SaveResult.new(token_status)
 	if not _count(version):
 		return invalid
-	var migrated: bool = version < SCHEMA_VERSION
-	if migrated and not _migrate(data):
+	var migrated: bool = version < _version
+	if migrated and not _migrate(data, text.substr(legacy.x, legacy.y - legacy.x).strip_edges()):
 		return invalid
-	if not _shape(data, FIELDS) or not _count(data.saved_at_unix) \
+	var fields := FIELDS if _awakening == null else FIELDS + ["awakening"]
+	if not _shape(data, fields) or not _count(data.saved_at_unix) \
 			or not _fraction(data.simulation_remainder, _catalog.game.tick_seconds):
 		return invalid
 	var candidate := _state(data)
@@ -75,27 +85,36 @@ func decode(text: String) -> SaveResult:
 	return result
 
 
-func _check_tokens(text: String, data: Dictionary) -> SaveResult.Code:
+func _check_tokens(text: String, data: Dictionary, legacy: Vector2i) -> SaveResult.Code:
 	for field: RegExMatch in _numeric_field.search_all(text):
+		if field.get_start() >= legacy.x and field.get_start() < legacy.y:
+			continue
 		var key := field.get_string(1)
 		var literal := field.get_string(2)
 		# A second version key must never mask a future version.
-		if key == "schema_version" and literal.to_float() > SCHEMA_VERSION:
+		if key == "schema_version" and literal.to_float() > _version:
 			return SaveResult.Code.FUTURE_VERSION
-		if key not in ["phase", "simulation_remainder"] and _count_literal.search(literal) == null:
+		if key not in ["phase", "simulation_remainder", "resonance_links"] and _count_literal.search(literal) == null:
 			return SaveResult.Code.CORRUPT
 	# Each property contributes one colon. A duplicate disappears in the parsed object.
-	if text.count(":") != JSON.stringify(data).count(":") or _trailing_comma.search(text) != null:
+	if text.count(":") != JSON.stringify(data).count(":"):
+		return SaveResult.Code.CORRUPT
+	if _trailing_comma.search(text) != null and _trailing_comma.search(
+			RegEx.create_from_string(r'"(?:\\.|[^"\\])*"').sub(text, "0", true)) != null:
 		return SaveResult.Code.CORRUPT
 	return SaveResult.Code.LOADED
 
 
-func _migrate(data: Dictionary) -> bool:
-	while data.schema_version < SCHEMA_VERSION:
+func _migrate(data: Dictionary, payload: String) -> bool:
+	while data.schema_version < _version:
 		match int(data.schema_version):
 			0:
 				if not _migrate_v0(data):
 					return false
+			1:
+				if not _shape(data, FIELDS):
+					return false
+				_awakening.migrate(data, payload)
 			_:
 				return false
 	return true
@@ -135,6 +154,8 @@ func _state(data: Dictionary) -> GameState:
 		runes[id] = rune
 	var state := GameState.new(economy, runes)
 	if not _metadata(state, data) or not _progression(state, data):
+		return null
+	if _awakening != null and not _awakening.restore(state, data.awakening):
 		return null
 	return state
 
