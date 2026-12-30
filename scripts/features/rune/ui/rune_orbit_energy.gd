@@ -2,17 +2,10 @@ class_name RuneOrbitEnergy
 extends Control
 
 const CORE := preload("res://assets/ui/concept/core.png")
+const CORE_READY := preload("res://assets/ui/concept/core_rebirth_ready.png")
 const TRAIL_SEGMENTS := 12
 const FLOW_SECONDS := 4.2
 const PAIR_SEGMENTS := 42
-# Normalized strokes stay inside the approved crystal's central facets at every orbit size.
-const CORE_FISSURES := [
-	[Vector2(0.54, 0.23), Vector2(0.51, 0.34), Vector2(0.57, 0.43),
-		Vector2(0.44, 0.51), Vector2(0.49, 0.59), Vector2(0.45, 0.67)],
-	[Vector2(0.57, 0.43), Vector2(0.63, 0.46), Vector2(0.65, 0.54)],
-	[Vector2(0.44, 0.51), Vector2(0.39, 0.48), Vector2(0.36, 0.54)],
-]
-
 var _colors: Array[Color] = []
 var _producing := PackedByteArray()
 var _pairs: Array[Vector2i] = []
@@ -82,27 +75,15 @@ func _draw() -> void:
 	var core_size := Vector2(2.55, 2.26) * core_radius
 	var illumination := Color(1.0, 0.92 + pulse * 0.08, 1.0)
 	if _rebirth_ready:
-		core_size *= 1.13
-		illumination = Color(1.12 + pulse * 0.06, 1.02 + pulse * 0.05, 1.18 + pulse * 0.07)
+		# The approved square ready icon fills the existing core footprint without stretching.
+		core_size = Vector2.ONE * core_size.x
+		illumination = Color(1.02 + pulse * 0.05, 0.98 + pulse * 0.04, 1.04 + pulse * 0.05)
 	var core_rect := Rect2(center - core_size * 0.5, core_size)
-	draw_texture_rect(CORE, core_rect, false, illumination)
-	var strength := _core_fissure_strength(pulse)
-	if strength > 0.0:
-		_draw_core_fissures(core_rect, strength)
+	draw_texture_rect(_core_texture(), core_rect, false, illumination)
 
 
-func _core_fissure_strength(pulse: float) -> float:
-	return 0.65 + pulse * 0.13 if _rebirth_ready else 0.0
-
-
-func _draw_core_fissures(core_rect: Rect2, strength: float) -> void:
-	for branch: Array in CORE_FISSURES:
-		var points := PackedVector2Array()
-		for point: Vector2 in branch:
-			points.append(core_rect.position + point * core_rect.size)
-		draw_polyline(points, Color(0.55, 0.18, 1.0, strength * 0.34), 5.0, true)
-		draw_polyline(points, Color(0.27, 0.06, 0.51, 0.88), 2.7, true)
-		draw_polyline(points, Color(0.93, 0.73, 1.0, strength), 1.15, true)
+func _core_texture() -> Texture2D:
+	return CORE_READY if _rebirth_ready else CORE
 
 
 func _draw_trail(index: int, center: Vector2, core_radius: float, animating: bool) -> void:

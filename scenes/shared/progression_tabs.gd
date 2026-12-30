@@ -6,7 +6,6 @@ signal selection_changed(index: int)
 const TAB_HEIGHT := 44
 
 var buttons: Array[Button] = []
-var seals: Array[SealOverlay] = []
 var requirement: Label
 var selected := 0
 
@@ -50,10 +49,6 @@ func _add_button(row: HBoxContainer, index: int) -> void:
 	content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	content.offset_left = 6
 	content.offset_right = -6
-	var seal := SealOverlay.new()
-	seal.custom_minimum_size = Vector2(19, 19)
-	seal.size_flags_vertical = SIZE_SHRINK_CENTER
-	content.add_child(seal)
 	var caption := UiParts.label("", 14)
 	caption.mouse_filter = MOUSE_FILTER_IGNORE
 	caption.clip_text = true
@@ -63,11 +58,10 @@ func _add_button(row: HBoxContainer, index: int) -> void:
 	caption.resized.connect(func() -> void: UiParts.fit_text(caption, caption.text, 14))
 	content.add_child(caption)
 	buttons.append(button)
-	seals.append(seal)
 	_captions.append(caption)
 
 
-func refresh(cycle: int, reduced_motion: bool) -> void:
+func refresh(cycle: int, _reduced_motion: bool) -> void:
 	_cycle = cycle
 	for index: int in buttons.size():
 		var title := tr(_keys[index])
@@ -77,9 +71,8 @@ func refresh(cycle: int, reduced_motion: bool) -> void:
 		button.accessibility_description = _requirement_text(index) if locked else ""
 		button.tooltip_text = button.accessibility_description
 		UiParts.fit_text(_captions[index], title, 14)
-		# Sealed tabs remain navigable. The X-chain has its own space beside the caption.
-		seals[index].visible = locked
-		seals[index].display(SealOverlay.State.SEALED if locked else SealOverlay.State.OPEN, reduced_motion)
+		# Text-only subtabs remain navigable even while the feature is locked.
+		_captions[index].theme_type_variation = &"MutedLabel" if locked else &""
 	_show_page()
 
 

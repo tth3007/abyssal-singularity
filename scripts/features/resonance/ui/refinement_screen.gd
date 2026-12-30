@@ -12,6 +12,7 @@ var _title: Label
 var _comparison: ComparisonTable
 var _portrait: TextureRect
 var _requirement: Label
+var _note: Label
 var _buy: Button
 var _buy_label: Label
 var _buy_price: Label
@@ -56,6 +57,10 @@ func _ready() -> void:
 	_requirement.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	detail.add_child(_requirement)
 	_build_purchase_button(detail)
+	var hint := OrnamentalTextSeparator.new()
+	hint.font_size = 12
+	add_child(hint)
+	_note = hint.label
 
 
 func _build_purchase_button(detail: VBoxContainer) -> void:
@@ -110,6 +115,7 @@ func _refresh_detail(view: Dictionary, build: Dictionary, cap: int) -> void:
 	var dormant: bool = rank > 0 and (ascension < 1 or build.ts < _config.rank_ts)
 	var note := tr("awakening.refinement_dormant" if dormant else "awakening.refinement_hint")
 	_comparison.display(rows, 0, {0: note})
+	_note.text = tr("awakening.refinement_dormant")
 	_refresh_requirement(ascension, rank == cap)
 	_refresh_price(view.active, rank == cap)
 

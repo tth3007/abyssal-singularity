@@ -61,7 +61,8 @@ func _check_locked(tabs: ProgressionTabs, index: int) -> void:
 	var expected := _shell.tr("awakening.unlock_requirement") + "\n" \
 		+ _shell.tr("awakening.unlock_cycle") % tabs._gates[index]
 	_driver._check(tabs.selected == index and tabs.buttons[index].button_pressed and not tabs.buttons[index].disabled
-		and tabs.seals[index]._state == SealOverlay.State.SEALED and label.is_visible_in_tree()
+		and tabs.is_locked(index) and tabs._captions[index].theme_type_variation == &"MutedLabel"
+		and tabs._captions[index].get_parent().get_child_count() == 1 and label.is_visible_in_tree()
 		and label.text == expected and not tabs._pages[index].is_visible_in_tree(),
 		"Real subtab input reveals only the localized two-line cycle lock.")
 	_driver._check(frame.get_global_rect().grow(-5.0).encloses(label.get_global_rect())
@@ -82,12 +83,17 @@ func check_refinement_layout(page: RefinementScreen) -> void:
 			var detail := page._buy.get_parent() as Control
 			var bounds := page._buy.get_global_rect()
 			var scroll_visible := _shell._scroll.get_v_scroll_bar().visible
+			var hint := page._note.get_parent() as OrnamentalTextSeparator
 			if size.y >= 712:
-				_driver._check(view.encloses(bounds) and not scroll_visible,
+				_driver._check(view.encloses(bounds) and view.encloses(hint.get_global_rect()) and not scroll_visible,
 					"At normal portrait height the TS6 buy target fits without scrolling.")
 			_driver._check(bounds.size.y >= 44 and detail.get_global_rect().encloses(bounds)
 				and page._requirement.get_global_rect().end.y <= bounds.position.y,
 				"At narrow widths the live requirement and buy target do not overlap.")
+			_driver._check(hint.get_child_count() == 3 and page._note.text == _shell.tr("awakening.refinement_dormant")
+				and hint.get_global_rect().position.y >= bounds.end.y
+				and absf(hint.get_global_rect().get_center().x - page._note.get_global_rect().get_center().x) <= 1.0,
+				"The localized Ascension hint is centered outside the detail with two shared rules.")
 			for row: Array in page._comparison._cells:
 				for cell: Label in row:
 					var font_size := cell.get_theme_font_size(&"font_size")
@@ -146,7 +152,7 @@ func check_refinement_requirement(page: RefinementScreen, current: int, next: in
 		var note := _shell.tr("awakening.refinement_dormant")
 		_driver._check(caption.tooltip_text.contains(note) and caption.accessibility_description == note
 			and page._comparison._cells[1][0].get_parent().get_child_count() == 3,
-			"The dormant condition is available through the gain cell without a visible note line.")
+			"The dormant condition remains available through the gain cell, without adding copy to the table.")
 
 
 
@@ -154,18 +160,18 @@ func check_rebirth_core() -> void:
 	var energy := _shell._runes._orbit._energy
 	var core := _shell._runes._orbit._core
 	_driver._fund("1e65")
-	_driver._check(not _game.preview_rebirth().ok and energy._core_fissure_strength(0.5) == 0.0
+	_driver._check(not _game.preview_rebirth().ok and energy._core_texture() == RuneOrbitEnergy.CORE
 		and core.accessibility_name == _shell.tr("awakening.requirements"),
 		"Enough Essence alone keeps the crystal intact when another MVP2 Rebirth requirement is missing.")
 	_driver._open_runes()
-	_driver._check(_game.preview_rebirth().ok and energy._core_fissure_strength(0.5) > 0.0
+	_driver._check(_game.preview_rebirth().ok and energy._core_texture() == RuneOrbitEnergy.CORE_READY
 		and core.accessibility_name == _shell.tr("action.rebirth"),
-		"The exact eligible live quote lights the cracks and enables the Rebirth presentation.")
+		"The exact eligible live quote switches to the ready icon and enables the Rebirth presentation.")
 	await _driver._capture("rebirth-core-ready")
 	_game._state.reduced_motion = true
 	_game.state_changed.emit()
-	_driver._check(not energy.is_processing() and energy._core_fissure_strength(0.5) > 0.0,
-		"Reduced motion preserves a static fissure through the same core draw path.")
+	_driver._check(not energy.is_processing() and energy._core_texture() == RuneOrbitEnergy.CORE_READY,
+		"Reduced motion preserves the static ready icon through the same core draw path.")
 	_game._state.reduced_motion = false
 	_driver._fund("1")
 	check_core_cleared()
@@ -174,8 +180,8 @@ func check_rebirth_core() -> void:
 
 func check_core_cleared() -> void:
 	var energy := _shell._runes._orbit._energy
-	_driver._check(not _game.preview_rebirth().ok and energy._core_fissure_strength(0.5) == 0.0,
-		"The crystal becomes intact immediately when eligibility is lost or Rebirth commits.")
+	_driver._check(not _game.preview_rebirth().ok and energy._core_texture() == RuneOrbitEnergy.CORE,
+		"The normal crystal returns immediately when eligibility is lost or Rebirth commits.")
 
 
 func check_later_gates() -> void:

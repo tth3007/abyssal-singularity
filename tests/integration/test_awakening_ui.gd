@@ -233,7 +233,7 @@ func _formation(subtabs: RefCounted) -> void:
 	_checkpoint(3)
 	await _tap(_screen._tabs[1])
 	var page := _screen._formation
-	_check(not _screen._subtabs.is_locked(1) and not _screen._subtabs.seals[1].visible
+	_check(not _screen._subtabs.is_locked(1) and _screen._subtabs._captions[1].theme_type_variation != &"MutedLabel"
 		and page._selector.is_visible_in_tree(),
 		"Formation grid and chooser become available at TS3.")
 	await _tap(page._selector)
