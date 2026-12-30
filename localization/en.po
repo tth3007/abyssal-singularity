@@ -633,6 +633,9 @@ msgstr "+%s%%"
 msgid "awakening.ascension_gate"
 msgstr "Ascension %d / %d"
 
+msgid "awakening.refinement_dormant"
+msgstr "Takes effect after Ascension"
+
 msgid "awakening.refinement_hint"
 msgstr "Bonus takes effect after Ascension in this cycle."
 

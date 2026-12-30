@@ -4,7 +4,8 @@ extends PanelContainer
 signal pressed
 
 const LEAF := Color("#91d6bc")
-const QUIET := Color("#6c587e")
+const QUIET := Color("#7c6b8e")
+const PORTRAIT_SIZE := 38
 
 var pair: Dictionary
 var first: Dictionary
@@ -28,12 +29,12 @@ func _ready() -> void:
 	theme_type_variation = &"ProgressionPair"
 	custom_minimum_size.y = AwakeningDisplay.ROW_HEIGHT
 	_frame = get_theme_stylebox(&"panel").duplicate() as StyleBoxTexture
-	_frame.content_margin_top = 3
-	_frame.content_margin_bottom = 3
+	_frame.content_margin_top = 2
+	_frame.content_margin_bottom = 2
 	add_theme_stylebox_override(&"panel", _frame)
 	_active_frame = _frame.duplicate() as StyleBoxTexture
-	_active_frame.modulate_color = Color("#abedd8")
-	var row := UiParts.row(self, 5)
+	_active_frame.modulate_color = Color(1.08, 1.14, 1.12)
+	var row := UiParts.row(self, 7)
 	_build_pair(row)
 	action = UiParts.button("")
 	action.theme_type_variation = &"ProgressionAction"
@@ -48,17 +49,17 @@ func _build_pair(top: HBoxContainer) -> void:
 	var portraits := UiParts.row(top, 1)
 	portraits.size_flags_vertical = SIZE_SHRINK_CENTER
 	portraits.draw.connect(func() -> void:
-		var x := portraits.size.x + 1.5
+		var x := portraits.size.x + 3.5
 		portraits.draw_line(Vector2(x, 1), Vector2(x, portraits.size.y - 1), Color("#674b7d"))
 	)
-	_first_icon = UiParts.icon(first.icon, 29)
+	_first_icon = UiParts.icon(first.icon, PORTRAIT_SIZE)
 	portraits.add_child(_first_icon)
 	_line = Control.new()
-	_line.custom_minimum_size = Vector2(13, 18)
+	_line.custom_minimum_size = Vector2(22, 22)
 	_line.mouse_filter = MOUSE_FILTER_IGNORE
 	_line.draw.connect(_draw_link)
 	portraits.add_child(_line)
-	_second_icon = UiParts.icon(second.icon, 29)
+	_second_icon = UiParts.icon(second.icon, PORTRAIT_SIZE)
 	portraits.add_child(_second_icon)
 	for icon: TextureRect in [_first_icon, _second_icon]:
 		var seal := SealOverlay.new()
@@ -78,6 +79,7 @@ func _build_pair(top: HBoxContainer) -> void:
 	details.add_child(_effect)
 	_status = UiParts.label("", 10, true)
 	_status.clip_text = true
+	_status.resized.connect(func() -> void: UiParts.fit_text(_status, _status.text, 10))
 	details.add_child(_status)
 
 
@@ -95,6 +97,7 @@ func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dicti
 		_status.text = tr("awakening.replace_preference")
 	elif not view.allowed and pair.has("ts"):
 		_status.text = AwakeningDisplay.gate(pair.ts) if view.owned else tr("awakening.pair_gate") % [pair.ts, pair.price]
+	UiParts.fit_text(_status, _status.text, 10)
 	for index: int in _seals.size():
 		var unlocked: bool = runes[pair.rune_ids[index]].unlocked
 		var icon := _seals[index].get_parent() as TextureRect
@@ -146,7 +149,7 @@ func _draw_link() -> void:
 			for index: int in 13:
 				var fraction := index / 12.0
 				points.append(Vector2(_line.size.x * fraction,
-					center.y + sin(fraction * TAU + strand * PI) * 4.0))
+					center.y + sin(fraction * TAU + strand * PI) * 4.5))
 			_line.draw_polyline(points, first.color.lightened(0.4) if strand == 0 else second.color.lightened(0.4), 1.8, true)
 	elif _linked:
 		_line.draw_line(start, end, QUIET.lightened(0.3), 2.0, true)
@@ -157,6 +160,8 @@ func _draw_link() -> void:
 func _draw_action() -> void:
 	var center := action.size * 0.5
 	var tint := Color("#736583") if action.disabled else Color("#dabeff")
+	if _was_active and not action.disabled:
+		tint = Color("#ffd0e8")
 	for side: float in [-1.0, 1.0]:
 		var link := center + Vector2(side * (6.0 if _linked else 4.0), side * -2.0)
 		action.draw_set_transform(link, -0.48)

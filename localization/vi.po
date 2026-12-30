@@ -633,6 +633,9 @@ msgstr "+%s%%"
 msgid "awakening.ascension_gate"
 msgstr "Thăng Hoa %d / %d"
 
+msgid "awakening.refinement_dormant"
+msgstr "Hiệu lực sau Thăng Hoa"
+
 msgid "awakening.refinement_hint"
 msgstr "Hiệu lực sau Thăng Hoa trong vòng này."
 

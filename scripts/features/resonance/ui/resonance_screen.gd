@@ -15,7 +15,12 @@ var _pair_states: Dictionary
 
 
 func configure(catalog: Dictionary, runes: Array[Dictionary]) -> void:
-	_pairs = catalog.resonance_pairs
+	_pairs = catalog.resonance_pairs.duplicate()
+	# Keep the catalog order for gameplay; place the second default pair beside the first in this view.
+	var light_nature := _pairs.find_custom(func(pair: Dictionary) -> bool: return pair.id == "light_nature")
+	if light_nature > 1:
+		var pair: Dictionary = _pairs.pop_at(light_nature)
+		_pairs.insert(1, pair)
 	_permissions = catalog.awakening.get("pairs", {})
 	_capacity = catalog.max_resonance_links
 	for rune: Dictionary in runes:

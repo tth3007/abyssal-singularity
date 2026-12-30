@@ -79,6 +79,8 @@ func _rebirth(directory: String) -> void:
 func _resonance() -> void:
 	await _tap(_shell._navigation.tabs[1])
 	var rows := _screen._resonance._rows
+	_check(rows.light_nature.get_index() == rows.blood_flame.get_index() + 1,
+		"Quang–Mộc immediately follows Huyết–Viêm in the visual row order.")
 	_check(rows.blood_flame.action.disabled and rows.frost_storm.action.disabled,
 		"One sealed Rune and an unowned pair disable the respective actions.")
 	_game._state.awakening.legacy_pairs = ["time_void", "shadow_soul"]
@@ -92,9 +94,18 @@ func _resonance() -> void:
 		"A valid link replaces the last gated preference and keeps both migrated permissions.")
 	_check(rows.blood_flame._was_active and rows.frost_storm.action.disabled,
 		"A default open pair activates and unpaid pairs stay gated.")
-	_check(rows.blood_flame.size.y == 56.0, "Resonance row is %s px instead of 56." % rows.blood_flame.size.y)
+	for pair_row: ResonancePairRow in rows.values():
+		_check(pair_row.size.y == 56.0, "Resonance row %s is %s px instead of 56." % [pair_row.name, pair_row.size.y])
 	_game._state.runes.frost.unlocked = false
 	_game.state_changed.emit()
+	# The real unlock plays a 280 ms seal break. Capture after it has cleared.
+	await _tree.create_timer(0.36).timeout
+	for seal: SealOverlay in rows.blood_flame._seals:
+		_check(seal._state == SealOverlay.State.OPEN and seal._break_progress >= 1.0,
+			"Both portraits of an active pair finish clearing their seals.")
+	_check(rows.frost_storm._seals[0]._state == SealOverlay.State.SEALED
+		and rows.frost_storm._seals[1]._state == SealOverlay.State.OPEN,
+		"Only the actually locked member keeps its seal.")
 	await _capture("awakening-resonance")
 	_checkpoint(2)
 	_open_runes()
@@ -137,8 +148,19 @@ func _formation() -> void:
 	await _tap(page._slots[1])
 	var swapped: Array = _game.snapshot().awakening.slots
 	_check(swapped[0] == second and swapped[1] == first, "Two touches swap exactly two slots.")
-	await _capture("awakening-formation")
 	var target: Array = _game._catalog.awakening.forms.luan_chuyen.slots
+	_check(page._slots.size() == 10 and page._slots.all(func(slot: AwakeningRuneSlot) -> bool:
+		return slot._icon.size.x >= 46.0 and slot.size.x >= 48.0 and slot.size.y >= 63.0),
+		"The 2×5 formation retains its touch targets and larger portraits at 360px.")
+	for index: int in target.size():
+		var slot := page._slots[index]
+		var expected := slot._matched if swapped[index] == target[index] else slot._neutral
+		_check(slot.get_theme_stylebox(&"normal") == expected, "Formation uses the border for the actual slot match.")
+	await _tap(page._slots[0])
+	_check(page._slots[0].get_theme_stylebox(&"normal") == page._slots[0]._selected,
+		"A selected formation slot uses its own frame.")
+	await _capture("awakening-formation")
+	await _tap(page._slots[0])
 	for index: int in target.size():
 		var other: int = _game.snapshot().awakening.slots.find(target[index])
 		if index != other:
@@ -163,7 +185,11 @@ func _refinement() -> void:
 		"A repeat cannot buy the next rank at the previous Ascension.")
 	_game._state.runes.blood.ascension = 0
 	_game.state_changed.emit()
-	_check(page._note.text == _shell.tr("resonance.dormant"), "An owned rank shows dormant before Ascension.")
+	_check(page._note.text == _shell.tr("awakening.refinement_dormant"),
+		"An owned dormant rank has its own Ascension note.")
+	_check(page._slots[0].get_theme_stylebox(&"normal") == page._slots[0]._selected
+		and page._slots[1].get_theme_stylebox(&"normal") == page._slots[1]._neutral,
+		"Refinement uses the shared selected and neutral tile frames.")
 	await _capture("awakening-refinement")
 
 

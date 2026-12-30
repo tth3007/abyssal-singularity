@@ -91,8 +91,8 @@ func _refresh_detail(view: Dictionary, build: Dictionary, cap: int) -> void:
 		_buy.icon = null
 	_buy.accessibility_name = _buy.text
 	_requirement.text = tr("awakening.ascension_gate") % [ascension, _quote.next_rank] if next != null else ""
-	_note.text = tr("resonance.dormant" if rank > 0 and not (ascension > 0 and build.ts >= _config.rank_ts)
-		else "awakening.refinement_hint")
+	var dormant: bool = rank > 0 and (ascension < 1 or build.ts < _config.rank_ts)
+	_note.text = tr("awakening.refinement_dormant" if dormant else "awakening.refinement_hint")
 
 
 func _gain_row(rank: int, next: Variant) -> Array:
