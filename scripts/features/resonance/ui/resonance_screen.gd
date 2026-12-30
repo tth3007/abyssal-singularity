@@ -24,23 +24,15 @@ func _ready() -> void:
 	theme_type_variation = &"ProgressionPanel"
 	size_flags_vertical = SIZE_EXPAND_FILL
 	var body := UiParts.stack(self, 4)
-	var heading := UiParts.row(body, 8)
-	UiParts.nebula_heading(heading)
-	heading.add_child(UiParts.icon(preload("res://assets/ui/icons/nav_resonance.png"), 45))
-	var copy := UiParts.stack(heading, 1)
-	copy.size_flags_horizontal = SIZE_EXPAND_FILL
-	copy.size_flags_vertical = SIZE_SHRINK_CENTER
-	_title = UiParts.wrapped("", 23)
-	_title.theme_type_variation = &"GildedHeading"
-	copy.add_child(_title)
-
 	var slots := PanelContainer.new()
 	slots.theme_type_variation = &"CompactPanel"
-	slots.size_flags_vertical = SIZE_SHRINK_CENTER
-	heading.add_child(slots)
-	_count = UiParts.label("", 16)
+	slots.custom_minimum_size = Vector2(54, 34)
+	_count = UiParts.label("", 13)
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slots.add_child(_count)
+	var heading := Control.new()
+	body.add_child(heading)
+	_title = UiParts.page_heading(heading, preload("res://assets/ui/icons/nav_resonance.png"), slots)
 	_build_rows(body)
 	_note = UiParts.wrapped("", 12, true)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

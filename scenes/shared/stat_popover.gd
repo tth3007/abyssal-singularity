@@ -67,7 +67,10 @@ func _build_heading(stack: VBoxContainer) -> void:
 	var text := UiParts.stack(row, 0)
 	text.size_flags_horizontal = SIZE_EXPAND_FILL
 	text.size_flags_vertical = SIZE_SHRINK_CENTER
-	_name = UiParts.label("", 18)
+	_name = UiParts.label("", 15)
+	_name.clip_text = true
+	_name.size_flags_horizontal = SIZE_EXPAND_FILL
+	_name.resized.connect(func() -> void: UiParts.fit_text(_name, _name.text, 15))
 	_name.theme_type_variation = &"GildedHeading"
 	_value = UiParts.wrapped("", 15)
 	_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -78,8 +81,7 @@ func _build_heading(stack: VBoxContainer) -> void:
 	_value.visibility_changed.connect(func() -> void: values.visible = _value.visible)
 	values.add_child(_current_label)
 	values.add_child(_value)
-	_close = UiParts.button("×")
-	_close.theme_type_variation = &"CompactDismiss"
+	_close = UiParts.close_button()
 	_close.accessibility_name = tr("action.close")
 	_close.pressed.connect(dismiss.bind(true))
 	row.add_child(_close)
@@ -110,7 +112,7 @@ func open_effect(anchor: Button, title: String, effect: String, color: Color) ->
 	_wallet_rows.hide()
 	_description.show()
 	_prepare(anchor, anchor.get_meta(&"first_rune_icon"), color.lightened(0.43))
-	_name.text = title
+	UiParts.fit_text(_name, title, 15)
 	_description.text = effect
 	for label: Label in [_value, _example]:
 		label.hide()
@@ -138,7 +140,7 @@ func refresh_wallet(values: Array[String], details: Array[String]) -> void:
 	if _wallet_index < 0:
 		return
 	var key := _wallet_key
-	_name.text = tr(key)
+	UiParts.fit_text(_name, tr(key), 15)
 	_description.text = tr(key + "_help")
 	_wallet_rows.refresh(_wallet_index, values[_wallet_index], details[_wallet_index], _description.text)
 	_layout()
@@ -171,7 +173,7 @@ func refresh(values: Array[String]) -> void:
 	if _index < 0:
 		return
 	var key: String = KEYS[_index]
-	_name.text = tr(key)
+	UiParts.fit_text(_name, tr(key), 15)
 	_current_label.text = tr("comparison.current")
 	_value.text = ["×", "^", ""][_index] + values[_index]
 	_description.text = tr(key + "_help")

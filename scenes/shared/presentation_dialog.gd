@@ -25,6 +25,7 @@ var _comparison_note := ""
 var _reward_icon: TextureRect
 var _cancel: Button
 var _confirm: Button
+var _claim: Button
 var _panel: Panel
 var _scroll: ScrollContainer
 
@@ -66,10 +67,8 @@ func _build_content(stack: VBoxContainer) -> void:
 	_heading.theme_type_variation = &"GildedHeading"
 	_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_top.add_child(_heading)
-	_close = UiParts.button("×")
+	_close = UiParts.close_button()
 	_close.name = "CloseComparison"
-	_close.theme_type_variation = &"CompactDismiss"
-	_close.add_theme_font_size_override(&"font_size", 15)
 	_close.pressed.connect(func() -> void: dismissed.emit())
 	_top.add_child(_close)
 	_close.hide()
@@ -90,7 +89,7 @@ func _build_content(stack: VBoxContainer) -> void:
 	var reward_row := UiParts.row(_reward_chip, 5)
 	_reward_icon = UiParts.icon(null, 21)
 	reward_row.add_child(_reward_icon)
-	_reward_value = UiParts.label("", 15)
+	_reward_value = UiParts.label("", 14)
 	_reward_value.add_theme_color_override(&"font_color", Color("#c8f584"))
 	reward_row.add_child(_reward_value)
 	_reward_chip.hide()
@@ -121,6 +120,13 @@ func _build_actions(stack: VBoxContainer) -> void:
 	_confirm.custom_minimum_size = Vector2(44, 44)
 	_confirm.pressed.connect(func() -> void: confirmed.emit())
 	_actions.add_child(_confirm)
+	_claim = UiParts.button("")
+	_claim.name = "ClaimOfflineReward"
+	_claim.theme_type_variation = &"CompactConfirm"
+	_claim.custom_minimum_size.y = 44
+	_claim.pressed.connect(func() -> void: dismissed.emit())
+	_actions.add_child(_claim)
+	_claim.hide()
 
 
 func set_insets(insets: Vector4) -> void:
@@ -143,14 +149,21 @@ func show_details(title: String, body: String, icon: Texture2D, allow_confirm: b
 	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if _compact_report else HORIZONTAL_ALIGNMENT_LEFT
 	_cancel.text = tr("action.close" if report else "action.cancel")
 	_confirm.text = tr("action.confirm")
-	_actions.visible = not report
+	_actions.visible = not report or _compact_report
+	_cancel.visible = not report
 	_confirm.visible = not report
+	_claim.text = tr("offline.claim")
+	_claim.visible = _compact_report
 	_confirm.disabled = not allow_confirm
 	_layout()
 	if not visible:
 		_scroll.scroll_vertical = 0
 		show()
-	UiParts.grab_navigation_focus(_close if report else _cancel)
+	if _compact_report:
+		if not _close.has_focus() and not _claim.has_focus():
+			UiParts.grab_navigation_focus(_close)
+	else:
+		UiParts.grab_navigation_focus(_close if report else _cancel)
 
 
 func show_loading(fraction: float) -> void:
@@ -176,6 +189,7 @@ func show_offline(duration: String, gain: String) -> void:
 	_copy.move_child(_reward_chip, -1)
 	_reward_icon.texture = preload("res://assets/ui/concept/essence.png")
 	_reward_value.text = "+" + gain
+	_reward_value.tooltip_text = _reward_value.text
 	_reward_value.accessibility_name = "%s · %s" % [tr("currency.essence"), _reward_value.text]
 	show_details(tr("offline.title"), duration, preload("res://assets/ui/concept/offline.png"), false, Mode.OFFLINE)
 
@@ -195,6 +209,7 @@ func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
 		_copy.move_child(_reward_chip, _table.get_index())
 	_reward_chip.visible = quote.has("chip")
 	_reward_icon.texture = SoulUpgradeCard.STONES
+	_reward_value.add_theme_font_size_override(&"font_size", 14)
 	_reward_value.text = reward
 	_reward_value.accessibility_name = "%s · %s" % [tr("currency.soul_shards"), reward]
 	_table.display(quote.rows, quote.get("divider_after", 0))
@@ -205,7 +220,9 @@ func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
 	_cancel.text = tr("action.cancel")
 	_confirm.text = tr(quote.action)
 	_actions.visible = not read_only
+	_cancel.visible = not read_only
 	_confirm.visible = not read_only
+	_claim.hide()
 	_comparison_table_height = ComparisonTable.content_height(quote.rows.size(), quote.get("divider_after", 0) > 0)
 	_comparison_note = quote.get("layout_note", quote.body)
 	_confirm.disabled = not quote.ready or busy
@@ -246,6 +263,7 @@ func _layout() -> void:
 	if _comparison:
 		height = _comparison_height(width)
 	elif _compact_report:
+		_fit_report(width)
 		height = _report_height(width)
 	_panel.size = Vector2(width, minf(available.y, height))
 	_panel.position = start + (available - _panel.size) * 0.5
@@ -264,10 +282,23 @@ func _comparison_height(width: float) -> float:
 	return height
 
 
+func _fit_report(width: float) -> void:
+	var title_width := width - PADDING * 2 - _icon.custom_minimum_size.x 		- _close.custom_minimum_size.x - 2 * _top.get_theme_constant(&"separation")
+	var chip := _reward_chip.get_theme_stylebox(&"panel")
+	var reward_width := width - PADDING * 2 - chip.get_minimum_size().x - _reward_icon.custom_minimum_size.x - 8
+	for label: Label in [_heading, _reward_value]:
+		var limit := title_width if label == _heading else reward_width
+		var font_size := 15 if label == _heading else 14
+		while font_size > 8 and UiParts.text_width(label, font_size) > limit:
+			font_size -= 1
+		label.add_theme_font_size_override(&"font_size", font_size)
+
+
 func _report_height(width: float) -> float:
 	var body_width := width - PADDING * 2
 	return PADDING * 2 + GAP * 2 + _heading_height(body_width) \
-		+ _text_height(_body, body_width, _body.text) + _reward_chip.get_combined_minimum_size().y + 10.0
+		+ _text_height(_body, body_width, _body.text) + _reward_chip.get_combined_minimum_size().y \
+		+ _actions.get_combined_minimum_size().y + 10.0
 
 
 func _heading_height(body_width: float) -> float:

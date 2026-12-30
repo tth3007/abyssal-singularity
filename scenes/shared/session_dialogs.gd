@@ -170,7 +170,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_close()
 	elif event.is_action_pressed(&"ui_accept") and get_viewport().gui_get_focus_owner() == null:
-		var safe_action := _dialog._cancel if _dialog._actions.visible else _dialog._close
+		var safe_action := _dialog._cancel if _dialog._cancel.is_visible_in_tree() else _dialog._close
 		safe_action.grab_focus()
 
 

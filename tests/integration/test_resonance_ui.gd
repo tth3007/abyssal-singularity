@@ -139,11 +139,14 @@ func _portraits(driver: RefCounted) -> void:
 	var shell := _shell
 	for locale: String in ["en", "vi"]:
 		shell._set_language(locale)
-		for viewport: Vector2i in [Vector2i(320, 640), Vector2i(360, 800), Vector2i(412, 915)]:
+		for viewport: Vector2i in [Vector2i(320, 568), Vector2i(320, 640), Vector2i(360, 800), Vector2i(412, 915)]:
 			_tree.root.size = viewport
 			_tree.root.content_scale_size = viewport
 			await _tap(shell._navigation.tabs[1])
 			await _tree.process_frame
+			var heading_group := shell._resonance._title.get_parent() as Control
+			_check(absf(heading_group.get_global_rect().get_center().x
+				- shell._resonance.get_global_rect().get_center().x) <= 0.5, "Resonance centers its icon and title.")
 			var bounds := shell._content.get_global_rect().grow(1.0)
 			for tab: Button in shell._navigation.tabs:
 				_check(bounds.encloses(tab.get_global_rect()), "Footer clipped at %s (%s)." % [viewport, locale])
@@ -166,13 +169,36 @@ func _portraits(driver: RefCounted) -> void:
 			var safe := Rect2(0, 24, viewport.x, viewport.y - 72).grow(0.5)
 			_check(safe.encloses(shell._navigation.get_global_rect()),
 				"Active link chips must keep the Rune footer inside the safe area at %s." % suffix)
-			for chip: Button in shell._runes._pair_chips._chips:
+			var chips := shell._runes._pair_chips._chips
+			_check(chips[0].position.x == chips[1].position.x
+				and is_equal_approx(chips[0].get_global_rect().end.y, chips[1].global_position.y),
+				"Two chip targets stack in the same corner lane at %s." % suffix)
+			for chip: Button in chips:
+				_check(chip.get_global_rect().size == Vector2(48, 44) and chip.text.is_empty()
+					and chip.get_child(0).get_child_count() == 2 and not chip.accessibility_description.is_empty()
+					and safe.encloses(chip.get_global_rect()),
+					"Chip keeps only its two icons, an accessible bonus, and a 48×44 orbit target at %s." % suffix)
+				for mode: Button in shell._runes._modes:
+					_check(not chip.get_global_rect().intersects(mode.get_global_rect()),
+						"Effect chip and buy-mode targets stay separate at %s." % suffix)
 				for target: RuneTarget in shell._runes._orbit._buttons:
-					_check(not chip.get_global_rect().intersects(target.get_global_rect()),
+					var hitbox := chip.get_global_rect()
+					var closest := target.get_global_rect().get_center().clamp(hitbox.position, hitbox.end)
+					_check(not target._has_point(closest - target.global_position),
 						"Effect chip %s overlaps %s %s at %s." % [chip.get_global_rect(), target.name, target.get_global_rect(), suffix])
 			if locale == "vi" and viewport.x == 320:
 				await driver._capture("v9-narrow-safe-area")
 			shell._apply_insets(Vector4.ZERO)
+			if viewport.x == 320:
+				await _tap(shell._runes._orbit.get_node("void") as Button)
+				var card := shell._runes._card
+				card._refresh_stats({"level": 1234567890, "ascension": 1234567890}, {"cap": 1234567899})
+				card._fit_title()
+				await _tree.process_frame
+				await _tree.process_frame
+				_check(card._stat_row.get_global_rect().end.x <= card._title_row.get_global_rect().end.x + 0.5
+					and card._stat_row.global_position.x - card._title.get_global_rect().end.x <= 6.5,
+					"Long Void name, level and Ascension values fit together at %s." % suffix)
 			_check(not shell._runes._card.find_children("*", "Control", true, false).any(
 				func(node: Node) -> bool: return node is MasteryDetail and node.is_visible_in_tree()
 			),

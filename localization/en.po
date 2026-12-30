@@ -126,6 +126,9 @@ msgstr "Talent"
 msgid "offline.catching_up"
 msgstr "Applying offline progress…"
 
+msgid "offline.claim"
+msgstr "Claim"
+
 msgid "offline.claimed"
 msgstr "Reward received"
 

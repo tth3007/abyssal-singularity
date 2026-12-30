@@ -7,7 +7,7 @@ signal detail_requested(id: String)
 const MAX_CARDS := 4
 const GAP := 6
 
-var _intro: HBoxContainer
+var _intro: Control
 var _heading: Label
 var _body: VBoxContainer
 var _scroll: ScrollContainer
@@ -28,15 +28,9 @@ func _ready() -> void:
 	theme_type_variation = &"ProgressionPanel"
 	size_flags_vertical = SIZE_EXPAND_FILL
 	_body = UiParts.stack(self, GAP)
-	_intro = UiParts.row(_body, 8)
-	UiParts.nebula_heading(_intro)
-	_intro.add_child(UiParts.icon(preload("res://assets/ui/icons/nav_soul_hall.png"), 38))
-	var headings := UiParts.stack(_intro, 1)
-	headings.size_flags_horizontal = SIZE_EXPAND_FILL
-	headings.size_flags_vertical = SIZE_SHRINK_CENTER
-	_heading = UiParts.wrapped("", 24)
-	_heading.theme_type_variation = &"GildedHeading"
-	headings.add_child(_heading)
+	_intro = Control.new()
+	_body.add_child(_intro)
+	_heading = UiParts.page_heading(_intro, preload("res://assets/ui/icons/nav_soul_hall.png"))
 
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL

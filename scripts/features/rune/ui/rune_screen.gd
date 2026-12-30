@@ -47,16 +47,14 @@ func _build_controls() -> void:
 	trim.theme_type_variation = &"OrbitStrip"
 	add_child(trim)
 	var controls := UiParts.row(trim, 3)
-	_orbit_title = UiParts.label("", 17)
+	_orbit_title = UiParts.label("", 13)
 	_orbit_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_orbit_title.size_flags_vertical = SIZE_SHRINK_CENTER
-	_orbit_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_orbit_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_orbit_title.theme_type_variation = &"GildedHeading"
 	_orbit_title.clip_text = true
-	_orbit_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_orbit_title.add_theme_constant_override(&"line_spacing", -3)
 	controls.add_child(_orbit_title)
-	_orbit_title.resized.connect(func() -> void: UiParts.fit_text(_orbit_title, _orbit_title.text, 17))
+	_orbit_title.resized.connect(func() -> void: UiParts.fit_text(_orbit_title, _orbit_title.text, 13))
 	var group := ButtonGroup.new()
 	for mode: String in MODES:
 		var label := "MAX" if mode == "max" else mode
@@ -64,7 +62,6 @@ func _build_controls() -> void:
 		button.theme_type_variation = &"RuneBuyMode"
 		button.custom_minimum_size.y = 44
 		button.size_flags_vertical = SIZE_SHRINK_CENTER
-		button.add_theme_font_size_override(&"font_size", 12)
 		button.toggle_mode = true
 		button.button_group = group
 		button.pressed.connect(func() -> void: mode_changed.emit(mode))
@@ -77,7 +74,7 @@ func refresh(view: Dictionary, mode: String, rebirth_ready: bool) -> void:
 	var unlocked := 0
 	for state: Dictionary in view.runes.values():
 		unlocked += int(state.unlocked)
-	UiParts.fit_text(_orbit_title, tr("orbit.title") % [unlocked, entries.size()], 17)
+	UiParts.fit_text(_orbit_title, tr("orbit.title") % [unlocked, entries.size()], 13)
 	for index: int in MODES.size():
 		_modes[index].set_pressed_no_signal(MODES[index] == mode)
 	_active_pairs = _pair_chips.refresh(view.get("pair_states", {}))

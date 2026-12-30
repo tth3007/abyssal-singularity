@@ -4,13 +4,13 @@
 
 ## Source of truth
 
-Use the latest merged `release` Theme and `UI_DESIGN.md` as the final source of truth. PR #36 was still unmerged at the time this snapshot was recorded. Its V12 documents are read-only comparison inputs, not a reason to change `UI_DESIGN.md` here. Reconcile this table when PR #36 merges.
+Use the merged V12 baseline at release commit `433507b`, the shared Theme and `UI_DESIGN.md`. The V13 refinements below supersede the corresponding V12 metrics.
 
 Use Godot `Theme` resources (`.tres`) as shared design tokens, analogous to CSS variables. Reuse the shared StyleBox/StyleBoxTexture classes and components. Nine-slice frames preserve corners; use the configured texture margins instead of stretching the full frame. Reuse the exact approved static orbit nebula source `assets/ui/backgrounds/rune_orbit_nebula.png` through its existing TRES `assets/ui/backgrounds/rune_nebula_cover.tres`; do not substitute a different board crop or regenerate it. Reuse original approved transparent PNG/icon art directly, identified by stable asset IDs in the concept manifest. Never bake a full mockup screenshot into a live screen.
 
-## Verified V12 reference tokens (logical px)
+## Shared metrics (logical px)
 
-These values were read from PR #36 head `01e993f4f92935af7b9aba74dca49f8df347a2bb` (`UI_DESIGN.md` and `resources/themes/dark_fantasy.tres`), which remained unmerged at this snapshot.
+V12 baseline values come from the merged Theme and V12 docs. Use the V13 component metrics for these refinements.
 
 | Token | Verified value |
 |---|---|
@@ -23,12 +23,17 @@ These values were read from PR #36 head `01e993f4f92935af7b9aba74dca49f8df347a2b
 | Theme defaults | 16; title 20; ResourceValue 30 |
 | Shared spacing/margins | VBox separation 12; panel margins 16; compact and action texture margins 8; compact action content left/right 11, top/bottom 6 |
 | Stat rail | 36 visible frame; 44 row touch height; icons up to 24; dividers 22 |
-| Ấn Đồ | 36 visible frame; 44 row; mode target ≥48×44 with 26 face; effect chip 48×44 |
-| Rune detail | 18 icon slot; 8 progress track; action target 44–48 |
-| Offline modal | 12 padding; 20 loading bar; 41 icon; 16 title; 48 dismiss target |
+| Ấn Đồ | 36 visible frame; 44 row; 11 px horizontal insets; 48 × 44 mode target with a 26 px face; 48 × 44 two-icon chip target |
+| Rune detail | 18 icon slots beside the name; 8 px progress track; 44–48 px action targets |
+| Offline modal | 12 px padding; 20 px loading bar; 41 px icon; fitted 15 px title; 44 px Claim target |
 | Settings | dropdown 112×44; two effect targets 56×44; 26 button face; 44 interactive height |
+| Main tabs | 48 px heading with one centered icon and title group; trailing controls independent; the Ấn Đồ toolbar is separate |
+| Close | 24 × 24 visible face; 48 × 48 interactive target; themed keyboard/controller focus |
+| Soul Hall price | 16 px icon and compact 30 px face within a 72 × 48 px purchase target |
 
-The reference source did not give fixed header, footer, body-card, or general card dimensions. Do not invent them or lock layouts to these example-viewport measurements. Use the verified tokens and responsive containers.
+Keep other page and card dimensions responsive. Draw nine-slice frames with transparent exterior pixels and dark interior fill. Preserve the approved art and feather local nebula layers at their boundaries.
+
+Android defaults to immersive full-screen at launch and resume. Use the reported safe rectangle for cutouts and for system bars when Android reports their insets. When the safe rectangle spans the surface, only the normal shell padding applies. Keep Android’s reveal gesture and Back behavior. Desktop stays windowed.
 
 ## Implementation and review
 

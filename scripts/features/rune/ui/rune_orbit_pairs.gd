@@ -1,18 +1,20 @@
 class_name RuneOrbitPairs
-extends HBoxContainer
+extends Control
 
 signal effect_requested(anchor: Button, title: String, effect: String, color: Color)
 
 var _definitions: Array[Dictionary] = []
 var _chips: Array[Button] = []
 var _icons: Array[Array] = []
-var _values: Array[Label] = []
+var _orbit: RuneOrbit
 var _shown: Array[Dictionary] = []
 
 
 func configure(definitions: Array, entries: Array[Dictionary], capacity: int) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_orbit = get_parent() as RuneOrbit
+	_orbit.resized.connect(_position_chips)
 	var by_id := {}
 	for index: int in entries.size():
 		by_id[entries[index].id] = index
@@ -22,29 +24,58 @@ func configure(definitions: Array, entries: Array[Dictionary], capacity: int) ->
 		_definitions.append(pair.merged({"first": first, "second": second,
 			"first_rune": entries[first], "second_rune": entries[second]}))
 	for index: int in capacity:
-		if index > 0:
-			add_spacer(false)
 		var chip := UiParts.button("")
-		chip.theme_type_variation = &"CompactAction"
+		chip.theme_type_variation = &"OrbitEffectChip"
 		chip.custom_minimum_size = Vector2(48, 44)
-		chip.size_flags_horizontal = SIZE_SHRINK_BEGIN
-		var content := UiParts.row(chip, 1)
+		chip.set_size(chip.custom_minimum_size)
+		var content := UiParts.row(chip, 2)
 		content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		content.alignment = BoxContainer.ALIGNMENT_CENTER
 		content.mouse_filter = MOUSE_FILTER_IGNORE
-		var first_icon := UiParts.icon(null, 10)
-		var second_icon := UiParts.icon(null, 10)
-		var value := UiParts.label("", 9)
+		var first_icon := UiParts.icon(null, 16)
+		var second_icon := UiParts.icon(null, 16)
 		content.add_child(first_icon)
 		content.add_child(second_icon)
-		content.add_child(value)
 		_icons.append([first_icon, second_icon])
-		_values.append(value)
 		add_child(chip)
 		chip.hide()
 		chip.pressed.connect(_show_effect.bind(index))
 		_chips.append(chip)
+	_position_chips()
 	hide()
+
+
+func _position_chips() -> void:
+	if _chips.is_empty():
+		return
+	var chip_size := _chips[0].size
+	var stack_size := Vector2(chip_size.x, chip_size.y * _chips.size())
+	var origin := Vector2.ZERO
+	var bounds := Rect2(origin, stack_size)
+	# At narrow widths use the shell padding and the empty space beside the
+	# noninteractive toolbar title. The visible faces clear the toolbar trim.
+	if _overlaps_rune(bounds):
+		var padding := get_theme_constant(&"spacing_8", &"ShellTokens")
+		var face_inset := _chips[0].get_theme_stylebox(&"normal") as StyleBoxTexture
+		var trim_gap := get_theme_constant(&"spacing_4", &"ShellTokens")
+		origin = Vector2(-padding, face_inset.expand_margin_top - trim_gap)
+		bounds.position = origin
+	# Keep the whole stack together if an unusually tight safe area needs more room.
+	while _overlaps_rune(bounds) and bounds.end.y <= _orbit.size.y:
+		bounds.position.y += 1
+	if bounds.end.y > _orbit.size.y:
+		bounds.position = origin
+	for index: int in _chips.size():
+		_chips[index].position = bounds.position + Vector2(0, index * chip_size.y)
+
+
+func _overlaps_rune(bounds: Rect2) -> bool:
+	for rune: RuneTarget in _orbit._buttons:
+		var center := rune.position + rune.size * 0.5
+		var closest := center.clamp(bounds.position, bounds.end)
+		if rune._has_point(closest - rune.position):
+			return true
+	return false
 
 
 func refresh(states: Dictionary) -> Array[Vector2i]:
@@ -69,7 +100,6 @@ func _update_chip(index: int, pair: Dictionary) -> void:
 	var effect := tr("resonance.effect." + pair.effect) % value
 	var title := "%s · %s" % [UiParts.rune_name(pair.first_rune), UiParts.rune_name(pair.second_rune)]
 	var color: Color = pair.second_rune.color
-	_values[index].text = ("+" if pair.effect == "exponent_bonus" else "×") + value
 	chip.accessibility_name = title
 	chip.accessibility_description = effect
 	chip.tooltip_text = effect
@@ -79,9 +109,7 @@ func _update_chip(index: int, pair: Dictionary) -> void:
 	chip.set_meta(&"first_rune_icon", pair.first_rune.icon)
 	_icons[index][0].texture = pair.first_rune.icon
 	_icons[index][1].texture = pair.second_rune.icon
-	_values[index].add_theme_color_override(&"font_color", color.lightened(0.28))
-	chip.add_theme_color_override(&"font_color", color.lightened(0.28))
-	var frame := chip.get_theme_stylebox(&"normal", &"RuneDetailAction").duplicate() as StyleBoxTexture
+	var frame := chip.get_theme_stylebox(&"normal").duplicate() as StyleBoxTexture
 	frame.modulate_color = color.lightened(0.43)
 	for state: StringName in [&"normal", &"hover", &"pressed"]:
 		chip.add_theme_stylebox_override(state, frame)
