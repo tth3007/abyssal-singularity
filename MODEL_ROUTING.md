@@ -30,6 +30,8 @@ Read ROADMAP.md and MVP2_DESIGN.md V4. Critical path follows approved/merged dep
 | AS | Classification | Default | Escalation reason |
 |---|---|---|---|
 | 012 | CONTRACT | Sol Medium | Astra High only unresolved invariant; no broad simulations |
+| 012A | CRITICAL | Astra High | Thức Tỉnh migration, reset and atomic Hồn Thạch/rank transactions |
+| 012B | UI_BUILD | Sol Medium | Thức Tỉnh three-tab integration; concept art is a separately approved asset task |
 | 013 | FEATURE | Sol Medium | talent/mastery/reset counters |
 | 014/014A | CRITICAL | Astra High | atomic lower reset, reward, final Hợp Nhất non-consuming passive, migration |
 | 015 | FEATURE | Sol Medium | Astra High Tịnh Hóa tick/BigNumber/parity |
@@ -64,3 +66,7 @@ JSON content edits and simple TRES token changes: cheapest suitable model, low. 
 
 ## Modular refactoring (MODULAR_ARCHITECTURE.md, CODE_QUALITY.md)
 Classify localized script extraction/rename as routine or standard by risk; simple unchanged-behavior cleanup cheapest suitable model low, feature extraction Sol or equivalent medium, cross-module dependency/invariant/save refactor critical (stronger model as justified, owner approval first). Read affected feature, public contracts and tests only; no whole-repository refactor for LOC. Quality checks and deterministic regression evidence required. Runtime model availability and escalation rules remain unchanged.
+
+
+## Thức Tỉnh documentation and visual references
+The docs-only contract, templates, reset matrix, shared UI implementation guidance and approved reference images are routine documentation/data artifacts: route to Luna Low where available. Do not claim actual model selection unless the runtime exposes it. Domain implementation remains gated on MVP1 acceptance and AS-012; escalate only for unresolved save/reset/currency invariants per the existing routing table. Broad balance simulation belongs to AS-021/024, not this documentation update.
