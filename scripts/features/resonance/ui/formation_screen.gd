@@ -16,7 +16,6 @@ var _selector: Button
 var _form_name: Label
 var _effects_title: Label
 var _effects_frame: PanelContainer
-var _effects_seal: SealOverlay
 var _target: Label
 var _bonus: Label
 var _status: Label
@@ -49,10 +48,6 @@ func _ready() -> void:
 	var effects := UiParts.stack(_effects_frame, 1)
 	_effects_title = _centered(effects, 14)
 	_bonus = _centered(effects, 14)
-	_bonus.modulate = AwakeningDisplay.MINT
-	_effects_seal = SealOverlay.new()
-	_effects_seal.wide_panel = true
-	_effects_frame.add_child(_effects_seal)
 
 
 func _build_selector() -> void:
@@ -70,10 +65,16 @@ func _build_selector() -> void:
 	row.add_child(_form_name)
 	_selector = UiParts.button("")
 	_selector.name = "ChooseFormation"
-	_selector.theme_type_variation = &"CompactAction"
-	_selector.custom_minimum_size = Vector2(68, 48)
+	_selector.theme_type_variation = &"RuneBuyMode"
+	_selector.remove_theme_font_size_override(&"font_size")
+	_selector.custom_minimum_size = Vector2(56, 44)
 	_selector.pressed.connect(selector_requested.emit)
 	row.add_child(_selector)
+	# Same 26px purple face within a 44px touch target as approved buy-mode controls.
+	var active_face := _selector.get_theme_stylebox(&"pressed", &"RuneBuyMode")
+	for style: StringName in [&"normal", &"hover", &"pressed"]:
+		_selector.add_theme_stylebox_override(style, active_face)
+	_selector.add_theme_stylebox_override(&"disabled", _selector.get_theme_stylebox(&"normal", &"RuneBuyMode"))
 
 
 func _centered(parent: Container, font_size := 14) -> Label:
@@ -98,9 +99,13 @@ func refresh(view: Dictionary) -> void:
 	_effects_title.text = tr("awakening.effects")
 	_bonus.text = AwakeningDisplay.form_bonus(form)
 	var state := tr("awakening.formation_active" if view.formation_active else "awakening.formation_inactive")
-	_effects_frame.accessibility_name = " · ".join([_effects_title.text, _bonus.text, state])
+	if not view.formation_active:
+		_bonus.text += " (%s)" % state
+	_bonus.modulate = AwakeningDisplay.MINT if view.formation_active else _bonus.get_theme_color(&"font_color", &"MutedLabel")
+	_effects_frame.accessibility_name = " · ".join([_effects_title.text, _bonus.text])
+	if view.formation_active:
+		_effects_frame.accessibility_name += " · " + state
 	_effects_frame.tooltip_text = _effects_frame.accessibility_name
-	_effects_seal.display(SealOverlay.State.OPEN if view.formation_active else SealOverlay.State.SEALED, view.reduced_motion)
 	_target.text = _template_text(form.slots)
 	var count := _refresh_slots(view, form.slots, enabled)
 	_status.text = tr("awakening.formation_progress") % [count, _slots.size()]

@@ -114,18 +114,19 @@ func _check_formation_header() -> void:
 	var selected: String = _game.snapshot().awakening.selected
 	var row := page._selector.get_parent() as HBoxContainer
 	var icon := row.get_child(0) as TextureRect
+	var face := page._selector.get_theme_stylebox(&"normal") as StyleBoxTexture
 	_check(icon.texture == FormationScreen.FORMATION_ICON and page._form_name.text == AwakeningDisplay.form_name(selected)
 		and page._selector.text == _shell.tr("awakening.change_formation")
 		and icon.texture.resource_path == "res://assets/ui/icons/formation_scroll.png"
 		and page._selector.icon == null and page._selector.alignment == HORIZONTAL_ALIGNMENT_CENTER
-		and page._selector.theme_type_variation == &"CompactAction"
-		and page._selector.size.x >= 68.0 and page._selector.size.y >= 48.0
+		and page._selector.theme_type_variation == &"RuneBuyMode"
+		and page._selector.size.x >= 56.0 and is_equal_approx(page._selector.size.y, 44.0)
+		and face != null and is_equal_approx(page._selector.size.y + face.expand_margin_top + face.expand_margin_bottom, 26.0)
 		and row.get_global_rect().encloses(page._selector.get_global_rect())
 		and absf(row.get_global_rect().get_center().x - (row.get_parent() as Control).get_global_rect().get_center().x) <= 1.0,
-		"The entire formation selector group is centered and uses the approved scroll and text-only CompactAction (68x48 minimum).")
+		"The centered formation selector uses the approved scroll, a 56x44 minimum target and the existing 26px mode face.")
 	_check(page._effects_title.text == _shell.tr("awakening.effects")
-		and page._effects_title.global_position.y > page._status.get_global_rect().end.y
-		and page._effects_seal.size.x > 220.0 and page._effects_seal.wide_panel,
+		and page._effects_title.global_position.y > page._status.get_global_rect().end.y,
 		"The localized Effects panel follows the formation grid and matching progress.")
 
 
@@ -255,11 +256,11 @@ func _formation() -> void:
 	await _tap(page._slots[1])
 	var swapped: Array = _game.snapshot().awakening.slots
 	_check(swapped[0] == second and swapped[1] == first, "Two touches swap exactly two slots.")
-	_check(page._effects_seal._state == SealOverlay.State.SEALED
-		and page._effects_frame.accessibility_name.ends_with(_shell.tr("awakening.formation_inactive"))
-		and page._bonus.text == AwakeningDisplay.form_bonus(_game.ui_catalog().awakening.forms.luan_chuyen)
-		and page._bonus.modulate == AwakeningDisplay.MINT,
-		"An unmatched formation shows the correct green bonus with a sealed panel and accessible inactive status.")
+	_check(page._effects_frame.get_children().all(func(child: Node) -> bool: return not child is SealOverlay)
+		and page._effects_frame.accessibility_name.ends_with("(%s)" % _shell.tr("awakening.formation_inactive"))
+		and page._bonus.text == AwakeningDisplay.form_bonus(_game.ui_catalog().awakening.forms.luan_chuyen) + " (%s)" % _shell.tr("awakening.formation_inactive")
+		and page._bonus.modulate == page._bonus.get_theme_color(&"font_color", &"MutedLabel"),
+		"An unmatched formation shows the correct gray bonus with an inline localized inactive label and no seal.")
 	var target: Array = _game._catalog.awakening.forms.luan_chuyen.slots
 	_check(page._slots.size() == 10 and page._slots.all(func(slot: AwakeningRuneSlot) -> bool:
 		return slot._icon.size.x >= 46.0 and slot.size.x >= 48.0 and slot.size.y >= 63.0),
@@ -282,9 +283,10 @@ func _formation() -> void:
 			await _tap(page._slots[other])
 	_check(_game.ui_snapshot("x1", "awakening").formation_active and page._status.text.begins_with("10/10"),
 		"Only the exact ten slots activate the chosen form.")
-	_check(page._effects_seal._state == SealOverlay.State.OPEN
+	_check(page._bonus.text == AwakeningDisplay.form_bonus(_game.ui_catalog().awakening.forms.luan_chuyen)
+		and page._bonus.modulate == AwakeningDisplay.MINT
 		and page._effects_frame.accessibility_name.ends_with(_shell.tr("awakening.formation_active")),
-		"The Effects panel unlocks automatically when all ten positions and Rune gates match.")
+		"The Effects panel shows green active bonus with no inactive suffix when all ten positions and Rune gates match.")
 	await _capture("awakening-formation-active")
 
 

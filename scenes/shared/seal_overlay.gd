@@ -7,7 +7,6 @@ const SEALED := Color("#d4bfdc")
 const INK := Color("#241a32")
 
 var medallion := false
-var wide_panel := false
 var _state := State.OPEN
 var _break_progress := 1.0
 var _release: Tween
@@ -65,12 +64,11 @@ func _draw() -> void:
 
 
 func _draw_chain(center: Vector2, extent: Vector2, tint: Color) -> void:
-	var steps := maxi(5, ceili(extent.length() / 7.0)) if wide_panel else 5
-	var half_link := extent.length() / (steps + 1.0)
+	var half_link := extent.length() / 6.0
 	var path := extent.normalized()
-	for index: int in range(-steps, steps + 1):
+	for index: int in range(-5, 6):
 		var shift := path * signf(index) * 6.0 * _break_progress if _break_progress < 1.0 else Vector2.ZERO
-		draw_set_transform(center + extent * (index / (steps + 0.5)) + shift, extent.angle())
+		draw_set_transform(center + extent * (index / 5.5) + shift, extent.angle())
 		_draw_link(half_link, 0.75 if index % 2 == 0 else 1.75, tint)
 	draw_set_transform(Vector2.ZERO)
 
