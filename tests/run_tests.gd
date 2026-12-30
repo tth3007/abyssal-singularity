@@ -1,5 +1,6 @@
 extends SceneTree
 
+const V16_TEST = preload("res://tests/integration/test_v16_presentation.gd")
 const RESONANCE_TEST = preload("res://tests/integration/test_resonance.gd")
 const BOUNDARY_TEST = preload("res://tests/unit/test_progression_boundaries.gd")
 const PROGRESSION_TEST = preload("res://tests/integration/test_progression.gd")
@@ -29,8 +30,11 @@ func _run() -> void:
 	GameBootstrap.save_directory = directory
 	var flags := OS.get_cmdline_user_args()
 	var failures := PackedStringArray()
-	if "--playtest-save" in flags:
-		failures = await PLAYTEST_SAVE_TEST.new().run(self, directory)
+	if "--v16-presentation" in flags or "--playtest-save" in flags:
+		if "--v16-presentation" in flags:
+			failures = await V16_TEST.new().run(self, directory)
+		else:
+			failures = await PLAYTEST_SAVE_TEST.new().run(self, directory)
 		for name: String in [SaveService.MAIN, SaveService.BACKUP, SaveService.TEMP]:
 			var path := directory.path_join(name)
 			if FileAccess.file_exists(path):

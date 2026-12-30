@@ -81,6 +81,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	_header.name = "ResourceHeader"
 	_stack.add_child(_header)
 	_runes = RuneScreen.new()
+	_runes.cycle_remainder = _game.cycle_presentation_remainder
 	_runes.pair_definitions = _catalog.resonance_pairs
 	_runes.pair_capacity = _catalog.max_resonance_links
 	_runes.resonance_effect_requested.connect(_open_resonance_effect)

@@ -532,7 +532,7 @@ msgid "comparison.soul_cost"
 msgstr "Upgrade cost: %s Soul Stones."
 
 msgid "settings.version"
-msgstr "Version:"
+msgstr "Version"
 
 msgid "status.sealed"
 msgstr "Sealed"

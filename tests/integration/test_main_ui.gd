@@ -221,7 +221,7 @@ func _check_cycle_projection() -> void:
 func _reset_and_shop() -> void:
 	await _click(_shell._navigation.tabs[3])
 	_shell._settings._options.item_selected.emit(1)
-	_check(_shell._settings._version_label.text == "Phiên bản:" and not _shell._stack.has_node("Title"), "Settings must apply Vietnamese.")
+	_check(_shell._settings._version_label.text == "Phiên bản" and not _shell._stack.has_node("Title"), "Settings must apply Vietnamese.")
 	TranslationServer.set_locale("fr")
 	_check(TranslationServer.translate("game.title") == "Abyssal Singularity", "Unknown locales fall back to English.")
 	_shell._settings._options.item_selected.emit(1)

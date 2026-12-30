@@ -64,3 +64,10 @@ Batch related UI work, then make one representative side-by-side screenshot pass
 ### V15 MVP1 compact surfaces and offline report
 
 The two wallet cells, three-factor strip, selected Rune detail and Soul Hall’s nested frames share a slim silver-violet nine-slice texture with beveled corners and a clear outer edge. Keep the current insets and icon/touch geometry. Use continuous edges without a raised gem on these surfaces. The offline reward report has one action, Claim / Nhận thưởng. Loading reflects real catch-up progress. UI VI writes `7,058 / giây` and `1,3 giây`; EN uses `/ s` and `s`. Check the header and countdown at 320, 360 and 412 logical px.
+
+
+### V16 Settings and selected Rune cycle
+
+Keep the shared Settings title and content frames inside the outer frame. Use 12 logical px of total content padding and 56 px rows at the 360 px reference width. Each row starts with an unframed icon. Language, Effects and the read-only version share a centered value column. Keep the effects hint immediately below its controls with room to wrap at narrow widths. Verify VI and EN at 320, 360 and 412 logical px.
+
+For the selected Rune, read the simulation remainder after fixed-step commits and project its liquid fill from the last committed phase. The countdown shows the time to the next committed cycle in tenths of a second, rounded up. Refresh the clock sample on selection, upgrades and resets. Hold the fill full at effective periods of one second or less. Reduced motion uses committed fill updates and keeps the readable countdown. Stop frame updates when the panel is hidden or simulation is unavailable. Offline progress continues to reflect committed catch-up steps.

@@ -4,6 +4,9 @@ extends PanelContainer
 signal language_selected(locale: String)
 signal motion_selected(enabled: bool)
 
+const VALUE_WIDTH := 120
+const CONTROL_HEIGHT := 44
+const CHOICE_GAP := 4
 const LANGUAGES := {"en": "English", "vi": "Tiếng Việt"}
 
 var _title: Label
@@ -23,12 +26,20 @@ func _ready() -> void:
 	var heading := Control.new()
 	UiParts.page_frame(content).add_child(heading)
 	_title = UiParts.page_heading(heading, preload("res://assets/ui/concept/settings.png"))
-	content = UiParts.stack(UiParts.page_frame(content), 5)
-	var languages := UiParts.row(content)
+	var inset := MarginContainer.new()
+	UiParts.page_frame(content).add_child(inset)
+	# The shared page frame supplies the first four pixels of the inset.
+	for edge: String in ["left", "top", "right", "bottom"]:
+		inset.add_theme_constant_override("margin_" + edge, 8)
+	content = UiParts.stack(inset, 0)
+	var languages := _settings_row(content, preload("res://assets/ui/icons/settings_language.svg"))
 	_language = _row_label(languages)
 	_options = OptionButton.new()
 	_options.theme_type_variation = &"SettingsOption"
-	_options.custom_minimum_size = Vector2(112, 44)
+	_options.custom_minimum_size = Vector2(VALUE_WIDTH, CONTROL_HEIGHT)
+	_options.size_flags_vertical = SIZE_SHRINK_CENTER
+	_options.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_options.add_theme_font_size_override(&"font_size", 14)
 	for code: String in LANGUAGES:
 		_options.add_item(LANGUAGES[code])
 		_options.set_item_metadata(_options.item_count - 1, code)
@@ -36,19 +47,33 @@ func _ready() -> void:
 	_options.item_selected.connect(_language_chosen)
 	languages.add_child(_options)
 	content.add_child(UiParts.diamond_rule())
-	var motion := UiParts.row(content)
+	var motion := _settings_row(content, preload("res://assets/ui/concept/compass.png"))
 	_motion_label = _row_label(motion)
-	var choices := UiParts.row(motion, 0)
+	var choices := UiParts.row(motion, CHOICE_GAP)
 	var group := ButtonGroup.new()
 	_motion_on = _motion_choice(choices, group, false)
 	_motion_off = _motion_choice(choices, group, true)
 	_motion_help = UiParts.wrapped("", 13, true)
-	content.add_child(_motion_help)
+	_motion_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var help_inset := MarginContainer.new()
+	help_inset.add_theme_constant_override(&"margin_left", 4)
+	help_inset.add_theme_constant_override(&"margin_right", 4)
+	help_inset.add_theme_constant_override(&"margin_bottom", 8)
+	content.add_child(help_inset)
+	help_inset.add_child(_motion_help)
 	content.add_child(UiParts.diamond_rule())
-	var version_row := UiParts.row(content)
+	var version_row := _settings_row(content, preload("res://assets/ui/icons/settings_version.svg"))
 	_version_label = _row_label(version_row)
 	_version = UiParts.label(str(ProjectSettings.get_setting("application/config/version")), 14)
-	version_row.add_child(_version)
+	var version_face := PanelContainer.new()
+	version_face.theme_type_variation = &"SettingsVersion"
+	version_face.custom_minimum_size = Vector2(VALUE_WIDTH, CONTROL_HEIGHT)
+	version_face.size_flags_vertical = SIZE_SHRINK_CENTER
+	version_face.mouse_filter = MOUSE_FILTER_IGNORE
+	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_version.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	version_row.add_child(version_face)
+	version_face.add_child(_version)
 
 
 func refresh(reduced_motion: bool, active: bool) -> void:
@@ -77,7 +102,9 @@ func refresh(reduced_motion: bool, active: bool) -> void:
 func _motion_choice(row: HBoxContainer, group: ButtonGroup, reduced: bool) -> Button:
 	var button := UiParts.button("")
 	button.theme_type_variation = &"SettingsToggle"
-	button.custom_minimum_size = Vector2(56, 44)
+	button.custom_minimum_size = Vector2((VALUE_WIDTH - CHOICE_GAP) * 0.5, CONTROL_HEIGHT)
+	button.size_flags_vertical = SIZE_SHRINK_CENTER
+	button.add_theme_font_size_override(&"font_size", 14)
 	button.toggle_mode = true
 	button.button_group = group
 	button.toggled.connect(func(active: bool) -> void:
@@ -86,6 +113,15 @@ func _motion_choice(row: HBoxContainer, group: ButtonGroup, reduced: bool) -> Bu
 	)
 	row.add_child(button)
 	return button
+
+
+func _settings_row(parent: VBoxContainer, texture: Texture2D) -> HBoxContainer:
+	var row := UiParts.row(parent, 8)
+	row.custom_minimum_size.y = 56
+	var icon := UiParts.icon(texture, 32)
+	icon.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	return row
 
 
 func _row_label(row: HBoxContainer) -> Label:
