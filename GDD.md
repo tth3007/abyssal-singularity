@@ -107,3 +107,9 @@ Implement gameplay through feature-owned handlers under MODULAR_ARCHITECTURE.md;
 
 ## 13. MVP2 contract and balancing policy
 Sau MVP1 exit gate, AS-012 chốt thiết kế theo MVP2_DESIGN.md và MVP2_MASTERY_PLAN.md: công thức, giá trị cấu hình khởi điểm, điều kiện mở, reset matrix, dữ liệu và offline đã được Huy duyệt. Chỉ kiểm tra các ranh giới an toàn/khả thi cần thiết trước code; không bắt buộc đo hoặc tối ưu thời gian progression nhiều lối chơi. AS-013–020 triển khai theo contract đã duyệt, giữ kiểm thử invariant hẹp và CI. AS-021 đo/tune Huyết Vực; AS-024 đo/tune toàn bộ MVP2 và QA Android. Không suy ra giá/% từ mockup, không đổi công thức hoặc balance đã duyệt mà không có review.
+
+
+## MVP2 Thức Tỉnh contract update
+MVP1 keeps its current five Cộng Hưởng pairs and behavior unchanged. The approved MVP2 feature replaces that footer slot with Thức Tỉnh (three internal tabs); see `MVP2_THUC_TINH_DESIGN.md` for exact formulas, purchases and save/reset rules. Its Linh Trận is a fixed 2×5 row-major exact-match template screen, with free Tụ Linh at TS3, Luân Chuyển at TS5/3 Hồn Thạch, and Ngưng Hồn at TS8/6 Hồn Thạch. Optional Thử Thách Siêu Việt is deferred to MVP3 and is not required in MVP2.
+
+MVP2 cycle Rebirth gates are 1e65/1e80/1e100/1e125/1e150/1e175/1e200/1e230/1e260/1e285 for TS1–TS10 respectively, plus the exact Ascension/link/form conditions in the feature contract. Siêu Việt opens at TS10 without reset; Đột Phá requires TS10 and Tinh Hoa ≥1e300. These are design values for post-MVP1 implementation, not current MVP1 behavior. AS-012 must approve the bounded threshold-relative reward draft, further post-TS10 Rebirth behavior and atomic/offline invariants before dependent code. No broad balance simulation before QA.
