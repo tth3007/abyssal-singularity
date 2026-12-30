@@ -77,12 +77,15 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/playtest-screenshots"
           export LIBGL_ALWAYS_SOFTWARE=1
-          for suite in --ui-only --playtest-save; do
+          for suite in --ui-only --playtest-save --awakening-ui; do
             xvfb-run -a godot --audio-driver Dummy --path . --resolution 360x800 --script res://tests/run_tests.gd -- \
-              "$suite" --capture-dir="$RUNNER_TEMP/playtest-screenshots" 2>&1 | tee "$RUNNER_TEMP/render.log"
+              "$suite" --capture-dir="$RUNNER_TEMP/playtest-screenshots" --capture-awakening-dir="$RUNNER_TEMP/playtest-screenshots" 2>&1 | tee "$RUNNER_TEMP/render.log"
             if grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$RUNNER_TEMP/render.log"; then
               exit 1
             fi
+          done
+          for capture in rebirth-requirements awakening-resonance awakening-formation-selector awakening-formation awakening-refinement; do
+            test -s "$RUNNER_TEMP/playtest-screenshots/$capture.png"
           done
       - name: Upload playtest screenshots
         uses: actions/upload-artifact@v4.6.2

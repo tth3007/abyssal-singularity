@@ -1,0 +1,110 @@
+class_name RefinementScreen
+extends VBoxContainer
+
+signal action_requested(quote: AwakeningQuote)
+
+var _game: GameManagerNode
+var _config: Dictionary
+var _runes: Array[Dictionary]
+var _slots: Array[AwakeningRuneSlot] = []
+var _selected := 0
+var _gate: Label
+var _title: Label
+var _comparison: ComparisonTable
+var _portrait: TextureRect
+var _note: Label
+var _requirement: Label
+var _buy: Button
+var _quote: AwakeningQuote
+
+
+func configure(game: GameManagerNode, config: Dictionary, runes: Array[Dictionary]) -> void:
+	_game = game
+	_config = config
+	_runes = runes
+
+
+func _ready() -> void:
+	add_theme_constant_override(&"separation", 4)
+	_gate = UiParts.label("", 13)
+	_gate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_gate)
+	for start: int in [0, 5]:
+		var row := UiParts.row(self, 3)
+		for column: int in 5:
+			var slot := AwakeningRuneSlot.new()
+			slot.pressed.connect(_select.bind(start + column))
+			row.add_child(slot)
+			_slots.append(slot)
+	var detail := UiParts.stack(UiParts.page_frame(self), 4)
+	var title_row := UiParts.row(detail)
+	_portrait = UiParts.icon(null, 30)
+	title_row.add_child(_portrait)
+	_title = UiParts.label("", 16)
+	title_row.add_child(_title)
+	_comparison = ComparisonTable.new()
+	detail.add_child(_comparison)
+	_requirement = UiParts.label("", 13)
+	_requirement.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	detail.add_child(_requirement)
+	_buy = UiParts.button("")
+	_buy.name = "BuyRefinement"
+	_buy.custom_minimum_size.y = 44
+	_buy.theme_type_variation = &"ShopPrice"
+	_buy.pressed.connect(func() -> void: action_requested.emit(_quote))
+	detail.add_child(_buy)
+	_note = UiParts.wrapped("", 12, true)
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	detail.add_child(_note)
+
+
+func refresh(view: Dictionary) -> void:
+	var build: Dictionary = view.get("awakening", {})
+	if build.is_empty():
+		return
+	var cap: int = _config.rank_cap
+	_gate.text = AwakeningDisplay.gate(_config.rank_ts)
+	for index: int in _slots.size():
+		var entry := _runes[index]
+		var rank: int = build.ranks.get(entry.id, 0)
+		_slots[index].display(entry, "%d/%d" % [rank, cap], view.runes[entry.id].unlocked,
+			_selected == index, -1, view.active, view.reduced_motion)
+	_refresh_detail(view, build, cap)
+
+
+func _refresh_detail(view: Dictionary, build: Dictionary, cap: int) -> void:
+	var entry := _runes[_selected]
+	var rank: int = build.ranks.get(entry.id, 0)
+	var ascension: int = view.runes[entry.id].ascension
+	_quote = _game.preview_awakening(AwakeningQuote.Action.RANK, entry.id)
+	_title.text = tr("awakening.rune_rank") % [UiParts.rune_name(entry), rank, cap]
+	_portrait.texture = entry.icon
+	var next: Variant = _quote.next_rank if rank != cap else null
+	var rows: Array[Array] = [
+		_gain_row(rank, next),
+		ComparisonTable.row("feature.refinement", rank, next),
+	]
+	_comparison.display(rows)
+	AwakeningDisplay.price(_buy, _quote, view.active)
+	_buy.text = tr("action.buy_max") if rank == cap else tr("awakening.refine_price") % _quote.price
+	if rank == cap:
+		_buy.icon = null
+	_buy.accessibility_name = _buy.text
+	_requirement.text = tr("awakening.ascension_gate") % [ascension, _quote.next_rank] if next != null else ""
+	_note.text = tr("resonance.dormant" if rank > 0 and not (ascension > 0 and build.ts >= _config.rank_ts)
+		else "awakening.refinement_hint")
+
+
+func _gain_row(rank: int, next: Variant) -> Array:
+	var row := ComparisonTable.row("stat.gain_per_cycle", _bonus(rank), _bonus(next) if next != null else null)
+	row[3] = 1 if next != null else 0
+	return row
+
+
+func _bonus(rank: int) -> String:
+	return tr("awakening.percent_bonus") % AwakeningDisplay.percent(rank * _config.gain_per_rank)
+
+
+func _select(index: int) -> void:
+	_selected = index
+	refresh(_game.ui_snapshot("x1", "awakening"))

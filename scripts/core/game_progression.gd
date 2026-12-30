@@ -53,7 +53,7 @@ func stage_ascension(state: GameState, id: String, quote: AscensionHandler.Previ
 	return staged
 
 
-func preview_rebirth(state: GameState, links: ResonanceHandler.Effects) -> RebirthHandler.Preview:
+func preview_rebirth(state: GameState, links: ResonanceHandler.Effects) -> RebirthQuote:
 	if cycle == null:
 		return rebirth.preview(state.economy.essence, state.economy.soul_shards, state.rebirth_count, links.soul_reward)
 	var source := CycleRebirth.Inputs.new()
@@ -76,7 +76,7 @@ func preview_rebirth(state: GameState, links: ResonanceHandler.Effects) -> Rebir
 	return cycle.preview(source)
 
 
-func stage_rebirth(state: GameState, quote: RebirthHandler.Preview) -> GameState:
+func stage_rebirth(state: GameState, quote: RebirthQuote) -> GameState:
 	var staged := state.progression_copy()
 	for id: String in state.runes:
 		var initial := RuneState.initial(_catalog.rune(id))
@@ -90,7 +90,7 @@ func stage_rebirth(state: GameState, quote: RebirthHandler.Preview) -> GameState
 	return staged
 
 
-func stage_awakening(state: GameState, quote: AwakeningHandler.Preview) -> GameState:
+func stage_awakening(state: GameState, quote: AwakeningQuote) -> GameState:
 	var staged := state.progression_copy()
 	awakening.grant(staged.awakening, quote)
 	staged.economy.soul_shards = quote.balance_after

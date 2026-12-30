@@ -228,11 +228,11 @@ func _reset_and_shop() -> void:
 	await _click(_shell._navigation.tabs[0])
 	_fund("1e11")
 	var runes := _shell._runes
-	_check(not runes._orbit._core.visible and not _game.preview_rebirth().ok
-		and _shell._header._secondary[1].text.is_empty(),
-		"Ineligible Rebirth leaves the reward line empty.")
+	_check(runes._orbit._core.visible and not runes._orbit._core.disabled
+		and not _game.preview_rebirth().ok and _shell._header._secondary[1].text.is_empty(),
+		"Ineligible Rebirth keeps the core tappable and leaves the reward line empty.")
 	await _capture("runes-rebirth-not-ready")
-	_game._state.economy.essence = BigNumber.deserialize(_game.ui_catalog().rebirth_threshold)
+	_game._state.economy.essence = BigNumber.deserialize(_game.preview_rebirth().requirements[0].required)
 	_game.state_changed.emit()
 	_check(runes._orbit._core.visible and _game.preview_rebirth().ok, "Rebirth is offered at the exact threshold.")
 	_fund("1e1000")
@@ -255,7 +255,7 @@ func _reset_and_shop() -> void:
 	_check(dialog._summary.visible and dialog._summary_rows.size() == 2, "Rebirth has a shared two-row summary.")
 	await _check_reset_portraits("rebirth", ResetPreview.REBIRTH_ICON, "layer.rebirth")
 	await _capture("rebirth")
-	_fund("1e16")
+	_fund("1e65")
 	_check(not dialog._reward_chip.visible, "The live preview has no duplicate reward chip.")
 	var before := _game.snapshot()
 	await _click(dialog._cancel)
@@ -267,8 +267,8 @@ func _reset_and_shop() -> void:
 	_check(not _shell._dialog.is_open() and _game.snapshot() == before, "Back dismisses Rebirth and preserves progress.")
 	var locked_rects := SOUL_SHOP_UI_TEST.footer_rects(_shell)
 	await _click(runes._orbit._core)
-	_fund("1e12")
-	_game._state.runes.blood.power = BigNumber.parse("1e13")
+	_fund("1e65")
+	_game._state.runes.blood.power = BigNumber.parse("1e65")
 	_game.state_changed.emit()
 	await LIVE_RESET_TOUCH.verify(self, _tree, _game, dialog, 0)
 	_check(not _shell._dialog.is_open() and not runes._orbit._energy._rebirth_ready
@@ -277,10 +277,10 @@ func _reset_and_shop() -> void:
 	_check(_game.snapshot().rebirth_count == 1, "A duplicate confirmation must be ignored.")
 	SOUL_SHOP_UI_TEST.check_unlocked_tabs(self, _shell, locked_rects)
 	await _click(_shell._navigation.tabs[2])
-	var price := _shell._shop._rows.multiplier
-	_check(not price.action.disabled, "Rebirth balance enables the initial purchase on tab entry.")
-	await _click(price.action)
-	_check(_game.snapshot().soul_upgrades.get("multiplier") == 1 and price._price.text == "2", "One purchase updates the level and price.")
+	var multiplier := _shell._shop._rows.multiplier
+	_check(not multiplier.action.disabled, "Rebirth balance enables the initial Soul Hall purchase.")
+	await _click(multiplier.action)
+	_check(_game.snapshot().soul_upgrades.get("multiplier") == 1 and multiplier._price.text == "2", "One purchase updates the level and price.")
 	_failures.append_array(await SOUL_SHOP_UI_TEST.new().run(self, _tree, _shell, _game))
 
 
@@ -368,8 +368,9 @@ func _fund(value: String) -> void:
 
 
 func _click(button: Button) -> void:
-	if _shell._scroll.is_ancestor_of(button):
-		_shell._scroll.ensure_control_visible(button)
+	for scroll: ScrollContainer in [_shell._scroll, _shell._shop._scroll]:
+		if scroll.is_ancestor_of(button):
+			scroll.ensure_control_visible(button)
 	await _tree.process_frame
 	await _tree.process_frame
 	await _click_at(button.get_global_rect().get_center())

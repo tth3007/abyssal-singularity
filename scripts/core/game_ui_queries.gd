@@ -17,7 +17,7 @@ static func catalog(source: ConfigCatalog) -> Dictionary:
 	return {
 		"runes": runes, "rebirth_threshold": source.rebirth.threshold.serialize(),
 		"resonance_pairs": pairs, "max_resonance_links": source.max_resonance_links,
-		"mastery_milestones": milestones,
+		"mastery_milestones": milestones, "awakening": _awakening_catalog(source.awakening),
 	}
 
 
@@ -69,3 +69,19 @@ static func shop_actions(
 			"balance_after": quote.balance_after.serialize() if quote.balance_after != null else {},
 		})
 	return actions
+
+
+static func _awakening_catalog(config: AwakeningConfig) -> Dictionary:
+	if config == null:
+		return {}
+	var pairs := {}
+	for id: String in config.pairs:
+		var pair := config.pairs[id]
+		pairs[id] = {"ts": pair.ts, "price": pair.price}
+	var forms := {}
+	for id: String in config.forms:
+		var form := config.forms[id]
+		forms[id] = {"ts": form.ts, "price": form.price, "effect": form.effect,
+			"bonus": form.bonus, "slots": form.slots.duplicate()}
+	return {"pairs": pairs, "forms": forms, "rank_ts": config.rank_ts,
+		"rank_cap": config.rank_prices.size(), "gain_per_rank": config.gain_per_rank}

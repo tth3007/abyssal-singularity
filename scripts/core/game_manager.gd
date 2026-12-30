@@ -69,7 +69,7 @@ func ui_snapshot(mode: String, section: String) -> Dictionary:
 	var view := snapshot()
 	view["active"] = _is_active()
 	view["stats"] = _runtime.display_stats()
-	if section in ["runes", "resonance"] and _runtime.resonance != null:
+	if section in ["runes", "awakening"] and _runtime.resonance != null:
 		view["pair_states"] = _runtime.resonance.pair_states(_state.resonance_links, _state.unlocked_rune_ids(), _state.awakening)
 	match section:
 		"runes":
@@ -78,6 +78,8 @@ func ui_snapshot(mode: String, section: String) -> Dictionary:
 			for id: String in actions:
 				actions[id]["ascend_allowed"] = actions[id].maxed and preview_ascension(id).ok
 			view["rune_actions"] = actions
+		"awakening":
+			view["formation_active"] = not _runtime.resonance_bonuses().form.is_empty()
 		"soul_shop":
 			view["shop_actions"] = GameUiQueries.shop_actions(_catalog, _state, _progression, _runtime)
 	return view
@@ -147,14 +149,15 @@ func ascend(id: String) -> ProgressionResult:
 	)
 
 
-func preview_rebirth() -> RebirthHandler.Preview:
+func preview_rebirth() -> RebirthQuote:
 	if not _can_preview_progression():
-		return RebirthHandler.Preview.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")
+		return RebirthQuote.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")
 	return _progression.preview_rebirth(_state, _runtime.resonance_bonuses())
 
 
-func rebirth_comparison() -> Dictionary:
-	var quote := preview_rebirth()
+func rebirth_comparison(quote: RebirthQuote = null) -> Dictionary:
+	if quote == null:
+		quote = preview_rebirth()
 	var view := {"error_code": quote.error_code, "ok": quote.ok, "before": snapshot(), "after": {}}
 	if quote.ok:
 		view["after"] = _progression.stage_rebirth(_state, quote).snapshot()
@@ -162,7 +165,7 @@ func rebirth_comparison() -> Dictionary:
 	return view
 
 
-func rebirth(expected: RebirthHandler.Preview = null) -> ProgressionResult:
+func rebirth(expected: RebirthQuote = null) -> ProgressionResult:
 	if not _can_mutate():
 		return _progression_unavailable()
 	var quote := preview_rebirth()
@@ -203,15 +206,15 @@ func set_resonance(links: Array[String]) -> ProgressionResult:
 	return _commit_progression(staged, result)
 
 
-func preview_awakening(action: AwakeningHandler.Action, id: String, other: String = "") -> AwakeningHandler.Preview:
+func preview_awakening(action: AwakeningQuote.Action, id: String, other: String = "") -> AwakeningQuote:
 	if not _can_preview_progression() or _progression.awakening == null:
-		return AwakeningHandler.Preview.new(ProgressionResult.Code.UNAVAILABLE)
+		return AwakeningQuote.new(ProgressionResult.Code.UNAVAILABLE)
 	var rune: RuneState = _state.runes.get(id)
 	var count := rune.ascension if rune != null and rune.unlocked else -1
 	return _progression.awakening.preview(_state.awakening, _state.economy.soul_shards, count, action, id, other)
 
 
-func confirm_awakening(expected: AwakeningHandler.Preview) -> ProgressionResult:
+func confirm_awakening(expected: AwakeningQuote) -> ProgressionResult:
 	if not _can_mutate() or expected == null or _state.awakening == null:
 		return _progression_unavailable()
 	var quote := preview_awakening(expected.action, expected.id, expected.other)

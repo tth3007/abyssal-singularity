@@ -35,27 +35,20 @@ static func rebirth_snapshot(game: GameManagerNode) -> Dictionary:
 	return view
 
 
-static func rebirth(game: GameManagerNode, threshold: Dictionary) -> Dictionary:
-	var view := game.rebirth_comparison()
-	var rows := _rebirth_rows(view.before, view.after)
-	var body: String
-	if view.ok:
-		body = ""
-	elif view.error_code == ProgressionResult.Code.BELOW_THRESHOLD:
-		body = TranslationServer.translate("reset.threshold_format") % UiParts.localized_number(threshold)
-	else:
-		body = error_text(ProgressionResult.new(view.error_code))
+static func rebirth(game: GameManagerNode, quote: RebirthQuote) -> Dictionary:
+	var view := game.rebirth_comparison(quote)
+	var rows := _rebirth_rows(view.before, view.after, quote.cycle >= 0)
 	return {
 		"title": TranslationServer.translate("layer.rebirth"),
-		"body": body, "rows": rows, "summary": [
+		"body": "", "rows": rows, "summary": [
 			TranslationServer.translate("comparison.rebirth_reset"),
-			TranslationServer.translate("comparison.rebirth_keep"),
+			TranslationServer.translate("awakening.rebirth_keep" if quote.cycle >= 0 else "comparison.rebirth_keep"),
 		],
 		"icon": REBIRTH_ICON, "divider_after": 3, "ready": view.ok, "action": "layer.rebirth",
 	}
 
 
-static func _rebirth_rows(current: Dictionary, next: Dictionary) -> Array[Array]:
+static func _rebirth_rows(current: Dictionary, next: Dictionary, cycle: bool) -> Array[Array]:
 	var after_wallet: Dictionary = next.get("economy", {})
 	var after_runes: Dictionary = next.get("runes", {})
 	var total := "/%d" % current.runes.size()
@@ -65,7 +58,9 @@ static func _rebirth_rows(current: Dictionary, next: Dictionary) -> Array[Array]
 			_unlocked(after_runes) if not after_runes.is_empty() else null, total),
 		ComparisonTable.row("comparison.blood_level", current.runes.blood.level, after_runes.get("blood", {}).get("level")),
 		ComparisonTable.row("currency.soul_shards", _amount(current.economy, "soul_shards"), _amount(after_wallet, "soul_shards")),
-		ComparisonTable.row("comparison.rebirth_count", current.rebirth_count, next.get("rebirth_count")),
+		ComparisonTable.row("awakening.cycle_count" if cycle else "comparison.rebirth_count",
+			current.awakening.ts if cycle else current.rebirth_count,
+			next.get("awakening", {}).get("ts") if cycle else next.get("rebirth_count")),
 	]
 
 
@@ -78,14 +73,26 @@ static func _amount(snapshot: Dictionary, key: String) -> BigNumber:
 
 
 static func error_text(result: ProgressionResult) -> String:
+	return TranslationServer.translate(error_key(result))
+
+
+static func error_key(result: ProgressionResult) -> String:
 	match result.error_code:
 		ProgressionResult.Code.BELOW_CAP:
-			return TranslationServer.translate("reset.below_cap")
+			return "reset.below_cap"
 		ProgressionResult.Code.SAVE_FAILED:
-			return TranslationServer.translate("status.save_failed")
+			return "status.save_failed"
 		ProgressionResult.Code.INSUFFICIENT_SHARDS:
-			return TranslationServer.translate("status.insufficient_soul_shards")
+			return "status.insufficient_soul_shards"
 		ProgressionResult.Code.LEVEL_CAP:
-			return TranslationServer.translate("status.maxed")
+			return "status.maxed"
+		ProgressionResult.Code.STALE_QUOTE:
+			return "awakening.stale_quote"
+		ProgressionResult.Code.NUMERIC_LIMIT:
+			return "awakening.numeric_limit"
+		ProgressionResult.Code.ALREADY_OWNED:
+			return "awakening.owned"
+		ProgressionResult.Code.LOCKED:
+			return "status.sealed"
 		_:
-			return TranslationServer.translate("status.unavailable")
+			return "status.unavailable"

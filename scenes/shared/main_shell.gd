@@ -7,6 +7,7 @@ var _section := "runes"
 var _mode := "x1"
 var _navigation_dirty := true
 var _rebirth_unlocked := false
+var _awakening_unlocked := false
 var _notice := ""
 var _banner: Label
 var _header: ResourceHeader
@@ -14,7 +15,7 @@ var _stat_popover: StatPopover
 var _preferences: PresentationPreferences
 var _scroll: ScrollContainer
 var _runes: RuneScreen
-var _resonance: ResonanceScreen
+var _awakening: AwakeningScreen
 var _shop: SoulShopScreen
 var _settings: LanguageSettings
 var _navigation: ShellNavigation
@@ -65,7 +66,7 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	_header.wallet_requested.connect(_open_wallet)
 	_dialog = SessionDialogs.new()
 	add_child(_dialog)
-	_dialog.bind(game, _catalog.rebirth_threshold)
+	_dialog.bind(game, _catalog.awakening)
 	_dialog.modal_changed.connect(_modal_changed)
 	_insets = Vector4.INF
 	_refresh_safe_area()
@@ -101,13 +102,17 @@ func _build_pages(visuals: Dictionary) -> void:
 	var pages := UiParts.stack(_scroll)
 	pages.size_flags_horizontal = SIZE_EXPAND_FILL
 	pages.size_flags_vertical = SIZE_EXPAND_FILL
-	_resonance = ResonanceScreen.new()
-	_resonance.configure(_catalog, _runes.entries)
-	_resonance.links_requested.connect(_set_resonance)
-	pages.add_child(_resonance)
+	_awakening = AwakeningScreen.new()
+	_awakening.configure(_game, _catalog, _runes.entries)
+	_awakening.links_requested.connect(_set_resonance)
+	_awakening.action_requested.connect(_confirm_awakening)
+	_awakening.selector_requested.connect(func() -> void: _dialog.choose_formation())
+	pages.add_child(_awakening)
 	_shop = SoulShopScreen.new()
 	_shop.purchase_requested.connect(_buy_soul)
 	_stack.add_child(_shop)
+	_shop.add_awakenings(_game, _catalog.awakening, _runes.entries)
+	_shop.awakening_requested.connect(_confirm_awakening)
 	_settings = LanguageSettings.new()
 	_settings.language_selected.connect(_choose_language)
 	_settings.motion_selected.connect(_set_reduced_motion)
@@ -120,10 +125,12 @@ func _build_pages(visuals: Dictionary) -> void:
 func _refresh() -> void:
 	var view := _game.ui_snapshot(_mode, _section)
 	var unlocked: bool = view.rebirth_count > 0
-	if unlocked != _rebirth_unlocked:
+	var awakening_unlocked: bool = view.get("awakening", {}).get("ts", 0) > 0
+	if unlocked != _rebirth_unlocked or awakening_unlocked != _awakening_unlocked:
 		_rebirth_unlocked = unlocked
+		_awakening_unlocked = awakening_unlocked
 		_navigation_dirty = true
-	if not ShellNavigation.is_available(_section, _rebirth_unlocked):
+	if not ShellNavigation.is_available(_section, _rebirth_unlocked, _awakening_unlocked):
 		_section = "runes"
 		_navigation_dirty = true
 		view = _game.ui_snapshot(_mode, _section)
@@ -134,22 +141,22 @@ func _refresh() -> void:
 	_banner.visible = not _game.is_catching_up() and (not _notice.is_empty() or not view.active)
 	_banner.text = tr(_notice if not _notice.is_empty() else "status.unavailable")
 	_runes.visible = _section == "runes"
-	_scroll.visible = _section in ["resonance", "settings"]
-	_resonance.visible = _section == "resonance"
+	_scroll.visible = _section in ["awakening", "settings"]
+	_awakening.visible = _section == "awakening"
 	_shop.visible = _section == "soul_shop"
 	_settings.visible = _section == "settings"
 	if _runes.visible:
 		_runes.refresh(view, _mode, rebirth_quote.ok and view.active)
-	if _resonance.visible:
-		_resonance.refresh(view)
+	if _awakening.visible:
+		_awakening.refresh(view)
 	if _shop.visible:
 		_shop.refresh(view)
 	if _settings.visible:
 		_settings.refresh(view.reduced_motion, view.active)
 	if _navigation_dirty:
-		_navigation.refresh(_section, _rebirth_unlocked, view.reduced_motion)
+		_navigation.refresh(_section, _rebirth_unlocked, _awakening_unlocked, view.reduced_motion)
 		_navigation_dirty = false
-	_dialog.refresh(rebirth_quote)
+	_dialog.refresh()
 
 func _modal_changed(open: bool) -> void:
 	if open:
@@ -206,8 +213,8 @@ func _set_mode(mode: String) -> void:
 
 
 func _open(section: String) -> void:
-	if _dialog.is_open() or not ShellNavigation.is_available(section, _rebirth_unlocked):
-		_navigation.refresh(_section, _rebirth_unlocked)
+	if _dialog.is_open() or not ShellNavigation.is_available(section, _rebirth_unlocked, _awakening_unlocked):
+		_navigation.refresh(_section, _rebirth_unlocked, _awakening_unlocked)
 		return
 	_stat_popover.dismiss(false)
 	_section = section
@@ -215,6 +222,14 @@ func _open(section: String) -> void:
 	_navigation_dirty = true
 	_refresh()
 	_scroll.set_deferred("scroll_vertical", 0)
+
+
+func _confirm_awakening(quote: AwakeningQuote) -> void:
+	if not _dialog.is_open() and quote != null:
+		_notice = ""
+		var result := _game.confirm_awakening(quote) if quote.ok else quote
+		if not result.ok:
+			_show_notice(ResetPreview.error_key(result))
 
 
 func _set_resonance(links: Array[String]) -> void:

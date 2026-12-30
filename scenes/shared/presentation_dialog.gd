@@ -32,6 +32,7 @@ var _scroll: ScrollContainer
 var _insets := Vector4.ZERO
 var _compact_report := false
 var _loading: CosmicProgress
+var _extra: VBoxContainer
 
 
 func _ready() -> void:
@@ -103,6 +104,8 @@ func _build_content(stack: VBoxContainer) -> void:
 		summary_rows.add_child(label)
 		_summary_rows.append(label)
 	_summary.hide()
+	_extra = UiParts.stack(_copy, 0)
+	_extra.hide()
 	_body = UiParts.wrapped("", 14)
 	_copy.add_child(_body)
 	_loading = CosmicProgress.new()
@@ -143,6 +146,7 @@ func set_insets(insets: Vector4) -> void:
 
 func show_details(title: String, body: String, icon: Texture2D, allow_confirm: bool, mode: Mode = Mode.CONFIRMATION) -> void:
 	_comparison = false
+	_extra.hide()
 	_close.visible = mode != Mode.OFFLINE
 	_close.accessibility_name = tr("action.close")
 	_summary.hide()
@@ -176,6 +180,7 @@ func show_details(title: String, body: String, icon: Texture2D, allow_confirm: b
 func show_loading(fraction: float) -> void:
 	if not _loading.is_visible_in_tree():
 		_comparison = false
+		_extra.hide()
 		_compact_report = false
 		_apply_report_style()
 		_heading.text = tr("offline.catching_up")
@@ -204,6 +209,7 @@ func show_offline(duration: String, gain: String) -> void:
 
 func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
 	_comparison = true
+	_extra.hide()
 	_compact_report = false
 	_apply_report_style()
 	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -236,6 +242,35 @@ func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
 		UiParts.grab_navigation_focus(_cancel)
 
 
+func show_panel(title: String, icon: Texture2D, body: String, content: Control, disabled_action := "") -> void:
+	_comparison = false
+	_compact_report = false
+	_apply_report_style()
+	_table.hide()
+	_summary.hide()
+	_close.accessibility_name = tr("action.close")
+	_close.show()
+	_heading.text = title
+	_icon.texture = icon
+	_body.text = body
+	_body.visible = not body.is_empty()
+	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_extra.show()
+	for child: Control in _extra.get_children():
+		child.visible = child == content
+	_actions.visible = not disabled_action.is_empty()
+	_cancel.hide()
+	_claim.hide()
+	_confirm.visible = _actions.visible
+	_confirm.text = disabled_action
+	_confirm.disabled = true
+	_layout()
+	if not visible:
+		_scroll.scroll_vertical = 0
+		show()
+		UiParts.grab_navigation_focus(_close)
+
+
 func _apply_report_style() -> void:
 	_top.show()
 	_loading.hide()
@@ -265,6 +300,16 @@ func _layout() -> void:
 	if _comparison:
 		_fit_heading(width)
 		height = _comparison_height(width)
+	elif _extra.visible:
+		width = minf(width, 318.0)
+		_fit_heading(width)
+		var body_width := width - PADDING * 2
+		height = PADDING * 2 + _heading_height(body_width) + GAP
+		height += _extra.get_combined_minimum_size().y + GAP
+		if _body.visible:
+			height += _text_height(_body, body_width, _body.text) + GAP * 2
+		if _actions.visible:
+			height += _actions.get_combined_minimum_size().y + GAP
 	elif _compact_report:
 		_fit_report(width)
 		height = _report_height(width)

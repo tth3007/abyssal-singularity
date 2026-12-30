@@ -1,5 +1,6 @@
 extends SceneTree
 
+const AWAKENING_UI_TEST = preload("res://tests/integration/test_awakening_ui.gd")
 const AWAKENING_TEST = preload("res://tests/integration/test_awakening.gd")
 const AWAKENING_SAVE_TEST = preload("res://tests/integration/test_awakening_save.gd")
 const V16_TEST = preload("res://tests/integration/test_v16_presentation.gd")
@@ -32,7 +33,13 @@ func _run() -> void:
 	GameBootstrap.save_directory = directory
 	var flags := OS.get_cmdline_user_args()
 	var failures := PackedStringArray()
-	if "--v16-presentation" in flags or "--playtest-save" in flags:
+	if "--awakening-ui" in flags:
+		failures = await AWAKENING_UI_TEST.new().run(self, directory)
+		for name: String in [SaveService.MAIN, SaveService.BACKUP, SaveService.TEMP]:
+			var path := directory.path_join(name)
+			if FileAccess.file_exists(path):
+				DirAccess.remove_absolute(path)
+	elif "--v16-presentation" in flags or "--playtest-save" in flags:
 		if "--v16-presentation" in flags:
 			failures = await V16_TEST.new().run(self, directory)
 		else:

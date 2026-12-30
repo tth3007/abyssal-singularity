@@ -1,6 +1,6 @@
 extends RefCounted
 
-const ACTION := AwakeningHandler.Action
+const ACTION := AwakeningQuote.Action
 const CODE := ProgressionResult.Code
 var _catalog: ConfigCatalog
 var _codec: SaveCodec
@@ -16,7 +16,7 @@ func run(directory: String) -> PackedStringArray:
 	_catalog = ConfigService.new().load_catalog("res://data", true)
 	_legacy = SaveCodec.new(v16, GameBootstrap.create_pricing(v16))
 	_codec = SaveCodec.new(_catalog, GameBootstrap.create_pricing(_catalog))
-	_check(not GameBootstrap.ENABLE_AWAKENING and not v16.awakening_enabled, "V16 boot stays v1")
+	_check(GameBootstrap.ENABLE_AWAKENING and not v16.awakening_enabled, "Actual boot enables v2; explicit V16 catalog stays v1")
 	var old := GameBootstrap.create_state(v16)
 	old.rebirth_count = 7
 	old.runes.blood.phase = 0.375
@@ -143,7 +143,7 @@ func _transactions() -> void:
 	_parity(rank)
 
 
-func _parity(rank: AwakeningHandler.Preview) -> void:
+func _parity(rank: AwakeningQuote) -> void:
 	var saved := _codec.decode(_read(SaveService.MAIN))
 	var online := GameBootstrap.create_runtime(_catalog, saved.state, saved.remainder)
 	_check(online.resonance_bonuses().speed("frost", 1.0) == 2.2, "Speed stacking")

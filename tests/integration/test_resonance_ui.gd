@@ -14,9 +14,9 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		return tab.visible and tab.text.is_empty() and (tab as FooterTab).artwork != null and not tab.accessibility_name.is_empty()
 	), "First Rebirth must show four accessible icon-only tabs.")
 	await _tap(shell._navigation.tabs[1])
-	_check(shell._resonance.visible, "Touch must open Resonance after the first Rebirth.")
-	var rows := shell._resonance._rows
-	_check(rows.size() == 5 and shell._resonance._count.text == "0 / 2",
+	_check(shell._awakening._resonance.visible, "Touch must open Resonance after the first Rebirth.")
+	var rows := shell._awakening._resonance._rows
+	_check(rows.size() == 5 and shell._awakening._resonance._count.text == shell.tr("resonance.slots") % [0, 2],
 		"Resonance starts with five configured pairs and two empty slots.")
 	await _tap(rows.frost_storm.action)
 	await _tap(rows.blood_flame.action)
@@ -42,9 +42,10 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		await _tap(shell._runes._orbit.get_node(rune_id) as Button)
 		await _tap(shell._runes._card._action)
 	await _tap(shell._navigation.tabs[1])
+	await _buy_permissions(driver, game, 2, ["frost_storm"])
 	await _tap(rows.frost_storm.action)
-	_check(rows.frost_storm._status == shell.tr("resonance.active") and
-		rows.blood_flame._status == shell.tr("resonance.active") and rows.time_void.action.disabled,
+	_check(rows.frost_storm._status.text == shell.tr("resonance.active") and
+		rows.blood_flame._status.text == shell.tr("resonance.active") and rows.time_void.action.disabled,
 		"Two open pairs can activate and occupy both slots.")
 	await _tap(rows.blood_flame.action)
 	_check(game.snapshot().resonance_links == ["frost_storm"], "Touch disconnects an existing link.")
@@ -99,8 +100,8 @@ func _orbit_effects(driver: RefCounted, game: GameManagerNode) -> void:
 	for entry: Dictionary in _shell._runes.entries:
 		if not game.snapshot().runes[entry.id].unlocked:
 			_check(game.buy_rune(entry.id).ok, "Active-pair fixture must unlock all ten Runes.")
-	await _tap(_shell._navigation.tabs[1])
-	var rows := _shell._resonance._rows
+	await _buy_permissions(driver, game, 7, ["shadow_soul", "time_void"])
+	var rows := _shell._awakening._resonance._rows
 	for pair_id: String in ["blood_flame", "frost_storm", "shadow_soul", "time_void"]:
 		await _tap(rows[pair_id].action)
 	await _tap(_shell._navigation.tabs[0])
@@ -135,6 +136,20 @@ func _orbit_effects(driver: RefCounted, game: GameManagerNode) -> void:
 	await driver._capture("v9-orbit-motion-on")
 
 
+func _buy_permissions(driver: RefCounted, game: GameManagerNode, ts: int, ids: Array[String]) -> void:
+	# Set only the completed-cycle checkpoint; purchase and activate through the real UI.
+	game._state.rebirth_count = ts
+	game._state.awakening.ts = ts
+	game._state.economy.soul_shards = BigNumber.parse("50")
+	game.state_changed.emit()
+	await _tap(_shell._navigation.tabs[2])
+	for id: String in ids:
+		var price := _shell._shop._awakening.find_child("Buy_" + id, true, false) as Button
+		await driver._click(price)
+		_check(id in game.snapshot().awakening.purchased_pairs, "Soul Hall must grant permission " + id)
+	await _tap(_shell._navigation.tabs[1])
+
+
 func _portraits(driver: RefCounted) -> void:
 	var shell := _shell
 	for locale: String in ["en", "vi"]:
@@ -144,13 +159,13 @@ func _portraits(driver: RefCounted) -> void:
 			_tree.root.content_scale_size = viewport
 			await _tap(shell._navigation.tabs[1])
 			await _tree.process_frame
-			var heading_group := shell._resonance._title.get_parent() as Control
+			var heading_group := shell._awakening._title.get_parent() as Control
 			_check(absf(heading_group.get_global_rect().get_center().x
-				- shell._resonance.get_global_rect().get_center().x) <= 0.5, "Resonance centers its icon and title.")
+				- shell._awakening._resonance.get_global_rect().get_center().x) <= 0.5, "Resonance centers its icon and title.")
 			var bounds := shell._content.get_global_rect().grow(1.0)
 			for tab: Button in shell._navigation.tabs:
 				_check(bounds.encloses(tab.get_global_rect()), "Footer clipped at %s (%s)." % [viewport, locale])
-			for row: ResonancePairRow in shell._resonance._rows.values():
+			for row: ResonancePairRow in shell._awakening._resonance._rows.values():
 				var rect := row.get_global_rect().grow(1.0)
 				_check(rect.position.x >= bounds.position.x - 1.0 and rect.end.x <= bounds.end.x + 1.0,
 					"Resonance row clipped at %s (%s)." % [viewport, locale])
@@ -158,7 +173,7 @@ func _portraits(driver: RefCounted) -> void:
 					"Resonance action outside its touch area at %s (%s)." % [viewport, locale])
 			if viewport == Vector2i(360, 800):
 				_check(shell._scroll.get_global_rect().grow(1.0).encloses(
-					shell._resonance._note.get_global_rect()), "All five pairs and the note fit at reference size.")
+					shell._awakening._resonance._note.get_global_rect()), "All five pairs and the note fit at reference size.")
 			var suffix := "%dx%d-%s" % [viewport.x, viewport.y, locale]
 			await driver._capture("resonance-" + suffix)
 			await _tap(shell._navigation.tabs[0])

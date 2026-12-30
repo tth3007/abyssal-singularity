@@ -24,9 +24,9 @@ func _init(gates: CycleGates) -> void:
 	_gates = gates
 
 
-func preview(source: Inputs) -> RebirthHandler.Preview:
+func preview(source: Inputs) -> RebirthQuote:
 	var gate := _gates.next(source.ts)
-	var quote := RebirthHandler.Preview.new(CODE.OK)
+	var quote := RebirthQuote.new(CODE.OK)
 	quote.cycle = source.ts
 	quote.revision = source.revision
 	_requirements(quote, gate, source)
@@ -34,7 +34,8 @@ func preview(source: Inputs) -> RebirthHandler.Preview:
 		return quote
 	if maxi(source.lifetime, source.revision) >= int(BigNumber.EXACT_FLOAT_LIMIT) - 1 or source.ts > source.lifetime \
 			or not is_finite(source.essence.log10()):
-		return RebirthHandler.Preview.new(CODE.NUMERIC_LIMIT)
+		quote.error_code = CODE.NUMERIC_LIMIT
+		return quote
 	# Never use a rounded logarithm to choose the band.
 	var base := 1
 	if source.essence.compare(gate.third) >= 0:
@@ -43,15 +44,17 @@ func preview(source: Inputs) -> RebirthHandler.Preview:
 		base = 2
 	var raw := base * source.pair_reward * source.form_reward
 	if not is_finite(raw) or raw < 1 or raw >= BigNumber.EXACT_FLOAT_LIMIT:
-		return RebirthHandler.Preview.new(CODE.NUMERIC_LIMIT)
+		quote.error_code = CODE.NUMERIC_LIMIT
+		return quote
 	quote.reward = BigNumber.parse(str(floori(raw)))
 	quote.balance_after = source.balance.add(quote.reward)
 	if quote.balance_after == null or quote.balance_after.compare(source.balance) <= 0:
-		return RebirthHandler.Preview.new(CODE.NUMERIC_LIMIT)
+		quote.error_code = CODE.NUMERIC_LIMIT
+		return quote
 	return quote
 
 
-func _requirements(quote: RebirthHandler.Preview, gate: CycleGates.Gate, source: Inputs) -> void:
+func _requirements(quote: RebirthQuote, gate: CycleGates.Gate, source: Inputs) -> void:
 	var enough := source.essence.compare(gate.threshold) >= 0
 	quote.requirements.append({"kind": "essence", "current": source.essence.serialize(),
 		"required": gate.threshold.serialize(), "met": enough})
@@ -69,7 +72,7 @@ func _requirements(quote: RebirthHandler.Preview, gate: CycleGates.Gate, source:
 			_check(quote, "form", int(source.form_active), 1)
 
 
-func _ascensions(quote: RebirthHandler.Preview, source: Inputs, level: int, needed: int) -> void:
+func _ascensions(quote: RebirthQuote, source: Inputs, level: int, needed: int) -> void:
 	var count := 0
 	for ascension: int in source.ascensions:
 		if ascension >= level:
@@ -77,7 +80,7 @@ func _ascensions(quote: RebirthHandler.Preview, source: Inputs, level: int, need
 	_check(quote, "ascension", count, needed, level)
 
 
-func _check(quote: RebirthHandler.Preview, kind: String, current: int, required: int, level: int = 0) -> void:
+func _check(quote: RebirthQuote, kind: String, current: int, required: int, level: int = 0) -> void:
 	quote.requirements.append({"kind": kind, "level": level, "current": current,
 		"required": required, "met": current >= required})
 	if current < required and quote.ok:

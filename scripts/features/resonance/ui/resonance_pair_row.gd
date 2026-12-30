@@ -12,12 +12,13 @@ var second: Dictionary
 var action: Button
 var _names: Label
 var _effect: Label
-var _status := ""
+var _status: Label
 var _line: Control
 var _first_icon: TextureRect
 var _second_icon: TextureRect
 var _seals: Array[SealOverlay] = []
 var _pulse: Tween
+var _frame: StyleBoxTexture
 var _active_frame: StyleBoxTexture
 var _was_active := false
 var _linked := false
@@ -25,7 +26,12 @@ var _linked := false
 
 func _ready() -> void:
 	theme_type_variation = &"ProgressionPair"
-	_active_frame = get_theme_stylebox(&"panel").duplicate() as StyleBoxTexture
+	custom_minimum_size.y = AwakeningDisplay.ROW_HEIGHT
+	_frame = get_theme_stylebox(&"panel").duplicate() as StyleBoxTexture
+	_frame.content_margin_top = 3
+	_frame.content_margin_bottom = 3
+	add_theme_stylebox_override(&"panel", _frame)
+	_active_frame = _frame.duplicate() as StyleBoxTexture
 	_active_frame.modulate_color = Color("#abedd8")
 	var row := UiParts.row(self, 5)
 	_build_pair(row)
@@ -59,7 +65,7 @@ func _build_pair(top: HBoxContainer) -> void:
 		icon.add_child(seal)
 		seal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		_seals.append(seal)
-	var details := UiParts.stack(top, 1)
+	var details := UiParts.stack(top, 0)
 	details.size_flags_horizontal = SIZE_EXPAND_FILL
 	details.size_flags_vertical = SIZE_SHRINK_CENTER
 	_names = UiParts.label("", 14)
@@ -70,10 +76,13 @@ func _build_pair(top: HBoxContainer) -> void:
 	_effect.clip_text = true
 	_effect.resized.connect(func() -> void: UiParts.fit_text(_effect, _effect.text, 12))
 	details.add_child(_effect)
+	_status = UiParts.label("", 10, true)
+	_status.clip_text = true
+	details.add_child(_status)
 
 
 func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dictionary) -> void:
-	_names.text = "%s · %s" % [UiParts.rune_name(first), UiParts.rune_name(second)]
+	_names.text = "%s · %s" % [tr("rune.%s.short" % first.id), tr("rune.%s.short" % second.id)]
 	_effect.text = tr("resonance.effect." + pair.effect) % UiParts.localized_decimal(String.num(pair.value, 4))
 	_linked = view.linked
 	var active: bool = view.linked and view.ready
@@ -81,16 +90,20 @@ func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dicti
 	_effect.add_theme_color_override(&"font_color", LEAF if active else accent)
 	UiParts.fit_text(_names, _names.text, 14)
 	UiParts.fit_text(_effect, _effect.text, 12)
-	_status = tr(_status_key(view))
+	_status.text = tr(_status_key(view))
+	if not view.replace.is_empty():
+		_status.text = tr("awakening.replace_preference")
+	elif not view.allowed and pair.has("ts"):
+		_status.text = AwakeningDisplay.gate(pair.ts) if view.owned else tr("awakening.pair_gate") % [pair.ts, pair.price]
 	for index: int in _seals.size():
 		var unlocked: bool = runes[pair.rune_ids[index]].unlocked
 		var icon := _seals[index].get_parent() as TextureRect
 		icon.self_modulate.a = 1.0 if unlocked else 0.79
 		_seals[index].display(SealOverlay.State.OPEN if unlocked else SealOverlay.State.SEALED, reduced_motion)
 	var verb := tr("action.disconnect" if view.linked else "action.connect")
-	action.disabled = not enabled or not view.available or (not view.linked and not view.ready)
+	action.disabled = not enabled or not view.available or not view.ready
 	action.accessibility_name = "%s · %s" % [verb, _names.text]
-	action.accessibility_description = "%s · %s" % [_effect.text, _status]
+	action.accessibility_description = "%s · %s" % [_effect.text, _status.text]
 	action.tooltip_text = action.accessibility_description
 	action.queue_redraw()
 	_refresh_link(active, reduced_motion)
@@ -99,7 +112,7 @@ func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dicti
 func _status_key(view: Dictionary) -> String:
 	if view.linked:
 		return "resonance.active" if view.ready else "resonance.dormant"
-	if not view.available:
+	if view.ready and not view.available:
 		return "resonance.no_slot"
 	return "resonance.available" if view.ready else "resonance.waiting"
 
@@ -109,7 +122,7 @@ func _refresh_link(active: bool, reduced_motion: bool) -> void:
 		if active:
 			add_theme_stylebox_override(&"panel", _active_frame)
 		else:
-			remove_theme_stylebox_override(&"panel")
+			add_theme_stylebox_override(&"panel", _frame)
 	_line.pivot_offset = _line.size * 0.5
 	if (reduced_motion or not active) and _pulse != null:
 		_pulse.kill()
