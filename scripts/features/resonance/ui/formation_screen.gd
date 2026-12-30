@@ -15,7 +15,8 @@ var _first := -1
 var _selector: Button
 var _form_name: Label
 var _effects_title: Label
-var _effects_state: Label
+var _effects_frame: PanelContainer
+var _effects_seal: SealOverlay
 var _target: Label
 var _bonus: Label
 var _status: Label
@@ -44,23 +45,28 @@ func _ready() -> void:
 	add_child(UiParts.diamond_rule())
 	_status = _centered(self)
 	_note = _centered(self)
-	var effects := UiParts.stack(UiParts.page_frame(self), 1)
+	_effects_frame = UiParts.page_frame(self)
+	var effects := UiParts.stack(_effects_frame, 1)
 	_effects_title = _centered(effects, 14)
 	_bonus = _centered(effects, 14)
 	_bonus.modulate = AwakeningDisplay.MINT
-	_effects_state = _centered(effects, 11)
+	_effects_seal = SealOverlay.new()
+	_effects_seal.wide_panel = true
+	_effects_frame.add_child(_effects_seal)
 
 
 func _build_selector() -> void:
-	var row := UiParts.row(UiParts.page_frame(self), 6)
+	var frame := UiParts.page_frame(self)
+	var center := CenterContainer.new()
+	center.mouse_filter = MOUSE_FILTER_IGNORE
+	frame.add_child(center)
+	var row := UiParts.row(center, 6)
+	row.mouse_filter = MOUSE_FILTER_IGNORE
 	var icon := UiParts.icon(FORMATION_ICON, 28)
 	icon.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(icon)
 	_form_name = UiParts.label("", 14)
-	_form_name.clip_text = true
-	_form_name.size_flags_horizontal = SIZE_EXPAND_FILL
 	_form_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_form_name.resized.connect(func() -> void: UiParts.fit_text(_form_name, _form_name.text, 14))
 	row.add_child(_form_name)
 	_selector = UiParts.button("")
 	_selector.name = "ChooseFormation"
@@ -87,10 +93,14 @@ func refresh(view: Dictionary) -> void:
 	_selector.disabled = not view.active
 	_selector.text = tr("awakening.change_formation")
 	_selector.accessibility_name = tr("awakening.choose_form")
-	UiParts.fit_text(_form_name, AwakeningDisplay.form_name(id), 14)
+	_form_name.text = AwakeningDisplay.form_name(id)
+	_form_name.accessibility_name = _form_name.text
 	_effects_title.text = tr("awakening.effects")
 	_bonus.text = AwakeningDisplay.form_bonus(form)
-	_effects_state.text = tr("awakening.formation_active" if view.formation_active else "awakening.formation_inactive")
+	var state := tr("awakening.formation_active" if view.formation_active else "awakening.formation_inactive")
+	_effects_frame.accessibility_name = " · ".join([_effects_title.text, _bonus.text, state])
+	_effects_frame.tooltip_text = _effects_frame.accessibility_name
+	_effects_seal.display(SealOverlay.State.OPEN if view.formation_active else SealOverlay.State.SEALED, view.reduced_motion)
 	_target.text = _template_text(form.slots)
 	var count := _refresh_slots(view, form.slots, enabled)
 	_status.text = tr("awakening.formation_progress") % [count, _slots.size()]

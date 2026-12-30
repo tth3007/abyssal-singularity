@@ -120,10 +120,12 @@ func _check_formation_header() -> void:
 		and page._selector.icon == null and page._selector.alignment == HORIZONTAL_ALIGNMENT_CENTER
 		and page._selector.theme_type_variation == &"CompactAction"
 		and page._selector.size.x >= 68.0 and page._selector.size.y >= 48.0
-		and row.get_global_rect().encloses(page._selector.get_global_rect()),
-		"The localized formation selector uses the approved scroll and centered text-only CompactAction (68x48 minimum).")
+		and row.get_global_rect().encloses(page._selector.get_global_rect())
+		and absf(row.get_global_rect().get_center().x - (row.get_parent() as Control).get_global_rect().get_center().x) <= 1.0,
+		"The entire formation selector group is centered and uses the approved scroll and text-only CompactAction (68x48 minimum).")
 	_check(page._effects_title.text == _shell.tr("awakening.effects")
-		and page._effects_title.global_position.y > page._status.get_global_rect().end.y,
+		and page._effects_title.global_position.y > page._status.get_global_rect().end.y
+		and page._effects_seal.size.x > 220.0 and page._effects_seal.wide_panel,
 		"The localized Effects panel follows the formation grid and matching progress.")
 
 
@@ -230,6 +232,17 @@ func _formation() -> void:
 	await _tap(_shell._shop.find_child("Buy_luan_chuyen", true, false) as Button)
 	await _tap(_shell._navigation.tabs[1])
 	await _tap(page._selector)
+	var form_textures := {}
+	for id: String in selector._rows:
+		var item: Dictionary = selector._rows[id]
+		var button := item.button as Button
+		var texture := (button.get_child(0).get_child(0) as TextureRect).texture
+		form_textures[texture.resource_path] = true
+		_check(texture.resource_path.ends_with("/formation_%s.png" % id), "Each chooser row uses its dedicated borderless formation artwork.")
+		_check(is_equal_approx(button.size.y, AwakeningDisplay.ROW_HEIGHT)
+			and button.theme_type_variation == &"CompactAction",
+			"All three formation chooser items use the same 56px height and compact frame.")
+	_check(form_textures.size() == 3, "Formation icons are distinct.")
 	await _capture("awakening-formation-selector")
 	_check(not selector._rows.luan_chuyen.button.disabled and selector._rows.ngung_hon.button.disabled,
 		"Selector exposes purchased forms and keeps gated forms disabled.")
@@ -242,10 +255,11 @@ func _formation() -> void:
 	await _tap(page._slots[1])
 	var swapped: Array = _game.snapshot().awakening.slots
 	_check(swapped[0] == second and swapped[1] == first, "Two touches swap exactly two slots.")
-	_check(page._effects_state.text == _shell.tr("awakening.formation_inactive")
+	_check(page._effects_seal._state == SealOverlay.State.SEALED
+		and page._effects_frame.accessibility_name.ends_with(_shell.tr("awakening.formation_inactive"))
 		and page._bonus.text == AwakeningDisplay.form_bonus(_game.ui_catalog().awakening.forms.luan_chuyen)
 		and page._bonus.modulate == AwakeningDisplay.MINT,
-		"An unmatched formation shows the correct green bonus with an explicit inactive status.")
+		"An unmatched formation shows the correct green bonus with a sealed panel and accessible inactive status.")
 	var target: Array = _game._catalog.awakening.forms.luan_chuyen.slots
 	_check(page._slots.size() == 10 and page._slots.all(func(slot: AwakeningRuneSlot) -> bool:
 		return slot._icon.size.x >= 46.0 and slot.size.x >= 48.0 and slot.size.y >= 63.0),
@@ -268,8 +282,10 @@ func _formation() -> void:
 			await _tap(page._slots[other])
 	_check(_game.ui_snapshot("x1", "awakening").formation_active and page._status.text.begins_with("10/10"),
 		"Only the exact ten slots activate the chosen form.")
-	_check(page._effects_state.text == _shell.tr("awakening.formation_active"),
-		"The Effects panel reports automatic activation when all ten positions and Rune gates match.")
+	_check(page._effects_seal._state == SealOverlay.State.OPEN
+		and page._effects_frame.accessibility_name.ends_with(_shell.tr("awakening.formation_active")),
+		"The Effects panel unlocks automatically when all ten positions and Rune gates match.")
+	await _capture("awakening-formation-active")
 
 
 func _refinement() -> void:

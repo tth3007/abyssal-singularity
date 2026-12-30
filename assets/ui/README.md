@@ -16,6 +16,9 @@ MVP1 icon PNGs are 256 × 256. The AS-012B Thiên Nhãn icon is 512 × 512 with 
 | nav_awakening.png | Awakening | Thức Tỉnh | AS-012B footer and main Awakening heading. Uses the approved 512 × 512 Thiên Nhãn PNG |
 | nav_resonance.png | Resonance | Cộng Hưởng | Two-Rune link artwork for Resonance and pair-related surfaces |
 | formation_scroll.png | Formation scroll | Cổ thư Trận Đồ | AS-012B selection row; owner-approved concept A, original OpenAI Image Generation 2026-12-30, transparent 256 × 256 PNG, shown at 28 logical px |
+| formation_tu_linh.png | Gathering Array | Tụ Linh Trận | Unframed original 256 × 256 PNG, elemental essence convergence |
+| formation_luan_chuyen.png | Circulation Array | Luân Chuyển Trận | Unframed original 256 × 256 PNG, revolving cyan/violet currents |
+| formation_ngung_hon.png | Soul Array | Ngưng Hồn Trận | Unframed original 256 × 256 PNG, convergent blue soul crystals |
 
 RuneVisualRepository maps the approved [V11 Rune art](../runes/icons/README.md) to the live UI.
 

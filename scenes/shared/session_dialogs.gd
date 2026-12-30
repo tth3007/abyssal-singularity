@@ -108,7 +108,7 @@ func _render_requirements() -> void:
 
 func _render_selector() -> void:
 	_selector.refresh(_game.snapshot().awakening)
-	_dialog.show_panel(tr("awakening.choose_form"), AwakeningDisplay.FORM_ICONS.tu_linh,
+	_dialog.show_panel(tr("awakening.choose_form"), FormationScreen.FORMATION_ICON,
 		tr("awakening.form_shop_hint") if _error.is_empty() else _error, _selector)
 
 

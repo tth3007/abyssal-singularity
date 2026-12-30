@@ -2,9 +2,9 @@ class_name AwakeningDisplay
 extends RefCounted
 
 const FORM_ICONS := {
-	"tu_linh": preload("res://assets/ui/icons/nav_array.png"),
-	"luan_chuyen": preload("res://assets/ui/icons/nav_resonance.png"),
-	"ngung_hon": preload("res://assets/ui/icons/abyss_core_awakening.png"),
+	"tu_linh": preload("res://assets/ui/icons/formation_tu_linh.png"),
+	"luan_chuyen": preload("res://assets/ui/icons/formation_luan_chuyen.png"),
+	"ngung_hon": preload("res://assets/ui/icons/formation_ngung_hon.png"),
 }
 const STONES := preload("res://assets/ui/concept/soul_stones.png")
 const MINT := Color("#a8e8bd")

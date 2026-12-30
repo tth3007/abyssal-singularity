@@ -54,7 +54,7 @@ func refresh(build: Dictionary) -> void:
 		var status := _status(form, build.ts, owned, current)
 		var button := row.button as Button
 		button.disabled = not quote.ok or current
-		button.theme_type_variation = &"ShopPrice" if current else &"CompactAction"
+		button.theme_type_variation = &"CompactAction"
 		if current:
 			button.add_theme_stylebox_override(&"disabled", AwakeningDisplay.framed(
 				AwakeningDisplay.GOLD, button.get_theme_stylebox(&"normal")))
