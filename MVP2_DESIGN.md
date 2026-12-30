@@ -3,7 +3,7 @@
 
 ## 1. Cây tính năng
 
-- MVP1: 10 Ấn, Thăng Hoa, Tái Sinh, Hồn Điện, Cộng Hưởng, Tinh Thông tích ngầm, lưu/offline.
+- MVP1: 10 Ấn, Thăng Hoa, Tái Sinh, Hồn Điện, Cộng Hưởng, Tinh Thông tích ngầm, lưu/offline. MVP2 Thức Tỉnh giữ nguyên pair IDs hiện hữu và bổ sung Linh Trận/Tinh Luyện theo [thiết kế riêng](MVP2_THUC_TINH_DESIGN.md).
 - SIÊU VIỆT: 10 Tái Sinh trong vòng hiện tại; Thiên Phú 17 node, Tinh Thông từng Ấn.
 - DỊ ĐIỂM: sau Siêu Việt, nút Đột phá khi 10 Tái Sinh vòng hiện tại và Tinh Hoa ≥1e300. Thưởng Dị Chất; Đột Phá 1–9 reset các lớp thấp. Dị Điểm Đồ cấp thưởng một lần theo mốc. Tịnh Hóa tạo Nguyên Năng qua Tinh Giới → Tinh Vân → Tinh Cầu → Tinh Thể. Phân Thân mở theo mốc và mua bằng Nguyên Năng.
 - HỢP NHẤT: mốc Đột Phá cuối cùng dự kiến 10; không còn Đột Phá/reset Dị Điểm sau đó, tự phát sinh Dị Chất/giây khi Tinh Hoa ≥1e300 mà không tiêu hao hoặc giới hạn Tinh Hoa. Mở Thiên Thực cùng mốc. Đề xuất lần 10 là giao dịch cuối nhận thưởng và giữ build hiện tại; xác nhận ngoại lệ reset ở AS-012.
@@ -34,6 +34,9 @@ Các mức đề xuất, AS-012 duyệt modifier order, cap, giá điểm, reset
 Ledger milestone derived count/claim atomic, không cộng lặp, không reset Đồ. Không tự Đột Phá. Tốc độ các vòng sau nhanh hơn nhưng phải chơi lại lower loop. AS-012 xác nhận mốc, tỷ lệ/stacking, reset thứ 10 ngoại lệ, không mốc bất khả thi.
 Hợp Nhất (Convergence) là mốc cuối, **không chuyển trừ bất kỳ Tinh Hoa nào**. Tinh Hoa không bị cap ở 1e300, tiếp tục tăng tới vô tận; sản lượng Dị Chất/giây là hàm tăng đơn điệu theo Tinh Hoa hiện có, bằng 0 dưới ngưỡng. Ví dụ draft k×sqrt(log10(E)-299) ở E≥1e300, k/tích phân tick cần duyệt. Không grant reward Đột Phá mỗi tick, không tự bấm reset, không dùng double overflow. Trước Hợp Nhất header preview thưởng khi đủ điều kiện và CTA Đột phá; sau Hợp Nhất header +x/s, badge Đã Hợp Nhất CTA không hoạt động. Rebirth/Thăng Hoa vẫn hoạt động khi người chơi chủ động; chỉ kết thúc reset tầng Dị Điểm. Thiên Thực mở vĩnh viễn.
 
+### Thức Tỉnh (AS-012 contract; implementation after MVP1 acceptance)
+Cộng Hưởng keeps the two default links and adds one-time Hồn Thạch permission purchases at TS2/4/7; max two links active and both Runes must be open. Linh Trận opens at TS3 with one exact ten-position template active and requires all Runes open. Tinh Luyện opens at TS6, ranks each Rune 0–5 for 1/2/4/8/16 Hồn Thạch and grants linear +5% GainPerCycle per owned rank after a current-cycle Ascension. Values are initial approved design values, not balance-tuned. See [MVP2_THUC_TINH_DESIGN.md](MVP2_THUC_TINH_DESIGN.md) for template matching, legacy migration and reset detail.
+
 ### Ma trận reset (AS-012 xác nhận)
 K=giữ, R=reset, +=nhận/mở, — không tác động. Siêu Việt là unlock, không reset. 
 | State | Thăng Hoa | Tái Sinh | Siêu Việt | Đột Phá 1–9 | Hợp Nhất lần 10 (đề xuất) |
@@ -44,7 +47,7 @@ K=giữ, R=reset, +=nhận/mở, — không tác động. Siêu Việt là unloc
 | Tinh Thông (counter vòng) | K | K | mở bonus | R | K |
 | Hồn Thạch | K | + | K | R | K |
 | Hồn Điện nâng cấp | K | K | K | R | K |
-| Cộng Hưởng | K | K | K | khóa lại; lưu preference cặp, không hiệu lực khi chưa mở lại | K |
+| Thức Tỉnh (pair permissions, active links, Linh Trận selection, Tinh Luyện ranks) | K | permissions/ranks/selection K; bonuses dormant until gates | K | keep only safe preferences; revoke purchased pair permissions and all ranks; re-lock cycle gates | K |
 | Siêu Việt, điểm/alloc Thiên Phú | K | K/+ | + | R | K |
 | Tái Sinh vòng hiện tại | K | + | K | R | K |
 | Lifetime Tái Sinh/thống kê/cài đặt | K | +/K | K | K | K |
@@ -107,7 +110,7 @@ Sở hữu→ nâng bằng Vàng tới cap→ Hiến Tế. Preview cấp hiện/
 | Linh Năng | phân rã | tiến trình nâng rương, dùng Vàng thanh toán |
 Không quy đổi làm giảm Tinh Hoa sau Hợp Nhất; không trộn economy hay trả phí thật.
 
-Footer 5 icon cố định Ấn / Cộng Hưởng / Hồn Điện / Dị Điểm / Cài đặt, tab khóa xích; vào Dị Điểm dùng header hai ví Dị Chất, Nguyên Năng không tên riêng, cùng baseline, chạm mở chú thích. Các subpage Dị Điểm | Dị Điểm Đồ | Tịnh Hóa | Phân Thân; lối vào Thiên Thực sau Hợp Nhất không thêm icon thứ sáu, AS-020 chốt chuyển trang contextual. Thiên Thực dùng tài nguyên theo ngữ cảnh, tab Dị Vực|Trang Bị|Cổ Vật. So sánh 3 cột: nhãn/Hiện tại/Mới, tăng xanh đậm ↑, giảm đỏ đậm ↓; popup nhỏ, không che thao tác; close x nhỏ. Áp dụng approved concept baseline UI_DESIGN.md: gameplay ưu tiên 1; khoảng 80% tương đồng tổng thể là đủ nhưng giữ chuẩn khung, viền, nền, icon và hệ nhận diện. 14 concept V4 đã duyệt tại `art/mvp2/concepts/v4/`; ảnh cũ chỉ tham khảo art, không là visual spec. Chuỗi icon Tịnh Hóa khác silhouette, luồng năng lượng qua ấn chú thay mũi tên. Stable technical IDs và tên file art hiện hữu không đổi vì thuật ngữ.
+Footer remains five fixed icons. When implemented, Thức Tỉnh replaces Cộng Hưởng in the same slot and contains Cộng Hưởng / Linh Trận / Tinh Luyện tabs; no extra footer destination. See [MVP2_THUC_TINH_DESIGN.md](MVP2_THUC_TINH_DESIGN.md). Footer 5 icon cố định Ấn / Cộng Hưởng / Hồn Điện / Dị Điểm / Cài đặt, tab khóa xích; vào Dị Điểm dùng header hai ví Dị Chất, Nguyên Năng không tên riêng, cùng baseline, chạm mở chú thích. Các subpage Dị Điểm | Dị Điểm Đồ | Tịnh Hóa | Phân Thân; lối vào Thiên Thực sau Hợp Nhất không thêm icon thứ sáu, AS-020 chốt chuyển trang contextual. Thiên Thực dùng tài nguyên theo ngữ cảnh, tab Dị Vực|Trang Bị|Cổ Vật. So sánh 3 cột: nhãn/Hiện tại/Mới, tăng xanh đậm ↑, giảm đỏ đậm ↓; popup nhỏ, không che thao tác; close x nhỏ. Áp dụng approved concept baseline UI_DESIGN.md: gameplay ưu tiên 1; khoảng 80% tương đồng tổng thể là đủ nhưng giữ chuẩn khung, viền, nền, icon và hệ nhận diện. 14 concept V4 đã duyệt tại `art/mvp2/concepts/v4/`; ảnh cũ chỉ tham khảo art, không là visual spec. Chuỗi icon Tịnh Hóa khác silhouette, luồng năng lượng qua ấn chú thay mũi tên. Stable technical IDs và tên file art hiện hữu không đổi vì thuật ngữ.
 
 ## 9. Handoff, QA và scope gate
-Mỗi hạng mục mở AS riêng (ROADMAP.md), branch từ release, PR, Godot import/start + kiểm đường thay đổi và invariant critical khi đụng save/reset/RNG/currency; UI đối chiếu concept trước review. Không broad simulation ở AS-012; full balance & device QA tại AS-021/024. Giữ BigNumber, fixed tick snapshot, schema/data validation, migration backup, after-commit events, ownership boundaries. Mọi milestone claim/drop/first-clear/summon/upgrade/sacrifice/chest/equip phải atomic idempotent và không âm ví. Feature mới chưa có công thức/cost/effects/rarity/drop/UX cụ thể: đề xuất ở AS-012, Huy duyệt trước production. Không triển khai trước MVP1 exit QA và balance approval. 
+Mỗi hạng mục mở AS riêng (ROADMAP.md), branch từ release, PR, Godot import/start + kiểm đường thay đổi và invariant critical khi đụng save/reset/RNG/currency; UI đối chiếu concept trước review. AS-012A/012B implement Thức Tỉnh only after MVP1 acceptance and approved AS-012 contract; artwork remains a separate owner-approved asset update. Không broad simulation ở AS-012; full balance & device QA tại AS-021/024. Giữ BigNumber, fixed tick snapshot, schema/data validation, migration backup, after-commit events, ownership boundaries. Mọi milestone claim/drop/first-clear/summon/upgrade/sacrifice/chest/equip phải atomic idempotent và không âm ví. Feature mới chưa có công thức/cost/effects/rarity/drop/UX cụ thể: đề xuất ở AS-012, Huy duyệt trước production. Không triển khai trước MVP1 exit QA và balance approval. 
