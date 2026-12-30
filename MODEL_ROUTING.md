@@ -36,10 +36,10 @@ Read ROADMAP.md and MVP2_DESIGN.md V4. Critical path follows approved/merged dep
 | 014/014A | CRITICAL | Astra High | atomic lower reset, reward, final Hợp Nhất non-consuming passive, migration |
 | 015 | FEATURE | Sol Medium | Astra High Tịnh Hóa tick/BigNumber/parity |
 | 016 | FEATURE | Sol Medium | Astra High Phân Thân currency/reset hazards |
-| 017 | CRITICAL | Astra High | combat ledger, RNG drop, Vàng/Mật Ấn, first-clear |
+| 017 | CRITICAL | Astra High | combat ledger, RNG drop, Vàng/Mật Ấn/Cổ Phù, first-clear |
 | 017A | CRITICAL | Astra High | equipment chest RNG persistence and atomic inventory |
 | 017B | FEATURE | Sol Medium | Astra High dismantle/currency/XP/upgrade rollback |
-| 018/018A | FEATURE | Sol Medium | Astra High rare summon RNG/ledger/ownership |
+| 018/018A | FEATURE | Sol Medium | Astra High rare summon RNG/ledger/ownership/pity/fragment transactions |
 | 019 | CRITICAL | Astra High | Hiến Tế cap/permanent bonus/atomic reset |
 | 020 | UI_BUILD | Sol Medium | ~80% concept resemblance; faithful frames/borders/background/icons; Terra Low scoped screenshot review |
 | 021 | BALANCE | Sol Medium | Astra High complex pacing/economy analysis |

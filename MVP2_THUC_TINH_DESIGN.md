@@ -55,7 +55,7 @@ Persist pair permissions, up to two active pair IDs, the selected Linh Trận ar
 - Ordinary Tái Sinh keeps purchased pair permissions and Tinh Luyện ranks. Active pair effects require both Runes to be open. Linh Trận stays selected but is dormant until all ten Runes are open. Each Tinh Luyện rank is dormant until its Rune has Ascended once in the current cycle.
 - Đột Phá 1–9 keeps default pair access, revokes permission for the three purchased pairs, resets all Tinh Luyện ranks, and re-locks feature tabs to their current-cycle gates. Keep selected preferences only when the reset/migration contract can preserve them safely. A dormant selected Linh Trận never grants a bonus.
 - Hợp Nhất/Đột Phá 10 keeps the build, permissions, ranks and current arrangement.
-- All seven existing currencies remain unchanged; Thức Tỉnh adds no currency.
+- Thức Tỉnh adds no currency. The MVP2 economy has eight shared currencies per MVP2_DESIGN.md; Cổ Phù and per-rare-artifact fragments belong only to Thiên Thực/Cổ Vật.
 
 AS-012 must define modifier order across GainPerCycle, Speed, global cost, Hồn Thạch reward and Exponent so no effect is duplicated, and must specify transaction rollback, migration fixtures, reset atomicity and online/offline invariants. Check only narrow safety and feasibility boundaries at AS-012; do not run broad progression or balance simulations. Evaluate aggregate multiplier, speed, reward and exponent interactions during AS-021/AS-024.
 
