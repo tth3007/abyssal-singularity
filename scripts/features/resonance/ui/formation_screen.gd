@@ -4,6 +4,8 @@ extends VBoxContainer
 signal action_requested(quote: AwakeningQuote)
 signal selector_requested
 
+const FORMATION_ICON := preload("res://assets/ui/icons/formation_scroll.png")
+
 var _game: GameManagerNode
 var _config: Dictionary
 var _runes: Dictionary
@@ -11,6 +13,9 @@ var _slots: Array[AwakeningRuneSlot] = []
 var _build: Dictionary
 var _first := -1
 var _selector: Button
+var _form_name: Label
+var _effects_title: Label
+var _effects_state: Label
 var _target: Label
 var _bonus: Label
 var _status: Label
@@ -26,13 +31,7 @@ func configure(game: GameManagerNode, config: Dictionary, runes: Array[Dictionar
 
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 5)
-	_selector = UiParts.button("")
-	_selector.name = "ChooseFormation"
-	_selector.theme_type_variation = &"CompactAction"
-	_selector.custom_minimum_size.y = 44
-	_selector.pressed.connect(selector_requested.emit)
-	add_child(_selector)
-	_bonus = _centered(self)
+	_build_selector()
 	var frame := UiParts.page_frame(self)
 	_target = _centered(frame)
 	for start: int in [0, 5]:
@@ -45,10 +44,34 @@ func _ready() -> void:
 	add_child(UiParts.diamond_rule())
 	_status = _centered(self)
 	_note = _centered(self)
+	var effects := UiParts.stack(UiParts.page_frame(self), 1)
+	_effects_title = _centered(effects, 14)
+	_bonus = _centered(effects, 14)
+	_bonus.modulate = AwakeningDisplay.MINT
+	_effects_state = _centered(effects, 11)
 
 
-func _centered(parent: Container) -> Label:
-	var label := UiParts.wrapped("", 14)
+func _build_selector() -> void:
+	var row := UiParts.row(UiParts.page_frame(self), 6)
+	var icon := UiParts.icon(FORMATION_ICON, 28)
+	icon.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	_form_name = UiParts.label("", 14)
+	_form_name.clip_text = true
+	_form_name.size_flags_horizontal = SIZE_EXPAND_FILL
+	_form_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_form_name.resized.connect(func() -> void: UiParts.fit_text(_form_name, _form_name.text, 14))
+	row.add_child(_form_name)
+	_selector = UiParts.button("")
+	_selector.name = "ChooseFormation"
+	_selector.theme_type_variation = &"CompactAction"
+	_selector.custom_minimum_size = Vector2(68, 48)
+	_selector.pressed.connect(selector_requested.emit)
+	row.add_child(_selector)
+
+
+func _centered(parent: Container, font_size := 14) -> Label:
+	var label := UiParts.wrapped("", font_size)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	parent.add_child(label)
 	return label
@@ -62,15 +85,17 @@ func refresh(view: Dictionary) -> void:
 	var form: Dictionary = _config.forms[id]
 	var enabled: bool = view.active and _game.preview_awakening(AwakeningQuote.Action.SELECT, id).ok
 	_selector.disabled = not view.active
-	_selector.text = tr("awakening.form_selector") % AwakeningDisplay.form_name(id)
+	_selector.text = tr("awakening.change_formation")
+	_selector.accessibility_name = tr("awakening.choose_form")
+	UiParts.fit_text(_form_name, AwakeningDisplay.form_name(id), 14)
+	_effects_title.text = tr("awakening.effects")
 	_bonus.text = AwakeningDisplay.form_bonus(form)
-	_bonus.modulate = AwakeningDisplay.MINT if view.formation_active else Color.WHITE
+	_effects_state.text = tr("awakening.formation_active" if view.formation_active else "awakening.formation_inactive")
 	_target.text = _template_text(form.slots)
 	var count := _refresh_slots(view, form.slots, enabled)
 	_status.text = tr("awakening.formation_progress") % [count, _slots.size()]
-	if view.formation_active:
-		_note.text = tr("resonance.active")
-	elif not enabled:
+	_note.visible = not view.formation_active
+	if not enabled:
 		_note.text = AwakeningDisplay.gate(form.ts)
 	else:
 		_note.text = tr("awakening.swap_hint" if count != _slots.size() else "awakening.open_all")

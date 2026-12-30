@@ -30,17 +30,15 @@ func configure(catalog: Dictionary, runes: Array[Dictionary]) -> void:
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 4)
 	var body := self
-	var slots := PanelContainer.new()
-	slots.theme_type_variation = &"CompactPanel"
-	slots.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_count = UiParts.label("", 13)
-	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	slots.add_child(_count)
+	var slots := OrnamentalTextSeparator.new()
+	slots.framed = true
 	body.add_child(slots)
+	_count = slots.label
 	_build_rows(body)
-	_note = UiParts.wrapped("", 12, true)
-	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body.add_child(_note)
+	var hint := OrnamentalTextSeparator.new()
+	hint.font_size = 12
+	body.add_child(hint)
+	_note = hint.label
 
 
 func _build_rows(body: VBoxContainer) -> void:

@@ -5,7 +5,7 @@ signal links_requested(links: Array[String])
 signal action_requested(quote: AwakeningQuote)
 signal selector_requested
 
-const ICON := preload("res://assets/ui/icons/nav_resonance.png")
+const ICON := preload("res://assets/ui/icons/nav_awakening.png")
 const TABS := ["resonance", "formation", "refinement"]
 
 var _tabs: Array[Button] = []

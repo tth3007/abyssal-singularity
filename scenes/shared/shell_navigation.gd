@@ -6,7 +6,7 @@ signal section_requested(section: String)
 const SECTIONS := ["runes", "awakening", "soul_shop", "settings"]
 const ICONS: Array[Texture2D] = [
 	preload("res://assets/ui/concept/compass.png"),
-	preload("res://assets/ui/icons/nav_resonance.png"),
+	preload("res://assets/ui/icons/nav_awakening.png"),
 	preload("res://assets/ui/icons/nav_soul_hall.png"),
 	preload("res://assets/ui/concept/settings.png"),
 ]
@@ -28,7 +28,6 @@ func _ready() -> void:
 		button.artwork = ICONS[tabs.size()]
 		button.show_separator = not tabs.is_empty()
 		button.rail_edge = -1 if tabs.is_empty() else (1 if tabs.size() == SECTIONS.size() - 1 else 0)
-		button.wide_art = section == "awakening"
 		add_child(button)
 		tabs.append(button)
 

@@ -12,9 +12,11 @@ var _gate: Label
 var _title: Label
 var _comparison: ComparisonTable
 var _portrait: TextureRect
-var _note: Label
 var _requirement: Label
 var _buy: Button
+var _buy_label: Label
+var _buy_price: Label
+var _buy_icon: TextureRect
 var _quote: AwakeningQuote
 
 
@@ -36,7 +38,10 @@ func _ready() -> void:
 			slot.pressed.connect(_select.bind(start + column))
 			row.add_child(slot)
 			_slots.append(slot)
-	var detail := UiParts.stack(UiParts.page_frame(self), 4)
+	var inset := MarginContainer.new()
+	inset.add_theme_constant_override(&"margin_top", 8)
+	add_child(inset)
+	var detail := UiParts.stack(UiParts.page_frame(inset), 4)
 	var title_row := UiParts.row(detail)
 	_portrait = UiParts.icon(null, 30)
 	title_row.add_child(_portrait)
@@ -47,15 +52,29 @@ func _ready() -> void:
 	_requirement = UiParts.label("", 13)
 	_requirement.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	detail.add_child(_requirement)
+	_build_purchase_button(detail)
+
+
+func _build_purchase_button(detail: VBoxContainer) -> void:
 	_buy = UiParts.button("")
 	_buy.name = "BuyRefinement"
-	_buy.custom_minimum_size.y = 44
+	_buy.custom_minimum_size = Vector2(200, 44)
+	_buy.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_buy.theme_type_variation = &"ShopPrice"
 	_buy.pressed.connect(func() -> void: action_requested.emit(_quote))
 	detail.add_child(_buy)
-	_note = UiParts.wrapped("", 12, true)
-	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	detail.add_child(_note)
+	var center := CenterContainer.new()
+	center.mouse_filter = MOUSE_FILTER_IGNORE
+	_buy.add_child(center)
+	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var content := UiParts.row(center, 5)
+	content.mouse_filter = MOUSE_FILTER_IGNORE
+	_buy_label = UiParts.label("", 14)
+	content.add_child(_buy_label)
+	_buy_icon = UiParts.icon(AwakeningDisplay.STONES, 19)
+	content.add_child(_buy_icon)
+	_buy_price = UiParts.label("", 14)
+	content.add_child(_buy_price)
 
 
 func refresh(view: Dictionary) -> void:
@@ -84,15 +103,32 @@ func _refresh_detail(view: Dictionary, build: Dictionary, cap: int) -> void:
 		_gain_row(rank, next),
 		ComparisonTable.row("feature.refinement", rank, next),
 	]
-	_comparison.display(rows)
-	AwakeningDisplay.price(_buy, _quote, view.active)
-	_buy.text = tr("action.buy_max") if rank == cap else tr("awakening.refine_price") % _quote.price
-	if rank == cap:
-		_buy.icon = null
-	_buy.accessibility_name = _buy.text
-	_requirement.text = tr("awakening.ascension_gate") % [ascension, _quote.next_rank] if next != null else ""
 	var dormant: bool = rank > 0 and (ascension < 1 or build.ts < _config.rank_ts)
-	_note.text = tr("awakening.refinement_dormant" if dormant else "awakening.refinement_hint")
+	var note := tr("awakening.refinement_dormant" if dormant else "awakening.refinement_hint")
+	_comparison.display(rows, 0, {0: "(%s)" % note})
+	_refresh_requirement(ascension, rank == cap)
+	_refresh_price(view.active, rank == cap)
+
+
+func _refresh_requirement(ascension: int, capped: bool) -> void:
+	_requirement.visible = not capped
+	_requirement.text = "" if capped else tr("awakening.ascension_gate") % [ascension, _quote.next_rank]
+	var token := &"success" if ascension >= _quote.next_rank else &"danger"
+	_requirement.add_theme_color_override(&"font_color", get_theme_color(token, &"ShellTokens"))
+
+
+func _refresh_price(active: bool, capped: bool) -> void:
+	_buy.disabled = not active or not _quote.ok
+	_buy_label.text = tr("action.buy_max" if capped else "feature.refinement")
+	_buy_icon.visible = not capped
+	_buy_price.visible = not capped
+	_buy_price.text = str(_quote.price)
+	_buy.accessibility_name = _buy_label.text if capped else tr("awakening.refine_price") % _quote.price
+	_buy.tooltip_text = ResetPreview.error_text(_quote) if not _quote.ok else _buy.accessibility_name
+	var tint := _buy.get_theme_color(&"font_disabled_color" if _buy.disabled else &"font_color")
+	_buy_label.add_theme_color_override(&"font_color", tint)
+	_buy_price.add_theme_color_override(&"font_color", tint)
+	_buy_icon.modulate.a = 0.65 if _buy.disabled else 1.0
 
 
 func _gain_row(rank: int, next: Variant) -> Array:

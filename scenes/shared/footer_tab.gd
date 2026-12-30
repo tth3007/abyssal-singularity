@@ -2,21 +2,17 @@ class_name FooterTab
 extends Button
 
 var artwork: Texture2D
-var wide_art := false
 var show_separator := false
 var rail_edge := 0
 var _image: TextureRect
 var _seal: SealOverlay
+var _rail_style: StyleBoxTexture
 
 
 func _ready() -> void:
 	_image = UiParts.icon(artwork, 0)
-	if wide_art:
-		var crop := AtlasTexture.new()
-		crop.atlas = artwork
-		crop.region = Rect2(0, 46, 256, 161)
-		crop.filter_clip = true
-		_image.texture = crop
+	_rail_style = (get_parent() as Control).get_theme_stylebox(&"panel", &"NavigationRail") as StyleBoxTexture
+	resized.connect(queue_redraw)
 	add_child(_image)
 	_seal = SealOverlay.new()
 	add_child(_seal)
@@ -31,7 +27,7 @@ func set_selected(active: bool) -> void:
 func set_compact(compact: bool) -> void:
 	custom_minimum_size.y = 48.0 if compact else 61.0
 	var icon_side := 46.0 if compact else 55.0
-	_center(_image, Vector2(70, icon_side) if wide_art else Vector2.ONE * icon_side)
+	_center(_image, Vector2.ONE * icon_side)
 	_center(_seal, Vector2.ONE * (47.0 if compact else 55.0))
 
 
@@ -54,25 +50,34 @@ func _draw() -> void:
 		draw_line(Vector2(0, 7), Vector2(0, size.y - 7), Color(0.77, 0.65, 0.85, 0.14), 1.0, true)
 	if not button_pressed:
 		return
-	var frame := Rect2(Vector2(1.5, 2), size - Vector2(3, 4))
-	# On either end, the rail supplies the outer edge and both outer corners.
-	var line_color := Color(0.74, 0.42, 1.0, 0.15)
-	var left := frame.position.x + (13.0 if rail_edge == -1 else 0.0)
-	var right := frame.end.x - (13.0 if rail_edge == 1 else 0.0)
-	for y: float in [frame.position.y, frame.end.y]:
-		draw_line(Vector2(left, y), Vector2(right, y), line_color, 1.0, true)
-	for x: float in [-1.0, 1.0]:
-		if x == rail_edge:
-			continue
-		var side := frame.get_center().x + frame.size.x * x * 0.5
-		draw_line(Vector2(side, frame.position.y), Vector2(side, frame.end.y), line_color, 1.0, true)
-		for y: float in [-1.0, 1.0]:
-			var center := frame.get_center() + frame.size * Vector2(x, y) * 0.5
-			var dx := Vector2(-x, 0)
-			var dy := Vector2(0, -y)
-			var corner := PackedVector2Array([center + dx * 13, center + dx * 3,
-				center + dy * 3, center + dy * 13])
-			draw_polyline(corner, Color(0.68, 0.31, 1.0, 0.42), 5.0, true)
-			draw_polyline(corner, Color("#e1b5ff"), 1.2, true)
-			draw_polyline(PackedVector2Array([center + dx * 11, center + (dx + dy) * 4,
-				center + dy * 11]), Color("#b673ed"), 0.9, true)
+	for side: int in [SIDE_LEFT, SIDE_RIGHT]:
+		var top := selected_corner_rect(side, SIDE_TOP)
+		var bottom := selected_corner_rect(side, SIDE_BOTTOM)
+		if not _is_rail_edge(side):
+			var x := top.position.x + 0.5 if side == SIDE_LEFT else top.end.x - 0.5
+			draw_line(Vector2(x, top.end.y), Vector2(x, bottom.position.y), Color(0.74, 0.42, 1, 0.22), 1.0, true)
+		_draw_corner(side, SIDE_TOP, top)
+		_draw_corner(side, SIDE_BOTTOM, bottom)
+
+
+func selected_corner_rect(side: Side, vertical: Side) -> Rect2:
+	var corner_size := Vector2(_rail_style.get_texture_margin(side), _rail_style.get_texture_margin(vertical))
+	var inset := 0.0 if _is_rail_edge(side) else 1.5
+	var x := inset if side == SIDE_LEFT else size.x - inset - corner_size.x
+	var y := 0.0 if vertical == SIDE_TOP else size.y - corner_size.y
+	return Rect2(Vector2(x, y), corner_size)
+
+
+func _is_rail_edge(side: Side) -> bool:
+	return rail_edge == (-1 if side == SIDE_LEFT else 1)
+
+
+func _draw_corner(side: Side, vertical: Side, target: Rect2) -> void:
+	# The source and destination use the rail's unscaled nine-slice margins.
+	var region := _rail_style.region_rect
+	if not region.has_area():
+		region = Rect2(Vector2.ZERO, _rail_style.texture.get_size())
+	var x := region.position.x if side == SIDE_LEFT else region.end.x - target.size.x
+	var y := region.position.y if vertical == SIDE_TOP else region.end.y - target.size.y
+	var corner := Rect2(Vector2(x, y), target.size)
+	draw_texture_rect_region(_rail_style.texture, target, corner, Color(1.17, 1.08, 1.28))

@@ -364,7 +364,7 @@ msgid "status.not_producing"
 msgstr "Inactive"
 
 msgid "resonance.slots"
-msgstr "%d/%d links"
+msgstr "Links %d/%d"
 
 msgid "resonance.available"
 msgstr "Ready"
@@ -484,7 +484,7 @@ msgid "resonance.choose_pairs"
 msgstr "Choose up to %d Rune pairs"
 
 msgid "resonance.activation_note"
-msgstr "Find extra pair permissions in Soul Hall."
+msgstr "Unlock pairs in Soul Hall"
 
 msgid "comparison.current"
 msgstr "Current"
@@ -579,8 +579,17 @@ msgstr "%d Soul Stones"
 msgid "awakening.price_short"
 msgstr "%d Stones"
 
-msgid "awakening.form_selector"
-msgstr "Pattern: %s ▾"
+msgid "awakening.change_formation"
+msgstr "Change"
+
+msgid "awakening.effects"
+msgstr "Effects"
+
+msgid "awakening.formation_active"
+msgstr "Active"
+
+msgid "awakening.formation_inactive"
+msgstr "Inactive"
 
 msgid "awakening.choose_form"
 msgstr "Choose Pattern"
@@ -631,13 +640,13 @@ msgid "awakening.percent_bonus"
 msgstr "+%s%%"
 
 msgid "awakening.ascension_gate"
-msgstr "Ascension %d / %d"
+msgstr "Required: Ascension %d/%d"
 
 msgid "awakening.refinement_dormant"
 msgstr "Takes effect after Ascension"
 
 msgid "awakening.refinement_hint"
-msgstr "Bonus takes effect after Ascension in this cycle."
+msgstr "Bonus takes effect after Ascension in this cycle"
 
 msgid "awakening.requirements"
 msgstr "Rebirth Requirements"

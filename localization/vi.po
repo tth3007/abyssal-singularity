@@ -364,7 +364,7 @@ msgid "status.not_producing"
 msgstr "Chưa tạo Sức Mạnh"
 
 msgid "resonance.slots"
-msgstr "%d/%d liên kết"
+msgstr "Liên kết %d/%d"
 
 msgid "resonance.available"
 msgstr "Sẵn sàng"
@@ -484,7 +484,7 @@ msgid "resonance.choose_pairs"
 msgstr "Chọn tối đa %d cặp Ấn"
 
 msgid "resonance.activation_note"
-msgstr "Mở cặp tại Hồn Điện."
+msgstr "Mở cặp tại Hồn Điện"
 
 msgid "comparison.current"
 msgstr "Hiện tại"
@@ -579,8 +579,17 @@ msgstr "%d Hồn Thạch"
 msgid "awakening.price_short"
 msgstr "%d Hồn Thạch"
 
-msgid "awakening.form_selector"
-msgstr "Đồ án: %s ▾"
+msgid "awakening.change_formation"
+msgstr "Đổi"
+
+msgid "awakening.effects"
+msgstr "Hiệu ứng"
+
+msgid "awakening.formation_active"
+msgstr "Đang có hiệu lực"
+
+msgid "awakening.formation_inactive"
+msgstr "Chưa kích hoạt"
 
 msgid "awakening.choose_form"
 msgstr "Chọn đồ án"
@@ -631,13 +640,13 @@ msgid "awakening.percent_bonus"
 msgstr "+%s%%"
 
 msgid "awakening.ascension_gate"
-msgstr "Thăng Hoa %d / %d"
+msgstr "Yêu cầu: Thăng Hoa %d/%d"
 
 msgid "awakening.refinement_dormant"
 msgstr "Hiệu lực sau Thăng Hoa"
 
 msgid "awakening.refinement_hint"
-msgstr "Hiệu lực sau Thăng Hoa trong vòng này."
+msgstr "Hiệu lực sau Thăng Hoa trong vòng này"
 
 msgid "awakening.requirements"
 msgstr "Yêu Cầu Tái Sinh"

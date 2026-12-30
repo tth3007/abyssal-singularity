@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="4" viewBox="0 0 96 4">
+  <defs>
+    <linearGradient id="metal">
+      <stop stop-color="#795593" stop-opacity=".08"/>
+      <stop offset=".45" stop-color="#a67ec3" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#e2c6fc"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 2h96" stroke="url(#metal)"/>
+</svg>

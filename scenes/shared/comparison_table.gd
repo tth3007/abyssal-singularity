@@ -8,6 +8,8 @@ var _rows: Array[Array] = []
 var _locale := ""
 var _bold: FontVariation
 var _cells: Array[Array] = []
+var _notes: Dictionary[int, Label] = {}
+var _row_notes: Dictionary[int, String] = {}
 
 
 func _ready() -> void:
@@ -18,21 +20,25 @@ func _ready() -> void:
 	_bold.variation_embolden = 0.7
 
 
-func display(rows: Array[Array], divider_after := 0) -> void:
+func display(rows: Array[Array], divider_after := 0, row_notes: Dictionary[int, String] = {}) -> void:
 	var locale := TranslationServer.get_locale()
-	if rows == _rows and locale == _locale:
+	if rows == _rows and row_notes == _row_notes and locale == _locale:
 		return
 	_rows = rows
 	_locale = locale
-	if _cells.size() != rows.size() + 1:
+	_row_notes = row_notes.duplicate()
+	if _cells.size() != rows.size() + 1 or _notes.keys() != _row_notes.keys():
 		_build_rows(rows.size(), divider_after)
 	_update_row(_cells[0], ["", tr("comparison.current"), tr("comparison.new"), 0], true)
 	for index: int in rows.size():
 		_update_row(_cells[index + 1], rows[index], false)
+		if _notes.has(index):
+			_notes[index].text = _row_notes[index]
 
 
 func _build_rows(count: int, divider_after: int) -> void:
 	_cells.clear()
+	_notes.clear()
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -53,10 +59,24 @@ func _build_rows(count: int, divider_after: int) -> void:
 			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			if column > 0:
 				label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			container.add_child(label)
+			if column == 0 and _row_notes.has(index - 1):
+				_add_annotated_cell(container, label, index - 1)
+			else:
+				container.add_child(label)
 			label.resized.connect(func() -> void: UiParts.fit_text(label, label.text, 14))
 			row_cells.append(label)
 		_cells.append(row_cells)
+
+
+func _add_annotated_cell(container: HBoxContainer, label: Label, index: int) -> void:
+	var copy := UiParts.stack(container, 0)
+	copy.size_flags_horizontal = SIZE_EXPAND_FILL
+	copy.size_flags_stretch_ratio = label.size_flags_stretch_ratio
+	copy.size_flags_vertical = SIZE_SHRINK_CENTER
+	copy.add_child(label)
+	var note := UiParts.wrapped("", 11, true)
+	copy.add_child(note)
+	_notes[index] = note
 
 
 func _update_row(cells: Array, values: Array, header: bool) -> void:
