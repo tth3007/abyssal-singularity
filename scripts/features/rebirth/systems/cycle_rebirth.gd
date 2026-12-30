@@ -1,0 +1,84 @@
+class_name CycleRebirth
+extends RefCounted
+
+const CODE := ProgressionResult.Code
+var _gates: CycleGates
+
+
+class Inputs:
+	var ts: int
+	var lifetime: int
+	var revision: int
+	var essence: BigNumber
+	var balance: BigNumber
+	var ascensions: Array[int] = []
+	var rune_count: int
+	var defaults_active: int
+	var default_count: int
+	var form_active: bool
+	var pair_reward: float
+	var form_reward: float
+
+
+func _init(gates: CycleGates) -> void:
+	_gates = gates
+
+
+func preview(source: Inputs) -> RebirthHandler.Preview:
+	var gate := _gates.next(source.ts)
+	var quote := RebirthHandler.Preview.new(CODE.OK)
+	quote.cycle = source.ts
+	quote.revision = source.revision
+	_requirements(quote, gate, source)
+	if not quote.ok:
+		return quote
+	if maxi(source.lifetime, source.revision) >= int(BigNumber.EXACT_FLOAT_LIMIT) - 1 or source.ts > source.lifetime \
+			or not is_finite(source.essence.log10()):
+		return RebirthHandler.Preview.new(CODE.NUMERIC_LIMIT)
+	# Never use a rounded logarithm to choose the band.
+	var base := 1
+	if source.essence.compare(gate.third) >= 0:
+		base = 3
+	elif source.essence.compare(gate.second) >= 0:
+		base = 2
+	var raw := base * source.pair_reward * source.form_reward
+	if not is_finite(raw) or raw < 1 or raw >= BigNumber.EXACT_FLOAT_LIMIT:
+		return RebirthHandler.Preview.new(CODE.NUMERIC_LIMIT)
+	quote.reward = BigNumber.parse(str(floori(raw)))
+	quote.balance_after = source.balance.add(quote.reward)
+	if quote.balance_after == null or quote.balance_after.compare(source.balance) <= 0:
+		return RebirthHandler.Preview.new(CODE.NUMERIC_LIMIT)
+	return quote
+
+
+func _requirements(quote: RebirthHandler.Preview, gate: CycleGates.Gate, source: Inputs) -> void:
+	var enough := source.essence.compare(gate.threshold) >= 0
+	quote.requirements.append({"kind": "essence", "current": source.essence.serialize(),
+		"required": gate.threshold.serialize(), "met": enough})
+	if not enough:
+		quote.error_code = CODE.BELOW_THRESHOLD
+	_check(quote, "open", source.ascensions.size(), source.rune_count)
+	if gate.all_ascended > 0:
+		_ascensions(quote, source, gate.all_ascended, source.rune_count)
+	if gate.subset_size > 0:
+		_ascensions(quote, source, gate.subset_ascended, gate.subset_size)
+	match gate.requires:
+		"defaults":
+			_check(quote, "defaults", source.defaults_active, source.default_count)
+		"form":
+			_check(quote, "form", int(source.form_active), 1)
+
+
+func _ascensions(quote: RebirthHandler.Preview, source: Inputs, level: int, needed: int) -> void:
+	var count := 0
+	for ascension: int in source.ascensions:
+		if ascension >= level:
+			count += 1
+	_check(quote, "ascension", count, needed, level)
+
+
+func _check(quote: RebirthHandler.Preview, kind: String, current: int, required: int, level: int = 0) -> void:
+	quote.requirements.append({"kind": kind, "level": level, "current": current,
+		"required": required, "met": current >= required})
+	if current < required and quote.ok:
+		quote.error_code = CODE.LOCKED

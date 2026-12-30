@@ -11,7 +11,7 @@ func errors() -> PackedStringArray:
 	return _errors.duplicate()
 
 
-func load_catalog(root: String = "res://data") -> ConfigCatalog:
+func load_catalog(root: String = "res://data", enable_awakening: bool = false) -> ConfigCatalog:
 	_errors.clear()
 	var documents := {}
 	var paths := ConfigSchema.OBJECTS.keys()
@@ -24,7 +24,7 @@ func load_catalog(root: String = "res://data") -> ConfigCatalog:
 			documents[path] = document
 	if not _errors.is_empty():
 		return null
-	return _decode(documents)
+	return _decode(documents, enable_awakening)
 
 
 func _read(path: String) -> Variant:
@@ -48,7 +48,7 @@ func _supported_version(value: Variant) -> bool:
 	return (value is float or value is int) and value == VERSION
 
 
-func _decode(documents: Dictionary) -> ConfigCatalog:
+func _decode(documents: Dictionary, enable_awakening: bool) -> ConfigCatalog:
 	var objects := {}
 	var records := {}
 	for path: String in documents:
@@ -61,7 +61,10 @@ func _decode(documents: Dictionary) -> ConfigCatalog:
 	if not _errors.is_empty():
 		return null
 	_check_references(records)
-	return _build_catalog(objects, records) if _errors.is_empty() else null
+	AwakeningSchema.validate(objects, records, _errors)
+	if not _errors.is_empty():
+		return null
+	return _build_catalog(objects, records, enable_awakening)
 
 
 func _decode_records(raw: Array, kind: String, path: String) -> Dictionary:
@@ -107,7 +110,7 @@ func _check_references(records: Dictionary) -> void:
 		previous = threshold
 
 
-func _build_catalog(objects: Dictionary, records: Dictionary) -> ConfigCatalog:
+func _build_catalog(objects: Dictionary, records: Dictionary, enable_awakening: bool) -> ConfigCatalog:
 	var runes := {}
 	var upgrades := {}
 	var pairs := {}
@@ -121,6 +124,9 @@ func _build_catalog(objects: Dictionary, records: Dictionary) -> ConfigCatalog:
 	for id: String in records.milestones:
 		milestones[id] = MasteryMilestoneConfig.new(records.milestones[id])
 	return ConfigCatalog.new({
+		"awakening_enabled": enable_awakening,
+		"awakening": AwakeningConfig.new(records.permissions, records.forms, objects["thuc_tinh/refinement"]),
+		"cycle_gates": CycleGates.new(records.gates, objects["progression/cycle_rebirth"].reward_step),
 		"game": GameConfig.new(objects["config/game_config"]),
 		"offline": OfflineConfig.new(objects["config/offline"]),
 		"economy": EconomyConfig.new(objects["config/economy"]),

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "reward_step": "1e25",
+  "gates": [
+    {
+      "id": "ts_1",
+      "threshold": "1e65",
+      "all_ascended": 0,
+      "subset_ascended": 0,
+      "subset_size": 0,
+      "requires": "none"
+    },
+    {
+      "id": "ts_2",
+      "threshold": "1e80",
+      "all_ascended": 1,
+      "subset_ascended": 0,
+      "subset_size": 0,
+      "requires": "none"
+    },
+    {
+      "id": "ts_3",
+      "threshold": "1e100",
+      "all_ascended": 0,
+      "subset_ascended": 2,
+      "subset_size": 5,
+      "requires": "defaults"
+    },
+    {
+      "id": "ts_4",
+      "threshold": "1e125",
+      "all_ascended": 1,
+      "subset_ascended": 0,
+      "subset_size": 0,
+      "requires": "form"
+    },
+    {
+      "id": "ts_5",
+      "threshold": "1e150",
+      "all_ascended": 2,
+      "subset_ascended": 0,
+      "subset_size": 0,
+      "requires": "none"
+    },
+    {
+      "id": "ts_6",
+      "threshold": "1e175",
+      "all_ascended": 2,
+      "subset_ascended": 3,
+      "subset_size": 5,
+      "requires": "none"
+    },
+    {
+      "id": "ts_7",
+      "threshold": "1e200",
+      "all_ascended": 3,
+      "subset_ascended": 0,
+      "subset_size": 0,
+      "requires": "none"
+    },
+    {
+      "id": "ts_8",
+      "threshold": "1e230",
+      "all_ascended": 3,
+      "subset_ascended": 4,
+      "subset_size": 5,
+      "requires": "none"
+    },
+    {
+      "id": "ts_9",
+      "threshold": "1e260",
+      "all_ascended": 4,
+      "subset_ascended": 0,
+      "subset_size": 0,
+      "requires": "none"
+    },
+    {
+      "id": "ts_10",
+      "threshold": "1e285",
+      "all_ascended": 4,
+      "subset_ascended": 5,
+      "subset_size": 5,
+      "requires": "none"
+    }
+  ]
+}

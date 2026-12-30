@@ -2,6 +2,8 @@ class_name ConfigSchema
 extends RefCounted
 
 const OBJECTS := {
+	"thuc_tinh/refinement": {"ts": "positive_count", "gain_per_rank": "positive", "prices": "array"},
+	"progression/cycle_rebirth": {"reward_step": "positive_big", "gates": "array"},
 	"config/game_config": {"tick_seconds": "positive", "autosave_seconds": "positive"},
 	"config/offline": {"cap_seconds": "count", "automation": "disabled"},
 	"config/economy": {"cost_growth": "growth", "speed_per_level": "nonnegative",
@@ -12,10 +14,17 @@ const OBJECTS := {
 	"resonance/resonance": {"max_links": "positive_count", "pairs": "array"},
 }
 const COLLECTIONS := {
+	"thuc_tinh/thuc_tinh": "permissions", "thuc_tinh/formations": "forms",
+	"progression/cycle_rebirth": "gates",
 	"runes/runes": "runes", "upgrades/upgrades": "upgrades",
 	"resonance/resonance": "pairs", "mastery/mastery": "milestones",
 }
 const RECORDS := {
+	"permissions": {"id": "id", "ts": "positive_count", "price": "count"},
+	"forms": {"id": "id", "ts": "positive_count", "price": "count", "effect": "id",
+		"bonus": "positive", "slots": "array"},
+	"gates": {"id": "id", "threshold": "positive_big", "all_ascended": "count",
+		"subset_ascended": "count", "subset_size": "count", "requires": "id"},
 	"runes": {"id": "id", "name": "label", "unlock_cost": "big",
 		"base_upgrade_cost": "big", "base_period": "positive",
 		"base_power": "positive_big", "visual_id": "id"},

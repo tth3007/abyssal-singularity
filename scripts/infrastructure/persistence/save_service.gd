@@ -31,6 +31,10 @@ func load_game() -> SaveResult:
 			return result
 		slots[name] = result
 	var selected := _select(slots)
+	if selected.migrated and selected.state != null and selected.state.awakening != null:
+		var diagnostics := selected.state.awakening.diagnostics
+		if not diagnostics.is_empty():
+			push_warning("Legacy resonance migration: " + ", ".join(diagnostics))
 	if selected.state != null or selected.code == SaveResult.Code.EMPTY:
 		_source = selected.code
 	return selected

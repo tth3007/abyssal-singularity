@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "permissions": [
+    {
+      "id": "blood_flame",
+      "ts": 1,
+      "price": 0
+    },
+    {
+      "id": "light_nature",
+      "ts": 1,
+      "price": 0
+    },
+    {
+      "id": "frost_storm",
+      "ts": 2,
+      "price": 2
+    },
+    {
+      "id": "shadow_soul",
+      "ts": 4,
+      "price": 5
+    },
+    {
+      "id": "time_void",
+      "ts": 7,
+      "price": 10
+    }
+  ]
+}

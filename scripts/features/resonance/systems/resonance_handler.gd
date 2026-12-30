@@ -3,6 +3,7 @@ extends RefCounted
 
 var _pairs: Dictionary[String, ResonancePairConfig] = {}
 var _capacity: int
+var awakening: AwakeningConfig
 
 
 class Effects:
@@ -11,9 +12,21 @@ class Effects:
 	var soul_reward := 1.0
 	var exponent := 0.0
 	var upgrade_cost := 1.0
+	var active: Array[String] = []
+	var form := ""
+	var form_speed := 1.0
+	var form_reward := 1.0
+	var income := 1.0
+
+	func speed(id: String, soul: float) -> float:
+		return soul * speed_by_rune.get(id, 1.0) * form_speed
+
+	func gain(id: String, soul: float, refinement: float) -> float:
+		return soul * gain_by_rune.get(id, 1.0) * refinement
 
 
-func _init(pairs: Array[ResonancePairConfig], capacity: int) -> void:
+func _init(pairs: Array[ResonancePairConfig], capacity: int, config: AwakeningConfig = null) -> void:
+	awakening = config
 	for pair: ResonancePairConfig in pairs:
 		_pairs[pair.id] = pair
 	_capacity = capacity
@@ -37,12 +50,18 @@ func validate(links: Array[String], rebirth_count: int) -> ProgressionResult.Cod
 
 
 func validate_change(links: Array[String], current: Array[String],
-		unlocked: Dictionary[String, bool], rebirth_count: int) -> ProgressionResult.Code:
+		unlocked: Dictionary[String, bool], rebirth_count: int,
+		build: AwakeningState = null) -> ProgressionResult.Code:
+	if awakening != null:
+		if build == null:
+			return ProgressionResult.Code.LOCKED
+		rebirth_count = build.ts
 	var status := validate(links, rebirth_count)
 	if status != ProgressionResult.Code.OK:
 		return status
 	for id: String in links:
-		if not current.has(id) and not _is_ready(_pairs[id], unlocked):
+		if not current.has(id) and (not _is_ready(_pairs[id], unlocked) \
+				or (awakening != null and not build.can_link(awakening, id))):
 			return ProgressionResult.Code.LOCKED
 	return ProgressionResult.Code.OK
 
@@ -51,15 +70,28 @@ func _is_ready(pair: ResonancePairConfig, unlocked: Dictionary[String, bool]) ->
 	return unlocked.has(pair.rune_ids[0]) and unlocked.has(pair.rune_ids[1])
 
 
-func effects(links: Array[String], unlocked: Dictionary[String, bool], rebirth_count: int) -> Effects:
+func effects(links: Array[String], unlocked: Dictionary[String, bool], rebirth_count: int,
+		build: AwakeningState = null) -> Effects:
 	var result := Effects.new()
+	if awakening != null:
+		if build == null:
+			return result
+		rebirth_count = build.ts
+		result.form = build.active_form(awakening, unlocked.size())
+		if not result.form.is_empty():
+			var form := awakening.forms[result.form]
+			match form.effect:
+				"income": result.income += form.bonus
+				"speed": result.form_speed += form.bonus
+				"reward": result.form_reward += form.bonus
 	if links.is_empty() or validate(links, rebirth_count) != ProgressionResult.Code.OK:
 		return result
 	for id: String in links:
 		var pair := _pairs[id]
 		var ids := pair.rune_ids
-		if not _is_ready(pair, unlocked):
+		if not _is_ready(pair, unlocked) or (awakening != null and not build.can_link(awakening, id)):
 			continue
+		result.active.append(id)
 		match pair.effect_type:
 			"speed_multiplier":
 				for rune_id: String in ids:
@@ -76,15 +108,16 @@ func effects(links: Array[String], unlocked: Dictionary[String, bool], rebirth_c
 	return result
 
 
-func pair_states(links: Array[String], unlocked: Dictionary[String, bool]) -> Dictionary:
+func pair_states(links: Array[String], unlocked: Dictionary[String, bool], build: AwakeningState = null) -> Dictionary:
 	var states := {}
 	for id: String in _pairs:
-		var ready := _is_ready(_pairs[id], unlocked)
+		var allowed := awakening == null or (build != null and build.can_link(awakening, id))
+		var ready := allowed and _is_ready(_pairs[id], unlocked)
 		var linked := links.has(id)
 		var proposed := links.duplicate()
 		proposed.append(id)
 		states[id] = {
 			"linked": linked, "ready": ready,
-			"available": linked or validate(proposed, 1) == ProgressionResult.Code.OK,
+			"available": linked or (allowed and validate(proposed, 1) == ProgressionResult.Code.OK),
 		}
 	return states

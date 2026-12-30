@@ -3,6 +3,12 @@ extends RefCounted
 
 var _tables: Dictionary
 
+var awakening_enabled: bool:
+	get: return _tables.awakening_enabled
+var awakening: AwakeningConfig:
+	get: return _tables.awakening
+var cycle_gates: CycleGates:
+	get: return _tables.cycle_gates
 var game: GameConfig:
 	get: return _tables.game
 var offline: OfflineConfig:

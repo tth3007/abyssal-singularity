@@ -83,9 +83,15 @@ func preview_soul_bonuses(id: String, level: int) -> SoulUpgradeEffects.Bonuses:
 
 
 func resonance_bonuses() -> ResonanceHandler.Effects:
-	if resonance == null or _state.resonance_links.is_empty():
+	if resonance == null or (_state.resonance_links.is_empty() and resonance.awakening == null):
 		return ResonanceHandler.Effects.new()
-	return resonance.effects(_state.resonance_links, _state.unlocked_rune_ids(), _state.rebirth_count)
+	return resonance.effects(_state.resonance_links, _state.unlocked_rune_ids(), _state.rebirth_count, _state.awakening)
+
+
+func refinement(id: String, ascension: int) -> float:
+	if _state.awakening == null:
+		return 1.0
+	return _state.awakening.gain_factor(resonance.awakening, id, ascension)
 
 
 func display_stats() -> Dictionary:
@@ -97,8 +103,8 @@ func display_stats() -> Dictionary:
 		var rune := _state.runes[id]
 		if rune.unlocked:
 			powers.append(rune.power)
-			total_speed += _production[id].speed(rune.level, bonuses.speed * links.speed_by_rune.get(id, 1.0))
-	return _income.display_stats(powers, total_speed, bonuses.multiplier, bonuses.exponent + links.exponent)
+			total_speed += _production[id].speed(rune.level, links.speed(id, bonuses.speed))
+	return _income.display_stats(powers, total_speed, bonuses.multiplier, bonuses.exponent + links.exponent, links.income)
 
 
 func cycle_timing() -> Dictionary[String, Dictionary]:
@@ -111,7 +117,7 @@ func cycle_timing() -> Dictionary[String, Dictionary]:
 		var rune := _state.runes[id]
 		if not rune.unlocked:
 			continue
-		var speed_bonus: float = soul_speed * links.speed_by_rune.get(id, 1.0)
+		var speed_bonus: float = links.speed(id, soul_speed)
 		var speed := _production[id].speed(rune.level, speed_bonus)
 		var advance := speed * step
 		if advance > 0.0 and is_finite(advance):
@@ -135,14 +141,14 @@ func _step() -> bool:
 	for id: String in ids:
 		var rune := _state.runes[id]
 		if rune.unlocked:
-			var speed := _production[id].speed(rune.level, bonuses.speed * links.speed_by_rune.get(id, 1.0))
+			var speed := _production[id].speed(rune.level, links.speed(id, bonuses.speed))
 			powers.append(rune.power)
 			speeds[id] = speed
 			total_speed += speed
 
 	var step_seconds := _clock.step_seconds
 	var essence := _income.essence_after_tick(
-		_state.economy, powers, total_speed, step_seconds, bonuses.multiplier, bonuses.exponent + links.exponent
+		_state.economy, powers, total_speed, step_seconds, bonuses.multiplier, bonuses.exponent + links.exponent, links.income
 	)
 	if essence == null:
 		return false
@@ -153,8 +159,8 @@ func _step() -> bool:
 			continue
 		var rune := _production[id].after_tick(
 			_state.runes[id], speeds[id] * step_seconds,
-			bonuses.speed * links.speed_by_rune.get(id, 1.0),
-			bonuses.ascension_gain * links.gain_by_rune.get(id, 1.0)
+			links.speed(id, bonuses.speed),
+			links.gain(id, bonuses.ascension_gain, refinement(id, _state.runes[id].ascension))
 		)
 		if rune == null:
 			return false

@@ -69,12 +69,31 @@ func _check_invalid_catalogs(service: ConfigService) -> void:
 	_reject(service, root, rune_path, source.replace("\"base_period\"", "\"base_cycle_seconds\""), "unknown field")
 	_reject(service, root, rune_path, source.replace("\"base_period\": 10,", "\"base_period\": 0,"), "base_period")
 	_write(rune_path, source)
+	_reject_awakening(service, root, "thuc_tinh/formations", "slots", "invalid template")
+	_reject_awakening(service, root, "thuc_tinh/refinement", "prices", "invalid price")
+	_reject_awakening(service, root, "progression/cycle_rebirth", "gates", "gate count")
 	_expect(service.load_catalog(root) != null and service.errors().is_empty(), "Recover after invalid config")
 	for key: String in paths:
 		var fixture := root.path_join(key + ".json")
 		DirAccess.remove_absolute(fixture)
 		DirAccess.remove_absolute(fixture.get_base_dir())
 	DirAccess.remove_absolute(root)
+
+
+func _reject_awakening(service: ConfigService, root: String, key: String, field: String, reason: String) -> void:
+	var path := root.path_join(key + ".json")
+	var source := FileAccess.get_file_as_string(path)
+	var raw: Dictionary = JSON.parse_string(source)
+	match field:
+		"slots":
+			var slots: Array = raw.forms[1].slots
+			slots.reverse()
+		"prices":
+			raw.prices[2] = 0
+		"gates":
+			raw.gates.pop_back()
+	_reject(service, root, path, JSON.stringify(raw), reason)
+	_write(path, source)
 
 
 func _reject(service: ConfigService, root: String, path: String, source: String, reason: String) -> void:
