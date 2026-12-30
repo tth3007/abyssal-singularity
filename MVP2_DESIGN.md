@@ -8,7 +8,7 @@
 - DỊ ĐIỂM: sau Siêu Việt, nút Đột phá khi 10 Tái Sinh vòng hiện tại và Tinh Hoa ≥1e300. Thưởng Dị Chất; Đột Phá 1–9 reset các lớp thấp. Dị Điểm Đồ cấp thưởng một lần theo mốc. Tịnh Hóa tạo Nguyên Năng qua Tinh Giới → Tinh Vân → Tinh Cầu → Tinh Thể. Phân Thân mở theo mốc và mua bằng Nguyên Năng.
 - HỢP NHẤT: mốc Đột Phá cuối cùng dự kiến 10; không còn Đột Phá/reset Dị Điểm sau đó, tự phát sinh Dị Chất/giây khi Tinh Hoa ≥1e300 mà không tiêu hao hoặc giới hạn Tinh Hoa. Mở Thiên Thực cùng mốc. Đề xuất lần 10 là giao dịch cuối nhận thưởng và giữ build hiện tại; xác nhận ngoại lệ reset ở AS-012.
 - THIÊN THỰC: Dị Vực → Đội hình Ấn, DPS, chiến đấu farm Vàng/Mật Ấn; Trang Bị 6 loại, rương 9 phẩm, phân rã Linh Năng; Cổ Vật thường/hiếm/siêu cấp, Hiến Tế tăng sức mạnh vĩnh viễn và cap.
-- Sau MVP2: Cổ Vật Tối Thượng, Thử Thách, Chiều Không Gian, Khai Nguyên, thêm Dị Vực và admin cân bằng riêng. Không hiện chức năng chưa triển khai ngoài trạng thái Đang phát triển phù hợp.
+- Sau MVP2: Cổ Vật Tối Thượng, **Thử Thách Siêu Việt (tùy chọn, MVP3)**, Chiều Không Gian, Khai Nguyên, thêm Dị Vực và admin cân bằng riêng. Thử Thách không phải điều kiện hay nội dung MVP2. Không hiện chức năng chưa triển khai ngoài trạng thái Đang phát triển phù hợp.
 
 ## 2. Siêu Việt và Thiên Phú
 Mở ở 10 Tái Sinh VÒNG HIỆN TẠI, không reset tại thời điểm mở. Khởi Nguyên trung tâm (trái tim bốn màu, +10% Khuếch Đại đề xuất), bắt buộc trước bốn nhánh, mỗi nhánh 4 node (3 node chuẩn + capstone riêng), tổng 17 node. Đề xuất 3 điểm lúc 10 Tái Sinh, +1 mỗi 5, cap 9 tại 40; không mở được mọi nhánh cùng lúc; respec miễn phí ngoài reset/fight, không cấp điểm trùng. Giữ ID hiện có.
@@ -114,3 +114,7 @@ Footer remains five fixed icons. When implemented, Thức Tỉnh replaces Cộng
 
 ## 9. Handoff, QA và scope gate
 Mỗi hạng mục mở AS riêng (ROADMAP.md), branch từ release, PR, Godot import/start + kiểm đường thay đổi và invariant critical khi đụng save/reset/RNG/currency; UI đối chiếu concept trước review. AS-012A/012B implement Thức Tỉnh only after MVP1 acceptance and approved AS-012 contract; artwork remains a separate owner-approved asset update. Không broad simulation ở AS-012; full balance & device QA tại AS-021/024. Giữ BigNumber, fixed tick snapshot, schema/data validation, migration backup, after-commit events, ownership boundaries. Mọi milestone claim/drop/first-clear/summon/upgrade/sacrifice/chest/equip phải atomic idempotent và không âm ví. Thức Tỉnh có các giá trị khởi điểm đã được duyệt trong [MVP2_THUC_TINH_DESIGN.md](MVP2_THUC_TINH_DESIGN.md); AS-012 vẫn chốt công thức và thứ tự modifier cùng hợp đồng save/reset/offline trước production. Với feature khác chưa có công thức/cost/effects/rarity/drop/UX cụ thể, đề xuất ở AS-012, Huy duyệt trước production. Không triển khai trước MVP1 exit QA và balance approval. 
+
+
+### Clarification: Thử Thách Siêu Việt
+Optional player-selected restriction challenges (for example, no resonance or limited upgrades) with a small permanent bonus are MVP3 only. They are not required for MVP2 progression. Siêu Việt itself unlocks at current-cycle TS10 without a reset. Additional post-TS10 Rebirth requirements and the bounded reward formula are specified in `MVP2_THUC_TINH_DESIGN.md` and must be resolved at AS-012 while keeping later talent-point milestones reachable.
