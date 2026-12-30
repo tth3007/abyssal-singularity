@@ -1,8 +1,8 @@
 class_name GameBootstrap
 extends RefCounted
 
-# AS-012B must ship the requirements UI and quote confirmation before enabling both rules and v2 saves.
-const ENABLE_AWAKENING := false
+# The cycle rules and v2 persistence ship together with the gate and quote UI.
+const ENABLE_AWAKENING := true
 
 static var save_directory := "user://"
 

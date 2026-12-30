@@ -5,8 +5,9 @@ signal modal_changed(open: bool)
 
 var _game: GameManagerNode
 var _dialog: PresentationDialog
-var _threshold: Dictionary
-var _rebirth_quote: Dictionary
+var _rebirth_quote: RebirthQuote
+var _requirements: RebirthRequirements
+var _selector: FormationSelector
 var _entry: Dictionary
 var _mode := ""
 var _busy := false
@@ -16,13 +17,18 @@ var _error := ""
 var _quit_on_back := true
 
 
-func bind(game: GameManagerNode, threshold: Dictionary) -> void:
+func bind(game: GameManagerNode, config: Dictionary) -> void:
 	_game = game
-	_threshold = threshold
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_dialog = PresentationDialog.new()
 	add_child(_dialog)
+	_requirements = RebirthRequirements.new()
+	_dialog._extra.add_child(_requirements)
+	_selector = FormationSelector.new()
+	_selector.configure(game, config.get("forms", {}))
+	_selector.selected.connect(_select_form)
+	_dialog._extra.add_child(_selector)
 	_dialog.confirmed.connect(_confirm)
 	_dialog.dismissed.connect(_close)
 	_game.offline_completed.connect(_received_offline)
@@ -52,22 +58,71 @@ func preview_ascension(entry: Dictionary) -> void:
 
 
 func preview_rebirth() -> void:
-	if is_open() or not _rebirth_quote.get("ok", false):
+	if is_open() or _game.is_catching_up():
 		return
-	_open("rebirth")
+	_rebirth_quote = _game.preview_rebirth()
+	_open("rebirth" if _rebirth_quote.ok else "requirements")
 	refresh()
 
 
-func refresh(quote: Dictionary = {}) -> void:
-	if not quote.is_empty():
-		_rebirth_quote = quote
+func choose_formation() -> void:
+	if is_open() or _game.is_catching_up():
+		return
+	_open("formation")
+	refresh()
+
+
+func refresh() -> void:
+	if _busy:
+		return
 	match _mode:
 		"ascension":
 			_render_preview(ResetPreview.ascension(_game, _entry))
 		"rebirth":
-			_render_preview(ResetPreview.rebirth(_game, _threshold))
+			_rebirth_quote = _game.preview_rebirth()
+			if _rebirth_quote.ok:
+				_render_preview(ResetPreview.rebirth(_game, _rebirth_quote))
+			else:
+				_mode = "requirements"
+				_render_requirements()
+		"requirements":
+			_render_requirements()
+		"formation":
+			_render_selector()
 		"offline":
 			_dialog.show_offline(OfflineReport.duration(_seconds), UiParts.localized_number(_gain))
+
+
+func _render_requirements() -> void:
+	var quote := _game.preview_rebirth()
+	_requirements.refresh(quote)
+	var key := "awakening.requirements_ready" if quote.ok else "awakening.requirements_hint"
+	var body := tr(key)
+	if quote.requirements.is_empty() or quote.error_code == ProgressionResult.Code.NUMERIC_LIMIT:
+		body = ResetPreview.error_text(quote)
+	if not _error.is_empty():
+		body = _error
+	_dialog.show_panel(tr("awakening.requirements"), ResetPreview.REBIRTH_ICON,
+		body, _requirements, tr("layer.rebirth"))
+
+
+func _render_selector() -> void:
+	_selector.refresh(_game.snapshot().awakening)
+	_dialog.show_panel(tr("awakening.choose_form"), FormationScreen.FORMATION_ICON,
+		tr("awakening.form_shop_hint") if _error.is_empty() else _error, _selector)
+
+
+func _select_form(quote: AwakeningQuote) -> void:
+	if _mode != "formation" or _busy or quote == null:
+		return
+	_busy = true
+	var result := _game.confirm_awakening(quote)
+	_busy = false
+	if result.ok:
+		_close()
+	else:
+		_error = ResetPreview.error_text(result)
+		refresh()
 
 
 func _render_preview(quote: Dictionary) -> void:
@@ -80,13 +135,13 @@ func _confirm() -> void:
 	if _mode not in ["ascension", "rebirth"]:
 		return
 	_busy = true
-	refresh()
+	_dialog._confirm.disabled = true
 	var result: ProgressionResult
 	match _mode:
 		"ascension":
 			result = _game.ascend(_entry.id)
 		"rebirth":
-			result = _game.rebirth()
+			result = _game.rebirth(_rebirth_quote)
 	_busy = false
 	if not result.ok:
 		_error = ResetPreview.error_text(result)
@@ -138,7 +193,11 @@ func _input(event: InputEvent) -> void:
 		if _mode != "offline":
 			_close()
 	elif event.is_action_pressed(&"ui_accept") and get_viewport().gui_get_focus_owner() == null:
-		var safe_action := _dialog._claim if _mode == "offline" else _dialog._cancel
+		var safe_action := _dialog._cancel
+		if _mode == "offline":
+			safe_action = _dialog._claim
+		elif _mode in ["requirements", "formation"]:
+			safe_action = _dialog._close
 		safe_action.grab_focus()
 
 

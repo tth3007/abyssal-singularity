@@ -2,6 +2,7 @@ class_name SoulShopScreen
 extends PanelContainer
 
 signal purchase_requested(id: String)
+signal awakening_requested(quote: AwakeningQuote)
 
 const GAP := 6
 
@@ -10,6 +11,8 @@ var _heading: Label
 var _body: VBoxContainer
 var _scroll: ScrollContainer
 var _upgrades: VBoxContainer
+var _lists: VBoxContainer
+var _awakening: AwakeningShop
 var _rows: Dictionary[String, SoulUpgradeCard] = {}
 var _dividers: Dictionary[String, Control] = {}
 var _ids: Array[String] = []
@@ -29,13 +32,28 @@ func _ready() -> void:
 	_scroll.follow_focus = true
 	_scroll.scroll_deadzone = 8
 	UiParts.page_frame(_body, true).add_child(_scroll)
-	_upgrades = UiParts.stack(_scroll, 0)
+	_lists = UiParts.stack(_scroll, 5)
+	_lists.size_flags_horizontal = SIZE_EXPAND_FILL
+	_upgrades = UiParts.stack(_lists, 0)
 	_upgrades.size_flags_horizontal = SIZE_EXPAND_FILL
 	_upgrades.size_flags_vertical = SIZE_SHRINK_BEGIN
+
+
+func add_awakenings(game: GameManagerNode, config: Dictionary, runes: Array[Dictionary]) -> void:
+	if config.is_empty():
+		return
+	_awakening = AwakeningShop.new()
+	_awakening.configure(game, config, runes)
+	_awakening.purchase_requested.connect(awakening_requested.emit)
+	_lists.add_child(_awakening)
+
+
 func refresh(view: Dictionary) -> void:
 	_heading.text = tr("nav.soul_shop")
 
 	_refresh_cards(view.shop_actions, view.active)
+	if _awakening != null:
+		_awakening.refresh(view.active, view.awakening.ts)
 
 
 func _refresh_cards(upgrades: Array, enabled: bool) -> void:

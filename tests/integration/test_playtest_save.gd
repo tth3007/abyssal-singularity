@@ -3,6 +3,7 @@ extends RefCounted
 const LEGACY_POWER := "1.276e3"
 const LEGACY_ESSENCE := "3.751e10"
 const LEGACY_PHASE := 0.4375
+var _legacy_bytes: PackedByteArray
 
 var _failures := PackedStringArray()
 var _now := 0
@@ -49,7 +50,10 @@ func _seed_fixture(catalog: ConfigCatalog, path: String) -> bool:
 	state.runes.blood.power = BigNumber.parse(LEGACY_POWER)
 	state.economy.essence = BigNumber.parse(LEGACY_ESSENCE)
 	var codec := SaveCodec.new(catalog, GameBootstrap.create_pricing(catalog))
-	var written := file.store_string(codec.encode(state, _now - 120, 0.0))
+	state.rebirth_count = 7
+	state.resonance_links = ["time_void"]
+	_legacy_bytes = codec.encode(state, _now - 120, 0.0).to_utf8_buffer()
+	var written := file.store_buffer(_legacy_bytes)
 	file.close()
 	return written
 
@@ -62,6 +66,11 @@ func _startup_report() -> void:
 		and loaded.economy.essence == BigNumber.parse(LEGACY_ESSENCE).serialize()
 		and loaded.runes.blood.phase == LEGACY_PHASE,
 		"Cold start must preserve phase, Power and Essence earned with the original balance.")
+	_check(loaded.rebirth_count == 7 and loaded.awakening.ts == 0
+		and loaded.awakening.legacy_pairs == ["time_void"] and loaded.resonance_links == ["time_void"],
+		"Actual startup preserves lifetime, the configured permission and preference; cycle TS starts at zero.")
+	_check(_shell._navigation.tabs[1].disabled and not _shell._navigation.tabs[2].disabled,
+		"Legacy lifetime opens Soul Hall but cannot bypass the Awakening cycle gate.")
 	_check(_manager.is_catching_up(), "Old save must trigger startup catch-up.")
 	_finish_catch_up()
 	await _settle()
@@ -69,6 +78,8 @@ func _startup_report() -> void:
 	_check_dialog()
 	await _capture("playtest-offline-360x800-vi")
 	var after := _manager.snapshot()
+	var backup := GameBootstrap.save_directory.path_join(SaveService.BACKUP)
+	_check(FileAccess.get_file_as_bytes(backup) == _legacy_bytes, "First v2 commit keeps the byte-identical v1 backup.")
 	var checkpoint := _manager._clock.checkpoint
 	var dialog := _shell._dialog._dialog
 	_check(dialog._claim.has_focus() and not dialog._close.is_visible_in_tree(),

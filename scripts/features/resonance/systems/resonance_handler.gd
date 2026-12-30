@@ -112,12 +112,28 @@ func pair_states(links: Array[String], unlocked: Dictionary[String, bool], build
 	var states := {}
 	for id: String in _pairs:
 		var allowed := awakening == null or (build != null and build.can_link(awakening, id))
+		var owned := awakening == null or (build != null and build.owns_pair(awakening, id))
 		var ready := allowed and _is_ready(_pairs[id], unlocked)
 		var linked := links.has(id)
+		var replace := "" if linked or not ready else _gated_preference(links, build)
 		var proposed := links.duplicate()
+		if not replace.is_empty():
+			proposed.erase(replace)
 		proposed.append(id)
 		states[id] = {
-			"linked": linked, "ready": ready,
-			"available": linked or (allowed and validate(proposed, 1) == ProgressionResult.Code.OK),
+			"linked": linked, "ready": ready, "allowed": allowed, "owned": owned,
+			"replace": replace, "available": linked or (allowed and validate(proposed, 1) == ProgressionResult.Code.OK),
 		}
 	return states
+
+
+# A gated preference from a migrated or reset build may release its slot only
+# when the player explicitly connects a valid replacement. Keep its permission.
+func _gated_preference(links: Array[String], build: AwakeningState) -> String:
+	if awakening == null or build == null or links.size() < _capacity:
+		return ""
+	for index: int in range(links.size() - 1, -1, -1):
+		var id := links[index]
+		if not build.can_link(awakening, id):
+			return id
+	return ""

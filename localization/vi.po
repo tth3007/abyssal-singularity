@@ -364,7 +364,7 @@ msgid "status.not_producing"
 msgstr "Chưa tạo Sức Mạnh"
 
 msgid "resonance.slots"
-msgstr "%d/%d liên kết"
+msgstr "Liên kết %d/%d"
 
 msgid "resonance.available"
 msgstr "Sẵn sàng"
@@ -484,7 +484,7 @@ msgid "resonance.choose_pairs"
 msgstr "Chọn tối đa %d cặp Ấn"
 
 msgid "resonance.activation_note"
-msgstr "Hiệu ứng chỉ hoạt động khi cả hai Ấn đã mở."
+msgstr "Mở cặp tại Hồn Điện"
 
 msgid "comparison.current"
 msgstr "Hiện tại"
@@ -548,3 +548,180 @@ msgstr "Sinh từ các Ấn. Dùng để mở và nâng Ấn."
 
 msgid "currency.soul_shards_help"
 msgstr "Nhận khi Tái Sinh. Dùng trong Hồn Điện."
+
+msgid "nav.awakening"
+msgstr "Thức Tỉnh"
+
+msgid "awakening.locked"
+msgstr "Hoàn thành Tái Sinh vòng 1 để mở Thức Tỉnh."
+
+msgid "feature.formation"
+msgstr "Linh Trận"
+
+msgid "feature.refinement"
+msgstr "Tinh Luyện"
+
+msgid "awakening.gate"
+msgstr "Mở: Tái Sinh %d"
+
+msgid "awakening.pair_gate"
+msgstr "TS %d · %d Hồn Thạch"
+
+msgid "awakening.owned"
+msgstr "Đã sở hữu"
+
+msgid "awakening.current"
+msgstr "Đang chọn"
+
+msgid "awakening.price"
+msgstr "%d Hồn Thạch"
+
+msgid "awakening.price_short"
+msgstr "%d Hồn Thạch"
+
+msgid "awakening.change_formation"
+msgstr "Đổi"
+
+msgid "awakening.effects"
+msgstr "Hiệu ứng"
+
+msgid "awakening.formation_active"
+msgstr "Đang có hiệu lực"
+
+msgid "awakening.formation_inactive"
+msgstr "Chưa kích hoạt"
+
+msgid "awakening.choose_form"
+msgstr "Chọn đồ án"
+
+msgid "awakening.form_shop_hint"
+msgstr "Mở thêm đồ án tại Hồn Điện."
+
+msgid "awakening.form.tu_linh"
+msgstr "Tụ Linh Trận"
+
+msgid "awakening.form.luan_chuyen"
+msgstr "Luân Chuyển Trận"
+
+msgid "awakening.form.ngung_hon"
+msgstr "Ngưng Hồn Trận"
+
+msgid "awakening.bonus.income"
+msgstr "+%s%% Tinh Hoa/giây"
+
+msgid "awakening.bonus.speed"
+msgstr "+%s%% Tốc Độ"
+
+msgid "awakening.bonus.reward"
+msgstr "+%s%% Hồn Thạch"
+
+msgid "awakening.formation_progress"
+msgstr "%d/%d đúng vị trí"
+
+msgid "awakening.swap_hint"
+msgstr "Chạm hai Ấn để đổi chỗ."
+
+msgid "awakening.open_all"
+msgstr "Mở đủ Ấn để kích hoạt đồ án."
+
+msgid "awakening.matched"
+msgstr "Đúng vị trí"
+
+msgid "awakening.unmatched"
+msgstr "Sai vị trí"
+
+msgid "awakening.rune_rank"
+msgstr "%s · %d/%d"
+
+msgid "awakening.refine_price"
+msgstr "Tinh Luyện · %d"
+
+msgid "awakening.percent_bonus"
+msgstr "+%s%%"
+
+msgid "awakening.ascension_gate"
+msgstr "Yêu cầu: Thăng Hoa %d/%d"
+
+msgid "awakening.refinement_dormant"
+msgstr "Hiệu lực sau Thăng Hoa"
+
+msgid "awakening.refinement_hint"
+msgstr "Hiệu lực sau Thăng Hoa trong vòng này"
+
+msgid "awakening.requirements"
+msgstr "Yêu Cầu Tái Sinh"
+
+msgid "awakening.requirement_progress"
+msgstr "Lần %d · %d/%d"
+
+msgid "awakening.requirement.essence"
+msgstr "Tinh Hoa"
+
+msgid "awakening.requirement.open"
+msgstr "Mở Ấn"
+
+msgid "awakening.requirement.ascension"
+msgstr "Ấn đã Thăng Hoa ≥ %d"
+
+msgid "awakening.requirement.defaults"
+msgstr "Cặp mặc định hoạt động"
+
+msgid "awakening.requirement.form"
+msgstr "Linh Trận hoạt động"
+
+msgid "awakening.requirements_hint"
+msgstr "Đạt đủ yêu cầu để thực hiện Tái Sinh."
+
+msgid "awakening.requirements_ready"
+msgstr "Đã đủ yêu cầu. Chạm Lõi để xác nhận Tái Sinh."
+
+msgid "awakening.met"
+msgstr "Đã đạt"
+
+msgid "awakening.unmet"
+msgstr "Chưa đạt"
+
+msgid "awakening.stale_quote"
+msgstr "Báo giá đã thay đổi. Xem thông tin mới rồi thử lại."
+
+msgid "awakening.numeric_limit"
+msgstr "Số lượng vượt giới hạn hỗ trợ."
+
+msgid "awakening.rebirth_keep"
+msgstr "Giữ: nâng cấp Hồn Điện, quyền và cặp đã chọn, đồ án và bố trí Linh Trận, cấp Tinh Luyện."
+
+msgid "awakening.cycle_count"
+msgstr "Tái Sinh trong vòng"
+
+msgid "rune.blood.short"
+msgstr "Huyết"
+
+msgid "rune.flame.short"
+msgstr "Viêm"
+
+msgid "rune.light.short"
+msgstr "Quang"
+
+msgid "rune.nature.short"
+msgstr "Mộc"
+
+msgid "rune.frost.short"
+msgstr "Băng"
+
+msgid "rune.storm.short"
+msgstr "Lôi"
+
+msgid "rune.shadow.short"
+msgstr "Nguyệt"
+
+msgid "rune.soul.short"
+msgstr "Nhật"
+
+msgid "rune.time.short"
+msgstr "Tuế"
+
+msgid "rune.void.short"
+msgstr "Hư Không"
+
+msgid "awakening.replace_preference"
+msgstr "Thay liên kết đang khóa"

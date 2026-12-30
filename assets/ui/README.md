@@ -4,7 +4,7 @@ Original AI-generated concept by OpenAI Image Generation, 2026-12-28, created fo
 
 ## Icons
 
-Each PNG is 256 × 256. Use scalable TextureRect/Texture2D alongside the live control text (keep aspect ratio and provide an accessible name; do not encode state using color alone).
+MVP1 icon PNGs are 256 × 256. The AS-012B Thiên Nhãn icon is 512 × 512 with alpha. Use scalable TextureRect/Texture2D alongside the live control text (keep aspect ratio and provide an accessible name; do not encode state using color alone).
 
 | File under assets/ui/icons/ | English | Vietnamese | Use |
 |---|---|---|---|
@@ -13,11 +13,19 @@ Each PNG is 256 × 256. Use scalable TextureRect/Texture2D alongside the live co
 | ascension.png | Ascend | Thăng Hoa | Ascension action and preview |
 | rebirth.png | Rebirth | Tái Sinh | Rebirth action and confirmation |
 | nav_soul_hall.png | Soul Hall | Hồn Điện | Shared navigation and shop header, sourced from the approved V11 shrine |
-| nav_resonance.png | Resonance | Cộng Hưởng | Footer and Resonance heading |
+| nav_awakening.png | Awakening | Thức Tỉnh | AS-012B footer and main Awakening heading. Uses the approved 512 × 512 Thiên Nhãn PNG |
+| nav_resonance.png | Resonance | Cộng Hưởng | Two-Rune link artwork for Resonance and pair-related surfaces |
+| formation_scroll.png | Formation scroll | Cổ thư Trận Đồ | AS-012B selection row; owner-approved concept A, original OpenAI Image Generation 2026-12-30, transparent 256 × 256 PNG, shown at 28 logical px |
+| formation_tu_linh.png | Gathering Array | Tụ Linh Trận | Unframed original 256 × 256 PNG, elemental essence convergence |
+| formation_luan_chuyen.png | Circulation Array | Luân Chuyển Trận | Unframed original 256 × 256 PNG, revolving cyan/violet currents |
+| formation_ngung_hon.png | Soul Array | Ngưng Hồn Trận | Unframed original 256 × 256 PNG, convergent blue soul crystals |
 
 RuneVisualRepository maps the approved [V11 Rune art](../runes/icons/README.md) to the live UI.
 
 ## Decorative frames
+
+`scenes/shared/ornamental_text_separator.gd` pairs the scalable `frames/ornamental_rule.svg` line with `frames/trim_gem.svg` around centered localized text. The same component supports compact framed counts and unframed hints. Selected footer trim reuses the four native nine-slice corners from `NavigationRail`, with the outside patches aligned to the rail perimeter on the first and last tabs. See [UI design](../../UI_DESIGN.md#shared-selected-footer-trim-and-centered-text-ornaments).
+
 
 Textures are cropped from the approved concept, not pre-sliced nine-patch textures. Keep art proportional and preserve decorative corners and central gems. Use Control containers, Theme/StyleBoxFlat or tested StyleBoxTexture/nine-slice for scalable states; where fixed-aspect artwork cannot fit without distorting a glyph, use a matching scalable frame and retain the texture as design reference. No baked labels/numbers and no hardcoded clickable coordinates.
 

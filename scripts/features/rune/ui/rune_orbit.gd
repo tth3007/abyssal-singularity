@@ -54,9 +54,10 @@ func refresh(view: Dictionary, current: int, rebirth_ready: bool, pairs: Array[V
 		var state: Dictionary = view.runes[id]
 		_buttons[index].refresh(state, view.rune_actions[id], index == current, view.active, view.reduced_motion)
 		producing.append(int(state.unlocked))
-	_core.accessibility_name = tr("action.rebirth")
+	_core.accessibility_name = tr("action.rebirth" if rebirth_ready else "awakening.requirements")
 	_core.tooltip_text = _core.accessibility_name
-	_core.visible = rebirth_ready
+	_core.visible = true
+	_core.disabled = not view.active
 	_energy.refresh(_colors, producing, view.active and not view.reduced_motion, rebirth_ready, pairs)
 
 

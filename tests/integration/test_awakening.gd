@@ -1,6 +1,6 @@
 extends RefCounted
 
-const ACTION := AwakeningHandler.Action
+const ACTION := AwakeningQuote.Action
 const CODE := ProgressionResult.Code
 const THRESHOLDS := [65, 80, 100, 125, 150, 175, 200, 230, 260, 285, 285]
 const ALL := [0, 1, 0, 1, 2, 2, 3, 3, 4, 4, 4]
@@ -193,14 +193,14 @@ func _swap() -> void:
 	_check(_game.confirm_awakening(_game.preview_awakening(ACTION.SWAP, "blood", "flame")).ok, "Swap")
 
 
-func _buy(action: AwakeningHandler.Action, id: String, price: int) -> void:
+func _buy(action: AwakeningQuote.Action, id: String, price: int) -> void:
 	var quote := _game.preview_awakening(action, id)
 	var expected := _state.economy.soul_shards.sub(BigNumber.parse(str(price)))
 	_check(quote.ok and quote.price == price and _game.confirm_awakening(quote).ok and
 		not _game.confirm_awakening(quote).ok and _state.economy.soul_shards.compare(expected) == 0, "Atomic " + id)
 
 
-func _reward(quote: RebirthHandler.Preview, amount: int) -> bool:
+func _reward(quote: RebirthQuote, amount: int) -> bool:
 	return quote.ok and quote.reward.compare(BigNumber.parse(str(amount))) == 0
 
 

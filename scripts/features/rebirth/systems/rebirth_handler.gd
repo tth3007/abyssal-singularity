@@ -6,19 +6,6 @@ var _reward_numerator := 0
 var _reward_denominator := 1
 
 
-class Preview extends ProgressionResult:
-	var reward: BigNumber
-	var balance_after: BigNumber
-	var revision := -1
-	var cycle := -1
-	var requirements: Array[Dictionary] = []
-
-	func matches(current: Preview) -> bool:
-		return ok and current.ok and revision == current.revision and cycle == current.cycle \
-			and reward != null and reward.compare(current.reward) == 0 and balance_after != null \
-			and balance_after.compare(current.balance_after) == 0
-
-
 func _init(config: RebirthConfig) -> void:
 	_config = config
 	var decimal := String.num(config.reward_exponent, 6)
@@ -33,9 +20,9 @@ func _init(config: RebirthConfig) -> void:
 		_reward_denominator /= divisor
 
 
-func preview(essence: BigNumber, balance: BigNumber, count: int, reward_factor: float = 1.0) -> Preview:
+func preview(essence: BigNumber, balance: BigNumber, count: int, reward_factor: float = 1.0) -> RebirthQuote:
 	if essence.compare(_config.threshold) < 0:
-		return Preview.new(ProgressionResult.Code.BELOW_THRESHOLD, "Rebirth requires more Essence.")
+		return RebirthQuote.new(ProgressionResult.Code.BELOW_THRESHOLD, "Rebirth requires more Essence.")
 	if count >= int(BigNumber.EXACT_FLOAT_LIMIT) - 1:
 		return _numeric_limit()
 	var saved := essence.serialize()
@@ -52,7 +39,7 @@ func preview(essence: BigNumber, balance: BigNumber, count: int, reward_factor: 
 	var total := balance.add(reward)
 	if reward.compare(BigNumber.new()) <= 0 or total == null or total.compare(balance) <= 0:
 		return _numeric_limit()
-	var quote := Preview.new(ProgressionResult.Code.OK)
+	var quote := RebirthQuote.new(ProgressionResult.Code.OK)
 	quote.reward = reward
 	quote.balance_after = total
 	return quote
@@ -96,5 +83,5 @@ func _gcd(a: int, b: int) -> int:
 	return a
 
 
-func _numeric_limit() -> Preview:
-	return Preview.new(ProgressionResult.Code.NUMERIC_LIMIT, "Rebirth reward or count exceeds numeric limits.")
+func _numeric_limit() -> RebirthQuote:
+	return RebirthQuote.new(ProgressionResult.Code.NUMERIC_LIMIT, "Rebirth reward or count exceeds numeric limits.")

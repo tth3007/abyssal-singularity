@@ -141,29 +141,43 @@ func _check_liquid_and_footer() -> void:
 	var state := _game._state.runes.blood
 	var original_phase := state.phase
 	var cycle := _shell._runes._card._cycle_bar
-	for case: Vector2 in [Vector2(89, 0.2), Vector2(89, 0.8), Vector2(89, 0.04),
-			Vector2(90, 0.25), Vector2(90, 0.50), Vector2(91, 0.1)]:
-		_game._state.soul_upgrades.speed = int(case.x)
-		state.phase = case.y
-		_shell._refresh()
-		var view := _game.ui_snapshot("x1", "runes")
-		var timing: Dictionary = view.cycle_timing.blood
-		var seconds: float = timing.remaining
-		var expected := 1.0
-		if case.x < 90:
-			expected = case.y
-			if not view.reduced_motion:
-				# The display advances between fixed ticks but cannot wrap before the next commit.
-				var elapsed: float = timing.committed_remaining - seconds
-				var advance: float = elapsed / timing.period
-				if timing.committed_remaining <= timing.step:
-					advance = minf(advance, (1.0 - case.y) * elapsed / timing.committed_remaining)
-				expected = minf(0.9999999999999999, case.y + advance)
-		_driver._check(is_equal_approx(cycle.bar.ratio, expected) and state.phase == case.y,
-			"The visual period cap preserves committed phase and presents interpolated progress below one cycle per second.")
-		var expected_time := UiParts.localized_decimal("%.1f" % (ceilf(seconds * 10.0) / 10.0))
-		_driver._check(cycle.remaining.text == _shell.tr("rune.cycle_short") % expected_time,
-			"The visual cap leaves the live countdown intact.")
+	var original_clock := _game._runtime._clock
+	# Exercise the live frame sample and two deterministic rounding boundaries.
+	for clock_fixture: GameClock in [original_clock,
+			GameClock.new(original_clock.step_seconds, 0.2 - 0.000000000001),
+			GameClock.new(original_clock.step_seconds, original_clock.step_seconds - 0.000000000001)]:
+		_game._runtime._clock = clock_fixture
+		for case: Vector2 in [Vector2(89, 0.2), Vector2(89, 0.8), Vector2(89, 0.04),
+				Vector2(90, 0.25), Vector2(90, 0.50), Vector2(91, 0.1)]:
+			_game._state.soul_upgrades.speed = int(case.x)
+			state.phase = case.y
+			_shell._refresh()
+			var view := _game.ui_snapshot("x1", "runes")
+			var timing: Dictionary = view.cycle_timing.blood
+			var seconds: float = timing.remaining
+			var expected := 1.0
+			if case.x < 90:
+				expected = case.y
+				if not view.reduced_motion:
+					# The display advances between fixed ticks but cannot wrap before the next commit.
+					var elapsed: float = timing.committed_remaining - seconds
+					var advance: float = elapsed / timing.period
+					if timing.committed_remaining <= timing.step:
+						advance = minf(advance, (1.0 - case.y) * elapsed / timing.committed_remaining)
+					expected = minf(0.9999999999999999, case.y + advance)
+			_driver._check(is_equal_approx(cycle.bar.ratio, expected) and state.phase == case.y,
+				"The visual period cap preserves committed phase and presents interpolated progress below one cycle per second.")
+			# A value microscopically above an exact tenth is that tenth, not an extra 0.1s.
+			# Keep at least one tenth until the simulation commits the next cycle.
+			var scaled := seconds * 10.0
+			var nearest := roundf(scaled)
+			if absf(scaled - nearest) <= 0.00000001:
+				scaled = nearest
+			var expected_tenths := maxi(1, ceili(scaled))
+			var expected_time := UiParts.localized_decimal("%.1f" % (expected_tenths / 10.0))
+			_driver._check(cycle.remaining.text == _shell.tr("rune.cycle_short") % expected_time,
+				"The visual cap leaves the live countdown intact. remaining=%.12f expected=%s actual=%s" % [seconds, expected_time, cycle.remaining.text])
+	_game._runtime._clock = original_clock
 	state.phase = original_phase
 	_game._state.soul_upgrades.erase("speed")
 	_shell._refresh()

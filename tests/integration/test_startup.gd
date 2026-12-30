@@ -43,8 +43,6 @@ func run(tree: SceneTree) -> PackedStringArray:
 	shell._set_language(locale)
 	await tree.process_frame
 	failures.append_array(await MAIN_UI_TEST.new().run(tree, manager))
-	if manager.snapshot().runes.blood.level != 1 or manager.snapshot().rebirth_count != 1:
-		failures.append("The UI loop did not return Blood to its initial level after Rebirth.")
 	var before_reload := _essence(manager)
 	# Simulate a system language different from the last choice before rebuilding the scene.
 	TranslationServer.set_locale("en_GB")

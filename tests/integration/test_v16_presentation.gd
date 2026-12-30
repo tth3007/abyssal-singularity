@@ -160,7 +160,10 @@ func _selection_and_speed() -> void:
 	_check(_game.buy_levels("blood", "max").ok and _game.ascend("blood").ok
 		and is_equal_approx(_bar.bar.value, 0.0125) and _bar.remaining.text == "9,9 giây",
 		"Ascension resets the phase and immediately displays the new period.")
-	_check(_game.rebirth().ok and is_equal_approx(_bar.bar.value, 0.0125),
+	for rune: RuneState in _game._state.runes.values():
+		rune.unlocked = true
+	_game._state.economy.essence = BigNumber.parse("1e65")
+	_check(_game.rebirth(_game.preview_rebirth()).ok and is_equal_approx(_bar.bar.value, 0.0125),
 		"Rebirth displays the restored Blood phase and live remainder.")
 	# Fixture reaches the display threshold without a broad progression simulation.
 	_game._state.soul_upgrades["speed"] = 90

@@ -127,15 +127,15 @@ static func check_locked_tabs(driver: RefCounted, shell: MainShell) -> void:
 	for index: int in [1, 2]:
 		var tab := shell._navigation.tabs[index] as FooterTab
 		await driver._click(tab)
-		var lock_key := "resonance.locked" if index == 1 else "shop.locked"
+		var lock_key := "awakening.locked" if index == 1 else "shop.locked"
 		driver._check(tab.visible and tab.disabled and tab._seal._state == SealOverlay.State.SEALED
-			and shell._runes.visible and not shell._shop.visible and not shell._resonance.visible
+			and shell._runes.visible and not shell._shop.visible and not shell._awakening.visible
 			and tab.get_global_rect().encloses(tab._seal.get_global_rect())
 			and tab.accessibility_description.contains(shell.tr(lock_key))
 			and tab.accessibility_description.contains(shell.tr("status.sealed")),
 			"Both locked footer tabs must remain visible, explain the gate and keep Runes open.")
 
-	for destination: String in ["soul_shop", "resonance"]:
+	for destination: String in ["soul_shop", "awakening"]:
 		shell._section = destination
 		shell._refresh()
 		driver._check(shell._section == "runes" and shell._runes.visible,
