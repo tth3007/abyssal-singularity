@@ -3,7 +3,6 @@ extends PanelContainer
 
 signal language_selected(locale: String)
 signal motion_selected(enabled: bool)
-signal dismissed
 
 const LANGUAGES := {"en": "English", "vi": "Tiếng Việt"}
 
@@ -16,19 +15,15 @@ var _motion_off: Button
 var _motion_help: Label
 var _version_label: Label
 var _version: Label
-var _cross: Button
 
 
 func _ready() -> void:
 	theme_type_variation = &"SettingsPanel"
 	var content := UiParts.stack(self, 5)
-	var cross := UiParts.close_button()
-	cross.name = "CloseSettings"
-	cross.pressed.connect(dismissed.emit)
 	var heading := Control.new()
-	content.add_child(heading)
-	_title = UiParts.page_heading(heading, preload("res://assets/ui/concept/settings.png"), cross)
-	content.add_child(UiParts.diamond_rule())
+	UiParts.page_frame(content).add_child(heading)
+	_title = UiParts.page_heading(heading, preload("res://assets/ui/concept/settings.png"))
+	content = UiParts.stack(UiParts.page_frame(content), 5)
 	var languages := UiParts.row(content)
 	_language = _row_label(languages)
 	_options = OptionButton.new()
@@ -54,12 +49,10 @@ func _ready() -> void:
 	_version_label = _row_label(version_row)
 	_version = UiParts.label(str(ProjectSettings.get_setting("application/config/version")), 14)
 	version_row.add_child(_version)
-	_cross = cross
 
 
 func refresh(reduced_motion: bool, active: bool) -> void:
 	_title.text = tr("nav.settings")
-	_cross.accessibility_name = tr("action.close")
 	_version_label.text = tr("settings.version")
 	_version.accessibility_name = "%s %s" % [_version_label.text, _version.text]
 	_language.text = tr("settings.language")

@@ -1,5 +1,7 @@
 # Abyssal Singularity — Game Idea
 
+This is the original vision, not the final MVP2 implementation contract. For MVP2 use `MVP2_DESIGN.md`, `MVP2_THUC_TINH_DESIGN.md` and `ROADMAP.md`; `MVP2_RESOURCE_PROPOSAL.md` supplies candidate AS-012 values only. Approved Cổ Phù, per-artifact fragments/pity and reset rules override earlier draft terminology/mechanics.
+
 ## 1. Tổng quan
 - Thể loại: Idle / Incremental / Strategy, lấy cảm hứng từ [Revolution Idle](https://revolutionidle.wiki.gg/wiki/Revolution).
 - Chủ đề: Dark Cosmic Fantasy. Người chơi là thực thể cổ đại khai thác năng lượng Rune, thao túng thời gian và tái tạo vũ trụ.
@@ -10,18 +12,20 @@
 ## 2. Core gameplay
 Rune tự vận hành theo chu kỳ, tăng Power và sản xuất Essence. Dùng Essence nâng cấp Rune, mở khóa Rune mới, Ascension và Rebirth để tăng tốc tiến trình.
 
-| Rune | Màu | Giá mở khóa (Essence) | Chu kỳ cơ bản |
-|---|---|---:|---:|
-| Blood | Đỏ | 0 | 1s |
-| Flame | Cam | 100 | 2s |
-| Light | Vàng | 1e3 | 4s |
-| Nature | Xanh lá | 1e5 | 6s |
-| Frost | Xanh băng | 1e8 | 8s |
-| Storm | Xanh dương | 1e12 | 10s |
-| Moon | Tím | 1e18 | 15s |
-| Sun | Hồng tím | 1e25 | 20s |
-| Age | Bạc | 1e40 | 30s |
-| Void | Trắng đen | 1e60 | 60s |
+Tên hiển thị EN/VI theo V11; ID dữ liệu/save bất biến theo GDD và `LOCALIZATION.md`. Đổi tên hiển thị không đổi ID hoặc gameplay.
+
+| Stable ID | English | Tiếng Việt | Màu | Giá mở khóa (Essence) | Chu kỳ cơ bản |
+|---|---|---|---|---:|---:|
+| `blood` | Blood Rune | Huyết Ấn | Đỏ | 0 | 1s |
+| `flame` | Flame Rune | Viêm Ấn | Cam | 100 | 2s |
+| `light` | Light Rune | Quang Ấn | Vàng | 1e3 | 4s |
+| `nature` | Nature Rune | Mộc Ấn | Xanh lá | 1e5 | 6s |
+| `frost` | Frost Rune | Băng Ấn | Xanh băng | 1e8 | 8s |
+| `storm` | Storm Rune | Lôi Ấn | Xanh dương | 1e12 | 10s |
+| `shadow` | Moon Rune | Nguyệt Ấn | Tím | 1e18 | 15s |
+| `soul` | Sun Rune | Nhật Ấn | Hồng tím | 1e25 | 20s |
+| `time` | Age Rune | Tuế Ấn | Bạc | 1e40 | 30s |
+| `void` | Void Rune | Hư Không Ấn | Trắng đen | 1e60 | 60s |
 
 Thuộc tính Rune: Level, Speed, Power, Power Gain, Ascension, Resonance, Mastery.
 
@@ -51,8 +55,8 @@ Hỗ trợ Buy x1/x10/x100/MAX, milestone và achievement. Các công thức và
 Giới hạn số kết nối giữa Rune, buộc người chơi lựa chọn build:
 - Blood + Flame: Power Gain x3.
 - Frost + Storm: Speed x2.
-- Moon + Sun tăng Soul Shards ×4.
-- Age + Void tăng Exponent thêm 0,03.
+- Moon + Sun (Nguyệt Ấn + Nhật Ấn; stable pair ID `shadow_soul`) tăng Hồn Thạch ×4.
+- Age + Void (Tuế Ấn + Hư Không Ấn; stable pair ID `time_void`) tăng Exponent thêm 0,03.
 - Light + Nature: giảm Upgrade Cost 15%.
 
 ### Talent Tree

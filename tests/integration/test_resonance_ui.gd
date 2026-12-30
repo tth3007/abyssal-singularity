@@ -170,9 +170,10 @@ func _portraits(driver: RefCounted) -> void:
 			_check(safe.encloses(shell._navigation.get_global_rect()),
 				"Active link chips must keep the Rune footer inside the safe area at %s." % suffix)
 			var chips := shell._runes._pair_chips._chips
-			_check(chips[0].position.x == chips[1].position.x
-				and is_equal_approx(chips[0].get_global_rect().end.y, chips[1].global_position.y),
-				"Two chip targets stack in the same corner lane at %s." % suffix)
+			var orbit_width := shell._runes._orbit.size.x
+			_check(is_equal_approx(chips[0].position.y, chips[1].position.y)
+				and is_equal_approx(chips[0].position.x, orbit_width - chips[1].get_rect().end.x),
+				"Two chip targets sit at opposite upper corners at %s." % suffix)
 			for chip: Button in chips:
 				_check(chip.get_global_rect().size == Vector2(48, 44) and chip.text.is_empty()
 					and chip.get_child(0).get_child_count() == 2 and not chip.accessibility_description.is_empty()

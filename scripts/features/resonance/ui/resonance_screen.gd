@@ -26,14 +26,16 @@ func _ready() -> void:
 	var body := UiParts.stack(self, 4)
 	var slots := PanelContainer.new()
 	slots.theme_type_variation = &"CompactPanel"
-	slots.custom_minimum_size = Vector2(54, 34)
+	slots.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_count = UiParts.label("", 13)
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slots.add_child(_count)
 	var heading := Control.new()
-	body.add_child(heading)
-	_title = UiParts.page_heading(heading, preload("res://assets/ui/icons/nav_resonance.png"), slots)
+	UiParts.page_frame(body).add_child(heading)
+	_title = UiParts.page_heading(heading, preload("res://assets/ui/icons/nav_resonance.png"))
+	body = UiParts.stack(UiParts.page_frame(body, true), 4)
 	_build_rows(body)
+	body.add_child(slots)
 	_note = UiParts.wrapped("", 12, true)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(_note)

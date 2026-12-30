@@ -2,7 +2,6 @@ class_name RuneOrbitEnergy
 extends Control
 
 const CORE := preload("res://assets/ui/concept/core.png")
-const AWAKE_CORE := preload("res://assets/ui/icons/abyss_core_awakening.png")
 const TRAIL_SEGMENTS := 12
 const TRAVEL_SECONDS := 4.2
 const PAIR_SEGMENTS := 42
@@ -75,14 +74,11 @@ func _draw() -> void:
 	for pair: Vector2i in _pairs:
 		_draw_crossing(center, pair, animating)
 	var core_size := Vector2(2.55, 2.26) * core_radius
-	var artwork := AWAKE_CORE if _rebirth_ready else CORE
+	var illumination := Color(1.0, 0.92 + pulse * 0.08, 1.0)
 	if _rebirth_ready:
-		var halo := core_radius * 1.17
-		draw_circle(center, halo, Color(0.72, 0.24, 1.0, 0.23 + pulse * 0.14), true, -1, true)
-		draw_arc(center, halo, 0, TAU, 50, Color(0.88, 0.68, 1.0, 0.64), 1.5, true)
-		core_size = Vector2.ONE * core_radius * 2.45
-	draw_texture_rect(artwork, Rect2(center - core_size * 0.5, core_size), false,
-		Color(1.0, 0.92 + pulse * 0.08, 1.0))
+		core_size *= 1.13 + pulse * 0.05
+		illumination = Color(1.20 + pulse * 0.16, 1.10 + pulse * 0.12, 1.25 + pulse * 0.15)
+	draw_texture_rect(CORE, Rect2(center - core_size * 0.5, core_size), false, illumination)
 
 
 func _draw_trail(index: int, center: Vector2, core_radius: float, animating: bool) -> void:
@@ -100,8 +96,16 @@ func _draw_trail(index: int, center: Vector2, core_radius: float, animating: boo
 		points.append(start.lerp(end, along) + bend * wave)
 	draw_polyline(points, Color(tint, 0.22), 4.0, true)
 	draw_polyline(points, Color(tint.lightened(0.42), 0.78), 1.15, true)
+	var travel := _elapsed / TRAVEL_SECONDS if animating else 0.26
+	for dot: int in 6:
+		var along := fposmod(travel + float(dot) / 6.0, 1.0) * TRAIL_SEGMENTS
+		var segment := mini(floori(along), TRAIL_SEGMENTS - 1)
+		var offset_y := 1.2 if dot % 2 == 0 else -1.2
+		var dust := points[segment].lerp(points[segment + 1], along - segment)
+		draw_circle(dust + direction.orthogonal() * offset_y, 0.55,
+			Color(tint.lightened(0.60), 0.76), true, -1, true)
 	if animating:
-		_draw_highlight(points, _elapsed / TRAVEL_SECONDS, tint, 1.6)
+		_draw_highlight(points, travel, tint, 1.6)
 
 
 func _rune_offset(index: int) -> Vector2:

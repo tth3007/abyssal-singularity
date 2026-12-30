@@ -1,0 +1,39 @@
+extends RefCounted
+
+
+func run(tree: SceneTree) -> PackedStringArray:
+	var failures := PackedStringArray()
+	var previous_locale := TranslationServer.get_locale()
+	var expected := {
+		"0": "0", "12.346": "12.35", "999": "999", "1e3": "1K",
+		"9.99999e5": "999.999K", "9.999995e5": "1M", "1e6": "1M",
+		"2.425e24": "2.425Sp", "1e63": "1Vg", "9.999e65": "999.9Vg",
+		"9.999995e65": "1e66", "1e66": "1e66", "1e300": "1e300", "1e1000": "1e1000",
+	}
+	for locale: String in ["en", "vi"]:
+		TranslationServer.set_locale(locale)
+		for input: String in expected:
+			var value := BigNumber.parse(input).serialize()
+			var original := value.duplicate()
+			var target: String = expected[input]
+			if locale == "vi":
+				target = target.replace(".", ",")
+			var shown := UiParts.localized_number(value)
+			if shown != target or value != original:
+				failures.append("%s idle amount %s: expected %s, got %s." % [locale, input, target, shown])
+	TranslationServer.set_locale(previous_locale)
+	var root := Control.new()
+	root.theme = preload("res://resources/themes/dark_fantasy.tres")
+	tree.root.add_child(root)
+	var bar := CosmicProgress.new()
+	root.add_child(bar)
+	bar.display_fraction(0.99)
+	bar.display_fraction(0.0)
+	if bar.value != 0.0:
+		failures.append("A fast rune cycle must wrap immediately.")
+	bar.display_fraction(0.65, true)
+	bar.display_fraction(0.4, true)
+	if not is_equal_approx(bar.ratio, 0.65):
+		failures.append("Offline progress must not regress.")
+	root.free()
+	return failures

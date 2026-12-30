@@ -495,8 +495,8 @@ msgstr "Increases to %s"
 msgid "comparison.decrease"
 msgstr "Decreases to %s"
 
-msgid "comparison.confirm_ascension"
-msgstr "Confirm Ascension"
+msgid "comparison.ascension_title"
+msgstr "%s Ascension"
 
 msgid "comparison.speed_per_second"
 msgstr "Speed / s"
@@ -516,8 +516,11 @@ msgstr "Rebirth count"
 msgid "comparison.rebirth_reward"
 msgstr "Reward: +%s Soul Stones."
 
+msgid "comparison.rebirth_reset"
+msgstr "Reset: Essence and Runes (level, power, cycle and Ascension)."
+
 msgid "comparison.rebirth_keep"
-msgstr "Rune levels, power, cycle progress and Ascension reset. Permanent upgrades and Resonance settings are kept."
+msgstr "Keep: permanent upgrades and Resonance settings (effects require the linked Runes)."
 
 msgid "comparison.shop_title"
 msgstr "%s details"

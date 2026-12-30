@@ -3,6 +3,7 @@ extends Button
 
 var artwork: Texture2D
 var wide_art := false
+var show_separator := false
 var _image: TextureRect
 var _seal: SealOverlay
 
@@ -48,11 +49,20 @@ func _center(node: Control, diameter: Vector2) -> void:
 
 
 func _draw() -> void:
+	if show_separator:
+		draw_line(Vector2(0, 7), Vector2(0, size.y - 7), Color(0.77, 0.65, 0.85, 0.14), 1.0, true)
 	if not button_pressed:
 		return
-	var center := Vector2(size.x * 0.5, size.y - 3)
-	var width := minf(23, size.x * 0.32)
-	var from := center - Vector2(width, 0)
-	var to := center + Vector2(width, 0)
-	draw_line(from, to, Color(0.64, 0.23, 1.0, 0.35), 5.0, true)
-	draw_line(from, to, Color("#cd87ff"), 1.5, true)
+	var frame := Rect2(Vector2(1.5, 2), size - Vector2(3, 4))
+	draw_rect(frame, Color(0.74, 0.42, 1.0, 0.15), false, 1.0, true)
+	for x: float in [-1.0, 1.0]:
+		for y: float in [-1.0, 1.0]:
+			var center := frame.get_center() + frame.size * Vector2(x, y) * 0.5
+			var dx := Vector2(-x, 0)
+			var dy := Vector2(0, -y)
+			var corner := PackedVector2Array([center + dx * 13, center + dx * 3,
+				center + dy * 3, center + dy * 13])
+			draw_polyline(corner, Color(0.68, 0.31, 1.0, 0.42), 5.0, true)
+			draw_polyline(corner, Color("#e1b5ff"), 1.2, true)
+			draw_polyline(PackedVector2Array([center + dx * 11, center + (dx + dy) * 4,
+				center + dy * 11]), Color("#b673ed"), 0.9, true)

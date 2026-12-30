@@ -15,6 +15,7 @@ var _cycle_bar: RuneCycleBar
 var _action: Button
 var _action_prefix: Label
 var _action_price: Label
+var _price_icon: TextureRect
 var _price_row: HBoxContainer
 var _ascend: Button
 var _stack: VBoxContainer
@@ -87,7 +88,8 @@ func _build_price_row() -> void:
 	_action_prefix = UiParts.label("", 14)
 	_action_price = UiParts.label("", 14)
 	_price_row.add_child(_action_prefix)
-	_price_row.add_child(UiParts.icon(preload("res://assets/ui/concept/essence.png"), 15))
+	_price_icon = UiParts.icon(preload("res://assets/ui/concept/essence.png"), 15)
+	_price_row.add_child(_price_icon)
 	_price_row.add_child(_action_price)
 
 
@@ -160,12 +162,13 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_info.visible = _power.visible or _status.visible
 	_cycle_bar.visible = state.unlocked
 	_cycle_bar.remaining.visible = state.unlocked
-	_cycle_bar.refresh(state.phase, view.cycle_seconds.get(entry.id, -1.0), tint)
+	_cycle_bar.refresh(state.phase, view.cycle_seconds.get(entry.id, -1.0), tint, view.reduced_motion)
 	_action.text = _action_text(quote)
 	_action.tooltip_text = _action.text
 	_action.accessibility_description = _status.text
 	_action.disabled = not view.active or not quote.allowed or quote.maxed
-	_action_price.text = UiParts.localized_number(quote.cost)
+	_action_price.text = "" if quote.maxed else UiParts.localized_number(quote.cost)
+	_price_icon.visible = not quote.maxed
 	_action_prefix.text = _action.text.trim_suffix(_action_price.text).strip_edges()
 	_price_row.modulate = Color(0.71, 0.68, 0.76) if _action.disabled else Color.WHITE
 	_fit_action()
@@ -215,6 +218,8 @@ func _status_text(state: Dictionary, quote: Dictionary, active: bool) -> String:
 
 
 func _action_text(quote: Dictionary) -> String:
+	if quote.maxed:
+		return "MAX"
 	var cost := UiParts.localized_number(quote.cost)
 	if _kind == "unlock":
 		return tr("rune.unlock_format") % cost

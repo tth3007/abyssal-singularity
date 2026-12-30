@@ -15,12 +15,12 @@ var _icon: TextureRect
 var _body: Label
 var _reward_chip: PanelContainer
 var _reward_value: Label
-var _intro: Label
+var _summary: PanelContainer
+var _summary_rows: Array[Label] = []
 var _table: ComparisonTable
 var _copy: VBoxContainer
 var _close: Button
 var _comparison := false
-var _comparison_table_height := 0.0
 var _comparison_note := ""
 var _reward_icon: TextureRect
 var _cancel: Button
@@ -31,7 +31,7 @@ var _scroll: ScrollContainer
 
 var _insets := Vector4.ZERO
 var _compact_report := false
-var _loading: ProgressBar
+var _loading: CosmicProgress
 
 
 func _ready() -> void:
@@ -79,9 +79,6 @@ func _build_content(stack: VBoxContainer) -> void:
 	stack.add_child(_scroll)
 	_copy = UiParts.stack(_scroll, 5)
 	_copy.size_flags_horizontal = SIZE_EXPAND_FILL
-	_intro = UiParts.wrapped("", 14, true)
-	_copy.add_child(_intro)
-	_intro.hide()
 	_reward_chip = PanelContainer.new()
 	_reward_chip.theme_type_variation = &"CompactPanel"
 	_reward_chip.size_flags_horizontal = SIZE_SHRINK_CENTER
@@ -97,9 +94,19 @@ func _build_content(stack: VBoxContainer) -> void:
 	_table.name = "ComparisonTable"
 	_copy.add_child(_table)
 	_table.hide()
+	_summary = PanelContainer.new()
+	_summary.theme_type_variation = &"CompactPanel"
+	_copy.add_child(_summary)
+	var summary_rows := UiParts.stack(_summary, GAP)
+	for index: int in 2:
+		var label := UiParts.wrapped("", 12)
+		summary_rows.add_child(label)
+		_summary_rows.append(label)
+	_summary.hide()
 	_body = UiParts.wrapped("", 14)
 	_copy.add_child(_body)
-	_loading = ProgressBar.new()
+	_loading = CosmicProgress.new()
+	_loading.percent_label = true
 	_loading.custom_minimum_size.y = 20
 	_loading.accessibility_name = tr("offline.catching_up")
 	_copy.add_child(_loading)
@@ -138,7 +145,7 @@ func show_details(title: String, body: String, icon: Texture2D, allow_confirm: b
 	_comparison = false
 	_close.show()
 	_close.accessibility_name = tr("action.close")
-	_intro.hide()
+	_summary.hide()
 	_table.hide()
 	_heading.text = title
 	_body.text = body
@@ -166,7 +173,7 @@ func show_details(title: String, body: String, icon: Texture2D, allow_confirm: b
 		UiParts.grab_navigation_focus(_close if report else _cancel)
 
 
-func show_loading(fraction: float) -> void:
+func show_loading(fraction: float, reduced_motion: bool) -> void:
 	if not _loading.is_visible_in_tree():
 		_comparison = false
 		_compact_report = false
@@ -175,14 +182,16 @@ func show_loading(fraction: float) -> void:
 		_icon.texture = preload("res://assets/ui/concept/offline.png")
 		_close.hide()
 		_actions.hide()
-		_intro.hide()
+		_summary.hide()
 		_table.hide()
 		_body.hide()
+		_loading.value = 0.0
 		_loading.show()
 		_scroll.scroll_vertical = 0
 		_layout()
 		show()
-	_loading.value = floorf(fraction * 100.0)
+	_loading.reduced_motion = reduced_motion
+	_loading.display_fraction(fraction, true)
 
 
 func show_offline(duration: String, gain: String) -> void:
@@ -201,36 +210,29 @@ func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
 	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_heading.text = quote.title
 	_icon.texture = quote.icon
-	_intro.text = quote.intro
-	_intro.visible = not _intro.text.is_empty()
-	var read_only: bool = quote.action.is_empty()
-	var reward: String = quote.get("chip", "")
-	if _reward_chip.get_index() > _table.get_index():
-		_copy.move_child(_reward_chip, _table.get_index())
-	_reward_chip.visible = quote.has("chip")
-	_reward_icon.texture = SoulUpgradeCard.STONES
-	_reward_value.add_theme_font_size_override(&"font_size", 14)
-	_reward_value.text = reward
-	_reward_value.accessibility_name = "%s · %s" % [tr("currency.soul_shards"), reward]
 	_table.display(quote.rows, quote.get("divider_after", 0))
 	_table.show()
-	_body.text = quote.body if error.is_empty() else quote.body + "\n" + error
+	var summary: Array = quote.get("summary", [])
+	_summary.visible = not summary.is_empty()
+	for index: int in summary.size():
+		_summary_rows[index].text = summary[index]
+	_body.text = error if not error.is_empty() else quote.body
+	_body.visible = not _body.text.is_empty()
 	_close.accessibility_name = tr("action.close")
 	_close.show()
 	_cancel.text = tr("action.cancel")
 	_confirm.text = tr(quote.action)
-	_actions.visible = not read_only
-	_cancel.visible = not read_only
-	_confirm.visible = not read_only
+	_actions.visible = true
+	_cancel.visible = true
+	_confirm.visible = true
 	_claim.hide()
-	_comparison_table_height = ComparisonTable.content_height(quote.rows.size(), quote.get("divider_after", 0) > 0)
-	_comparison_note = quote.get("layout_note", quote.body)
+	_comparison_note = quote.get("layout_note", _body.text)
 	_confirm.disabled = not quote.ready or busy
 	_layout()
 	if not visible:
 		_scroll.scroll_vertical = 0
 		show()
-		UiParts.grab_navigation_focus(_close if read_only else _cancel)
+		UiParts.grab_navigation_focus(_cancel)
 	elif _confirm.disabled and _confirm.has_focus():
 		UiParts.grab_navigation_focus(_cancel)
 
@@ -239,6 +241,7 @@ func _apply_report_style() -> void:
 	_top.show()
 	_loading.hide()
 	_body.show()
+	_heading.clip_text = false
 	_heading.autowrap_mode = TextServer.AUTOWRAP_OFF if _compact_report else TextServer.AUTOWRAP_WORD_SMART
 	_heading.add_theme_font_size_override(&"font_size", 16 if _compact_report else 19)
 	_icon.custom_minimum_size = Vector2.ONE * (41 if _compact_report else 34)
@@ -261,6 +264,7 @@ func _layout() -> void:
 	var width := minf(available.x, 380.0)
 	var height := 120.0
 	if _comparison:
+		_fit_heading(width)
 		height = _comparison_height(width)
 	elif _compact_report:
 		_fit_report(width)
@@ -272,18 +276,32 @@ func _layout() -> void:
 func _comparison_height(width: float) -> float:
 	var body_width := width - PADDING * 2
 	var height := PADDING * 2 + _heading_height(body_width) + GAP
-	height += _comparison_table_height + GAP + _text_height(_body, body_width, _comparison_note) + 7.0
-	if _intro.visible:
-		height += _text_height(_intro, body_width, _intro.text) + GAP
-	if _reward_chip.visible:
-		height += _reward_chip.get_combined_minimum_size().y + GAP
+	height += _table.get_combined_minimum_size().y + GAP + 12.0
+	if _body.visible or not _comparison_note.is_empty():
+		height += _text_height(_body, body_width, _comparison_note) + GAP + _body.get_theme_font(&"font").get_height(14)
+	if _summary.visible:
+		var frame := _summary.get_theme_stylebox(&"panel")
+		var padding := frame.get_minimum_size()
+		height += padding.y + GAP * 2
+		for label: Label in _summary_rows:
+			height += _text_height(label, body_width - padding.x, label.text)
 	if _actions.visible:
 		height += _actions.get_combined_minimum_size().y + GAP
 	return height
 
 
+func _fit_heading(width: float) -> void:
+	_heading.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_heading.clip_text = true
+	var available := _title_width(width - PADDING * 2)
+	var font_size := 18
+	while font_size > 9 and UiParts.text_width(_heading, font_size) > available:
+		font_size -= 1
+	_heading.add_theme_font_size_override(&"font_size", font_size)
+
+
 func _fit_report(width: float) -> void:
-	var title_width := width - PADDING * 2 - _icon.custom_minimum_size.x 		- _close.custom_minimum_size.x - 2 * _top.get_theme_constant(&"separation")
+	var title_width := _title_width(width - PADDING * 2)
 	var chip := _reward_chip.get_theme_stylebox(&"panel")
 	var reward_width := width - PADDING * 2 - chip.get_minimum_size().x - _reward_icon.custom_minimum_size.x - 8
 	for label: Label in [_heading, _reward_value]:
@@ -302,11 +320,13 @@ func _report_height(width: float) -> float:
 
 
 func _heading_height(body_width: float) -> float:
-	# Measure the heading at its final width, even on the first presentation.
-	var available := body_width - _icon.custom_minimum_size.x - _close.custom_minimum_size.x \
-		- 2 * _top.get_theme_constant(&"separation")
 	return maxf(maxf(_close.custom_minimum_size.y, _icon.custom_minimum_size.y),
-		_text_height(_heading, available, _heading.text))
+		_text_height(_heading, _title_width(body_width), _heading.text))
+
+
+func _title_width(body_width: float) -> float:
+	return body_width - _icon.custom_minimum_size.x - _close.custom_minimum_size.x \
+		- 3 * _top.get_theme_constant(&"separation")
 
 
 func _text_height(label: Label, width: float, text: String) -> float:

@@ -40,3 +40,22 @@ Android defaults to immersive full-screen at launch and resume. Use the reported
 Reuse real components, shared tokens and approved frames/icons. Drive labels through localization and render actual current state, selected/available/currency values and conditions. Keep touch targets, safe areas, readable contrast and non-color state cues. For owner-approved concepts, aim for roughly 80% overall resemblance: prioritize layout, icon artwork, frame identity, palette and readability, while preserving responsive behavior.
 
 Batch related UI work, then make one representative side-by-side screenshot pass. Fix material layout, icon, frame, palette, readability or state differences; leave minor aesthetic variance for integrated QA. Do not repeatedly render for pixel-perfect matching. See `art/mvp2/concepts/thuc_tinh/README.md` for the five approved Thức Tỉnh references and their state-data caveats.
+
+
+## Shared popup and status layout (V14, reuse in MVP2)
+
+- Reuse the exact icon texture from the corresponding screen without a separate frame around the icon. Use a short, single-line title with no generic prefix or repeated name. Reserve fixed padding and space for Close, then fit long names within the title width.
+- Keep confirmations for consequential reset actions, with the Current/New table and a shared frame for separate Reset and Keep lines where applicable. Ascension names the Rune once in the title.
+- Soul Hall shows the level, current and next effect and price inline. The price button purchases directly. Resource and stat notes retain their own popovers.
+- An eligible Rebirth brightens and enlarges the central crystal without a purple ring. The crystal remains the entry point for its confirmation.
+- Active Resonance chips use opposite upper corners of the orbit on the same baseline. A single active chip stays at the upper-left.
+- Use the shared purchase button styles. An eligible price uses the bright violet face. An unaffordable or ineligible price uses the dark silver face and remains readable on a disabled button. A capped upgrade shows MAX on a disabled button. Feature seals are a separate state. Refresh from the current quote after a purchase or balance change.
+
+
+### V14 page, progress and amount conventions
+
+- Main tabs use one outer frame and separate nested title and content frames. Center the title icon and name together. At the 360 px reference width, Soul Hall rows are 56 logical px high, with two readable text lines, fine separators and price targets at least 44 px high. Keep the rows top-aligned and allow scrolling when height is limited. The four MVP1 upgrades share a single list.
+- The footer uses four equal slots. Use faint separators and brighten only the four corners of the selected slot. Keep the original icons, lock seals and safe area. Settings navigation uses the footer. Resonance shows its capacity at the bottom of the list.
+- Rune cycle and offline bars fill from left to right using a shared cosmic fill. Rune phase wraps immediately, including fast cycles. Offline fill never regresses within a catch-up. Use the Rune color or offline violet, with subtle dust and a light at the leading edge. Keep reduced motion static except for changes in actual progress. Production dust travels toward the core along one thin trail per Rune. Resonance retains two separate intertwined strands.
+- Use shared idle suffixes for BigNumber amounts, from K at 1e3 through Vg at 1e63. From 1e66 use scientific notation. Round the displayed mantissa to at most three decimals, trim zeros and promote a rounded 1000 to the next suffix or to scientific notation. Preserve existing precision below 1e3 and localize the decimal separator. Levels, caps, timers and small ratios keep their own formats.
+- Present the Rebirth wallet change in the Current/New row. After a successful commit, close the preview and render the new Rune and wallet state. Fade in the restored X seals only on Runes that relock, with immediate seals in reduced motion. Refresh Soul Hall quotes on entry and on committed state changes. Update existing rows and recalculate price width only when the rendered price needs it.

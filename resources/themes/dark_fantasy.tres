@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=47 format=3]
+[gd_resource type="Theme" load_steps=48 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/concept/panel.png" id="1_plate"]
 [ext_resource type="Texture2D" path="res://assets/ui/concept/wallet.png" id="2_wallet"]
@@ -362,6 +362,20 @@ expand_margin_top = -4.0
 expand_margin_bottom = -4.0
 
 
+[sub_resource type="StyleBoxTexture" id="compact_price_disabled"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+texture = ExtResource("4_silver")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+modulate_color = Color(0.78, 0.76, 0.85, 1)
+expand_margin_top = -9.0
+expand_margin_bottom = -9.0
+
 [sub_resource type="StyleBoxFlat" id="void_mode_focus"]
 draw_center = false
 corner_radius_top_left = 5
@@ -674,11 +688,11 @@ OrbitEffectChip/styles/normal = SubResource("void_mode")
 OrbitEffectChip/styles/hover = SubResource("void_mode")
 OrbitEffectChip/styles/pressed = SubResource("void_mode")
 OrbitEffectChip/styles/focus = SubResource("void_mode_focus")
-ShopPrice/base_type = &"Button"
-ShopPrice/styles/normal = SubResource("void_mode")
+ShopPrice/base_type = &"CompactAction"
+ShopPrice/styles/normal = SubResource("void_mode_active")
 ShopPrice/styles/hover = SubResource("void_mode_active")
 ShopPrice/styles/pressed = SubResource("void_mode_active")
-ShopPrice/styles/disabled = SubResource("void_mode")
+ShopPrice/styles/disabled = SubResource("compact_price_disabled")
 ShopPrice/styles/focus = SubResource("void_mode_focus")
 ShopRow/base_type = &"PanelContainer"
 ShopRow/styles/panel = SubResource("rail_button")

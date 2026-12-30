@@ -46,36 +46,9 @@ func configure(definitions: Array, entries: Array[Dictionary], capacity: int) ->
 
 
 func _position_chips() -> void:
-	if _chips.is_empty():
-		return
-	var chip_size := _chips[0].size
-	var stack_size := Vector2(chip_size.x, chip_size.y * _chips.size())
-	var origin := Vector2.ZERO
-	var bounds := Rect2(origin, stack_size)
-	# At narrow widths use the shell padding and the empty space beside the
-	# noninteractive toolbar title. The visible faces clear the toolbar trim.
-	if _overlaps_rune(bounds):
-		var padding := get_theme_constant(&"spacing_8", &"ShellTokens")
-		var face_inset := _chips[0].get_theme_stylebox(&"normal") as StyleBoxTexture
-		var trim_gap := get_theme_constant(&"spacing_4", &"ShellTokens")
-		origin = Vector2(-padding, face_inset.expand_margin_top - trim_gap)
-		bounds.position = origin
-	# Keep the whole stack together if an unusually tight safe area needs more room.
-	while _overlaps_rune(bounds) and bounds.end.y <= _orbit.size.y:
-		bounds.position.y += 1
-	if bounds.end.y > _orbit.size.y:
-		bounds.position = origin
 	for index: int in _chips.size():
-		_chips[index].position = bounds.position + Vector2(0, index * chip_size.y)
-
-
-func _overlaps_rune(bounds: Rect2) -> bool:
-	for rune: RuneTarget in _orbit._buttons:
-		var center := rune.position + rune.size * 0.5
-		var closest := center.clamp(bounds.position, bounds.end)
-		if rune._has_point(closest - rune.position):
-			return true
-	return false
+		var chip := _chips[index]
+		chip.position = Vector2(0 if index == 0 else _orbit.size.x - chip.size.x, 0)
 
 
 func refresh(states: Dictionary) -> Array[Vector2i]:

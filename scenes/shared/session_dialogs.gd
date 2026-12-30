@@ -8,8 +8,6 @@ var _dialog: PresentationDialog
 var _threshold: Dictionary
 var _rebirth_quote: Dictionary
 var _entry: Dictionary
-var _shop_view: Dictionary
-var _upgrade_id := ""
 var _mode := ""
 var _busy := false
 var _seconds := 0
@@ -27,7 +25,6 @@ func bind(game: GameManagerNode, threshold: Dictionary) -> void:
 	add_child(_dialog)
 	_dialog.confirmed.connect(_confirm)
 	_dialog.dismissed.connect(_close)
-	_game.rebirth_completed.connect(_received_rebirth)
 	_game.offline_completed.connect(_received_offline)
 
 
@@ -38,7 +35,7 @@ func is_open() -> bool:
 func show_loading(fraction: float) -> void:
 	if _mode != "loading":
 		_open("loading")
-	_dialog.show_loading(fraction)
+	_dialog.show_loading(fraction, _game.snapshot().get("reduced_motion", false))
 
 
 func dismiss_loading() -> void:
@@ -61,40 +58,16 @@ func preview_rebirth() -> void:
 	refresh()
 
 
-func preview_shop(id: String) -> void:
-	if is_open() or _shop_action(id).is_empty():
-		return
-	_upgrade_id = id
-	_open("shop")
-	refresh()
-
-
-func refresh(quote: Dictionary = {}, view: Dictionary = {}) -> void:
+func refresh(quote: Dictionary = {}) -> void:
 	if not quote.is_empty():
 		_rebirth_quote = quote
-	if view.has("shop_actions"):
-		_shop_view = view
 	match _mode:
 		"ascension":
 			_render_preview(ResetPreview.ascension(_game, _entry))
 		"rebirth":
 			_render_preview(ResetPreview.rebirth(_game, _threshold))
-		"shop":
-			var action := _shop_action(_upgrade_id)
-			if not action.is_empty():
-				_render_preview(SoulUpgradePreview.details(action, _shop_view.economy.soul_shards, _shop_view.active))
-		"reward":
-			_dialog.show_details(tr("layer.rebirth"), tr("reset.committed_reward") % UiParts.number(_gain),
-				preload("res://assets/ui/icons/soul_shards.png"), false, PresentationDialog.Mode.REPORT)
 		"offline":
 			_dialog.show_offline(OfflineReport.duration(_seconds), UiParts.localized_number(_gain))
-
-
-func _shop_action(id: String) -> Dictionary:
-	for action: Dictionary in _shop_view.get("shop_actions", []):
-		if action.id == id:
-			return action
-	return {}
 
 
 func _render_preview(quote: Dictionary) -> void:
@@ -118,14 +91,8 @@ func _confirm() -> void:
 	if not result.ok:
 		_error = ResetPreview.error_text(result)
 		refresh()
-	elif _mode != "reward":
+	else:
 		_close()
-
-
-func _received_rebirth(reward: Dictionary) -> void:
-	_gain = reward
-	_open("reward")
-	refresh()
 
 
 func _received_offline(seconds: int, gain: Dictionary) -> void:
