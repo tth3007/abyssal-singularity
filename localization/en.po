@@ -725,3 +725,12 @@ msgstr "Void"
 
 msgid "awakening.replace_preference"
 msgstr "Replaces a gated link"
+
+msgid "awakening.unlock_requirement"
+msgstr "Unlock requirement"
+
+msgid "awakening.unlock_cycle"
+msgstr "Rebirth %d"
+
+msgid "shop.basic"
+msgstr "Basic"

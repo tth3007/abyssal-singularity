@@ -725,3 +725,12 @@ msgstr "Hư Không"
 
 msgid "awakening.replace_preference"
 msgstr "Thay liên kết đang khóa"
+
+msgid "awakening.unlock_requirement"
+msgstr "Yêu cầu mở khóa"
+
+msgid "awakening.unlock_cycle"
+msgstr "Tái Sinh lần %d"
+
+msgid "shop.basic"
+msgstr "Cơ bản"

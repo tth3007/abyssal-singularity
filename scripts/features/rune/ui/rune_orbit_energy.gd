@@ -2,10 +2,10 @@ class_name RuneOrbitEnergy
 extends Control
 
 const CORE := preload("res://assets/ui/concept/core.png")
+const CORE_READY := preload("res://assets/ui/concept/core_rebirth_ready.png")
 const TRAIL_SEGMENTS := 12
 const FLOW_SECONDS := 4.2
 const PAIR_SEGMENTS := 42
-
 var _colors: Array[Color] = []
 var _producing := PackedByteArray()
 var _pairs: Array[Vector2i] = []
@@ -75,9 +75,15 @@ func _draw() -> void:
 	var core_size := Vector2(2.55, 2.26) * core_radius
 	var illumination := Color(1.0, 0.92 + pulse * 0.08, 1.0)
 	if _rebirth_ready:
-		core_size *= 1.13 + pulse * 0.05
-		illumination = Color(1.20 + pulse * 0.16, 1.10 + pulse * 0.12, 1.25 + pulse * 0.15)
-	draw_texture_rect(CORE, Rect2(center - core_size * 0.5, core_size), false, illumination)
+		# The approved square ready icon fills the existing core footprint without stretching.
+		core_size = Vector2.ONE * core_size.x
+		illumination = Color(1.02 + pulse * 0.05, 0.98 + pulse * 0.04, 1.04 + pulse * 0.05)
+	var core_rect := Rect2(center - core_size * 0.5, core_size)
+	draw_texture_rect(_core_texture(), core_rect, false, illumination)
+
+
+func _core_texture() -> Texture2D:
+	return CORE_READY if _rebirth_ready else CORE
 
 
 func _draw_trail(index: int, center: Vector2, core_radius: float, animating: bool) -> void:

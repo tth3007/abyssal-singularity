@@ -143,8 +143,9 @@ func _buy_permissions(driver: RefCounted, game: GameManagerNode, ts: int, ids: A
 	game._state.economy.soul_shards = BigNumber.parse("50")
 	game.state_changed.emit()
 	await _tap(_shell._navigation.tabs[2])
+	await _tap(_shell._shop._tabs.buttons[1])
 	for id: String in ids:
-		var price := _shell._shop._awakening.find_child("Buy_" + id, true, false) as Button
+		var price := _shell._shop._resonance.find_child("Buy_" + id, true, false) as Button
 		await driver._click(price)
 		_check(id in game.snapshot().awakening.purchased_pairs, "Soul Hall must grant permission " + id)
 	await _tap(_shell._navigation.tabs[1])

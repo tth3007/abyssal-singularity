@@ -8,11 +8,11 @@ var _config: Dictionary
 var _runes: Array[Dictionary]
 var _slots: Array[AwakeningRuneSlot] = []
 var _selected := 0
-var _gate: Label
 var _title: Label
 var _comparison: ComparisonTable
 var _portrait: TextureRect
 var _requirement: Label
+var _note: Label
 var _buy: Button
 var _buy_label: Label
 var _buy_price: Label
@@ -28,9 +28,6 @@ func configure(game: GameManagerNode, config: Dictionary, runes: Array[Dictionar
 
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 4)
-	_gate = UiParts.label("", 13)
-	_gate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(_gate)
 	for start: int in [0, 5]:
 		var row := UiParts.row(self, 3)
 		for column: int in 5:
@@ -41,18 +38,29 @@ func _ready() -> void:
 	var inset := MarginContainer.new()
 	inset.add_theme_constant_override(&"margin_top", 8)
 	add_child(inset)
-	var detail := UiParts.stack(UiParts.page_frame(inset), 4)
+	var detail := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(inset)), 4)
 	var title_row := UiParts.row(detail)
 	_portrait = UiParts.icon(null, 30)
 	title_row.add_child(_portrait)
 	_title = UiParts.label("", 16)
+	_title.clip_text = true
+	_title.size_flags_horizontal = SIZE_EXPAND_FILL
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_title.resized.connect(func() -> void: UiParts.fit_text(_title, _title.text, 16))
 	title_row.add_child(_title)
 	_comparison = ComparisonTable.new()
+	_comparison.wrap_long_cells = true
+	_comparison.caption_ratio = 1.70
+	_comparison.column_gap = get_theme_constant(&"spacing_12", &"ShellTokens")
 	detail.add_child(_comparison)
-	_requirement = UiParts.label("", 13)
+	_requirement = UiParts.wrapped("", 13)
 	_requirement.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	detail.add_child(_requirement)
 	_build_purchase_button(detail)
+	var hint := OrnamentalTextSeparator.new()
+	hint.font_size = 12
+	add_child(hint)
+	_note = hint.label
 
 
 func _build_purchase_button(detail: VBoxContainer) -> void:
@@ -61,7 +69,9 @@ func _build_purchase_button(detail: VBoxContainer) -> void:
 	_buy.custom_minimum_size = Vector2(200, 44)
 	_buy.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_buy.theme_type_variation = &"ShopPrice"
-	_buy.pressed.connect(func() -> void: action_requested.emit(_quote))
+	_buy.pressed.connect(func() -> void:
+		if not _buy.disabled and _buy.is_visible_in_tree():
+			action_requested.emit(_quote))
 	detail.add_child(_buy)
 	var center := CenterContainer.new()
 	center.mouse_filter = MOUSE_FILTER_IGNORE
@@ -82,7 +92,6 @@ func refresh(view: Dictionary) -> void:
 	if build.is_empty():
 		return
 	var cap: int = _config.rank_cap
-	_gate.text = AwakeningDisplay.gate(_config.rank_ts)
 	for index: int in _slots.size():
 		var entry := _runes[index]
 		var rank: int = build.ranks.get(entry.id, 0)
@@ -96,7 +105,7 @@ func _refresh_detail(view: Dictionary, build: Dictionary, cap: int) -> void:
 	var rank: int = build.ranks.get(entry.id, 0)
 	var ascension: int = view.runes[entry.id].ascension
 	_quote = _game.preview_awakening(AwakeningQuote.Action.RANK, entry.id)
-	_title.text = tr("awakening.rune_rank") % [UiParts.rune_name(entry), rank, cap]
+	UiParts.fit_text(_title, tr("awakening.rune_rank") % [UiParts.rune_name(entry), rank, cap], 16)
 	_portrait.texture = entry.icon
 	var next: Variant = _quote.next_rank if rank != cap else null
 	var rows: Array[Array] = [
@@ -105,7 +114,8 @@ func _refresh_detail(view: Dictionary, build: Dictionary, cap: int) -> void:
 	]
 	var dormant: bool = rank > 0 and (ascension < 1 or build.ts < _config.rank_ts)
 	var note := tr("awakening.refinement_dormant" if dormant else "awakening.refinement_hint")
-	_comparison.display(rows, 0, {0: "(%s)" % note})
+	_comparison.display(rows, 0, {0: note})
+	_note.text = tr("awakening.refinement_dormant")
 	_refresh_requirement(ascension, rank == cap)
 	_refresh_price(view.active, rank == cap)
 
