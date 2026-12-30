@@ -54,6 +54,8 @@ Mở Resonance sau Rebirth đầu tiên; tối đa 2 liên kết, mỗi Rune ch�
 | Moon–Sun (Nguyệt Ấn · Nhật Ấn) | Soul reward x4 |
 | Age–Void (Tuế Ấn · Hư Không Ấn) | Exponent +0.03 |
 | Light–Nature | Upgrade cost x0.85 toàn cục |
+
+MVP1 keeps all five current pairs, two active links and their current behavior unchanged. In MVP2, the same footer slot becomes Thức Tỉnh with Cộng Hưởng, Linh Trận and Tinh Luyện tabs; see [MVP2_THUC_TINH_DESIGN.md](MVP2_THUC_TINH_DESIGN.md). Do not implement the feature before MVP1 acceptance and AS-012.
 Mastery theo tổng chu kỳ; mốc 100/1e4/1e6 thử nghiệm. MVP1 lưu và tích chu kỳ ngầm, không thưởng; UI chi tiết Ấn ẩn Tinh Thông theo thiết kế đã chốt và đã merge ở V8. MVP2 đã duyệt hướng [planning Tinh Thông](MVP2_MASTERY_PLAN.md): bonus riêng Ấn chỉ kích hoạt khi Siêu Việt mở, AS-012 chốt tỷ lệ ban đầu, thứ tự modifier và kiểm an toàn/khả thi tối thiểu trước AS-013; tuning nhịp và tỷ lệ thực tế ở AS-021/024; không thay đổi balance MVP1.
 
 ## 5. Các tầng mở rộng (MVP2 V4, contract AS-012)
@@ -75,7 +77,7 @@ MVP1 giữ nguyên hành vi Ascension/Rebirth; bảng full và đề xuất mớ
 | Thăng Hoa | + | R | K | R | K |
 | Tinh Thông | K | K | mở thưởng | R | K |
 | Hồn Thạch/Hồn Điện | K | +/K | K | R | K |
-| Cộng Hưởng | K | K | K | khóa lại, giữ preference | K |
+| Thức Tỉnh (Cộng Hưởng, Linh Trận, Tinh Luyện) | K | K; ranks/permissions persist, bonuses may be dormant | K | keep only safe preferences; revoke the three purchased pair permissions and all ranks; re-lock cycle gates | K |
 | Siêu Việt/Thiên Phú | K | K/+ | + | R | K |
 | Tái Sinh vòng | K | + | K | R | K |
 | Dị Chất, Dị Điểm, Đồ | K | K | K | + | + |
@@ -86,10 +88,10 @@ K giữ, R reset, + nhận/mở. Recompute DPS và no duplicate rewards. Sau H�
 
 ## 7. Thiên Thực và Phân Thân (MVP2)
 Mỗi Phân Thân mua vĩnh viễn bằng Nguyên Năng, toggle độc lập, default auto reset off; mốc 3 Luyện Ấn, Thăng Hoa, Tái Sinh theo reward threshold; mốc 5 Hồn Điện theo priority; mốc 7 Thiên Phú theo nhánh được chọn; không auto Đột Phá, chống vòng reset/overspend. Thông tin trước/sau chi tiêu ba cột.
-Dị Vực Huyết Vực/Hàn Vực/Hư Không Giới 50–10–100–5–1, fail lùi farm, retry chủ động, valid kills mới thưởng Vàng/Mật Ấn, first-clear once. DPS đội 3 Ấn × bounded/log Essence/sec factor × trang bị × cổ vật, không lấy số dư Tinh Hoa làm DPS, damage formula AS-012. 6 slot gear, F–SSS, Mật Ấn mở Rương, Linh Năng phân rã, Vàng nâng rương khi đủ xp. 15 Cổ Vật thường Vàng, 10 hiếm triệu hồi, 3 siêu cấp first-clear; Hiến Tế reset cấp1 và tăng cap/bonus vĩnh viễn. 7 tài nguyên (Tinh Hoa, Hồn Thạch, Dị Chất, Nguyên Năng, Vàng, Mật Ấn, Linh Năng). Tối Thượng, thử thách, chiều không gian, Khai Nguyên ở sau MVP2. Xem MVP2_DESIGN.md.
+Dị Vực Huyết Vực/Hàn Vực/Hư Không Giới 50–10–100–5–1, fail lùi farm, retry chủ động, valid kills mới thưởng Vàng/Mật Ấn, first-clear once. DPS đội 3 Ấn × bounded/log Essence/sec factor × trang bị × cổ vật, không lấy số dư Tinh Hoa làm DPS, damage formula AS-012. 6 slot gear, F–SSS, Mật Ấn mở Rương, Linh Năng phân rã, Vàng nâng rương khi đủ xp. 15 Cổ Vật thường Vàng, 10 hiếm triệu hồi, 3 siêu cấp first-clear; Hiến Tế reset cấp1 và tăng cap/bonus vĩnh viễn. 7 tài nguyên (Tinh Hoa, Hồn Thạch, Dị Chất, Nguyên Năng, Vàng, Mật Ấn, Linh Năng). Tối Thượng, Thử Thách Siêu Việt (optional MVP3), chiều không gian, Khai Nguyên ở sau MVP2. Xem MVP2_DESIGN.md.
 
 ## 8. UX
-Header gọn hiển thị Tinh Hoa, Hồn Thạch, thu nhập mỗi giây và ba chỉ số chung. Chọn một trong 10 Ấn trên quỹ đạo để xem chi tiết, tiến độ Chu kỳ thực và Thăng Hoa. Các chế độ mua là x1, x10, x100 và MAX. Khi đủ điều kiện, nút Tái Sinh mở xác nhận phần thưởng cùng nội dung đặt lại và giữ lại. Footer MVP1 cố định icon Ấn, Cộng Hưởng, Hồn Điện, Cài đặt; Cộng Hưởng/Hồn Điện khóa đến Tái Sinh đầu tiên, mở tại chỗ. MVP2 AS-014 thêm Dị Điểm ngay trước Cài đặt; khóa đến 10 Tái Sinh (Siêu Việt), Đột Phá 1–9 cần 10 Tái Sinh vòng hiện tại và 1e300 Tinh Hoa, Hợp Nhất chấm dứt reset Dị Điểm. Màn Dị Điểm/Tịnh Hóa có header Dị Chất/Nguyên Năng riêng, các màn còn lại dùng Tinh Hoa/Hồn Thạch. Xem UI_DESIGN.md. Hiển thị số khoa học, tooltip, tùy chọn giảm chuyển động và dấu hiệu trạng thái ngoài màu sắc. Báo cáo ngoại tuyến hiển thị thời gian và lượng Tinh Hoa nhận được.
+Header gọn hiển thị Tinh Hoa, Hồn Thạch, thu nhập mỗi giây và ba chỉ số chung. Chọn một trong 10 Ấn trên quỹ đạo để xem chi tiết, tiến độ Chu kỳ thực và Thăng Hoa. Các chế độ mua là x1, x10, x100 và MAX. Khi đủ điều kiện, nút Tái Sinh mở xác nhận phần thưởng cùng nội dung đặt lại và giữ lại. Footer MVP1 cố định icon Ấn, Cộng Hưởng, Hồn Điện, Cài đặt; Cộng Hưởng/Hồn Điện khóa đến Tái Sinh đầu tiên, mở tại chỗ. Khi Thức Tỉnh MVP2 được triển khai, Thức Tỉnh chiếm đúng slot Cộng Hưởng hiện tại, có ba tab con và không thêm icon footer. MVP2 AS-014 thêm Dị Điểm ngay trước Cài đặt; khóa đến 10 Tái Sinh (Siêu Việt), Đột Phá 1–9 cần 10 Tái Sinh vòng hiện tại và 1e300 Tinh Hoa, Hợp Nhất chấm dứt reset Dị Điểm. Màn Dị Điểm/Tịnh Hóa có header Dị Chất/Nguyên Năng riêng, các màn còn lại dùng Tinh Hoa/Hồn Thạch. Xem UI_DESIGN.md. Hiển thị số khoa học, tooltip, tùy chọn giảm chuyển động và dấu hiệu trạng thái ngoài màu sắc. Báo cáo ngoại tuyến hiển thị thời gian và lượng Tinh Hoa nhận được.
 
 ## 9. Offline, balancing và monetization
 Offline cap 8h thử nghiệm; không có auto reset khi offline MVP; mô phỏng cùng tick với online, xử lý theo chunk để không treo UI. Không thưởng thời gian âm. Mục tiêu playtest: upgrade đầu <30s, Ascension đầu 5–20 phút, Rebirth đầu 20–60 phút; mô phỏng AS-011 đạt mục tiêu ở lộ trình active và check-in, còn cần đo trên Android. Theo dõi thời gian đến milestone, số lần reset, tỷ lệ thời gian chờ, build dominance. Cosmetic/theme/supporter pack và rewarded ads tùy chọn sau MVP; không khóa automation cơ bản.
@@ -105,3 +107,9 @@ Implement gameplay through feature-owned handlers under MODULAR_ARCHITECTURE.md;
 
 ## 13. MVP2 contract and balancing policy
 Sau MVP1 exit gate, AS-012 chốt thiết kế theo MVP2_DESIGN.md và MVP2_MASTERY_PLAN.md: công thức, giá trị cấu hình khởi điểm, điều kiện mở, reset matrix, dữ liệu và offline đã được Huy duyệt. Chỉ kiểm tra các ranh giới an toàn/khả thi cần thiết trước code; không bắt buộc đo hoặc tối ưu thời gian progression nhiều lối chơi. AS-013–020 triển khai theo contract đã duyệt, giữ kiểm thử invariant hẹp và CI. AS-021 đo/tune Huyết Vực; AS-024 đo/tune toàn bộ MVP2 và QA Android. Không suy ra giá/% từ mockup, không đổi công thức hoặc balance đã duyệt mà không có review.
+
+
+## MVP2 Thức Tỉnh contract update
+MVP1 keeps its current five Cộng Hưởng pairs and behavior unchanged. The approved MVP2 feature replaces that footer slot with Thức Tỉnh (three internal tabs); see `MVP2_THUC_TINH_DESIGN.md` for exact formulas, purchases and save/reset rules. Its Linh Trận is a fixed 2×5 row-major exact-match template screen, with free Tụ Linh at TS3, Luân Chuyển at TS5/3 Hồn Thạch, and Ngưng Hồn at TS8/6 Hồn Thạch. Optional Thử Thách Siêu Việt is deferred to MVP3 and is not required in MVP2.
+
+MVP2 cycle Rebirth gates are 1e65/1e80/1e100/1e125/1e150/1e175/1e200/1e230/1e260/1e285 for TS1–TS10 respectively, plus the exact Ascension/link/form conditions in the feature contract. Siêu Việt opens at TS10 without reset; Đột Phá requires TS10 and Tinh Hoa ≥1e300. These are design values for post-MVP1 implementation, not current MVP1 behavior. AS-012 must approve the bounded threshold-relative reward draft, further post-TS10 Rebirth behavior and atomic/offline invariants before dependent code. No broad balance simulation before QA.

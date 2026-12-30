@@ -291,6 +291,9 @@ msgstr "Phần thưởng"
 msgid "stat.speed"
 msgstr "Tốc Độ"
 
+msgid "status.ascend_ready"
+msgstr "Có thể Thăng Hoa"
+
 msgid "status.affordable"
 msgstr "Đủ chi phí"
 

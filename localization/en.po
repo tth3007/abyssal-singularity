@@ -291,6 +291,9 @@ msgstr "Reward"
 msgid "stat.speed"
 msgstr "Speed"
 
+msgid "status.ascend_ready"
+msgstr "Ascension available"
+
 msgid "status.affordable"
 msgstr "Affordable"
 

@@ -4,7 +4,6 @@ extends Control
 enum State { OPEN, SEALED, READY }
 
 const SEALED := Color("#d4bfdc")
-const READY := Color("#decbef")
 const INK := Color("#241a32")
 
 var medallion := false
@@ -41,12 +40,15 @@ func _draw() -> void:
 	if _state == State.OPEN and _break_progress >= 1.0:
 		return
 	var center := size * 0.5
-	var tint := READY if _state == State.READY else SEALED
+	var tint := SEALED
 	tint.a = 1.0 - (0.85 * _break_progress if _break_progress < 1.0 else 0.0)
 	var reach := (size * 0.5 - Vector2.ONE * 4.0) * (0.72 if medallion else 0.89)
+	var links := tint
+	if _state == State.READY:
+		links = Color(get_theme_color(&"success", &"ShellTokens"), tint.a)
 	for slope: float in [-1.0, 1.0]:
 		var extent := Vector2(reach.x, reach.y * slope)
-		_draw_chain(center, extent, tint)
+		_draw_chain(center, extent, links)
 	_draw_sigil(center, tint)
 
 

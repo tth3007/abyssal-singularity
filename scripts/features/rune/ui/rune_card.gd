@@ -170,7 +170,7 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_price_row.modulate = Color(0.71, 0.68, 0.76) if _action.disabled else Color.WHITE
 	_fit_action()
 	_ascend.text = tr("action.ascend")
-	_ascend.disabled = not view.active or not state.unlocked or state.level != quote.cap or not quote.maxed
+	_ascend.disabled = not quote.ascend_allowed
 	_ascend.tooltip_text = tr("reset.below_cap") if _ascend.disabled else _ascend.text
 	_ascend.accessibility_description = _ascend.tooltip_text
 

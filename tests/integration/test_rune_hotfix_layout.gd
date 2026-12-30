@@ -100,6 +100,14 @@ func _check_orbit(orbit: RuneOrbit, label: String) -> void:
 			_failures.append("%s: %s portrait is off the 36° circular layout." % [label, button.name])
 		if not portrait.size.is_equal_approx(orbit._buttons[0]._portrait.size) or not current.encloses(button._seal.get_global_rect()):
 			_failures.append("%s: %s has inconsistent portrait or seal geometry." % [label, button.name])
+		var badge := button._lotus.get_global_rect()
+		var nominal_hit := maxf(48.0, 2.0 * (button._visual_radius + 3.0))
+		if not is_equal_approx(current.size.x, nominal_hit) or not is_equal_approx(
+				portrait.size.x, (button._visual_radius - 2.0) * 2.0 * 0.95):
+			_failures.append("%s: %s artwork or original hit bounds were resized incorrectly." % [label, button.name])
+		if not badge.size.is_equal_approx(Vector2(18, 18)) or not orbit.get_global_rect().grow(0.5).encloses(badge) \
+				or button._lotus.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			_failures.append("%s: %s lotus is clipped or intercepts touch." % [label, button.name])
 		var next := orbit._buttons[(index + 1) % count].get_global_rect()
 		if current.get_center().distance_to(next.get_center()) < 47.5:
 			_failures.append("%s: adjacent circular Rune touch targets overlap." % label)

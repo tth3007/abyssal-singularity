@@ -66,7 +66,10 @@ func ui_snapshot(mode: String, section: String) -> Dictionary:
 	match section:
 		"runes":
 			view["cycle_seconds"] = _runtime.cycle_seconds() if active else {}
-			view["rune_actions"] = GameUiQueries.rune_actions(_catalog, _state, _purchases, mode, _runtime.resonance_bonuses().upgrade_cost)
+			var actions := GameUiQueries.rune_actions(_catalog, _state, _purchases, mode, _runtime.resonance_bonuses().upgrade_cost)
+			for id: String in actions:
+				actions[id]["ascend_allowed"] = actions[id].maxed and preview_ascension(id).ok
+			view["rune_actions"] = actions
 		"soul_shop":
 			view["shop_actions"] = GameUiQueries.shop_actions(_catalog, _state, _progression, _runtime)
 	return view

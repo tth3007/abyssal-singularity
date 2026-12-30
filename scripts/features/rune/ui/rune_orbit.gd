@@ -51,7 +51,7 @@ func refresh(view: Dictionary, current: int, rebirth_ready: bool, pairs: Array[V
 	for index: int in _buttons.size():
 		var id: String = entries[index].id
 		var state: Dictionary = view.runes[id]
-		_buttons[index].refresh(state, view.rune_actions[id], index == current, view.reduced_motion)
+		_buttons[index].refresh(state, view.rune_actions[id], index == current, view.active, view.reduced_motion)
 		producing.append(int(state.unlocked))
 	_core.accessibility_name = tr("action.rebirth")
 	_core.tooltip_text = _core.accessibility_name
