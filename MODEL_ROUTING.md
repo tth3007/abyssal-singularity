@@ -66,3 +66,7 @@ JSON content edits and simple TRES token changes: cheapest suitable model, low. 
 
 ## Modular refactoring (MODULAR_ARCHITECTURE.md, CODE_QUALITY.md)
 Classify localized script extraction/rename as routine or standard by risk; simple unchanged-behavior cleanup cheapest suitable model low, feature extraction Sol or equivalent medium, cross-module dependency/invariant/save refactor critical (stronger model as justified, owner approval first). Read affected feature, public contracts and tests only; no whole-repository refactor for LOC. Quality checks and deterministic regression evidence required. Runtime model availability and escalation rules remain unchanged.
+
+
+## Thức Tỉnh documentation and visual references
+The docs-only contract, templates, reset matrix, shared UI implementation guidance and approved reference images are routine documentation/data artifacts: route to Luna Low where available. Do not claim actual model selection unless the runtime exposes it. Domain implementation remains gated on MVP1 acceptance and AS-012; escalate only for unresolved save/reset/currency invariants per the existing routing table. Broad balance simulation belongs to AS-021/024, not this documentation update.
