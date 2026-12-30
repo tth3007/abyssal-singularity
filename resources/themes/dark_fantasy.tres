@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=45 format=3]
+[gd_resource type="Theme" load_steps=46 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/concept/panel.png" id="1_plate"]
 [ext_resource type="Texture2D" path="res://assets/ui/concept/wallet.png" id="2_wallet"]
@@ -253,6 +253,20 @@ texture_margin_bottom = 8.0
 expand_margin_top = -9.0
 expand_margin_bottom = -9.0
 
+[sub_resource type="StyleBoxTexture" id="settings_active"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+texture = ExtResource("4_silver")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+expand_margin_top = -9.0
+expand_margin_bottom = -9.0
+modulate_color = Color(0.73, 1, 0.58, 1)
+
 [sub_resource type="StyleBoxTexture" id="void_toggle"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -470,6 +484,8 @@ texture_margin_left = 15.0
 texture_margin_top = 15.0
 texture_margin_right = 15.0
 texture_margin_bottom = 15.0
+expand_margin_top = -4.0
+expand_margin_bottom = -4.0
 
 [sub_resource type="StyleBoxTexture" id="crown_wallet_hover"]
 content_margin_left = 5.0
@@ -505,7 +521,7 @@ GildedHeading/colors/font_color = Color(0.98, 0.92, 1, 1)
 NavigationRail/base_type = &"PanelContainer"
 NavigationRail/styles/panel = SubResource("crown_wallet")
 OrbitStrip/base_type = &"PanelContainer"
-OrbitStrip/styles/panel = SubResource("crown_wallet")
+OrbitStrip/styles/panel = SubResource("stat_case")
 StatCase/base_type = &"PanelContainer"
 StatCase/styles/panel = SubResource("stat_case")
 StatRow/base_type = &"Button"
@@ -549,6 +565,8 @@ ScreenTitle/font_sizes/font_size = 20
 ShellTokens/colors/background = Color(0.043137, 0.043137, 0.070588, 1)
 ShellTokens/colors/danger = Color(0.937255, 0.466667, 0.498039, 1)
 ShellTokens/colors/success = Color(0.47451, 0.733333, 0.615686, 1)
+ShellTokens/constants/orbit_art_percent = 95
+ShellTokens/constants/orbit_lotus_size = 18
 ShellTokens/constants/radius_6 = 6
 ShellTokens/constants/radius_10 = 10
 ShellTokens/constants/radius_14 = 14
@@ -606,17 +624,17 @@ RuneBuyMode/styles/focus = SubResource("void_mode_focus")
 SettingsPanel/base_type = &"PanelContainer"
 SettingsPanel/styles/panel = SubResource("void_panel")
 SettingsOption/base_type = &"OptionButton"
-SettingsOption/styles/normal = SubResource("void_action")
-SettingsOption/styles/hover = SubResource("void_action_hover")
-SettingsOption/styles/pressed = SubResource("void_action_hover")
-SettingsOption/styles/focus = SubResource("void_action_focus")
-SettingsToggle/base_type = &"CheckButton"
-SettingsToggle/styles/normal = SubResource("void_action")
-SettingsToggle/styles/hover = SubResource("void_action_hover")
-SettingsToggle/styles/pressed = SubResource("void_action_hover")
-SettingsToggle/styles/hover_pressed = SubResource("void_action_hover")
-SettingsToggle/styles/disabled = SubResource("void_action_disabled")
-SettingsToggle/styles/focus = SubResource("void_action_focus")
+SettingsOption/styles/normal = SubResource("void_mode")
+SettingsOption/styles/hover = SubResource("void_mode")
+SettingsOption/styles/pressed = SubResource("void_mode_active")
+SettingsOption/styles/focus = SubResource("void_mode_focus")
+SettingsToggle/base_type = &"Button"
+SettingsToggle/styles/normal = SubResource("void_mode")
+SettingsToggle/styles/hover = SubResource("void_mode")
+SettingsToggle/styles/pressed = SubResource("settings_active")
+SettingsToggle/styles/hover_pressed = SubResource("settings_active")
+SettingsToggle/styles/disabled = SubResource("void_mode")
+SettingsToggle/styles/focus = SubResource("void_mode_focus")
 RuneCoreAction/base_type = &"Button"
 RuneCoreAction/styles/focus = SubResource("core_focus")
 RuneDetailAction/base_type = &"Button"

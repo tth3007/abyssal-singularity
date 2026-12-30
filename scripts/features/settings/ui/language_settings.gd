@@ -11,7 +11,8 @@ var _title: Label
 var _language: Label
 var _options: OptionButton
 var _motion_label: Label
-var _motion: CheckButton
+var _motion_on: Button
+var _motion_off: Button
 var _motion_help: Label
 var _version_label: Label
 var _version: Label
@@ -39,23 +40,20 @@ func _ready() -> void:
 	_language = _row_label(languages)
 	_options = OptionButton.new()
 	_options.theme_type_variation = &"SettingsOption"
-	_options.custom_minimum_size.y = 48
+	_options.custom_minimum_size = Vector2(112, 44)
 	for code: String in LANGUAGES:
 		_options.add_item(LANGUAGES[code])
 		_options.set_item_metadata(_options.item_count - 1, code)
 	_options.get_popup().add_theme_constant_override(&"v_separation", 28)
 	_options.item_selected.connect(_language_chosen)
-	_options.custom_minimum_size.x = 121
 	languages.add_child(_options)
 	content.add_child(UiParts.diamond_rule())
 	var motion := UiParts.row(content)
 	_motion_label = _row_label(motion)
-	_motion = CheckButton.new()
-	_motion.theme_type_variation = &"SettingsToggle"
-	_motion.custom_minimum_size.y = 48
-	_motion.toggled.connect(func(enabled: bool) -> void: motion_selected.emit(not enabled))
-	_motion.custom_minimum_size.x = 79
-	motion.add_child(_motion)
+	var choices := UiParts.row(motion, 0)
+	var group := ButtonGroup.new()
+	_motion_on = _motion_choice(choices, group, false)
+	_motion_off = _motion_choice(choices, group, true)
 	_motion_help = UiParts.wrapped("", 13, true)
 	content.add_child(_motion_help)
 	content.add_child(UiParts.diamond_rule())
@@ -79,13 +77,29 @@ func refresh(reduced_motion: bool, active: bool) -> void:
 			_options.select(index)
 			break
 	_motion_label.text = tr("settings.orbit_effects")
-	_motion.text = tr("settings.effects_off" if reduced_motion else "settings.effects_on")
-	_motion.accessibility_name = "%s · %s" % [_motion_label.text, _motion.text]
-	_motion.tooltip_text = tr("settings.reduced_motion_help")
-	_motion.accessibility_description = _motion.tooltip_text
-	_motion.set_pressed_no_signal(not reduced_motion)
-	_motion.disabled = not active
-	_motion_help.text = _motion.tooltip_text
+	_motion_on.text = tr("settings.effects_on")
+	_motion_off.text = tr("settings.effects_off")
+	_motion_help.text = tr("settings.reduced_motion_help")
+	for button: Button in [_motion_on, _motion_off]:
+		button.accessibility_name = "%s · %s" % [_motion_label.text, button.text]
+		button.accessibility_description = _motion_help.text
+		button.disabled = not active
+	_motion_on.set_pressed_no_signal(not reduced_motion)
+	_motion_off.set_pressed_no_signal(reduced_motion)
+
+
+func _motion_choice(row: HBoxContainer, group: ButtonGroup, reduced: bool) -> Button:
+	var button := UiParts.button("")
+	button.theme_type_variation = &"SettingsToggle"
+	button.custom_minimum_size = Vector2(56, 44)
+	button.toggle_mode = true
+	button.button_group = group
+	button.toggled.connect(func(active: bool) -> void:
+		if active:
+			motion_selected.emit(reduced)
+	)
+	row.add_child(button)
+	return button
 
 
 func _row_label(row: HBoxContainer) -> Label:

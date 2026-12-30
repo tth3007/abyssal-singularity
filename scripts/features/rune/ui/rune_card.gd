@@ -22,7 +22,6 @@ var _info: HBoxContainer
 var _details: VBoxContainer
 var _title_row: HBoxContainer
 var _stat_row: HBoxContainer
-var _short_progress := false
 
 
 func _ready() -> void:
@@ -38,7 +37,11 @@ func _ready() -> void:
 	_details.size_flags_vertical = SIZE_SHRINK_CENTER
 	_build_title_row(_details)
 	_info = UiParts.row(_details, 5)
-	_power = UiParts.wrapped("", 14)
+	_power = UiParts.label("", 14)
+	_power.clip_text = true
+	_power.size_flags_horizontal = SIZE_EXPAND_FILL
+	_power.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_power.resized.connect(_fit_power)
 	_info.add_child(_power)
 	_status = UiParts.wrapped("", 12, true)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -46,6 +49,8 @@ func _ready() -> void:
 	_info.add_child(_status)
 	_cycle_bar = RuneCycleBar.new()
 	_details.add_child(_cycle_bar)
+	_cycle_bar.remaining.reparent(_info, false)
+	_cycle_bar.remaining.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_build_actions()
 	var ornament := Control.new()
 	ornament.mouse_filter = MOUSE_FILTER_IGNORE
@@ -88,36 +93,39 @@ func _build_price_row() -> void:
 
 func set_compact(compact: bool, short: bool) -> void:
 	theme_type_variation = &"ShortRunePanel" if compact else &"RuneDetailPanel"
-	_short_progress = short
-	var progress_parent: Container = _info if short else _details
-	if _cycle_bar.get_parent() != progress_parent:
-		_cycle_bar.reparent(progress_parent, false)
-	_cycle_bar.size_flags_horizontal = SIZE_EXPAND_FILL
 	var portrait_size := 40.0 if short else 53.0
 	_icon.custom_minimum_size = Vector2.ONE * portrait_size
-	_title.add_theme_font_size_override(&"font_size", 16 if compact else 18)
+	_fit_title()
 	_stack.add_theme_constant_override(&"separation", 1 if compact else 4)
-	_power.add_theme_font_size_override(&"font_size", 12 if compact else 14)
+	_fit_power()
 	_action.custom_minimum_size.y = 44 if compact else 48
 	_ascend.custom_minimum_size.y = 44 if compact else 48
 
 
 func _build_title_row(stack: VBoxContainer) -> void:
-	_title = UiParts.wrapped("", 17)
+	_title = UiParts.label("", 17)
+	_title.size_flags_horizontal = SIZE_EXPAND_FILL
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_title.clip_text = true
+	_title.resized.connect(_fit_title)
 	_title.theme_type_variation = &"GildedHeading"
 	_title_row = UiParts.row(stack, 3)
 	_title_row.draw.connect(_draw_title_rule)
 	_title_row.add_child(_title)
 	_stat_row = UiParts.row(_title_row, 4)
-	_level = _stat_chip(_stat_row, preload("res://assets/ui/icons/rune_level.svg"))
-	_ascension = _stat_chip(_stat_row, preload("res://assets/ui/icons/ascension.png"))
+	_level = _stat_chip(_stat_row, preload("res://assets/ui/icons/rune_detail_level.png"))
+	_stat_row.add_child(VSeparator.new())
+	_ascension = _stat_chip(_stat_row, preload("res://assets/ui/icons/rune_detail_ascension.png"))
 
 
 func _stat_chip(parent: HBoxContainer, texture: Texture2D) -> Label:
 	var row := UiParts.row(parent, 2)
 	row.size_flags_vertical = SIZE_SHRINK_CENTER
-	row.add_child(UiParts.icon(texture, 16))
+	var icon := UiParts.icon(texture, 18)
+	icon.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(icon)
 	var value := UiParts.label("", 12)
+	value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(value)
 	return value
 
@@ -136,6 +144,7 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	var quote: Dictionary = view.rune_actions[entry.id]
 	var tint: Color = entry.color
 	_title.text = UiParts.rune_name(entry)
+	_fit_title()
 	_icon.texture = entry.icon
 	_icon.rim = tint
 	_icon.queue_redraw()
@@ -143,13 +152,14 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_kind = "buy" if state.unlocked else "unlock"
 	_refresh_stats(state, quote)
 	_power.text = tr("rune.power_format") % UiParts.localized_number(state.power)
+	_fit_power()
 	_power.visible = state.unlocked
 	_status.text = _status_text(state, quote, view.active)
 	_status.visible = not state.unlocked
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if state.unlocked else HORIZONTAL_ALIGNMENT_LEFT
 	_info.visible = _power.visible or _status.visible
 	_cycle_bar.visible = state.unlocked
-	_cycle_bar.bar.custom_minimum_size.x = 32 if _short_progress else 0
+	_cycle_bar.remaining.visible = state.unlocked
 	_cycle_bar.refresh(state.phase, view.cycle_seconds.get(entry.id, -1.0), tint)
 	_action.text = _action_text(quote)
 	_action.tooltip_text = _action.text
@@ -160,9 +170,17 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_price_row.modulate = Color(0.71, 0.68, 0.76) if _action.disabled else Color.WHITE
 	_fit_action()
 	_ascend.text = tr("action.ascend")
-	_ascend.disabled = not view.active or not state.unlocked or state.level != quote.cap or not quote.maxed
+	_ascend.disabled = not quote.ascend_allowed
 	_ascend.tooltip_text = tr("reset.below_cap") if _ascend.disabled else _ascend.text
 	_ascend.accessibility_description = _ascend.tooltip_text
+
+
+func _fit_title() -> void:
+	UiParts.fit_text(_title, _title.text, 16 if theme_type_variation == &"ShortRunePanel" else 18)
+
+
+func _fit_power() -> void:
+	UiParts.fit_text(_power, _power.text, 12 if theme_type_variation == &"ShortRunePanel" else 14)
 
 
 func _fit_action() -> void:

@@ -77,11 +77,13 @@ func _build_stats() -> void:
 		if index > 0:
 			var rule := VSeparator.new()
 			rule.mouse_filter = MOUSE_FILTER_IGNORE
+			rule.custom_minimum_size.y = 22
+			rule.size_flags_vertical = SIZE_SHRINK_CENTER
 			rail.add_child(rule)
 		rail.add_child(button)
 		button.icon = StatPopover.ICONS[index]
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.add_theme_constant_override(&"icon_max_width", 29)
+		button.add_theme_constant_override(&"icon_max_width", 23)
 		button.add_theme_font_size_override(&"font_size", 14)
 		button.add_theme_color_override(&"font_color", Color("#f3e8f5"))
 		button.clip_text = true
@@ -91,7 +93,7 @@ func _build_stats() -> void:
 	var ornament := Control.new()
 	ornament.mouse_filter = MOUSE_FILTER_IGNORE
 	case.add_child(ornament)
-	UiParts.trim_gem(ornament)
+	UiParts.trim_gem(ornament, 4)
 
 
 func refresh(view: Dictionary, quote: Dictionary) -> void:
@@ -176,6 +178,5 @@ func set_compact(compact: bool) -> void:
 	for crystal: TextureRect in _crystals:
 		crystal.custom_minimum_size = Vector2.ONE * (35 if compact else 43)
 	for button: Button in _stats:
-		button.custom_minimum_size.y = 44
 		button.add_theme_constant_override(&"icon_max_width", 20 if compact else 24)
 		_fit_stat(button)

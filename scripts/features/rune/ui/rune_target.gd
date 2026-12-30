@@ -1,6 +1,7 @@
 class_name RuneTarget
 extends Button
 
+const ASCENSION_READY_ICON := preload("res://assets/ui/icons/rune_ascension_ready.png")
 const HIT_SIZE := Vector2(48, 48)
 
 const GOLD := Color("#f0ce78")
@@ -11,6 +12,8 @@ var entry: Dictionary
 var _visual_radius := 18.0
 var _portrait: RunePortrait
 var _seal: SealOverlay
+var _lotus: TextureRect
+var _art_scale: float
 var _unlocked := false
 var _ready_to_unlock := false
 var _selected := false
@@ -30,6 +33,12 @@ func _ready() -> void:
 	_seal.medallion = true
 	add_child(_seal)
 	_seal.set_anchors_and_offsets_preset(PRESET_CENTER)
+	_art_scale = get_theme_constant(&"orbit_art_percent", &"ShellTokens") / 100.0
+	var lotus_side := float(get_theme_constant(&"orbit_lotus_size", &"ShellTokens"))
+	_lotus = UiParts.icon(ASCENSION_READY_ICON, lotus_side)
+	add_child(_lotus)
+	_lotus.set_anchors_and_offsets_preset(PRESET_CENTER)
+	_lotus.hide()
 	set_medallion_size(_visual_radius)
 	resized.connect(queue_redraw)
 	focus_entered.connect(queue_redraw)
@@ -40,8 +49,14 @@ func set_medallion_size(radius: float) -> void:
 	_visual_radius = radius
 	var hit_side := maxf(HIT_SIZE.x, 2.0 * (radius + 3.0))
 	size = Vector2.ONE * hit_side
-	_set_insets(_portrait, radius - 2.0)
-	_set_insets(_seal, hit_side * 0.5 - 0.5)
+	_set_insets(_portrait, (radius - 2.0) * _art_scale)
+	_set_insets(_seal, (hit_side * 0.5 - 0.5) * _art_scale)
+	var lotus_center := Vector2(1, -1) * radius * _art_scale * 0.72
+	var half_badge := _lotus.custom_minimum_size.x * 0.5
+	_lotus.offset_left = lotus_center.x - half_badge
+	_lotus.offset_right = lotus_center.x + half_badge
+	_lotus.offset_top = lotus_center.y - half_badge
+	_lotus.offset_bottom = lotus_center.y + half_badge
 	queue_redraw()
 
 
@@ -52,9 +67,10 @@ func _set_insets(control: Control, radius: float) -> void:
 	control.offset_bottom = radius
 
 
-func refresh(state: Dictionary, action: Dictionary, selected: bool, reduced_motion: bool) -> void:
+func refresh(state: Dictionary, action: Dictionary, selected: bool, active: bool, reduced_motion: bool) -> void:
 	var unlocked: bool = state.unlocked
-	var ready_to_unlock: bool = action.allowed and not unlocked
+	var ready_to_unlock: bool = active and action.allowed and not unlocked
+	_lotus.visible = action.ascend_allowed
 	if unlocked != _unlocked or ready_to_unlock != _ready_to_unlock or selected != _selected:
 		_unlocked = unlocked
 		_ready_to_unlock = ready_to_unlock
@@ -69,6 +85,8 @@ func refresh(state: Dictionary, action: Dictionary, selected: bool, reduced_moti
 		"status.unlock_ready" if ready_to_unlock else "status.sealed"
 	)
 	var label := "%s · %s" % [UiParts.rune_name(entry), tr(status)]
+	if _lotus.visible:
+		label += " · " + tr("status.ascend_ready")
 	if selected:
 		label += " · " + tr("orbit.selected")
 	accessibility_name = label
@@ -80,7 +98,8 @@ func _has_point(point: Vector2) -> bool:
 
 
 func _draw() -> void:
-	var point := size * 0.5
+	draw_set_transform(size * 0.5, 0.0, Vector2.ONE * _art_scale)
+	var point := Vector2.ZERO
 	var tint: Color = entry.color if _unlocked else (GOLD if _ready_to_unlock else LOCKED)
 	draw_circle(point, _visual_radius + 2.0, Color(tint, 0.25), true, -1, true)
 	draw_circle(point, _visual_radius, Color("#10091a"), true, -1, true)

@@ -19,4 +19,6 @@ Use runtime Rune and feature art. Use gameplay state for amounts, eligibility an
 | [V10-Cai-Dat-A-B-C.png](V10-Cai-Dat-A-B-C.png) | A | Settings |
 | [V9-An-Do-Final.png](V9-An-Do-Final.png) | V9 source | Original Rune art and detail icon identity |
 
+The Rune detail chevrons and lotus are transparent runtime crops of option C in `assets/ui/icons/rune_detail_*.png`.
+
 The offline note retains the existing offline icon. The approved compact note treatment also applies to each active Resonance effect.

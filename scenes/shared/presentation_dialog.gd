@@ -30,6 +30,7 @@ var _scroll: ScrollContainer
 
 var _insets := Vector4.ZERO
 var _compact_report := false
+var _loading: ProgressBar
 
 
 func _ready() -> void:
@@ -99,6 +100,11 @@ func _build_content(stack: VBoxContainer) -> void:
 	_table.hide()
 	_body = UiParts.wrapped("", 14)
 	_copy.add_child(_body)
+	_loading = ProgressBar.new()
+	_loading.custom_minimum_size.y = 20
+	_loading.accessibility_name = tr("offline.catching_up")
+	_copy.add_child(_loading)
+	_loading.hide()
 
 
 func _build_actions(stack: VBoxContainer) -> void:
@@ -145,6 +151,25 @@ func show_details(title: String, body: String, icon: Texture2D, allow_confirm: b
 		_scroll.scroll_vertical = 0
 		show()
 	UiParts.grab_navigation_focus(_close if report else _cancel)
+
+
+func show_loading(fraction: float) -> void:
+	if not _loading.is_visible_in_tree():
+		_comparison = false
+		_compact_report = false
+		_apply_report_style()
+		_heading.text = tr("offline.catching_up")
+		_icon.texture = preload("res://assets/ui/concept/offline.png")
+		_close.hide()
+		_actions.hide()
+		_intro.hide()
+		_table.hide()
+		_body.hide()
+		_loading.show()
+		_scroll.scroll_vertical = 0
+		_layout()
+		show()
+	_loading.value = floorf(fraction * 100.0)
 
 
 func show_offline(duration: String, gain: String) -> void:
@@ -195,6 +220,12 @@ func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
 
 func _apply_report_style() -> void:
 	_top.show()
+	_loading.hide()
+	_body.show()
+	_heading.autowrap_mode = TextServer.AUTOWRAP_OFF if _compact_report else TextServer.AUTOWRAP_WORD_SMART
+	_heading.add_theme_font_size_override(&"font_size", 16 if _compact_report else 19)
+	_icon.custom_minimum_size = Vector2.ONE * (41 if _compact_report else 34)
+	_body.add_theme_font_size_override(&"font_size", 13 if _compact_report else 14)
 	_reward_chip.visible = _compact_report
 	_actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	_cancel.size_flags_horizontal = SIZE_SHRINK_CENTER
@@ -202,7 +233,7 @@ func _apply_report_style() -> void:
 
 func _dismiss_outside(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT \
-			and not event.pressed:
+			and not event.pressed and not _loading.visible:
 		dismissed.emit()
 
 
@@ -243,7 +274,8 @@ func _heading_height(body_width: float) -> float:
 	# Measure the heading at its final width, even on the first presentation.
 	var available := body_width - _icon.custom_minimum_size.x - _close.custom_minimum_size.x \
 		- 2 * _top.get_theme_constant(&"separation")
-	return maxf(_close.custom_minimum_size.y, _text_height(_heading, available, _heading.text))
+	return maxf(maxf(_close.custom_minimum_size.y, _icon.custom_minimum_size.y),
+		_text_height(_heading, available, _heading.text))
 
 
 func _text_height(label: Label, width: float, text: String) -> float:

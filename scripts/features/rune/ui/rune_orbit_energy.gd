@@ -5,6 +5,8 @@ const CORE := preload("res://assets/ui/concept/core.png")
 const AWAKE_CORE := preload("res://assets/ui/icons/abyss_core_awakening.png")
 const TRAIL_SEGMENTS := 12
 const TRAVEL_SECONDS := 4.2
+const PAIR_SEGMENTS := 24
+const HIGHLIGHT_SEGMENTS := 4
 
 var _colors: Array[Color] = []
 var _producing := PackedByteArray()
@@ -25,7 +27,7 @@ func _ready() -> void:
 
 func set_orbit(radius: float, portrait_radius: float) -> void:
 	_radius = radius
-	_portrait_radius = portrait_radius
+	_portrait_radius = portrait_radius * get_theme_constant(&"orbit_art_percent", &"ShellTokens") / 100.0
 	queue_redraw()
 
 
@@ -71,7 +73,7 @@ func _draw() -> void:
 		if _producing[index] != 0:
 			_draw_trail(index, center, core_radius, animating)
 	for pair: Vector2i in _pairs:
-		_draw_crossing(center, pair)
+		_draw_crossing(center, pair, animating)
 	var core_size := Vector2(2.55, 2.26) * core_radius
 	var artwork := AWAKE_CORE if _rebirth_ready else CORE
 	if _rebirth_ready:
@@ -105,26 +107,32 @@ func _rune_offset(index: int) -> Vector2:
 	return radial_direction(index, _producing.size()) * _radius
 
 
-func _draw_crossing(center: Vector2, pair: Vector2i) -> void:
+func _draw_crossing(center: Vector2, pair: Vector2i, animating: bool) -> void:
 	var first := center + _rune_offset(pair.x)
 	var second := center + _rune_offset(pair.y)
-	var direction := (second - first).normalized()
-	var start := first + direction * (_portrait_radius + 1.0)
-	var end := second - direction * (_portrait_radius + 1.0)
-	var transverse := direction.orthogonal() * clampf(start.distance_to(end) * 0.21, 3.0, 8.0)
-	_draw_strand(start, end, transverse, _colors[pair.x])
-	_draw_strand(end, start, transverse, _colors[pair.y])
+	var chord := second - first
+	var direction := chord.normalized()
+	var edge := _portrait_radius + 1.0
+	var start := first + direction * edge
+	var end := second - direction * edge
+	var transverse := direction.orthogonal() * clampf(chord.length() * 0.19, 9.0, 21.0)
+	var phase := _elapsed / TRAVEL_SECONDS if animating else -1.0
+	_draw_strand(start, end, transverse, _colors[pair.x], phase)
+	_draw_strand(end, start, transverse, _colors[pair.y], fposmod(phase + 0.5, 1.0) if animating else -1.0)
 
 
-func _draw_strand(start: Vector2, end: Vector2, transverse: Vector2, tint: Color) -> void:
+func _draw_strand(start: Vector2, end: Vector2, transverse: Vector2, tint: Color, phase: float) -> void:
 	var points := PackedVector2Array()
-	for step: int in TRAIL_SEGMENTS + 1:
-		points.append(_strand_point(start, end, transverse, float(step) / TRAIL_SEGMENTS))
-	draw_polyline(points, Color(tint, 0.28), 3.5, true)
-	draw_polyline(points, tint.lightened(0.18), 1.35, true)
-
-func _strand_point(start: Vector2, end: Vector2, transverse: Vector2, phase: float) -> Vector2:
-	return start.lerp(end, phase) + transverse * cos(PI * phase)
+	for step: int in PAIR_SEGMENTS + 1:
+		var along := float(step) / PAIR_SEGMENTS
+		points.append(start.lerp(end, along) + transverse * sin(TAU * along))
+	draw_polyline(points, Color(tint, 0.30), 5.0, true)
+	draw_polyline(points, tint.lightened(0.40), 1.35, true)
+	if phase >= 0.0:
+		var head := roundi(phase * PAIR_SEGMENTS)
+		var tail := maxi(0, head - HIGHLIGHT_SEGMENTS)
+		if head > tail:
+			draw_polyline(points.slice(tail, head + 1), tint.lightened(0.75), 2.2, true)
 
 
 static func radial_direction(index: int, count: int) -> Vector2:

@@ -26,17 +26,21 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	await _tap(shell._navigation.tabs[0])
 	_check(shell._runes._pair_chips._shown.is_empty(), "No active pair means no chip.")
 	await _tap(shell._navigation.tabs[3])
-	await _tap(shell._settings._motion)
+	await _tap(shell._settings._motion_off)
 	_check(game.snapshot().reduced_motion, "Touch must persist reduced motion.")
 	await _tap(shell._navigation.tabs[0])
 	driver._fund("1e13")
-	for rune_id: String in ["flame", "frost", "storm", "time", "void"]:
-		await _tap(shell._runes._orbit.get_node(rune_id) as Button)
-		await _tap(shell._runes._card._action)
+	await _tap(shell._runes._orbit.get_node("flame") as Button)
+	await _tap(shell._runes._card._action)
 	await _tap(shell._navigation.tabs[1])
 	await _tap(rows.blood_flame.action)
 	await _tap(shell._navigation.tabs[0])
 	_check(shell._runes._pair_chips._shown.size() == 1, "One active pair shows one chip.")
+	await _visual_states(driver, game)
+	driver._fund("1e13")
+	for rune_id: String in ["frost", "storm", "time", "void"]:
+		await _tap(shell._runes._orbit.get_node(rune_id) as Button)
+		await _tap(shell._runes._card._action)
 	await _tap(shell._navigation.tabs[1])
 	await _tap(rows.frost_storm.action)
 	_check(rows.frost_storm._status == shell.tr("resonance.active") and
@@ -44,6 +48,9 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		"Two open pairs can activate and occupy both slots.")
 	await _tap(rows.blood_flame.action)
 	_check(game.snapshot().resonance_links == ["frost_storm"], "Touch disconnects an existing link.")
+	await _tap(shell._navigation.tabs[0])
+	_check(shell._runes._orbit._energy._pairs.size() == 1, "An inactive link has no orbit connector.")
+	await _tap(shell._navigation.tabs[1])
 	await _tap(rows.blood_flame.action)
 	_check(rows.blood_flame._pulse == null and rows.blood_flame._line.scale == Vector2.ONE,
 		"Reduced motion prevents decorative link motion.")
@@ -53,6 +60,34 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	tree.root.content_scale_size = viewport
 	shell._set_language(locale)
 	return _failures
+
+
+func _visual_states(driver: RefCounted, game: GameManagerNode) -> void:
+	var orbit := _shell._runes._orbit
+	var flame := orbit.get_node("flame") as RuneTarget
+	var light := orbit.get_node("light") as RuneTarget
+	var nature := orbit.get_node("nature") as RuneTarget
+	var blood := orbit.get_node("blood") as RuneTarget
+	_check(game.buy_levels("flame", "max").ok and game.preview_ascension("flame").ok,
+		"The state fixture must reach the real Flame Ascension preview.")
+	driver._fund("1e4")
+	await _tap(blood)
+	_check(light._seal._state == SealOverlay.State.READY and nature._seal._state == SealOverlay.State.SEALED
+		and light.accessibility_name.contains(_shell.tr("status.unlock_ready")),
+		"The live price must distinguish affordable and unaffordable sealed Runes.")
+	_check(orbit._energy._pairs == [Vector2i(0, 1)] and not orbit._energy.is_processing()
+		and flame._lotus.visible and not blood._lotus.visible
+		and flame.accessibility_name.contains(_shell.tr("status.ascend_ready")),
+		"An eligible Rune has a static labeled lotus alongside the active pair with effects off.")
+	await driver._capture("v12-orbit-status-vi")
+	await _tap(flame)
+	_check(_shell._runes._card.entry.id == "flame" and not _shell._runes._card._ascend.disabled,
+		"The decorative badge preserves selection and agrees with the Ascension action.")
+	_check(game.ascend("flame").ok and not flame._lotus.visible and _shell._runes._card._ascend.disabled,
+		"Committing Ascension immediately removes the now-ineligible lotus.")
+	driver._fund("1")
+	_check(light._seal._state == SealOverlay.State.SEALED and not game.snapshot().runes.light.unlocked,
+		"Falling below the quote restores silver on the still-sealed Rune.")
 
 
 func _orbit_effects(driver: RefCounted, game: GameManagerNode) -> void:
@@ -92,7 +127,7 @@ func _orbit_effects(driver: RefCounted, game: GameManagerNode) -> void:
 	_check(not popover.visible, "Compact close dismisses the orbit effect tooltip.")
 	await _tap(_shell._navigation.tabs[3])
 	await driver._capture("v9-settings-off")
-	await _tap(_shell._settings._motion)
+	await _tap(_shell._settings._motion_on)
 	_check(not game.snapshot().reduced_motion, "Turning orbit effects on clears the stored reduced-motion bit.")
 	await driver._capture("v9-settings-on")
 	await _tap(_shell._navigation.tabs[0])

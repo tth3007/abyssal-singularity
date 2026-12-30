@@ -160,6 +160,8 @@ func _prepare(anchor: Button, icon: Texture2D, color: Color) -> void:
 
 
 func _reveal() -> void:
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _index == 2 \
+		else ScrollContainer.SCROLL_MODE_AUTO
 	_scroll.scroll_vertical = 0
 	show()
 	UiParts.grab_navigation_focus(_close)

@@ -35,6 +35,17 @@ func is_open() -> bool:
 	return not _mode.is_empty()
 
 
+func show_loading(fraction: float) -> void:
+	if _mode != "loading":
+		_open("loading")
+	_dialog.show_loading(fraction)
+
+
+func dismiss_loading() -> void:
+	if _mode == "loading":
+		_close()
+
+
 func preview_ascension(entry: Dictionary) -> void:
 	if is_open():
 		return
@@ -139,7 +150,7 @@ func _open(mode: String) -> void:
 
 
 func _close(restore_back: bool = true) -> void:
-	if not is_open() or _busy:
+	if not is_open() or _busy or (_mode == "loading" and _game.is_catching_up()):
 		return
 	_mode = ""
 	_error = ""
@@ -152,6 +163,9 @@ func _close(restore_back: bool = true) -> void:
 func _input(event: InputEvent) -> void:
 	if not is_open():
 		return
+	if _mode == "loading":
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_close()
@@ -161,7 +175,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_open():
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_open() and _mode != "loading":
 		_close(false)
 		_restore_back_behavior.call_deferred()
 

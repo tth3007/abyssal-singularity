@@ -65,14 +65,14 @@ static func set_crystal(portrait: TextureRect, texture: Texture2D) -> void:
 	portrait.material = cutout
 
 
-static func trim_gem(parent: Control) -> void:
+static func trim_gem(parent: Control, inset: float = 0.0) -> void:
 	var gem := icon(preload("res://assets/ui/frames/trim_gem.svg"), 0)
 	parent.add_child(gem)
 	gem.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	gem.offset_left = -8
 	gem.offset_right = 8
-	gem.offset_top = -4
-	gem.offset_bottom = 6
+	gem.offset_top = inset - 4
+	gem.offset_bottom = inset + 6
 
 
 static func art(parent: Control, texture: Texture2D, opacity: float) -> TextureRect:
