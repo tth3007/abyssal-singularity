@@ -30,6 +30,8 @@ Read ROADMAP.md and MVP2_DESIGN.md V4. Critical path follows approved/merged dep
 | AS | Classification | Default | Escalation reason |
 |---|---|---|---|
 | 012 | CONTRACT | Sol Medium | Astra High only unresolved invariant; no broad simulations |
+| 012A | CRITICAL | Astra High | Thức Tỉnh migration, reset and atomic Hồn Thạch/rank transactions |
+| 012B | UI_BUILD | Sol Medium | Thức Tỉnh three-tab integration; concept art is a separately approved asset task |
 | 013 | FEATURE | Sol Medium | talent/mastery/reset counters |
 | 014/014A | CRITICAL | Astra High | atomic lower reset, reward, final Hợp Nhất non-consuming passive, migration |
 | 015 | FEATURE | Sol Medium | Astra High Tịnh Hóa tick/BigNumber/parity |
