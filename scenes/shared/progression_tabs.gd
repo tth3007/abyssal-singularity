@@ -47,8 +47,8 @@ func _add_button(row: HBoxContainer, index: int) -> void:
 	content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	content.offset_left = 4
 	content.offset_right = -4
-	content.offset_top = 4
-	content.offset_bottom = -4
+	content.offset_top = 8 if not _artwork.is_empty() else 4
+	content.offset_bottom = -8 if not _artwork.is_empty() else -4
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	if not _artwork.is_empty():
 		var emblem := UiParts.icon(_artwork[index], 31)
@@ -122,6 +122,8 @@ func _select(index: int) -> void:
 	selected = index
 	for page: int in buttons.size():
 		buttons[page].theme_type_variation = &"ShopPrice" if page == index else &"OrbitEffectChip"
+		if not _artwork.is_empty():
+			_apply_icon_tab_frame(buttons[page])
 		buttons[page].set_pressed_no_signal(page == index)
 	_show_page()
 	if changed:
@@ -132,3 +134,16 @@ func _show_page() -> void:
 	var locked := is_locked(selected)
 	for index: int in _pages.size():
 		_pages[index].visible = index == selected and not locked
+
+
+func _apply_icon_tab_frame(button: Button) -> void:
+	var variation := button.theme_type_variation
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+		var origin := get_theme_stylebox(&"disabled", &"ShopPrice") if state == &"disabled" \
+			else get_theme_stylebox(&"normal" if state == &"hover_pressed" else state, variation)
+		var frame := origin.duplicate() as StyleBoxTexture
+		if frame == null:
+			continue
+		frame.expand_margin_top = -2
+		frame.expand_margin_bottom = -2
+		button.add_theme_stylebox_override(state, frame)

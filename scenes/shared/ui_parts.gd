@@ -353,17 +353,17 @@ static func grab_navigation_focus(control: Control) -> void:
 		control.grab_focus()
 
 
-static func diamond_rule() -> Control:
+static func diamond_rule(height := 7.0) -> Control:
 	var rule := Control.new()
-	rule.custom_minimum_size.y = 7
+	rule.custom_minimum_size.y = height
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rule.draw.connect(func() -> void:
 		var mid := rule.size * Vector2(0.5, 0.5)
 		var tint := Color("#9a76ad")
 		rule.draw_line(Vector2(0, mid.y), Vector2(rule.size.x, mid.y), Color(tint, 0.62), 1.0, true)
 		rule.draw_colored_polygon(PackedVector2Array([
-			mid + Vector2.LEFT * 3, mid + Vector2.UP * 2,
-			mid + Vector2.RIGHT * 3, mid + Vector2.DOWN * 2,
+			mid + Vector2.LEFT * 3, mid + Vector2.UP * minf(2.0, height * 0.5),
+			mid + Vector2.RIGHT * 3, mid + Vector2.DOWN * minf(2.0, height * 0.5),
 		]), tint)
 	)
 	return rule

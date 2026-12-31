@@ -60,6 +60,13 @@ func _check_locked(tabs: ProgressionTabs, index: int) -> void:
 	var button := tabs.buttons[index]
 	var expected := _shell.tr("awakening.unlock_cycle") % tabs._gates[index]
 	var first := tabs.buttons[0]
+	for i: int in tabs.buttons.size():
+		var tile := tabs.buttons[i]
+		var style := tile.get_theme_stylebox(&"disabled" if tile.disabled else &"normal") as StyleBoxTexture
+		var caption := tabs._captions[i].get_global_rect()
+		var painted := tile.get_global_rect().grow_individual(style.expand_margin_left, style.expand_margin_top, style.expand_margin_right, style.expand_margin_bottom)
+		_driver._check(painted.encloses(caption) and painted.end.y - caption.end.y >= 6,
+			"Icon tab caption has a positive bottom inset from its painted border.")
 	_driver._check(absf(button.size.x - first.size.x) <= 1.0 and is_equal_approx(button.size.y, first.size.y) and is_equal_approx(button.get_global_rect().get_center().y, first.get_global_rect().get_center().y)
 		and (button.get_theme_stylebox(&"disabled") as StyleBoxTexture).expand_margin_top == (first.get_theme_stylebox(&"normal") as StyleBoxTexture).expand_margin_top, "Locked subtab geometry matches open subtab: %s / %s, margins %s / %s" % [button.size, first.size, (button.get_theme_stylebox(&"disabled") as StyleBoxTexture).expand_margin_top, (first.get_theme_stylebox(&"normal") as StyleBoxTexture).expand_margin_top])
 	_driver._check(tabs.selected != index and not button.button_pressed and button.disabled

@@ -12,7 +12,7 @@ const HEADER_ICONS := [preload("res://assets/ui/concept/compass.png"),
 	preload("res://assets/ui/icons/rune_detail_ascension.png"), ESSENCE,
 	preload("res://assets/ui/icons/rune_detail_level.png")]
 const HEADER_KEYS := ["orbit.title", "stat.level", "layer.ascension", "currency.essence", "action.upgrade"]
-const ROW_HEIGHT := 48.0
+const ROW_HEIGHT := 44.0
 
 var entry: Dictionary
 var detail: Button
@@ -36,7 +36,7 @@ var _reduced_motion := false
 func build_heading() -> void:
 	set_process(false)
 	add_theme_constant_override(&"separation", 3)
-	custom_minimum_size.y = 25
+	custom_minimum_size.y = 22
 	for i: int in RATIOS.size():
 		var cell := _cell(i)
 		var icon := UiParts.icon(HEADER_ICONS[i], 17)
@@ -63,7 +63,6 @@ func build(rune: Dictionary) -> void:
 	detail.mouse_filter = MOUSE_FILTER_PASS
 	name_cell.add_child(detail)
 	detail.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	detail.offset_bottom = -4
 	detail.pressed.connect(detail_requested.emit)
 	_portrait = UiParts.icon(rune.icon, 0)
 	detail.add_child(_portrait)
@@ -105,7 +104,7 @@ func build(rune: Dictionary) -> void:
 	action_cell.add_child(action)
 	action.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	action.offset_top = 0
-	action.offset_bottom = -4
+	action.offset_bottom = 0
 	action.resized.connect(_fit_action)
 	action.pressed.connect(func() -> void: action_requested.emit(entry.id, _kind))
 	_amber = (action.get_theme_stylebox(&"disabled", &"ShopPrice") as StyleBoxTexture).duplicate()

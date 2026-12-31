@@ -61,7 +61,7 @@ func _build_overview() -> void:
 	_overview = UiParts.page_frame(self, true)
 	var stack := UiParts.stack(_overview, 0)
 	_build_controls(stack)
-	stack.add_child(UiParts.diamond_rule())
+	stack.add_child(UiParts.diamond_rule(3.0))
 	_list_scroll = ScrollContainer.new()
 	_list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_list_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
@@ -74,13 +74,13 @@ func _build_overview() -> void:
 	heading_inset.add_theme_constant_override(&"margin_right", 9)
 	heading_inset.add_child(header)
 	stack.add_child(heading_inset)
-	stack.add_child(UiParts.diamond_rule())
+	stack.add_child(UiParts.diamond_rule(3.0))
 	stack.add_child(_list_scroll)
 	var list := UiParts.stack(_list_scroll, 0)
 	list.size_flags_horizontal = SIZE_EXPAND_FILL
 	for index: int in entries.size():
 		if index > 0:
-			list.add_child(UiParts.diamond_rule())
+			list.add_child(UiParts.diamond_rule(3.0))
 		var row := RuneOverviewRow.new()
 		list.add_child(row)
 		row.cycle_remainder = cycle_remainder
