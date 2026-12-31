@@ -160,27 +160,28 @@ func _check_talent_transactions() -> void:
 	await _check_talent_layout(true)
 	_check(not talent._purchase.disabled, "First branch node offered directly.")
 	var total := 0
-	for index: int in talent._tabs.buttons.size():
-		await _tap(talent._tabs.buttons[index])
-		total += talent._tree._buttons.size()
-		_check(talent._tabs.selected == index and not talent._purchase.disabled,
-			"Branch tab selects its first node with an immediate valid quote.")
+	for index: int in talent._trees.size():
+		var branch: TalentTree = talent._trees[index]
+		await _tap(branch._buttons[branch.first_id])
+		total += branch._buttons.size()
+		_check(talent._selected == branch.first_id and not talent._purchase.disabled,
+			"Each branch's first node can be selected with an immediate valid quote.")
 		await _check_talent_layout(true)
 		await _capture(["as013-talent-vi", "as013-talent-time-vi", "as013-talent-soul-vi",
 			"as013-talent-creation-vi"][index])
-	_check(total == 16, "Exactly four tabs contain four branch nodes each.")
-	await _tap(talent._tree._buttons.thien_luat_vo_cuc)
+	_check(total == 16, "All four columns show exactly 16 nodes simultaneously.")
+	await _tap(talent._trees[3]._buttons.thien_luat_vo_cuc)
 	_check(talent._effect.text.contains("0,005") and talent._effect.text.contains("0,01"),
 		"The longest capstone description uses real localized values")
-	await _tap(talent._tabs.buttons[0])
-	await _tap(talent._tree._buttons.cuong_nang)
+	var destruction: TalentTree = talent._trees[0]
+	await _tap(destruction._buttons.cuong_nang)
 	_check(talent._purchase.disabled and talent._purchase.text.contains(_shell.tr("talent.node.huyet_no")),
-		"Selecting a locked row displays its missing sequential prerequisite.")
-	await _tap(talent._tree._buttons.than_pha)
+		"Selecting a locked icon displays its missing sequential prerequisite.")
+	await _tap(destruction._buttons.than_pha)
 	_check(talent._effect.text.contains("Ấn đã Thăng Hoa"), "Thần Phá names its actual condition.")
-	await _tap(talent._tree._buttons.huyet_no)
+	await _tap(destruction._buttons.huyet_no)
 	await _tap(talent._purchase)
-	await _tap(talent._tree._buttons.cuong_nang)
+	await _tap(destruction._buttons.cuong_nang)
 	_check(not talent._purchase.disabled and talent._points.text.contains("2/3"),
 		"Buying a branch node spends one point and opens its successor.")
 	await _tap(talent._purchase)
@@ -196,24 +197,53 @@ func _check_talent_transactions() -> void:
 func _check_talent_layout(expect_no_scroll: bool) -> void:
 	await _settle()
 	var talent := _shell._talent
-	var nodes := talent._tree._buttons.values()
+	var nodes: Array[Button] = []
+	var font_size: int = talent._trees[0].heading.get_theme_font_size(&"font_size")
+	var selected_count := 0
+	var previous_right := 0.0
+	var textures: Array[AtlasTexture] = []
+	for branch: TalentTree in talent._trees:
+		var bounds := branch.get_global_rect()
+		_check(bounds.position.x >= previous_right and branch._buttons.size() == 4,
+			"Four branches are parallel, each with four nodes.")
+		previous_right = bounds.end.x
+		_check(branch.heading.text == _shell.tr("talent.branch.short." + branch.branch)
+			and branch.heading.accessibility_name == _shell.tr("talent.branch." + branch.branch)
+			and branch.heading.get_theme_font_size(&"font_size") == font_size
+			and branch.heading.size.x + 0.5 >= UiParts.text_width(branch.heading, font_size)
+			and branch.heading.autowrap_mode == TextServer.AUTOWRAP_OFF,
+			"Branch heading %s fits one line; font %d expected %d, width %.1f text %d" % [branch.heading.text, branch.heading.get_theme_font_size(&"font_size"), font_size, branch.heading.size.x, UiParts.text_width(branch.heading, font_size)])
+		for id: String in branch._buttons:
+			var button: Button = branch._buttons[id]
+			var row: Dictionary = branch._rows[id]
+			nodes.append(button)
+			var target := button.get_global_rect()
+			_check(bounds.grow(0.1).encloses(target) and target.size.x >= 44 and target.size.y >= 44
+				and absf(target.get_center().x - bounds.get_center().x) < 1.0,
+				"Node fits its column, is centered and has a full touch area.")
+			_check(button.accessibility_name.contains(_shell.tr("talent.node." + id)),
+				"Icon-only node retains accessible title.")
+			var texture: AtlasTexture = row.portrait.texture
+			_check(texture != null and texture not in textures, "Each node has distinct Cổ Ấn art.")
+			textures.append(texture)
+			_check(row.lock.visible == (id != branch.first_id
+				and branch._nodes[id].prerequisite not in talent._view.owned),
+				"Node lock reflects its real prerequisite.")
+			if row.selection.visible:
+				selected_count += 1
+				_check(id == talent._selected and talent._icon.texture == texture,
+					"Exactly the selected node has the gold ring and matching detail icon.")
 	_check(talent.is_visible_in_tree() and not _shell._navigation.is_visible_in_tree()
-		and not _shell._header.is_visible_in_tree() and nodes.size() == 4
+		and not _shell._header.is_visible_in_tree() and nodes.size() == 16 and selected_count == 1
 		and talent._heading.text == _shell.tr("nav.talent") and not talent._scroll.get_h_scroll_bar().visible,
-		"Talent uses the separate, localized full-screen page")
+		"Talent shows all 16 nodes in one separate localized page.")
 	var area := talent.get_global_rect()
 	_check(area.encloses(talent._close.get_global_rect()) and talent._close.size.x >= 44,
 		"Talent close stays in the safe area")
-	var orbit := talent._tree.get_global_rect()
 	for index: int in nodes.size():
-		var target: Rect2 = nodes[index].get_global_rect()
-		_check(orbit.grow(0.1).encloses(target) and target.size.x >= 44 and target.size.y >= 44,
-			"Talent node fits tree and has a readable touch area")
 		for other: int in range(index):
-			_check(not target.intersects(nodes[other].get_global_rect()), "Talent nodes have distinct touch areas")
-	for row: Dictionary in talent._tree._rows.values():
-		_check(row.title.get_theme_font_size(&"font_size") >= 13 and not row.title.text.is_empty(),
-			"Each node has a readable name.")
+			_check(not nodes[index].get_global_rect().intersects(nodes[other].get_global_rect()),
+				"Talent nodes have distinct touch areas")
 	var viewport := talent._scroll.get_global_rect()
 	if expect_no_scroll:
 		_check(not talent._scroll.get_v_scroll_bar().visible and viewport.encloses(talent._purchase.get_global_rect())

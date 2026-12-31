@@ -756,6 +756,18 @@ msgstr "Necromancer"
 msgid "talent.branch.architect"
 msgstr "Architect"
 
+msgid "talent.branch.short.destruction"
+msgstr "Ruin"
+
+msgid "talent.branch.short.chronomancer"
+msgstr "Time"
+
+msgid "talent.branch.short.necromancer"
+msgstr "Soul"
+
+msgid "talent.branch.short.architect"
+msgstr "Creation"
+
 msgid "mastery.current_bonus"
 msgstr "+%d%% Power per cycle"
 

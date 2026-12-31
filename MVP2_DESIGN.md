@@ -23,7 +23,7 @@ Mở ở 10 Tái Sinh VÒNG HIỆN TẠI, không reset tại thời điểm mở
 Các mức đề xuất, AS-012 duyệt modifier order, cap, giá điểm, reset. Tinh Thông từng Ấn tích ngầm trước Siêu Việt, khi mở thưởng cao nhất 100/10k/1m chu kỳ (+1/3/5% gain, không cộng dồn, không hồi tố). Xem MVP2_MASTERY_PLAN.md.
 
 
-Vào Thiên Phú bằng icon Siêu Việt ở góc trái dưới Ấn Đồ. Trước TS10 vòng hiện tại, Phong Ấn mở thông báo điều kiện màu đỏ. Khi đủ cổng, cây mở toàn màn hình trong safe area, X hoặc Back về đúng Ấn đang chọn. Hồn Điện giữ Cơ bản, Cộng Hưởng và Linh Trận. Sau Siêu Việt, ký hiệu Tinh Thông cạnh cấp/Thăng Hoa mở popup mốc, tiến độ và thưởng của Ấn được chọn. Xem [đặc tả UI](UI_IMPLEMENTATION_SPEC.md#as-013-thiên-phú-và-tinh-thông).
+Vào Thiên Phú bằng icon Siêu Việt ở góc trái dưới Ấn Đồ. Trước TS10 vòng hiện tại, Phong Ấn mở thông báo điều kiện màu đỏ. Khi đủ cổng, cây mở toàn màn hình trong safe area với bốn khung Cổ Ấn song song và đủ 16 node; X hoặc Back về đúng Ấn đang chọn. Hồn Điện giữ Cơ bản, Cộng Hưởng và Linh Trận. Sau Siêu Việt, ký hiệu Tinh Thông cạnh cấp/Thăng Hoa mở popup mốc, tiến độ và thưởng của Ấn được chọn. Xem [đặc tả UI](UI_IMPLEMENTATION_SPEC.md#as-013-thiên-phú-và-tinh-thông).
 
 ## 3. Dị Điểm Đồ, Đột Phá và Hợp Nhất
 Điều kiện lần đầu mở màn: 10 Tái Sinh vòng hiện tại. Sau mở, màn Dị Điểm, tiến trình tầng cao và các tài nguyên tầng cao luôn còn; trước mỗi lần Đột Phá 1–9 phải hoàn thành lại 10 Tái Sinh vòng hiện tại và Tinh Hoa hiện có ≥1e300. Reward draft max(1,floor(sqrt(log10(E)-299))) grant một lần đúng lúc xác nhận; UI hiển thị quote giữ/mất ba cột. Thiên Phú/Siêu Việt và vòng Tái Sinh reset, lịch sử lifetime giữ riêng.
