@@ -79,6 +79,11 @@ func _check_invalid_catalogs(service: ConfigService) -> void:
 	_reject(service, root, path, reset.replace("0.90", "1.01"), "breakthrough")
 	_reject(service, root, path, reset.replace("echo_shop", "echo_core"), "duplicate id")
 	_write(path, reset)
+	var purification_path := root.path_join("generators/purification.json")
+	var purification := FileAccess.get_file_as_string(purification_path)
+	_reject(service, root, purification_path, purification.replace("star_orb", "unknown"), "invalid tier")
+	_reject(service, root, purification_path, purification.replace(": 16", ": 10"), "invalid tier")
+	_write(purification_path, purification)
 	_expect(service.load_catalog(root) != null and service.errors().is_empty(), "Recover after invalid config")
 	for key: String in paths:
 		var fixture := root.path_join(key + ".json")

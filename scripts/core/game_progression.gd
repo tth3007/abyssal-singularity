@@ -99,6 +99,16 @@ func stage_breakthrough(state: GameState, quote: BreakthroughQuote) -> GameState
 	return staged
 
 
+func stage_purification(state: GameState, quote: PurificationQuote) -> GameState:
+	var next := _catalog.purification.after_purchase(state.purification, quote.tier_id)
+	if next == null:
+		return null
+	var staged := state.progression_copy()
+	staged.dark_matter -= quote.cost
+	staged.purification = next
+	return staged
+
+
 func _restart_runes(state: GameState, reset_mastery: bool) -> GameState:
 	var staged := state.progression_copy()
 	for id: String in state.runes:

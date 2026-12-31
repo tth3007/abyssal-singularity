@@ -45,6 +45,7 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 			if state.awakening == null:
 				return result
 			result.singularity["milestones"] = source.breakthrough.milestones(state.breakthroughs)
+			result["purification"] = source.purification.view(state.purification, state.breakthroughs > 0)
 		"runes":
 			result["cycle_timing"] = runtime.cycle_timing()
 			result["rune_income"] = rune_income(result.stats, result.cycle_timing)

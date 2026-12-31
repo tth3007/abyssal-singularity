@@ -60,6 +60,11 @@ func _decode(documents: Dictionary, enable_awakening: bool) -> ConfigCatalog:
 			records[kind] = _decode_records(object[kind], kind, path)
 	if not _errors.is_empty():
 		return null
+	var purification: Dictionary = objects["generators/purification"]
+	if records.tiers.keys() != PurificationState.TIERS or purification.price_growth_tenths not in range(11, 100) \
+			or purification.output_per_second.compare(BigNumber.parse("1")) > 0 \
+			or purification.amplification_factor > 1.0:
+		_errors.append("purification: invalid tier order, growth, output rate or amplification")
 	_check_references(records)
 	var reset: Dictionary = objects["progression/breakthrough"]
 	var threshold: BigNumber = reset.threshold
@@ -148,7 +153,10 @@ func _build_catalog(objects: Dictionary, records: Dictionary, enable_awakening: 
 		pairs[id] = ResonancePairConfig.new(records.pairs[id])
 	for id: String in records.milestones:
 		milestones[id] = MasteryMilestoneConfig.new(records.milestones[id])
+	var purification: Dictionary = objects["generators/purification"]
 	return ConfigCatalog.new({
+		"purification": PurificationSystem.new(records.tiers, purification.price_growth_tenths,
+			purification.output_per_second, purification.amplification_factor),
 		"awakening_enabled": enable_awakening,
 		"breakthrough": BreakthroughHandler.new(objects["progression/breakthrough"],
 			records.array_nodes, objects["talents/talents"].unlock_ts),

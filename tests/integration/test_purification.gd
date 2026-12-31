@@ -1,0 +1,195 @@
+extends RefCounted
+
+const GM := preload("res://scripts/core/qa/qa_fixtures.gd")
+const CODE := ProgressionResult.Code
+const NOW := 1_800_000_000
+const REALM := "star_realm"
+
+var _failures := PackedStringArray()
+var _catalog: ConfigCatalog
+var _codec: SaveCodec
+var _directory: String
+
+
+func run(directory: String) -> PackedStringArray:
+	_directory = directory
+	var service := ConfigService.new()
+	_catalog = service.load_catalog("res://data", true)
+	if _catalog == null:
+		return service.errors()
+	_codec = SaveCodec.new(_catalog, GameBootstrap.create_pricing(_catalog))
+	_prices()
+	_first_breakthrough_and_chain()
+	_migration_and_persistence()
+	_offline_parity()
+	_cleanup()
+	return _failures
+
+
+func _prices() -> void:
+	var rules := _catalog.purification
+	var state := PurificationState.new()
+	var ids := PurificationState.TIERS
+	var initial: Array[int] = [1, 3, 8, 20]
+	var second: Array[int] = [2, 5, 13, 32]
+	for index: int in ids.size():
+		_check(rules.preview(state, true, ids[index], 0, 0).cost == initial[index], "Initial tier price")
+		state.bought[index] = 1
+		_check(rules.preview(state, true, ids[index], 0, 0).cost == second[index], "Round final tier price")
+	state.bought[0] = 78
+	var quote := rules.preview(state, true, REALM, PurificationSystem.WALLET_LIMIT, 0)
+	_check(quote.ok and quote.cost == 8_343_699_359_066_056, "Exact price near integer wallet limit")
+	state.bought[0] = 79
+	_check(rules.preview(state, true, REALM, PurificationSystem.WALLET_LIMIT, 0).error_code == CODE.NUMERIC_LIMIT,
+		"Reject price beyond wallet precision")
+	_check(is_finite(rules.amplification(BigNumber.parse("9e9223372036854775807"))),
+		"Amplification is finite for huge Energy")
+
+
+func _first_breakthrough_and_chain() -> void:
+	var state := GM.scenario(_catalog, "ts10-transcendence")
+	state.economy.essence = BigNumber.parse("1e300")
+	var game := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(game, _catalog, state)
+	_check(game.preview_purification(REALM).error_code == CODE.LOCKED, "No purchase before first breakthrough")
+	_check(game.breakthrough(game.preview_breakthrough()).ok and state.dark_matter == 1, "First breakthrough funds tier IV")
+	_check(game.preview_purification("unknown").error_code == CODE.INVALID_TARGET, "Reject unknown tier")
+	var quote := game.preview_purification(REALM)
+	_check(quote.ok and game.buy_purification(quote).ok and state.dark_matter == 0, "Debit once and buy tier IV")
+	_check(game.buy_purification(quote).error_code == CODE.STALE_QUOTE and state.purification.bought[0] == 1,
+		"Reject replay of a spent quote")
+	var ids := PurificationState.TIERS
+	var expected: Array[String] = ["0.0125", "0.00015625", "0.000001953125", "0.0000000244140625"]
+	for index: int in ids.size():
+		var before := game._runtime.display_stats()
+		var previous_essence := state.economy.essence
+		game._process(0.25)
+		var produced := state.purification.energy if index == 3 else state.purification.owned[index + 1]
+		_check(_equals(produced, expected[index]), "First output of " + ids[index])
+		if index < 3:
+			var downstream := state.purification.energy if index == 2 else state.purification.owned[index + 2]
+			_check(_equals(downstream, "0"), "No same-tick cascade past " + ids[index])
+		else:
+			var gain := state.economy.essence.sub(previous_essence)
+			_check(gain.compare(BigNumber.deserialize(before.income).mul(BigNumber.parse("0.25"))) == 0,
+				"First Energy credit does not amplify its own tick")
+	var view: Dictionary = game.ui_snapshot("x1", "singularity").purification
+	_check(view.unlocked and view.amplification > 1.0 and view.tiers.nebula.bought == "0"
+		and game.preview_purification("nebula").cost == 3, "Passive ownership never raises cost")
+	view.tiers.star_realm.bought = "99"
+	_check(state.purification.bought[0] == 1, "View is detached")
+	_check(BigNumber.deserialize(game._runtime.display_stats().multiplier).compare(BigNumber.parse("4")) > 0,
+		"Derived multiplier uses credited Energy")
+	var chain := state.purification.snapshot()
+	state.runes.blood.level = GameBootstrap.create_pricing(_catalog).level_cap(0)
+	_check(game.ascend("blood").ok and state.purification.snapshot() == chain, "Ascension preserves the chain")
+	state.awakening.ts = 10
+	state.rebirth_count = 20
+	state.economy.essence = BigNumber.parse("1e300")
+	_check(game.breakthrough(game.preview_breakthrough()).ok and state.purification.snapshot() == chain,
+		"Lower breakthrough preserves the chain")
+	game.free()
+
+
+func _migration_and_persistence() -> void:
+	var state := GM.scenario(_catalog, "convergence-ready")
+	for rune: RuneState in state.runes.values():
+		rune.ascension = 5
+	var raw: Dictionary = JSON.parse_string(_codec.encode(state, NOW, 0.125))
+	raw.schema_version = 5
+	raw.erase("purification")
+	var legacy := JSON.stringify(raw)
+	_write(SaveService.MAIN, legacy)
+	var migrated := _codec.decode(legacy)
+	_check(migrated.migrated and migrated.state.snapshot() == state.snapshot() and migrated.remainder == 0.125,
+		"v5 migrates to an empty chain and keeps wallet, clock and existing progress")
+	var game := _boot(NOW)
+	var quote := game.preview_purification("star_orb")
+	var before := game.snapshot()
+	_write(SaveService.TEMP, "external change")
+	_check(game.buy_purification(quote).error_code == CODE.SAVE_FAILED and game.snapshot() == before,
+		"Failed save rolls back count and balance")
+	DirAccess.remove_absolute(_directory.path_join(SaveService.TEMP))
+	var events: Array[int] = []
+	game.state_changed.connect(func() -> void: events.append(game.buy_purification(quote).error_code))
+	_check(game.buy_purification(quote).ok and events == [CODE.UNAVAILABLE]
+		and FileAccess.get_file_as_string(_directory.path_join(SaveService.BACKUP)) == legacy,
+		"Purchase commits once, retaining original v5 backup")
+	game._process(1.0)
+	var chain: Dictionary = game.snapshot().purification
+	_check(game.breakthrough(game.preview_breakthrough()).ok and game.snapshot().purification == chain,
+		"Final breakthrough preserves owned tiers and Energy")
+	var after := game.snapshot()
+	game.free()
+	game = _boot(NOW)
+	_check(game.snapshot() == after, "Reload preserves chain fractions and purchase count")
+	_check(game.rebirth(game.preview_rebirth()).ok and game.snapshot().purification == chain,
+		"Rebirth preserves Tịnh Hóa")
+	var current: Dictionary = JSON.parse_string(_codec.encode(game._state, NOW, 0.0))
+	current.purification.tiers.star_orb.owned = BigNumber.new().serialize()
+	_check(_codec.decode(JSON.stringify(current)).code == SaveResult.Code.CORRUPT,
+		"Reject owned quantity below paid count")
+	game.free()
+	_cleanup()
+
+
+func _offline_parity() -> void:
+	var seed := GM.scenario(_catalog, "convergence-ready")
+	seed.breakthroughs += 1
+	seed.dark_matter = 50
+	var game := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(game, _catalog, seed)
+	_check(game.buy_purification(game.preview_purification(REALM)).ok
+		and game.buy_purification(game.preview_purification("crystal")).ok, "Prepare offline fixture through commands")
+	game._process(1.0)
+	var initial := _codec.encode(seed, NOW, 0.125)
+	_write(SaveService.MAIN, initial)
+	game.free()
+
+	var online_state := _codec.decode(initial).state
+	var runtime := GameBootstrap.create_runtime(_catalog, online_state, 0.125)
+	runtime.advance(2.0)
+	var offline := _boot(NOW + 2)
+	_check(offline.is_catching_up() and offline.buy_purification(null).error_code == CODE.UNAVAILABLE,
+		"Catch-up locks purchase")
+	_check(FileAccess.get_file_as_string(_directory.path_join(SaveService.MAIN)) == initial,
+		"Pending catch-up leaves stored snapshot intact")
+	for attempt: int in 8:
+		if not offline.is_catching_up():
+			break
+		offline._process(0.0)
+	_check(not offline.is_catching_up() and offline.snapshot() == runtime.snapshot()
+		and offline._runtime.simulation_remainder() == 0.125,
+		"Chunked offline and online ticks agree on full snapshot and remainder")
+	var committed := _codec.decode(FileAccess.get_file_as_string(_directory.path_join(SaveService.MAIN)))
+	_check(committed.saved_at_unix == NOW + 2 and committed.state.snapshot() == offline.snapshot(),
+		"Catch-up commits Energy, progress and timestamp together")
+	offline.free()
+
+
+func _boot(timestamp: int) -> GameManagerNode:
+	var game := GameManagerNode.new()
+	_check(GameBootstrap.start_from_storage(game, _catalog, _directory, func() -> int: return timestamp)
+		== SaveResult.Code.LOADED, "Boot through production save path")
+	return game
+
+
+func _write(name: String, contents: String) -> void:
+	var file := FileAccess.open(_directory.path_join(name), FileAccess.WRITE)
+	file.store_string(contents)
+	file.close()
+
+
+func _cleanup() -> void:
+	for file: String in [SaveService.MAIN, SaveService.BACKUP, SaveService.TEMP]:
+		if FileAccess.file_exists(_directory.path_join(file)):
+			DirAccess.remove_absolute(_directory.path_join(file))
+
+
+func _equals(number: BigNumber, expected: String) -> bool:
+	return number.compare(BigNumber.parse(expected)) == 0
+
+
+func _check(condition: bool, detail: String) -> void:
+	if not condition:
+		_failures.append(detail)

@@ -3,6 +3,8 @@ extends RefCounted
 
 var _tables: Dictionary
 
+var purification: PurificationSystem:
+	get: return _tables.purification
 var breakthrough: BreakthroughHandler:
 	get: return _tables.breakthrough
 var talents: TalentSystem:
