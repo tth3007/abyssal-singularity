@@ -20,7 +20,7 @@ func run(tree: SceneTree) -> PackedStringArray:
 	var original := _gm._game
 	original.set_process(false)
 	_check(original == tree.root.get_node("GameManager") and original._saves._root.ends_with("core_v2/qa")
-		and not _gm.page.visible and _gm._badge.is_visible_in_tree()
+		and not _gm.page.visible and not _gm._badge.is_visible_in_tree()
 		and _gm._badge.text.ends_with("×1"), "launch straight to one QA gameplay shell")
 	await _settle()
 	_check_orbit(_gm)
@@ -85,13 +85,13 @@ func run(tree: SceneTree) -> PackedStringArray:
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(page.tabs.buttons[0])
 	await _tap(_find("ts1-resonance"))
-	_check(shell._awakening.visible and shell._awakening._subtabs.selected == 0
-		and shell._awakening._subtabs.is_locked(1), "TS1 direct, TS3 gate respected")
+	_check(shell._awakening.visible and shell._awakening._subtabs.selected == 1
+		and shell._awakening._subtabs.is_locked(2), "TS1 direct, TS3 gate respected")
 	await _tap(shell._navigation.tabs[0])
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(_find("ts3-formation"))
-	_check(shell._awakening.visible and shell._awakening._subtabs.selected == 1
-		and not shell._awakening._subtabs.is_locked(1), "direct Formation page")
+	_check(shell._awakening.visible and shell._awakening._subtabs.selected == 2
+		and not shell._awakening._subtabs.is_locked(2), "direct Formation page")
 	var parity := SESSION.FIXTURES.scenario(_gm._game._catalog, "ts3-formation")
 	parity.awakening.revision = _gm._game.snapshot().awakening.revision
 	_check(_gm._game.snapshot() == parity.snapshot(), "GUI matches CLI builder")
@@ -107,7 +107,7 @@ func run(tree: SceneTree) -> PackedStringArray:
 	await _tap(shell._navigation.tabs[0])
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(_find("ts9-boundary"))
-	_check(shell._navigation.tabs[3].disabled, "TS9 cannot use lifetime Rebirths to enter Singularity")
+	_check(shell._navigation.tabs[2].disabled, "TS9 cannot use lifetime Rebirths to enter Singularity")
 	_check(not shell._runes._card._mastery.is_visible_in_tree() and _gm._game.preview_rebirth().ok, "TS9 boundary")
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(_find("ts10-transcendence"))
@@ -115,7 +115,7 @@ func run(tree: SceneTree) -> PackedStringArray:
 	_check(shell._runes._card._mastery.is_visible_in_tree(), "Mastery shown in detail")
 	await _tap(shell._dialog._dialog._close)
 	await _tap(shell._runes._orbit._talent)
-	_check(shell._talent.visible and shell._badge.is_visible_in_tree(), "test Talent indicator")
+	_check(shell._talent.visible and not shell._badge.is_visible_in_tree(), "QA marker belongs only in Settings")
 	await _tap(shell._talent._close)
 	await _breakthrough()
 	await _convergence()
@@ -168,7 +168,7 @@ func _breakthrough() -> void:
 	var page := shell._singularity
 	var tabs := shell._navigation.tabs
 	var active := _gm._game
-	await _tap(tabs[3])
+	await _tap(tabs[2])
 	_check(page.is_visible_in_tree() and page._action.disabled and shell._header.visible and not shell._header.wallets[2].visible,
 		"TS10 opens Singularity with shared header; Dark Matter remains hidden before first Breakthrough")
 	await _tap(tabs[0])
@@ -176,7 +176,7 @@ func _breakthrough() -> void:
 	await _tap(shell.page.tabs.buttons[1])
 	shell.page.fields[0].text = "1e64"
 	await _tap(_find("essence"))
-	await _tap(tabs[3])
+	await _tap(tabs[2])
 	_check(shell._header.visible and page._heading.text == tr("layer.singularity") and page._cycle.get_parent().size.y == 56
 		and page._action.theme_type_variation == &"RuneDetailAction"
 		and page._reward.text.contains("+5") and not page._action.disabled, "Ready quote and compact rows")
@@ -200,15 +200,18 @@ func _breakthrough() -> void:
 	await _tap(page._action)
 	await _tap(modal._confirm, true)
 	_check(not modal.visible and page.is_visible_in_tree() and shell._header._amounts[2].text == "5" and shell._header.wallets[2].visible
-		and page._action.disabled and tabs[1].disabled and tabs[2].disabled and not tabs[3].disabled
-		and shell._badge.is_visible_in_tree(), "Reset keeps GM marker and access, relocks cycle features")
+		and page._action.disabled and tabs[1].disabled and not tabs[2].disabled and tabs[3].disabled and tabs[4].disabled
+		and not shell._badge.is_visible_in_tree(), "Reset relocks cycle features and keeps header clear")
 	await _capture("as014-reset-en")
 	await _tap(shell._header.wallets[2])
 	_check(shell._stat_popover._wallet_index == 2 and shell._stat_popover._wallet_rows.values[0].text == "5",
 		"Shared Dark Matter wallet details after Breakthrough")
 	await _tap(shell._stat_popover._close)
-	await _tap(tabs[-1])
-	await _tap(tabs[3])
+	await _tap(tabs[0])
+	await _tap(shell._runes._orbit._settings)
+	_check(shell._badge.is_visible_in_tree() and shell._badge.get_parent().get_global_rect().encloses(shell._badge.get_global_rect()), "QA marker is centered within Settings")
+	await _capture("settings-badge-vi")
+	await _tap(tabs[2])
 	_check(page.is_visible_in_tree() and _gm._game == active, "Reopen in the same QA game")
 	await _tap(tabs[0])
 	await _tap(shell.find_child("GmEntry", true, false))
@@ -231,9 +234,9 @@ func _convergence() -> void:
 	_check(shell._header.wallets[2].is_visible_in_tree()
 		and not shell._header._secondary[2].visible
 		and absf(shell._header.wallets[2].size.x - shell._header.wallets[1].size.x) <= 1.0,
-		"Before Convergence, Dark Matter occupies the right half without a passive rate")
+		"Before Convergence, Dark Matter occupies the middle third without a passive rate")
 	await _capture("as014a-wallet-before-vi")
-	await _tap(shell._navigation.tabs[3])
+	await _tap(shell._navigation.tabs[2])
 	await _tap(page._tabs.buttons[1])
 	_check(page._array.is_visible_in_tree() and page._array._rows.size() == 7
 		and page._array._rows.back().status.text == tr("mastery.state.next"), "Array shows final gate")
@@ -277,7 +280,7 @@ func _convergence() -> void:
 		and header._secondary[2].visible and header._secondary[2].text.contains("0,5"),
 		"Converged Dark Matter balance and passive rate are visible on Rune overview")
 	_check_inner_icon(header._crystals[2], "Header Dark Matter")
-	_check_inner_icon(shell._navigation.tabs[3]._image, "Singularity footer")
+	_check_inner_icon(shell._navigation.tabs[2]._image, "Singularity footer")
 	await _capture("as014a-wallet-converged-vi")
 	await _tap(header.wallets[2])
 	_check(shell._stat_popover._wallet_index == 2 and shell._stat_popover._wallet_rows.values[0].text == header._full_wallet_values[2],
@@ -289,7 +292,7 @@ func _convergence() -> void:
 	await _settle()
 	_check(header._secondary[2].text.contains("0.5"), "English passive rate uses the localized decimal.")
 	await _tap(shell._navigation.tabs[0])
-	await _tap(shell._navigation.tabs[3])
+	await _tap(shell._navigation.tabs[2])
 	_check(page._action.disabled and shell._header._secondary[2].text.contains("0.5")
 		and page._eclipse.text.contains("10") and _gm._game == active,
 		"English Convergence retains access, same game manager")
@@ -318,8 +321,8 @@ func _check_orbit(shell: MainShell) -> void:
 	var rect := button.get_global_rect()
 	var talent := orbit._talent.get_global_rect()
 	_check(rect.size.x >= 44 and rect.size.y >= 44 and rect.size == talent.size
-		and rect.position.y == talent.position.y and orbit.get_global_rect().encloses(rect), "corner target " + str(rect))
-	for other: Control in orbit._buttons + [orbit._core, orbit._talent, shell._runes._overview]:
+		and orbit.get_global_rect().encloses(rect), "corner target " + str(rect))
+	for other: Control in orbit._buttons + [orbit._core, orbit._talent, orbit._settings, shell._runes._overview]:
 		_check(not rect.intersects(other.get_global_rect()), "GM intersects " + other.name)
 	_check(shell._navigation.get_global_rect().end.y <= _tree.root.size.y, "footer fits")
 

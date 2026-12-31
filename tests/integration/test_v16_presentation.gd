@@ -31,7 +31,7 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 
 func _settings(tree: SceneTree) -> void:
 	var before := _game.snapshot()
-	_shell._navigation.tabs[-1].pressed.emit()
+	_shell._runes._orbit._settings.pressed.emit()
 	_check(not _bar.is_processing(), "Settings must stop selected Rune frame updates.")
 	var settings := _shell._settings
 	for locale: String in ["en", "vi"]:

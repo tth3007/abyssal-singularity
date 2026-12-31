@@ -1124,3 +1124,24 @@ msgstr "Blood Ascension"
 
 msgid "offline.energy"
 msgstr "Origin Energy +%s"
+
+msgid "nav.rebirth"
+msgstr "Rebirth"
+
+msgid "nav.devour"
+msgstr "Devouring Heaven"
+
+msgid "nav.eternity"
+msgstr "Eternity"
+
+msgid "devour.locked"
+msgstr "Devouring Heaven is not available yet."
+
+msgid "eternity.locked"
+msgstr "Eternity is not available yet."
+
+msgid "shop.unlock_pairs"
+msgstr "Unlock Resonance"
+
+msgid "shop.unlock_forms"
+msgstr "Unlock Formations"

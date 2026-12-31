@@ -3,13 +3,13 @@ extends HBoxContainer
 
 signal section_requested(section: String)
 
-const SECTIONS := ["runes", "awakening", "soul_shop", "singularity", "settings"]
+const SECTIONS := ["runes", "rebirth", "singularity", "devour", "eternity"]
 const ICONS: Array[Texture2D] = [
 	preload("res://assets/ui/concept/compass.png"),
-	preload("res://assets/ui/icons/nav_awakening.png"),
-	preload("res://assets/ui/icons/nav_soul_hall.png"),
+	preload("res://assets/ui/icons/rebirth.png"),
 	null,
-	preload("res://assets/ui/concept/settings.png"),
+	preload("res://assets/ui/icons/nav_devour.png"),
+	preload("res://assets/ui/icons/nav_eternity.png"),
 ]
 
 var tabs: Array[Button] = []
@@ -21,7 +21,7 @@ func _ready() -> void:
 	var group := ButtonGroup.new()
 	for section: String in SECTIONS:
 		var button := FooterTab.new()
-		button.custom_minimum_size = Vector2(48, 61)
+		button.custom_minimum_size = Vector2(48, 52)
 		button.theme_type_variation = &"VaultTab"
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.toggle_mode = true
@@ -49,11 +49,11 @@ func refresh(section: String, reduced_motion := false) -> void:
 		var locked := not is_available(destination)
 		button.set_locked(locked, reduced_motion)
 		button.accessibility_name = tr("nav." + destination)
-		button.accessibility_description = tr(("shop" if destination == "soul_shop" else destination) + ".locked") if locked else ""
+		button.accessibility_description = tr(("awakening" if destination == "rebirth" else destination) + ".locked") if locked else ""
 		if locked:
 			button.accessibility_description = tr("status.sealed") + " · " + button.accessibility_description
 		button.tooltip_text = button.accessibility_description if locked else button.accessibility_name
-		button.set_selected(destination == section)
+		button.set_selected(destination == section or (destination == "rebirth" and section in ["soul_shop", "awakening"]))
 
 
 func set_compact(compact: bool) -> void:
@@ -66,4 +66,6 @@ func _draw() -> void:
 
 
 func is_available(section: String) -> bool:
+	if section == "rebirth":
+		return _access.get("soul_shop", false)
 	return section in ["runes", "settings"] or _access.get(section, false)

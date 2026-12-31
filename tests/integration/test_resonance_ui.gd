@@ -14,6 +14,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		return tab.visible and tab.text.is_empty() and (tab as FooterTab).artwork != null and not tab.accessibility_name.is_empty()
 	), "First Rebirth must show five accessible icon-only tabs.")
 	await _tap(shell._navigation.tabs[1])
+	await _tap(shell._awakening._tabs[0])
 	_check(shell._awakening._resonance.visible, "Touch must open Resonance after the first Rebirth.")
 	var rows := shell._awakening._resonance._rows
 	_check(rows.size() == 5 and shell._awakening._resonance._count.text == shell.tr("resonance.slots") % [0, 2],
@@ -25,7 +26,8 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	await driver._capture("resonance-locked-members")
 	await _tap(shell._navigation.tabs[0])
 	_check(shell._runes._pair_chips._shown.is_empty(), "No active pair means no chip.")
-	await _tap(shell._navigation.tabs[-1])
+	await _tap(shell._navigation.tabs[0])
+	await _tap(shell._runes._orbit._settings)
 	await _tap(shell._settings._motion_off)
 	_check(game.snapshot().reduced_motion, "Touch must persist reduced motion.")
 	await _tap(shell._navigation.tabs[0])
@@ -34,6 +36,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	await _tap(shell._runes._card._action)
 	await _tap(shell._dialog._dialog._close)
 	await _tap(shell._navigation.tabs[1])
+	await _tap(shell._awakening._tabs[0])
 	await _tap(rows.blood_flame.action)
 	await _tap(shell._navigation.tabs[0])
 	_check(shell._runes._pair_chips._shown.size() == 1, "One active pair shows one chip.")
@@ -44,6 +47,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		await _tap(shell._runes._card._action)
 		await _tap(shell._dialog._dialog._close)
 	await _tap(shell._navigation.tabs[1])
+	await _tap(shell._awakening._tabs[0])
 	await _buy_permissions(driver, game, 2, ["frost_storm"])
 	await _tap(rows.frost_storm.action)
 	_check(rows.frost_storm._status.text == shell.tr("resonance.active") and
@@ -54,6 +58,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	await _tap(shell._navigation.tabs[0])
 	_check(shell._runes._orbit._energy._pairs.size() == 1, "An inactive link has no orbit connector.")
 	await _tap(shell._navigation.tabs[1])
+	await _tap(shell._awakening._tabs[0])
 	await _tap(rows.blood_flame.action)
 	_check(rows.blood_flame._pulse == null and rows.blood_flame._line.scale == Vector2.ONE,
 		"Reduced motion prevents decorative link motion.")
@@ -130,7 +135,8 @@ func _orbit_effects(driver: RefCounted, game: GameManagerNode) -> void:
 	await driver._capture("v9-resonance-effect")
 	await _tap(popover._close)
 	_check(not popover.visible, "Compact close dismisses the orbit effect tooltip.")
-	await _tap(_shell._navigation.tabs[-1])
+	await _tap(_shell._navigation.tabs[0])
+	await _tap(_shell._runes._orbit._settings)
 	await driver._capture("v9-settings-off")
 	await _tap(_shell._settings._motion_on)
 	_check(not game.snapshot().reduced_motion, "Turning orbit effects on clears the stored reduced-motion bit.")
@@ -146,13 +152,16 @@ func _buy_permissions(driver: RefCounted, game: GameManagerNode, ts: int, ids: A
 	game._state.awakening.ts = ts
 	game._state.economy.soul_shards = BigNumber.parse("50")
 	game.state_changed.emit()
-	await _tap(_shell._navigation.tabs[2])
-	await _tap(_shell._shop._tabs.buttons[1])
+	await _tap(_shell._navigation.tabs[1])
+
 	for id: String in ids:
 		var price := _shell._shop._resonance.find_child("Buy_" + id, true, false) as Button
+		_shell._shop._scroll.ensure_control_visible(price)
+		await _tree.process_frame
 		await driver._click(price)
 		_check(id in game.snapshot().awakening.purchased_pairs, "Soul Hall must grant permission " + id)
 	await _tap(_shell._navigation.tabs[1])
+	await _tap(_shell._awakening._tabs[0])
 
 
 func _portraits(driver: RefCounted) -> void:
@@ -163,6 +172,7 @@ func _portraits(driver: RefCounted) -> void:
 			_tree.root.size = viewport
 			_tree.root.content_scale_size = viewport
 			await _tap(shell._navigation.tabs[1])
+			await _tap(shell._awakening._tabs[0])
 			await _tree.process_frame
 			var heading_group := shell._awakening._title.get_parent() as Control
 			_check(absf(heading_group.get_global_rect().get_center().x

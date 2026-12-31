@@ -44,7 +44,8 @@ func _header_help() -> void:
 				0:
 					await _driver._click(popover._close)
 				1:
-					await _driver._click(_shell._navigation.tabs[-1])
+					await _driver._click(_shell._navigation.tabs[0])
+					await _driver._click(_shell._runes._orbit._settings)
 					_driver._check(_shell._settings.visible, "Outside tap dismisses the tooltip and reaches Settings.")
 					await _driver._click(_shell._navigation.tabs[0])
 				2:

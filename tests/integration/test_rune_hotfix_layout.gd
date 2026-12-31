@@ -89,7 +89,7 @@ func _check_bounds(dimensions: Vector2i, nav_height: int, label: String) -> void
 
 
 func _check_orbit(orbit: RuneOrbit, label: String) -> void:
-	var center := orbit.get_global_rect().get_center()
+	var center := orbit.get_global_rect().position + Vector2(orbit.size.x, orbit.circle_height()) * 0.5
 	var count := orbit._buttons.size()
 	for index: int in count:
 		var button := orbit._buttons[index]
@@ -134,8 +134,8 @@ func _check_header(label: String) -> void:
 	var stones := header.wallets[1].get_global_rect()
 	var bounds := header.get_global_rect().grow(0.5)
 	if not bounds.encloses(essence) or not bounds.encloses(stones) or stones.position.y <= essence.end.y \
-		or absf(stones.size.x - header.size.x * 0.5) > 3.0:
-		_failures.append("%s: Essence spans the upper frame and stones occupy half the lower row." % label)
+		or absf(stones.size.x - (header.size.x - 8) / 3.0) > 3.0:
+		_failures.append("%s: Essence spans the upper frame and stones occupy one third of the lower row." % label)
 	for index: int in header.wallets.size():
 		if not header.wallets[index].is_visible_in_tree():
 			continue

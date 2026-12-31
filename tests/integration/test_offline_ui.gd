@@ -23,7 +23,8 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	driver._check(game.is_catching_up() and shell._runes._card._action.disabled
 		and shell._dialog._mode == "loading" and not shell._banner.visible,
 		"Catch-up must show a modal and disable game actions.")
-	await driver._click(shell._navigation.tabs[-1])
+	await driver._click(shell._navigation.tabs[0])
+	await driver._click(shell._runes._orbit._settings)
 	await driver._click(shell._header._stats[2])
 	await driver._click(shell._runes._modes[2])
 	driver._check(shell._section == "runes" and shell._mode == mode
@@ -81,7 +82,8 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	back.pressed = true
 	shell._dialog._input(back)
 	tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-	await driver._click(shell._navigation.tabs[-1])
+	await driver._click(shell._navigation.tabs[0])
+	await driver._click(shell._runes._orbit._settings)
 	driver._check(shell._dialog._mode == "offline" and shell._section == "runes",
 		"Offline report stays open until Claim.")
 	await driver._click(dialog._claim)
@@ -99,6 +101,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		"Relaunch after repeated Claim restores the same committed Essence without catch-up.")
 	after_claim.free()
 	await driver._capture("offline-dismissed")
-	await driver._click(shell._navigation.tabs[-1])
+	await driver._click(shell._navigation.tabs[0])
+	await driver._click(shell._runes._orbit._settings)
 	driver._check(shell._section == "settings", "Footer navigation resumes after the reward is dismissed.")
 	await driver._click(shell._navigation.tabs[0])

@@ -147,7 +147,7 @@ static func icon(texture: Texture2D, side: float) -> TextureRect:
 	return node
 
 
-# These three legacy emblems have an ornamental square baked into the source.
+# These legacy emblems have an ornamental square baked into the source.
 # Keep the approved original resource, but render only its inner artwork in UI controls.
 static var _inner_icons: Dictionary[String, AtlasTexture] = {}
 
@@ -158,6 +158,7 @@ static func set_icon_art(node: TextureRect, texture: Texture2D) -> void:
 		node.remove_meta(&"inner_emblem")
 	node.texture = texture
 	if texture == null or texture.resource_path not in [
+		"res://assets/ui/icons/rebirth.png",
 		"res://assets/ui/icons/mvp2/singularity.png",
 		"res://assets/ui/icons/mvp2/dark_matter.png",
 		"res://assets/ui/icons/mvp2/transcendence.png"]:
@@ -352,17 +353,17 @@ static func grab_navigation_focus(control: Control) -> void:
 		control.grab_focus()
 
 
-static func diamond_rule() -> Control:
+static func diamond_rule(height := 7.0) -> Control:
 	var rule := Control.new()
-	rule.custom_minimum_size.y = 7
+	rule.custom_minimum_size.y = height
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rule.draw.connect(func() -> void:
 		var mid := rule.size * Vector2(0.5, 0.5)
 		var tint := Color("#9a76ad")
 		rule.draw_line(Vector2(0, mid.y), Vector2(rule.size.x, mid.y), Color(tint, 0.62), 1.0, true)
 		rule.draw_colored_polygon(PackedVector2Array([
-			mid + Vector2.LEFT * 3, mid + Vector2.UP * 2,
-			mid + Vector2.RIGHT * 3, mid + Vector2.DOWN * 2,
+			mid + Vector2.LEFT * 3, mid + Vector2.UP * minf(2.0, height * 0.5),
+			mid + Vector2.RIGHT * 3, mid + Vector2.DOWN * minf(2.0, height * 0.5),
 		]), tint)
 	)
 	return rule

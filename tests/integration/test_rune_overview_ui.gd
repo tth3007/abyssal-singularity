@@ -21,10 +21,23 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	), "All ten orbit buttons must use the approved textures.")
 	_driver._check(runes._rows[0]._cycle_unlocked and not runes._rows[1]._cycle_unlocked,
 		"Only open Runes display the compact cycle meter.")
-	_driver._check(runes._rows[0].custom_minimum_size.y == 48 and runes._rows[0].action.size.y >= 44,
-		"Meter preserves the 48 px row and 44 px touch target.")
+	_driver._check(runes._rows[0].custom_minimum_size.y == 44 and runes._rows[0].action.size.y >= 44
+		and runes._rows[0].detail.size.y >= 44,
+		"Compact row preserves two 44 px touch targets.")
 	_driver._check(runes._orbit_title.get_global_rect().position.x >= runes._overview.get_global_rect().position.x + 8,
 		"Title stays inset from the frame.")
+	var old_viewport := _tree.root.size
+	_tree.root.size = Vector2i(360, 800)
+	_tree.root.content_scale_size = Vector2i(360, 800)
+	_shell._apply_insets(Vector4.ZERO)
+	runes._list_scroll.scroll_vertical = 0
+	for frame: int in 4:
+		await _tree.process_frame
+	_driver._check(runes._list_scroll.get_global_rect().grow(0.5).encloses(runes._rows[4].get_global_rect()),
+		"At 360x800 the fifth Rune row fits without scrolling: %s vs %s." % [runes._list_scroll.get_global_rect(), runes._rows[4].get_global_rect()])
+	_tree.root.size = old_viewport
+	_tree.root.content_scale_size = old_viewport
+	await _tree.process_frame
 	await _driver._drag_content()
 	await _driver._click(runes._rows[0].detail)
 	_driver._check(_shell._dialog._mode == "rune_detail" and card.entry.id == "blood", "List name opens exact Rune detail.")

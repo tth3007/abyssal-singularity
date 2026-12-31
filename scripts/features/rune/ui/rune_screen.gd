@@ -4,6 +4,7 @@ extends VBoxContainer
 signal mode_changed(mode: String)
 signal action_requested(id: String, kind: String)
 signal talent_requested
+signal settings_requested
 signal mastery_requested(entry: Dictionary)
 signal detail_requested(entry: Dictionary)
 signal rebirth_requested
@@ -39,6 +40,7 @@ func _ready() -> void:
 	_orbit.entries = entries
 	_orbit.talent_gate = talent_gate
 	_orbit.talent_requested.connect(talent_requested.emit)
+	_orbit.settings_requested.connect(settings_requested.emit)
 	_orbit.selected.connect(_select)
 	_orbit.rebirth_requested.connect(func() -> void: rebirth_requested.emit())
 	add_child(_orbit)
@@ -59,7 +61,7 @@ func _build_overview() -> void:
 	_overview = UiParts.page_frame(self, true)
 	var stack := UiParts.stack(_overview, 0)
 	_build_controls(stack)
-	stack.add_child(UiParts.diamond_rule())
+	stack.add_child(UiParts.diamond_rule(3.0))
 	_list_scroll = ScrollContainer.new()
 	_list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_list_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
@@ -72,13 +74,13 @@ func _build_overview() -> void:
 	heading_inset.add_theme_constant_override(&"margin_right", 9)
 	heading_inset.add_child(header)
 	stack.add_child(heading_inset)
-	stack.add_child(UiParts.diamond_rule())
+	stack.add_child(UiParts.diamond_rule(3.0))
 	stack.add_child(_list_scroll)
 	var list := UiParts.stack(_list_scroll, 0)
 	list.size_flags_horizontal = SIZE_EXPAND_FILL
 	for index: int in entries.size():
 		if index > 0:
-			list.add_child(UiParts.diamond_rule())
+			list.add_child(UiParts.diamond_rule(3.0))
 		var row := RuneOverviewRow.new()
 		list.add_child(row)
 		row.cycle_remainder = cycle_remainder
@@ -95,15 +97,17 @@ func _build_controls(stack: VBoxContainer) -> void:
 	padding.add_theme_constant_override(&"margin_left", 8)
 	padding.add_theme_constant_override(&"margin_right", 4)
 	stack.add_child(padding)
-	var controls := UiParts.row(padding, 2)
-	_orbit_title = UiParts.label("", 11)
+	var header := UiParts.stack(padding, 1)
+	_orbit_title = UiParts.label("", 13)
 	_orbit_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_orbit_title.size_flags_vertical = SIZE_SHRINK_CENTER
-	_orbit_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_orbit_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_orbit_title.theme_type_variation = &"GildedHeading"
 	_orbit_title.clip_text = true
-	controls.add_child(_orbit_title)
-	_orbit_title.resized.connect(func() -> void: UiParts.fit_text(_orbit_title, _orbit_title.text, 11))
+	header.add_child(_orbit_title)
+	var controls := UiParts.row(header, 3)
+	controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	_orbit_title.resized.connect(func() -> void: UiParts.fit_text(_orbit_title, _orbit_title.text, 13))
 	var group := ButtonGroup.new()
 	for mode: String in MODES:
 		var label := "MAX" if mode == "max" else mode
@@ -124,7 +128,7 @@ func refresh(view: Dictionary, mode: String, rebirth_ready: bool) -> void:
 	var unlocked := 0
 	for state: Dictionary in view.runes.values():
 		unlocked += int(state.unlocked)
-	UiParts.fit_text(_orbit_title, tr("orbit.title") % [unlocked, entries.size()], 11)
+	UiParts.fit_text(_orbit_title, tr("orbit.title") % [unlocked, entries.size()], 13)
 	for index: int in MODES.size():
 		_modes[index].set_pressed_no_signal(MODES[index] == mode)
 	_active_pairs = _pair_chips.refresh(view.get("pair_states", {}))
@@ -141,7 +145,7 @@ func set_compact(compact: bool, short: bool) -> void:
 	_short = short
 	add_theme_constant_override(&"separation", 1 if compact else 3)
 	_card.set_compact(compact, short)
-	_orbit.custom_minimum_size.y = 218 if compact else 240
+	_orbit.custom_minimum_size.y = 218 if compact else 296
 
 
 func _select(index: int) -> void:

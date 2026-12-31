@@ -43,10 +43,10 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 
 
 func _check_locked() -> void:
-	var tabs := _shell._shop._tabs
+	var tabs := _shell._awakening._subtabs
 	var indicator := _shell._runes._card._mastery
-	_check(_shell._navigation.tabs.size() == 5 and tabs.buttons.size() == 3,
-		"Five footer slots and exactly three Soul Hall tabs")
+	_check(_shell._navigation.tabs.size() == 5 and tabs.buttons.size() == 4,
+		"Five footer slots and exactly four Rebirth tabs")
 	_check(not indicator.is_visible_in_tree() and not _shell._dialog._mastery.is_visible_in_tree(),
 		"TS9 completely hides the Mastery indicator and details")
 	await _check_corner()

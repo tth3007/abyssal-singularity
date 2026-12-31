@@ -31,7 +31,8 @@ func run(tree: SceneTree, game: GameManagerNode) -> PackedStringArray:
 
 
 func _languages() -> void:
-	await _click(_shell._navigation.tabs[-1])
+	await _click(_shell._navigation.tabs[0])
+	await _click(_shell._runes._orbit._settings)
 	var settings := _shell._settings
 	var initial: Dictionary = _game.snapshot()
 	_check(PresentationPreferences.supported_locale("en-US") == "en"
@@ -109,13 +110,15 @@ func _check_energy_and_large_values() -> void:
 	_check(not energy.is_processing(), "Application pause stops the orbit.")
 	energy.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	_check(energy.is_processing(), "Application resume restarts the visible orbit.")
-	await _click(_shell._navigation.tabs[-1])
+	await _click(_shell._navigation.tabs[0])
+	await _click(_shell._runes._orbit._settings)
 	_check(not energy.is_processing(), "A hidden Rune screen stops the orbit.")
 	await _click(_shell._settings._motion_off)
 	await _click(_shell._navigation.tabs[0])
 	_check(not energy.is_processing(), "Reduced motion keeps the orbit static.")
 	await _capture("runes-reduced-motion")
-	await _click(_shell._navigation.tabs[-1])
+	await _click(_shell._navigation.tabs[0])
+	await _click(_shell._runes._orbit._settings)
 	await _click(_shell._settings._motion_on)
 	await _click(_shell._navigation.tabs[0])
 	var selected: RuneState = _game._state.runes[runes._card.entry.id]
@@ -164,7 +167,8 @@ func _check_cycle_projection() -> void:
 
 
 func _reset_and_shop() -> void:
-	await _click(_shell._navigation.tabs[-1])
+	await _click(_shell._navigation.tabs[0])
+	await _click(_shell._runes._orbit._settings)
 	_shell._settings._options.item_selected.emit(1)
 	_check(_shell._settings._version_label.text == "Phiên bản" and not _shell._stack.has_node("Title"), "Settings must apply Vietnamese.")
 	TranslationServer.set_locale("fr")
@@ -220,7 +224,7 @@ func _reset_and_shop() -> void:
 	dialog.confirmed.emit()
 	_check(_game.snapshot().rebirth_count == 1, "A duplicate confirmation must be ignored.")
 	SOUL_SHOP_UI_TEST.check_unlocked_tabs(self, _shell, locked_rects)
-	await _click(_shell._navigation.tabs[2])
+	await _click(_shell._navigation.tabs[1])
 	var multiplier := _shell._shop._rows.multiplier
 	_check(not multiplier.action.disabled, "Rebirth balance enables the initial Soul Hall purchase.")
 	await _click(multiplier.action)

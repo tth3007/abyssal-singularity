@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=51 format=3]
+[gd_resource type="Theme" load_steps=55 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/icons/mvp2/singularity.png" id="singularity"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/mvp2/dark_matter.png" id="matter"]
@@ -546,6 +546,65 @@ texture_margin_bottom = 15.0
 modulate_color = Color(0.75, 0.72, 0.81, 1)
 
 
+[sub_resource type="StyleBoxFlat" id="scroll_rail"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.065, 0.038, 0.103, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+
+[sub_resource type="StyleBoxFlat" id="scroll_grab"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.47, 0.25, 0.65, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.73, 0.61, 0.84, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+
+[sub_resource type="StyleBoxFlat" id="scroll_hover"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.63, 0.37, 0.81, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.73, 0.61, 0.84, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+
+[sub_resource type="StyleBoxFlat" id="scroll_pressed"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.73, 0.47, 0.90, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.73, 0.61, 0.84, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+
 [resource]
 Singularity/icons/core = ExtResource("singularity")
 Singularity/icons/matter = ExtResource("matter")
@@ -720,3 +779,13 @@ CompactAction/styles/pressed = SubResource("compact_action_hover")
 CompactAction/styles/disabled = SubResource("compact_action_disabled")
 CompactConfirm/base_type = &"CompactAction"
 CompactConfirm/colors/font_color = Color(0.98, 0.89, 0.71, 1)
+VScrollBar/styles/scroll = SubResource("scroll_rail")
+VScrollBar/styles/scroll_focus = SubResource("scroll_rail")
+VScrollBar/styles/grabber = SubResource("scroll_grab")
+VScrollBar/styles/grabber_highlight = SubResource("scroll_hover")
+VScrollBar/styles/grabber_pressed = SubResource("scroll_pressed")
+HScrollBar/styles/scroll = SubResource("scroll_rail")
+HScrollBar/styles/scroll_focus = SubResource("scroll_rail")
+HScrollBar/styles/grabber = SubResource("scroll_grab")
+HScrollBar/styles/grabber_highlight = SubResource("scroll_hover")
+HScrollBar/styles/grabber_pressed = SubResource("scroll_pressed")
