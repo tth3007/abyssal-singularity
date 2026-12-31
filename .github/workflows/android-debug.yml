@@ -2,9 +2,9 @@ name: Android debug export
 
 on:
   pull_request:
-    branches: [release]
+    branches: [release, release2]
   push:
-    branches: [release]
+    branches: [release, release2]
 
 permissions:
   contents: read
@@ -160,7 +160,7 @@ jobs:
           overwrite: true
 
   sign-qa:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/release' && github.repository == 'tth3007/abyssal-singularity'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/release2') && github.repository == 'tth3007/abyssal-singularity'
     needs: build
     environment: qa-signing
     runs-on: ubuntu-24.04

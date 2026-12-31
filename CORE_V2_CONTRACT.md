@@ -2,6 +2,8 @@
 
 **Trạng thái:** Contract mục tiêu Core V2; có hiệu lực định hướng triển khai khi PR này được owner duyệt merge. Hướng cộng sản lượng thay cho tích Power đã được Huy chọn ngày 31-12-2026; Huy yêu cầu Core V2 áp dụng công thức mới ngay, bỏ migration V1 (31-12-2026). Save Core V2 khởi tạo mới trong namespace riêng, không xóa hoặc sửa save Core V1. Các tham số thử nghiệm và policy dưới đây được trình duyệt qua PR trước khi sửa runtime.
 
+**Branch:** Core V2 uses `release2` forked from the exact Core V1 vc13 baseline; all Core V2 PRs/fixes/APK exports target `release2`. `release` remains frozen, never merge V2 there. See [GIT_WORKFLOW.md](GIT_WORKFLOW.md).
+
 **Baseline:** release 0.2.0 QA vc13, commit `6d256986d41df9a4c602e516978d2b72e29a305a` (AS-015 + UI V4). Không áp dụng cho APK vc13 đã phát hành. Phạm vi chỉ thay engine kinh tế Ấn, reward/gate phụ thuộc Tinh Hoa, offline và UI liên quan; không thay danh mục, asset, ID, luồng mở Thức Tỉnh/Siêu Việt/Dị Điểm/Thiên Thực đã chốt. Không triển khai Phân Thân hoặc Thiên Thực trong task này.
 
 ## 1. Mục tiêu và quyết định
@@ -158,7 +160,7 @@ DPS giữ khung cũ (speed_i × (1+max(0,log10(Power_i))) của 3 Ấn, bounded 
 
 ## 8. Phạm vi triển khai, QA và approval
 
-**AS-CORE2-C (contract):** chỉ Markdown, document branch `features/update-core-v2-contract`; thêm file này và các pointer/supersede rõ ràng vào GDD, MVP2_AS012_CONTRACT, MVP2_THUC_TINH_DESIGN, MVP2_MASTERY_PLAN, DATA_DESIGN, ARCHITECTURE, ROADMAP/model routing; các số cũ giữ làm lịch sử baseline vc13, runtime chưa đổi. Không sửa config/code hoặc versionCode trong PR này. Docs-only local verify links/facts, required CI và exact-head merge approval.
+**AS-CORE2-C (contract):** chỉ Markdown, document branch `features/update-core-v2-contract` → `release2`; thêm file này và các pointer/supersede rõ ràng vào GDD, MVP2_AS012_CONTRACT, MVP2_THUC_TINH_DESIGN, MVP2_MASTERY_PLAN, DATA_DESIGN, ARCHITECTURE, ROADMAP/model routing; các số cũ giữ làm lịch sử baseline vc13, runtime chưa đổi. Không sửa config/code hoặc versionCode trong PR này. Docs-only local verify links/facts, required CI và exact-head merge approval.
 
 **AS-CORE2-A (logic + save isolation, Astra High):** sau contract merged. Data/BigNumber, derived rune economy/purchase/ascension, TS, breakthrough/energy, offline snapshot credit, save V2 mới và isolation V1, safety gates. Giảm facade GameManager về policy ≤400 hoặc ghi ngoại lệ owner riêng, tách feature handler thay vì nhồi logic. Không thay art, không AS-016. Test không dùng GM ở pacing, dùng GM cho fixture tính năng.
 

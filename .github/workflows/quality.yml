@@ -2,9 +2,9 @@ name: Project quality
 
 on:
   push:
-    branches: [main, release]
+    branches: [main, release, release2]
   pull_request:
-    branches: [release]
+    branches: [release, release2]
 
 permissions:
   contents: read

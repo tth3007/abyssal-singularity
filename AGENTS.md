@@ -1,5 +1,8 @@
 # AGENTS.md — Abyssal Singularity
 
+> **Owner rule (31-12-2026): branch separation.** `release` is the frozen Core V1 baseline (vc13). All Core V2 and later work, including feature/fix/test branches, Codex tasks, CI, APK exports and versionCode changes, uses the latest `origin/release2` as its base and PR destination. Do not merge or push V2 work into `release`. Existing examples below that say `release` describe V1; for Core V2 substitute `release2`. Exact-head CI and separate owner merge approval still apply. Do not alter repository/default-branch settings or signing environment rules without owner approval.
+
+
 > **Core V2 (target, chưa áp dụng runtime vc13):** Xem [CORE_V2_CONTRACT.md](CORE_V2_CONTRACT.md). Khi AS-CORE2-A/B triển khai, contract mới có ưu tiên đối với các công thức, mốc economy, offline và save đã thay đổi; nội dung cũ dưới đây là baseline Core V1/vc13. Core V2 dùng save mới tách biệt real/QA, không migrate hoặc ghi vào save V1. **AS-CORE2-C → A → B → AS-016.** Contract chỉ docs, logic/mutation/safety ở A, UI/QA ở B. Quy tắc online/offline parity được thay có chủ ý cho Core V2: credit fixed-snapshot, không lặp tick; GM vẫn chỉ dùng cho test tính năng, không dùng pacing. Không tự đổi schema/branch/release hoặc bỏ gate review.
 
 
