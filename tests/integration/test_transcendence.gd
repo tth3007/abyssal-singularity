@@ -60,6 +60,7 @@ func _v3_retired_talent() -> void:
 	state.runes.blood.mastery_lifetime = BigNumber.parse("10000")
 	var raw: Dictionary = JSON.parse_string(_codec.encode(state, NOW, 0.125))
 	raw.schema_version = 3
+	raw.erase("purification")
 	raw.erase("singularity")
 	for allocations: Array in [[], ["huyet_no", "cuong_nang", "thoi_luu"]]:
 		state.awakening.ts = 10 if allocations.is_empty() else 15
@@ -244,6 +245,7 @@ func _state_at(ts: int) -> GameState:
 func _v2(state: GameState) -> String:
 	var raw: Dictionary = JSON.parse_string(_codec.encode(state, NOW, 0.125))
 	raw.schema_version = 2
+	raw.erase("purification")
 	raw.erase("singularity")
 	raw.erase("talents")
 	for row: Dictionary in raw.runes.values():

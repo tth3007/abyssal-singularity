@@ -172,6 +172,29 @@ func breakthrough(expected: BreakthroughQuote) -> ProgressionResult:
 	return _commit_progression(_progression.stage_breakthrough(_state, quote), quote)
 
 
+func preview_purification(id: String) -> PurificationQuote:
+	if not _can_preview_progression() or _state.awakening == null:
+		return PurificationQuote.new(ProgressionResult.Code.UNAVAILABLE)
+	return _catalog.purification.preview(_state.purification, _state.breakthroughs > 0,
+		id, _state.dark_matter, _state.awakening.revision)
+
+
+func buy_purification(expected: PurificationQuote) -> ProgressionResult:
+	if not _can_mutate() or _state.awakening == null:
+		return ProgressionResult.unavailable()
+	if expected == null:
+		return ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE)
+	var quote := preview_purification(expected.tier_id)
+	if not quote.ok and not expected.ok:
+		return quote
+	if not quote.matches(expected):
+		return ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE)
+	var staged := _progression.stage_purification(_state, quote)
+	if staged == null:
+		return ProgressionResult.new(ProgressionResult.Code.NUMERIC_LIMIT)
+	return _commit_progression(staged, quote)
+
+
 func preview_soul_upgrade(id: String) -> SoulShopHandler.Preview:
 	if not _can_preview_progression():
 		return SoulShopHandler.Preview.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")

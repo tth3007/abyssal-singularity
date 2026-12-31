@@ -68,6 +68,7 @@ func _transaction() -> void:
 	var raw: Dictionary = JSON.parse_string(_codec.encode(state, NOW, 0.125))
 	raw.erase("singularity")
 	raw.schema_version = 3
+	raw.erase("purification")
 	var original := JSON.stringify(raw)
 	_write(SaveService.MAIN, original)
 	var game := _boot()
@@ -219,6 +220,7 @@ func _final_transaction() -> void:
 	state.rebirth_count = 100
 	var raw: Dictionary = JSON.parse_string(_codec.encode(state, NOW, 0.125))
 	raw.schema_version = 4
+	raw.erase("purification")
 	raw.singularity = {"count": 9, "dark_matter": "22"}
 	var original := JSON.stringify(raw)
 	raw.singularity.count = 10

@@ -2,6 +2,8 @@ class_name ConfigSchema
 extends RefCounted
 
 const OBJECTS := {
+	"generators/purification": {"price_growth_tenths": "positive_count",
+		"output_per_second": "positive_big", "amplification_factor": "positive", "tiers": "array"},
 	"progression/breakthrough": {"threshold": "positive_big", "convergence_count": "positive_count",
 		"passive_factor": "positive", "seal_gift": "positive_count", "array_nodes": "array"},
 	"talents/talents": {"unlock_ts": "positive_count", "initial_points": "positive_count",
@@ -18,6 +20,7 @@ const OBJECTS := {
 	"resonance/resonance": {"max_links": "positive_count", "pairs": "array"},
 }
 const COLLECTIONS := {
+	"generators/purification": "tiers",
 	"progression/breakthrough": "array_nodes",
 	"talents/talents": "talents",
 	"thuc_tinh/thuc_tinh": "permissions", "thuc_tinh/formations": "forms",
@@ -26,6 +29,7 @@ const COLLECTIONS := {
 	"resonance/resonance": "pairs", "mastery/mastery": "milestones",
 }
 const RECORDS := {
+	"tiers": {"id": "id", "base_cost": "positive_count"},
 	"array_nodes": {"id": "id", "stage": "positive_count", "factor": "positive"},
 	"talents": {"id": "id", "branch": "id", "prerequisite": "id", "value": "positive", "condition": "count"},
 	"permissions": {"id": "id", "ts": "positive_count", "price": "count"},

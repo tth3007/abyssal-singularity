@@ -2,7 +2,7 @@ class_name SaveCodec
 extends RefCounted
 
 # Independent of ConfigService.VERSION and the application version.
-const SCHEMA_VERSION := 5
+const SCHEMA_VERSION := 6
 const RETIRED_TALENT := "khoi_nguyen"
 var _version := 1
 var _awakening: AwakeningCodec
@@ -52,6 +52,7 @@ func encode(state: GameState, saved_at_unix: int, remainder: float) -> String:
 		data["awakening"] = state.awakening.snapshot()
 		data["talents"] = state.talents
 		data["singularity"] = state.singularity_snapshot()
+		data["purification"] = state.purification.snapshot()
 	return JSON.stringify(data, "", true, true)
 
 
@@ -75,7 +76,7 @@ func decode(text: String) -> SaveResult:
 	var migrated: bool = version < _version
 	if migrated and not _migrate(data, text.substr(legacy.x, legacy.y - legacy.x).strip_edges()):
 		return invalid
-	var fields := FIELDS if _awakening == null else FIELDS + ["awakening", "talents", "singularity"]
+	var fields := FIELDS if _awakening == null else FIELDS + ["awakening", "talents", "singularity", "purification"]
 	if not _shape(data, fields) or not _count(data.saved_at_unix) \
 			or not _fraction(data.simulation_remainder, _catalog.game.tick_seconds):
 		return invalid
@@ -138,6 +139,11 @@ func _migrate(data: Dictionary, payload: String) -> bool:
 				row["secret_seals"] = "0"
 				row["matter_remainder"] = 0.0
 				data.schema_version = 5
+			5:
+				if not _shape(data, FIELDS + ["awakening", "talents", "singularity"]):
+					return false
+				data.purification = PurificationState.new().snapshot()
+				data.schema_version = 6
 			_:
 				return false
 	return true
@@ -194,6 +200,8 @@ func _state(data: Dictionary, retired_talent_present: bool) -> GameState:
 	if _awakening != null:
 		if not _awakening.restore(state, data.awakening) or not _singularity(state, data.singularity):
 			return null
+		if not _restore_purification(state, data.purification):
+			return null
 		var allocations: Variant = data.talents
 		if retired_talent_present:
 			# A valid v3 save could spend one slot on the retired shared prerequisite.
@@ -241,6 +249,31 @@ func _singularity(state: GameState, row: Variant) -> bool:
 	state.dark_matter = amount
 	state.secret_seals = seals
 	state.matter_remainder = row.matter_remainder
+	return true
+
+
+func _restore_purification(state: GameState, row: Variant) -> bool:
+	var ids := PurificationState.TIERS
+	if not _shape(row, ["tiers", "energy"]) or not _shape(row.tiers, ids):
+		return false
+	if state.breakthroughs == 0 and row != state.purification.snapshot():
+		return false
+	var energy := _number(row.energy)
+	if energy == null:
+		return false
+	for index: int in ids.size():
+		var tier: Variant = row.tiers[ids[index]]
+		if not _shape(tier, ["owned", "bought"]):
+			return false
+		var owned := _number(tier.owned)
+		var bought := _wallet(tier.bought)
+		if owned == null or bought < 0 or owned.compare(BigNumber.parse(str(bought))) < 0:
+			return false
+		if index == 0 and owned.compare(BigNumber.parse(str(bought))) != 0:
+			return false
+		state.purification.owned[index] = owned
+		state.purification.bought[index] = bought
+	state.purification.energy = energy
 	return true
 
 

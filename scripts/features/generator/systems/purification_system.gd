@@ -1,0 +1,127 @@
+class_name PurificationSystem
+extends RefCounted
+
+const CODE := ProgressionResult.Code
+const TIERS := PurificationState.TIERS
+const WALLET_LIMIT := int(BigNumber.EXACT_FLOAT_LIMIT) - 1
+const DECIMAL_BASE := 10
+
+var _prices: Dictionary[String, PackedInt64Array] = {}
+var _rate: BigNumber
+var _amplification_factor: float
+var _one := BigNumber.parse("1")
+var _zero := BigNumber.new()
+
+
+func _init(tiers: Dictionary, growth_tenths: int, rate: BigNumber, amplification_factor: float) -> void:
+	_rate = rate
+	_amplification_factor = amplification_factor
+	for id: String in TIERS:
+		_prices[id] = _price_table(tiers[id].base_cost, growth_tenths)
+
+
+func preview(state: PurificationState, unlocked: bool, id: String, balance: int, revision: int) -> PurificationQuote:
+	var quote := PurificationQuote.new(CODE.INVALID_TARGET)
+	quote.tier_id = id
+	quote.balance = balance
+	quote.revision = revision
+	if not _prices.has(id):
+		return quote
+	var index := TIERS.find(id)
+	quote.bought = state.bought[index]
+	var prices := _prices[id]
+	if quote.bought >= 0 and quote.bought < prices.size():
+		quote.cost = prices[quote.bought]
+	if not unlocked:
+		quote.error_code = CODE.LOCKED
+	elif quote.cost == 0 or balance < 0 or balance > WALLET_LIMIT or revision < 0 or revision >= WALLET_LIMIT:
+		quote.error_code = CODE.NUMERIC_LIMIT
+	elif balance < quote.cost:
+		quote.error_code = CODE.INSUFFICIENT_MATTER
+	else:
+		quote.error_code = CODE.OK
+	return quote
+
+
+func after_purchase(state: PurificationState, id: String) -> PurificationState:
+	var index := TIERS.find(id)
+	var owned := _add(state.owned[index], _one)
+	if owned == null or owned.compare(state.owned[index]) <= 0:
+		return null
+	var next := state.copy()
+	next.owned[index] = owned
+	next.bought[index] += 1
+	return next
+
+
+func after_tick(state: PurificationState, seconds: float) -> PurificationState:
+	var scale := _rate.mul(BigNumber.parse(str(seconds)))
+	var next := state.copy()
+	for index: int in TIERS.size():
+		var producer := state.owned[index]
+		if producer.compare(_zero) == 0:
+			continue
+		var target := index + 1
+		var before := state.energy if target == TIERS.size() else state.owned[target]
+		var after := _add(before, producer.mul(scale))
+		if after == null:
+			return null
+		if target == TIERS.size():
+			next.energy = after
+		else:
+			next.owned[target] = after
+	return next
+
+
+func amplification(energy: BigNumber) -> float:
+	if energy.compare(_zero) == 0:
+		return 1.0
+	return 1.0 + _amplification_factor * _one.add(energy).log10()
+
+
+func view(state: PurificationState, unlocked: bool) -> Dictionary:
+	var result := state.snapshot()
+	result["unlocked"] = unlocked
+	result["amplification"] = amplification(state.energy)
+	for index: int in TIERS.size():
+		var output := state.owned[index].mul(_rate)
+		result.tiers[TIERS[index]]["output_per_second"] = output.serialize() if output != null else {}
+	return result
+
+
+func _add(balance: BigNumber, delta: BigNumber) -> BigNumber:
+	var total := balance.add(delta)
+	# Commit at save precision so a reload cannot change the next chain step.
+	return BigNumber.deserialize(total.serialize()) if total != null else null
+
+
+func _price_table(base_cost: int, growth_tenths: int) -> PackedInt64Array:
+	var prices := PackedInt64Array()
+	var digits := str(base_cost)
+	var decimals := 0
+	while true:
+		var split := digits.length() - decimals
+		var whole := digits.left(split)
+		if whole.length() > str(WALLET_LIMIT).length():
+			break
+		var fraction := digits.substr(split)
+		var cost := whole.to_int() + int(not fraction.lstrip("0").is_empty())
+		if cost > WALLET_LIMIT:
+			break
+		prices.append(cost)
+		digits = _multiply_digits(digits, growth_tenths)
+		decimals += 1
+	return prices
+
+
+# Track c * growth_tenths^n as decimal digits; move the point n places
+# before rounding once. No float cancellation at the wallet boundary.
+func _multiply_digits(digits: String, factor: int) -> String:
+	var carry := 0
+	var product := ""
+	for index: int in range(digits.length() - 1, -1, -1):
+		var digit := (digits.unicode_at(index) - 48) * factor + carry
+		product = str(digit % DECIMAL_BASE) + product
+		@warning_ignore("integer_division")
+		carry = digit / DECIMAL_BASE
+	return (str(carry) if carry > 0 else "") + product

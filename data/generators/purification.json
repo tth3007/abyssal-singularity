@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "price_growth_tenths": 16,
+  "output_per_second": "5e-2",
+  "amplification_factor": 0.5,
+  "tiers": [
+    {"id": "star_realm", "base_cost": 1},
+    {"id": "nebula", "base_cost": 3},
+    {"id": "star_orb", "base_cost": 8},
+    {"id": "crystal", "base_cost": 20}
+  ]
+}
