@@ -43,14 +43,18 @@ func _ready() -> void:
 	_action.add_theme_font_size_override(&"font_size", 18)
 	_action.pressed.connect(requested.emit)
 	body.add_child(_action)
-	_hint = UiParts.wrapped("", 13, true)
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body.add_child(_hint)
+	var note := OrnamentalTextSeparator.new()
+	note.font_size = 13
+	body.add_child(note)
+	_hint = note.label
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.size_flags_horizontal = SIZE_EXPAND_FILL
+	_hint.size_flags_stretch_ratio = 6.0
 	_eclipse = UiParts.wrapped("", 15)
 	_eclipse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_eclipse.modulate = Color("#ffd273")
 	_unlock_frame = UiParts.page_frame(body)
-	UiParts.compact_inset(_unlock_frame).add_child(_eclipse)
+	UiParts.compact_inset(_unlock_frame, Vector2(10, 8)).add_child(_eclipse)
 
 
 func _build_core(body: VBoxContainer) -> void:
@@ -85,7 +89,7 @@ func _build_core(body: VBoxContainer) -> void:
 
 
 func _build_gates(body: VBoxContainer) -> void:
-	var box := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(body)), 4)
+	var box := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(body), Vector2(10, 8)), 4)
 	var cycle := UiParts.row(box)
 	cycle.custom_minimum_size.y = 56
 	cycle.add_child(UiParts.icon(ResetPreview.REBIRTH_ICON, 40))
@@ -102,7 +106,8 @@ func _build_gates(body: VBoxContainer) -> void:
 
 
 func _stat(row: HBoxContainer, key: String) -> Label:
-	var name_label := UiParts.label(key, 14)
+	var name_label := UiParts.wrapped(key, 14)
+	name_label.size_flags_stretch_ratio = 1.55
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(name_label)
 	var value := UiParts.label("", 15)
@@ -116,7 +121,7 @@ func _stat(row: HBoxContainer, key: String) -> Label:
 
 
 func _build_reward(body: VBoxContainer) -> void:
-	var row := UiParts.row(UiParts.compact_inset(UiParts.page_frame(body)), 8)
+	var row := UiParts.row(UiParts.compact_inset(UiParts.page_frame(body), Vector2(10, 8)), 8)
 	row.custom_minimum_size.y = 56
 	row.add_child(UiParts.icon(get_theme_icon(&"matter", &"Singularity"), 44))
 	var amounts := UiParts.stack(row, 2)

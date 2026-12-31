@@ -35,7 +35,7 @@ func _ready() -> void:
 	add_theme_constant_override(&"separation", 5)
 	_build_selector()
 	var frame := UiParts.page_frame(self)
-	_target = _centered(frame)
+	_target = _centered(UiParts.compact_inset(frame))
 	for start: int in [0, 5]:
 		var row := UiParts.row(self, 0)
 		for column: int in 5:
@@ -56,7 +56,7 @@ func _ready() -> void:
 	_status = _centered(self)
 	_note = _centered(self)
 	_effects_frame = UiParts.page_frame(self)
-	var effects := UiParts.stack(_effects_frame, 1)
+	var effects := UiParts.stack(UiParts.compact_inset(_effects_frame), 1)
 	_effects_title = _centered(effects, 14)
 	_bonus = _centered(effects, 14)
 
@@ -65,7 +65,7 @@ func _build_selector() -> void:
 	var frame := UiParts.page_frame(self)
 	var center := CenterContainer.new()
 	center.mouse_filter = MOUSE_FILTER_IGNORE
-	frame.add_child(center)
+	UiParts.compact_inset(frame).add_child(center)
 	var row := UiParts.row(center, 6)
 	row.mouse_filter = MOUSE_FILTER_IGNORE
 	var icon := UiParts.icon(FORMATION_ICON, 28)

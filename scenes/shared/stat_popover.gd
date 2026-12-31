@@ -155,7 +155,7 @@ func _prepare(anchor: Button, icon: Texture2D, color: Color) -> void:
 	frame.modulate_color = Color(0.92, 0.84, 1.0)
 	_panel.add_theme_stylebox_override(&"panel", frame)
 	_icon.material = null
-	_icon.texture = icon
+	UiParts.set_icon_art(_icon, icon)
 	_name.add_theme_color_override(&"font_color", color)
 	_example.add_theme_color_override(&"font_color", color)
 	_close.accessibility_name = tr("action.close")
