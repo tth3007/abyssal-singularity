@@ -17,59 +17,85 @@ func _now() -> int:
 
 
 func run(directory: String) -> PackedStringArray:
-	_root = directory
-	_test = directory.path_join(SESSION.FOLDER)
-	var real := _boot()
+	_check(not SaveService.safe_directory("user://") and not SaveService.safe_directory("user://qa_gm")
+		and not SaveService.safe_directory(SaveService.REAL) and SaveService.safe_directory(SaveService.QA), "only V2 roots allowed")
+	var hashes_before := _seed_legacy(directory)
+	_root = directory.path_join("core_v2/real")
+	_test = directory.path_join("core_v2/qa")
+	GameBootstrap.save_directory = _test
+	var real := _boot(_root)
+	_check(_load(_root).saved_at_unix == _time and not real.is_catching_up()
+		and real.snapshot() == GameBootstrap.create_runtime(_catalog).snapshot(), "fresh real V2 ignores legacy")
+	_check(_test == directory.path_join("core_v2/qa"), "separate QA namespace")
 	real._process(0.125)
 	real.save_game()
 	real._process(0.5)
 	real.save_game()
-	var expected := real.snapshot()
 	var hashes := _hashes(_root)
-	var session := SESSION.new()
-	_check(session.enter(real), "enter isolated session")
-	_check(real.save_game() == SaveResult.Code.UNAVAILABLE and not real.buy_levels("blood", "x1").ok,
-		"parked game rejects mutations")
-	_check(_hashes(_root) == hashes, "clean entry preserves both real files")
-	_check(session.command("scenario", "ten-runes") == "" and session._state.unlocked_rune_ids().size() == 10
-		and session.snapshot().awakening.ts == 0, "open runes without cycle gates")
+	_check(SESSION.new(real).command("essence", "1e99") != "", "GM refuses production storage")
+	real.free()
+	var game := _boot(_test)
+	var session := SESSION.new(game)
+	_check(game.snapshot() == GameBootstrap.create_runtime(_catalog).snapshot()
+		and _load(_test).saved_at_unix == _time and not game.is_catching_up(), "fresh QA ignores both legacy saves")
+	game._process(15.0)
+	_check(game.buy_levels("blood", "x1").ok and session.command("essence", "10") == ""
+		and _load(_test).state.runes.blood.level == 2, "GM preserves ordinary gameplay in one save")
+	_check(session.command("scenario", "ten-runes") == "" and game._state.unlocked_rune_ids().size() == 10
+		and game.snapshot().awakening.ts == 0, "open runes without cycle gates")
 	_check(session.command("scenario", "ts9-boundary") == "", "TS9 fixture")
-	_check(not session._runtime.transcended() and session.snapshot().rebirth_count > 10, "current cycle gate")
-	_check(session.rebirth(session.preview_rebirth()).ok and session._runtime.transcended(), "normal Rebirth")
+	_check(not game._runtime.transcended() and game.snapshot().rebirth_count > 10, "current cycle gate")
+	_check(game.rebirth(game.preview_rebirth()).ok and game._runtime.transcended(), "normal Rebirth")
 	_check(session.command("scenario", "ts10-transcendence") == ""
-		and session._runtime.mastery_bonus("blood") > 0, "earned Mastery")
-	var quote := session.preview_talent("purchase", "huyet_no")
-	_check(session.confirm_talent(quote).ok and not session.confirm_talent(quote).ok, "validated talent purchase")
+		and game._runtime.mastery_bonus("blood") > 0, "earned Mastery")
+	var quote := game.preview_talent("purchase", "huyet_no")
+	_check(game.confirm_talent(quote).ok and not game.confirm_talent(quote).ok, "validated talent purchase")
 	_invalid(session)
 	_speed(session)
 	_offline(session)
 	_time += 3
-	for manager: GameManagerNode in [real, session]:
-		manager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	_time += 2
-	for manager: GameManagerNode in [real, session]:
-		manager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
-	_finish(session)
-	_check(_hashes(_root) == hashes and real.snapshot() == expected, "lifecycle preserves parked snapshot + hashes")
-	var saved := session.snapshot()
-	_check(session.leave() and session.speed == 1, "safe exit")
-	_check(real._job != null and real._job.seconds == 5, "only actual elapsed time")
-	var control := GameBootstrap.create_runtime(_catalog, _load(_root).state, 0.125)
-	control.advance(5)
-	_finish(real)
-	_check(real.snapshot() == control.snapshot() and _hashes(_root)[1] == hashes[1], "catch up once, keep backup")
-	session.free()
-	real.free()
-	real = _boot()
-	_check(not real.is_catching_up() and real.snapshot() == control.snapshot(), "no double offline on restart")
-	session = SESSION.new()
-	_check(session.enter(real) and session.snapshot() == saved, "reopen prior test snapshot")
-	_failures_and_kill(real, session)
+	game.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	_check(game._job != null and game._job.seconds == 2, "only actual suspended time")
+	_finish(game)
+	var saved := game.snapshot()
+	game.free()
+	game = _boot(_test)
+	_check(not game.is_catching_up() and game.snapshot() == saved, "no double QA offline on restart")
+	_failures_and_kill(game)
+	_check(_hashes(_root) == hashes and not FileAccess.file_exists(_root.path_join(TEMP)),
+		"production V2 unchanged after GM and lifecycle")
+	_check(_legacy_hashes(directory) == hashes_before, "Legacy real/QA bytes unchanged after resets and autosaves")
+	GameBootstrap.save_directory = directory
 	return _failures
 
 
+func _seed_legacy(directory: String) -> Dictionary:
+	var qa := directory.path_join("qa_gm")
+	DirAccess.make_dir_absolute(qa)
+	for root: String in [directory, qa]:
+		for slot: String in [MAIN, BACKUP, TEMP]:
+			var file := FileAccess.open(root.path_join(slot), FileAccess.WRITE)
+			file.store_string(JSON.stringify({"schema_version": 6, "saved_at_unix": 1, "slot": slot,
+				"lifetime": {"rebirth_count": 100}, "singularity": {"count": 10, "secret_seals": "10"}}))
+			file.close()
+	return _legacy_hashes(directory)
+
+
+func _legacy_hashes(directory: String) -> Dictionary:
+	var result := {}
+	for root: String in [directory, directory.path_join("qa_gm")]:
+		for slot: String in [MAIN, BACKUP, TEMP]:
+			var path := root.path_join(slot)
+			result[path] = FileAccess.get_sha256(path)
+			_check(not result[path].is_empty(), "hash legacy " + path)
+	return result
+
+
 func _invalid(session: SESSION) -> void:
-	var before := session.snapshot()
+	var game := session._game
+	var before := game.snapshot()
 	var hashes := _hashes(_test)
 	for row: Array in [
 		["scenario", "unknown"], ["essence", "-1"], ["essence", "NaN"], ["essence", "1e99999999999999999999"],
@@ -78,85 +104,71 @@ func _invalid(session: SESSION) -> void:
 		["rune", "20", "all", "-1"], ["rune", "1", "blood", "101"], ["speed", "0"], ["offline", "-1"], ["reset"]
 	]:
 		_check(session.command.callv(row) != "", "reject " + str(row))
-	_check(before == session.snapshot() and hashes == _hashes(_test), "rejections never mutate")
-	_check(session.command("essence", "1e65") == "" and session.snapshot().economy.essence.e == "65", "1e65")
-	_check(session.command("essence", "1e150") == "" and session.snapshot().economy.essence.e == "150", "BigNumber")
+	_check(before == game.snapshot() and hashes == _hashes(_test), "rejections never mutate")
+	_check(session.command("essence", "1e65") == "" and game.snapshot().economy.essence.e == "65", "1e65")
+	_check(session.command("essence", "1e150") == "" and game.snapshot().economy.essence.e == "150", "BigNumber")
 	_check(session.command("soul_shards", "678") == "" and session.command("cycle", "15") == "", "resources")
 	_check(session.command("rune", "150", "all", "2") == "" and session.command("rune", "1", "blood", "0") == ""
-		and session.snapshot().runes.void.level == 150 and session.snapshot().runes.blood.level == 1, "individual and all")
-	_check(_load(_test).state.snapshot() == session.snapshot(), "test reload")
+		and game.snapshot().runes.void.level == 150 and game.snapshot().runes.blood.level == 1, "individual and all")
+	_check(_load(_test).state.snapshot() == game._state.snapshot(), "test reload")
 
 
 func _speed(session: SESSION) -> void:
+	var game := session._game
 	for value: int in [1, 10, 100]:
 		session.command("scenario", "ts3-formation")
 		var control := GameBootstrap.create_runtime(_catalog, _load(_test).state)
 		_check(session.command("speed", str(value)) == "", "speed allowed")
-		session._process(0.25)
-		_check(control.advance(0.25 * value) == value and session.snapshot() == control.snapshot(), "speed fixed ticks")
+		game._process(0.25)
+		_check(control.advance(0.25 * value) == value and game.snapshot() == control.snapshot(), "speed fixed ticks")
 
 
 func _offline(session: SESSION) -> void:
 	session.command("reset", "confirmed")
-	var before := session.snapshot()
+	var game := session._game
+	var before := game.snapshot()
 	var bad := _test.path_join(TEMP)
 	DirAccess.make_dir_absolute(bad)
 	session.command("offline", "300")
-	_finish(session)
-	_check(session.snapshot() == before and _load(_root).state.awakening.ts == 0,
+	_finish(game)
+	_check(game.snapshot() == before and _load(_root).state.awakening.ts == 0,
 		"failed offline commit discards staged rewards")
 	DirAccess.remove_absolute(bad)
 	for seconds: int in [3600, 28800, 300]:
 		# Fork both simulations before serialization. Test disk roundtrips independently.
-		var control := GameBootstrap.create_runtime(_catalog, session._state.simulation_copy(),
-			session._runtime.simulation_remainder())
-		var reloaded := GameBootstrap.create_runtime(_catalog, _load(_test).state)
-		_check(session.command("offline", str(seconds)) == "" and session._job.seconds == seconds, "offline span")
-		_check(session.command("reset", "confirmed") != "" and not session.leave(), "locked in catch-up")
+		var control := GameBootstrap.create_runtime(_catalog, game._state.simulation_copy(),
+			game._runtime.simulation_remainder())
+		_check(session.command("offline", str(seconds)) == "" and game._job.seconds == seconds, "offline span")
+		_check(session.command("reset", "confirmed") != "", "locked in catch-up")
 		if seconds != 3600:
-			_finish(session)
-			_check(control.advance(seconds) == seconds * 4, "complete tick count %d" % seconds)
-			_check(control.snapshot() == session.snapshot(), "same online ticks %d" % seconds)
-			_check(_load(_test).state.snapshot() == session.snapshot(), "disk roundtrip %d" % seconds)
-			if seconds == 300:
-				reloaded.advance(seconds)
-				# Save v3 stores 15 significant digits. One extra reload can round the last place.
-				var from_disk := BigNumber.deserialize(reloaded.snapshot().runes.blood.power)
-				var live := BigNumber.deserialize(session.snapshot().runes.blood.power)
-				_check(absf(from_disk.log10() - live.log10()) < 1e-13 and
-					reloaded.snapshot().economy == session.snapshot().economy, "bounded extra reload rounding")
+			_finish(game)
+			var expected := BigNumber.deserialize(control.snapshot().economy.essence).add(
+				BigNumber.parse("0.4").mul(BigNumber.parse(str(seconds))))
+			_check(game._state.economy.essence.compare(expected) == 0, "fixed snapshot %d" % seconds)
+			_check(_load(_test).state.snapshot() == game._state.snapshot(), "disk roundtrip %d" % seconds)
 		else:
-			session.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
-			session.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
-			_check(session.snapshot() == control.snapshot(), "interrupt discards pending test credit")
+			game.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+			game.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+			_check(game.snapshot() == control.snapshot(), "interrupt discards pending test credit")
 
 
-func _failures_and_kill(real: GameManagerNode, session: SESSION) -> void:
-	var hashes := _hashes(_root)
-	var before := session.snapshot()
+func _failures_and_kill(game: GameManagerNode) -> void:
+	var session := SESSION.new(game)
+	var before := game.snapshot()
 	var temp := _test.path_join(TEMP)
 	DirAccess.make_dir_absolute(temp)
 	_check(session.command("reset", "confirmed") != "" and session.command("rune", "55", "blood", "1") != ""
-		and not session.leave() and session.snapshot() == before and real._parked, "refused reset, edit and exit")
+		and game.snapshot() == before, "refused reset and edit")
 	DirAccess.remove_absolute(temp)
-	_check(session.command("reset", "confirmed") == "" and session.snapshot().awakening.ts == 0, "reset only test")
+	session.command("speed", "100")
+	_check(session.command("reset", "confirmed") == "" and session.speed == 1
+		and game.snapshot().awakening.ts == 0 and game._state.economy.essence.compare(BigNumber.new()) == 0,
+		"confirmed reset restores pacing")
 	session.command("scenario", "ts6-refinement")
-	session.free()
-	real.free()
-	real = _boot()
-	_check(_hashes(_root) == hashes and not real._parked and real.snapshot().awakening.ts == 0, "kill restarts real")
-	var rejected := SESSION.new()
-	var real_temp := _root.path_join(TEMP)
-	DirAccess.make_dir_absolute(real_temp)
-	_check(not rejected.enter(real) and not real._parked and _hashes(_root) == hashes, "failed real flush refuses GM")
-	DirAccess.remove_absolute(real_temp)
-	rejected.free()
-	var dirty := SESSION.new()
-	real._process(2.0)
-	_check(dirty.enter(real) and real.snapshot() == _load(_root).state.snapshot()
-		and _hashes(_root)[1] == hashes[1], "flush dirty normal progress without rotating backup")
-	dirty.free()
-	real.free()
+	game.free()
+	game = _boot(_test)
+	_check(game.snapshot().awakening.ts == 6 and game._speed == 1, "restart opens current QA progress")
+	game.free()
 
 
 func _hashes(directory: String) -> Array:
@@ -167,9 +179,9 @@ func _load(directory: String) -> SaveResult:
 	return SaveService.new(_codec, directory).load_game()
 
 
-func _boot() -> GameManagerNode:
+func _boot(path: String) -> GameManagerNode:
 	var manager := GameManagerNode.new()
-	GameBootstrap.start_from_storage(manager, _catalog, _root, _now)
+	GameBootstrap.start_from_storage(manager, _catalog, path, _now)
 	return manager
 
 

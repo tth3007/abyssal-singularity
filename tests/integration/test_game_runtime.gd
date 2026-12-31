@@ -49,23 +49,23 @@ func _check_tick_order(catalog: ConfigCatalog, failures: PackedStringArray) -> v
 		failures.append("The remaining nine seconds must commit 36 ticks.")
 	var cycle := runtime.snapshot()
 	_expect_value(cycle.economy.essence, "4", "Essence on the first cycle boundary", failures)
-	_expect_value(cycle.runes.blood.power, "1.0036", "Power after the first cycle", failures)
+	_expect_value(cycle.runes.blood.power, "1", "Power after the first cycle", failures)
 	_expect_value(cycle.runes.blood.mastery, "1", "Mastery after the first cycle", failures)
 	if cycle.runes.blood.phase != 0.0:
 		failures.append("A completed cycle must wrap Blood Rune back to phase zero.")
 	runtime.advance(0.25)
-	_expect_value(runtime.snapshot().economy.essence, "4.10036", "Essence after the boundary", failures)
+	_expect_value(runtime.snapshot().economy.essence, "4.1", "Essence after the boundary", failures)
 
 
 func _check_first_upgrade(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
 	var manager := GameManagerNode.new()
 	GameBootstrap.start_with_catalog(manager, catalog, GameBootstrap.create_state(catalog))
-	manager._process(24.0)
+	manager._process(14.75)
 	if manager.buy_levels("blood", "x1").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE:
-		failures.append("The first active-policy upgrade must remain unaffordable at 24 seconds.")
-	manager._process(2.0)
+		failures.append("The first active-policy upgrade must remain unaffordable at 14.75 seconds.")
+	manager._process(0.25)
 	if not manager.buy_levels("blood", "x1").ok or manager.snapshot().runes.blood.level != 2:
-		failures.append("The first active-policy upgrade must be affordable at 26 seconds.")
+		failures.append("The first active-policy upgrade must be affordable at 15 seconds.")
 	manager.free()
 
 
@@ -91,7 +91,7 @@ func _check_batched_cycles(catalog: ConfigCatalog, failures: PackedStringArray) 
 	var blood := catalog.rune("blood")
 	var config := catalog.economy
 	var production := RuneProductionSystem.new(
-		blood, config.speed_per_level, config.base_power_gain, catalog.ascension.ascension_gain_factor
+		blood, config.speed_per_level, config.power_growth, catalog.ascension.ascension_gain_factor, GameBootstrap.create_pricing(catalog).steps
 	)
 	var current := RuneState.new(blood.base_power, 0.25)
 	var near_boundary := production.after_tick(current, 0.7499999999999998)
@@ -102,7 +102,7 @@ func _check_batched_cycles(catalog: ConfigCatalog, failures: PackedStringArray) 
 		failures.append("Rune production could not advance a million cycles in one step.")
 		return
 	_expect_value(advanced.mastery.serialize(), "1000000", "Batched mastery", failures)
-	_expect_value(advanced.power.serialize(), "3601", "Batched Power", failures)
+	_expect_value(production.power(advanced.level, advanced.ascension).serialize(), "1", "Batched Power", failures)
 	if advanced.phase != 0.75 or current.phase != 0.25:
 		failures.append("Batched production must preserve the fraction and leave input state intact.")
 
@@ -111,14 +111,15 @@ func _check_failed_tick(catalog: ConfigCatalog, failures: PackedStringArray) -> 
 	var economy := catalog.economy
 	var state := GameBootstrap.create_state(catalog)
 	state.runes.flame.unlocked = true
+	state.runes.flame.level = 3
 	var gain_factor := catalog.ascension.ascension_gain_factor
 	var production: Dictionary[String, RuneProductionSystem] = {
 		"blood": RuneProductionSystem.new(
-			catalog.rune("blood"), economy.speed_per_level, economy.base_power_gain, gain_factor
+			catalog.rune("blood"), economy.speed_per_level, economy.power_growth, gain_factor, GameBootstrap.create_pricing(catalog).steps
 		),
 		"flame": RuneProductionSystem.new(
 			catalog.rune("flame"), economy.speed_per_level,
-			BigNumber.parse("9e9223372036854775807"), gain_factor
+			BigNumber.parse("9e9223372036854775807"), gain_factor, GameBootstrap.create_pricing(catalog).steps
 		),
 	}
 	var clock := GameClock.new(30.0)
@@ -149,7 +150,7 @@ func _check_notifications(catalog: ConfigCatalog, failures: PackedStringArray) -
 	else:
 		var notified := notifications[0]
 		_expect_value(notified.economy.essence, "4", "Published Essence", failures)
-		_expect_value(notified.runes.blood.power, "1.0036", "Published Blood Power", failures)
+		_expect_value(notified.runes.blood.power, "1", "Published Blood Power", failures)
 		notified.economy.essence.m = "999"
 		notified.runes.blood.mastery.e = "99"
 		notified.runes.erase("blood")
@@ -180,7 +181,7 @@ func _check_periods(catalog: ConfigCatalog, failures: PackedStringArray) -> void
 		if rune.base_period != float(expected_periods[id]):
 			failures.append("%s does not use its approved V15 base period." % id)
 		var production := RuneProductionSystem.new(
-			rune, config.speed_per_level, config.base_power_gain, catalog.ascension.ascension_gain_factor
+			rune, config.speed_per_level, config.power_growth, catalog.ascension.ascension_gain_factor, GameBootstrap.create_pricing(catalog).steps
 		)
 		var state := RuneState.new(rune.base_power)
 		var ticks := roundi(rune.base_period / step)
@@ -198,8 +199,8 @@ func _check_periods(catalog: ConfigCatalog, failures: PackedStringArray) -> void
 				if state.phase != 0.0 or state.mastery.compare(expected) != 0:
 					failures.append("%s missed the boundary at tick %d." % [id, tick])
 					break
-				if tick == ticks:
-					_expect_value(state.power.serialize(), "1.0036", id + " first cycle", failures)
+				if tick == ticks and state.base_power.compare(rune.base_power) != 0:
+					failures.append(id + " cycle changed Power")
 
 
 func _check_rune_order(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
@@ -217,7 +218,7 @@ func _check_rune_order(catalog: ConfigCatalog, failures: PackedStringArray) -> v
 			rune.level = rng.randi_range(1, 100)
 			forward[id] = rune
 		for id: String in reversed:
-			backward[id] = RuneState.new(forward[id].power)
+			backward[id] = RuneState.new(forward[id].base_power)
 			backward[id].level = forward[id].level
 		var a := GameBootstrap.create_runtime(catalog, GameState.new(EconomyState.new(), forward))
 		var b := GameBootstrap.create_runtime(catalog, GameState.new(EconomyState.new(), backward))

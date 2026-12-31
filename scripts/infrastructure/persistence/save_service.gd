@@ -1,6 +1,8 @@
 class_name SaveService
 extends RefCounted
 
+const REAL := "user://core_v2/real"
+const QA := "user://core_v2/qa"
 const MAIN := "save.json"
 const TEMP := "save.tmp"
 const BACKUP := "save.bak"
@@ -11,9 +13,33 @@ var _observed := {}
 var _source := SaveResult.Code.UNAVAILABLE
 
 
-func _init(codec: SaveCodec, directory: String = "user://") -> void:
+func _init(codec: SaveCodec, directory: String = REAL) -> void:
 	_codec = codec
 	_root = directory
+
+
+static func qa_enabled() -> bool:
+	return OS.has_feature("abyssal_qa") or (OS.has_feature("editor") and not OS.has_feature("template")
+		and FileAccess.file_exists("res://tests/run_gm.gd") and "--qa-gm" in OS.get_cmdline_user_args())
+
+
+# Refuse the original slots even if a caller passes a legacy directory.
+static func safe_directory(directory: String) -> bool:
+	var path := ProjectSettings.globalize_path(directory).simplify_path().trim_suffix("/")
+	var user := ProjectSettings.globalize_path("user://").simplify_path().trim_suffix("/")
+	if path in [user, user.path_join("qa_gm")]:
+		return false
+	if path.begins_with(user.path_join("core_v2") + "/"):
+		var allowed := QA if qa_enabled() else REAL
+		if path != ProjectSettings.globalize_path(allowed).simplify_path():
+			return false
+		var root := DirAccess.open("user://")
+		if root == null or root.is_link("core_v2"):
+			return false
+		var core := DirAccess.open("user://core_v2")
+		if core != null and core.is_link(path.get_file()):
+			return false
+	return true
 
 
 # Reading never changes files. A future schema in any slot protects the set.
@@ -27,14 +53,10 @@ func load_game() -> SaveResult:
 		if _observed[name] == null:
 			continue
 		var result := _decode_bytes(_observed[name])
-		if result.code == SaveResult.Code.FUTURE_VERSION:
+		if result.code in [SaveResult.Code.FUTURE_VERSION, SaveResult.Code.INCOMPATIBLE]:
 			return result
 		slots[name] = result
 	var selected := _select(slots)
-	if selected.migrated and selected.state != null and selected.state.awakening != null:
-		var diagnostics := selected.state.awakening.diagnostics
-		if not diagnostics.is_empty():
-			push_warning("Legacy resonance migration: " + ", ".join(diagnostics))
 	if selected.state != null or selected.code == SaveResult.Code.EMPTY:
 		_source = selected.code
 	return selected
@@ -70,9 +92,6 @@ func save_game(state: GameState, timestamp: int, remainder: float, keep_backup :
 	if keep_backup and _source == SaveResult.Code.LOADED:
 		if _observed[MAIN] == bytes:
 			return SaveResult.Code.SAVED
-		if _decode_bytes(_observed[MAIN]).migrated:
-			# Migration requires normal rotation before a handoff.
-			return SaveResult.Code.UNAVAILABLE
 	if _source == SaveResult.Code.RECOVERED_TEMP:
 		if not _rename(TEMP, MAIN):
 			return SaveResult.Code.IO_ERROR
@@ -127,11 +146,13 @@ func _write_temp(bytes: PackedByteArray) -> bool:
 
 func _read_all() -> Dictionary:
 	var files := {}
+	if not safe_directory(_root):
+		return {}
 	var dir := DirAccess.open(_root)
 	if dir == null:
 		return {}
 	for name: String in [MAIN, TEMP, BACKUP]:
-		if dir.dir_exists(name):
+		if dir.is_link(name) or dir.dir_exists(name):
 			return {}
 		files[name] = null
 		if not dir.file_exists(name):

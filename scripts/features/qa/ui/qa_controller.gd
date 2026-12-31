@@ -1,62 +1,26 @@
-extends Node
+extends RefCounted
 
-const SESSION := preload("res://scripts/core/qa/qa_session.gd")
-const SHELL := preload("res://scripts/features/qa/ui/qa_shell.gd")
-const SCENE := preload("res://scenes/shared/main_shell.tscn")
-
-var normal: MainShell
-var test: SHELL
-var session: SESSION
-var _locale: String
+const ICON := preload("res://assets/ui/qa/gm_tool_crystal.png")
 
 
-func bind(shell: MainShell) -> void:
-	normal = shell
-	name = "GmController"
-	SHELL.shortcut(normal._runes._orbit, _enter)
-	var marker := UiParts.label("gm.real", 12, true)
-	marker.name = "RealSave"
-	marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	normal._stack.add_child(marker)
-	normal._stack.move_child(marker, 0)
-
-
-func _enter() -> void:
-	if session != null or normal._dialog.is_open() or not GameBootstrap.qa_enabled():
-		return
-	var candidate := SESSION.new()
-	if not candidate.enter(normal._game, PresentationPreferences.FILE_NAME):
-		candidate.free()
-		normal._show_notice("status.save_failed")
-		return
-	_locale = TranslationServer.get_locale()
-	session = candidate
-	add_child(session)
-	normal._stat_popover.dismiss(true)
-	normal.hide()
-	normal.process_mode = Node.PROCESS_MODE_DISABLED
-	var node := SCENE.instantiate()
-	node.set_script(SHELL)
-	test = node
-	normal.get_parent().add_child(test)
-	var catalog := session.ui_catalog()
-	var prefs := PresentationPreferences.new(GameBootstrap.save_directory.path_join(SESSION.FOLDER))
-	test.bind(session, catalog, GameBootstrap.rune_visuals(catalog), prefs)
-	test.install(session, _leave)
-
-
-func _leave() -> void:
-	if test._dialog.is_open() or not session.leave():
-		test.page.feedback("status.save_failed")
-		return
-	test.restore_back()
-	test.hide()
-	test.process_mode = Node.PROCESS_MODE_DISABLED
-	test.queue_free()
-	session.queue_free()
-	test = null
-	session = null
-	normal.process_mode = Node.PROCESS_MODE_INHERIT
-	normal.show()
-	normal._notice = ""
-	normal._set_language(_locale)
+static func shortcut(orbit: RuneOrbit, callback: Callable) -> void:
+	var button := UiParts.button("")
+	button.name = "GmEntry"
+	button.accessibility_name = "GM"
+	button.theme_type_variation = &"OrbitEffectChip"
+	button.custom_minimum_size = Vector2(44, 44)
+	orbit.add_child(button)
+	button.pressed.connect(callback)
+	var icon := UiParts.icon(ICON, 0)
+	button.add_child(icon)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon.offset_left = 4
+	icon.offset_right = -4
+	icon.offset_top = 3
+	icon.offset_bottom = -3
+	var mirror := func() -> void:
+		var left := orbit._talent.get_rect()
+		button.size = left.size
+		button.position = Vector2(orbit.size.x - left.end.x, left.position.y)
+	orbit.resized.connect(mirror)
+	mirror.call()

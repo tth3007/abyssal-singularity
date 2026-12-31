@@ -119,13 +119,13 @@ func _check_energy_and_large_values() -> void:
 	await _click(_shell._settings._motion_on)
 	await _click(_shell._navigation.tabs[0])
 	var selected: RuneState = _game._state.runes[runes._card.entry.id]
-	var original_power := selected.power
+	var original_rank := selected.ascension
 	var original_mastery := selected.mastery
-	selected.power = BigNumber.parse("1.234e1000")
+	selected.ascension = 50
 	selected.mastery = BigNumber.parse("9.876e900")
 	_fund("1e1000")
 	var card := runes._card
-	_check(card._power.text.contains("e1000") and not card.find_children("*", "Control", true, false).any(
+	_check(card._power.text.contains("e" + _game.snapshot().runes[card.entry.id].power.e) and not card.find_children("*", "Control", true, false).any(
 		func(node: Node) -> bool: return node is MasteryDetail and node.is_visible_in_tree()
 	)
 		and selected.mastery.compare(BigNumber.parse("9.876e900")) == 0,
@@ -134,7 +134,7 @@ func _check_energy_and_large_values() -> void:
 	var displayed := _shell.tr("rune.buy_format") % [quote.count, UiParts.localized_number(quote.cost)]
 	_check(card._action.text == displayed, "Buy must show the live quote count and cost.")
 	_failures.append_array(await HOTFIX_LAYOUT.new().run(_tree, _shell, "ten-unlocked"))
-	selected.power = original_power
+	selected.ascension = original_rank
 	selected.mastery = original_mastery
 	_game.state_changed.emit()
 
@@ -153,7 +153,7 @@ func _check_cycle_projection() -> void:
 		var elapsed: float = predictions[id].remaining
 		var state: RuneState = _game._state.runes[id]
 		var production := _game._runtime.production(id)
-		var advance := production.speed(state.level, _game._runtime.soul_bonuses().speed) * step
+		var advance := production.speed(state.level, _game._runtime.soul_bonuses().speed, state.ascension) * step
 		var mastery := state.mastery
 		var ticks := roundi((elapsed + _game._runtime.simulation_remainder()) / step)
 		for tick: int in ticks:
@@ -171,7 +171,7 @@ func _reset_and_shop() -> void:
 	_check(TranslationServer.translate("game.title") == "Abyssal Singularity", "Unknown locales fall back to English.")
 	_shell._settings._options.item_selected.emit(1)
 	await _click(_shell._navigation.tabs[0])
-	_fund("1e11")
+	_fund("1e10")
 	var runes := _shell._runes
 	_check(runes._orbit._core.visible and not runes._orbit._core.disabled
 		and not _game.preview_rebirth().ok and _shell._header._secondary[1].text.is_empty(),
@@ -200,7 +200,7 @@ func _reset_and_shop() -> void:
 	_check(requirements._reset.visible and requirements._keep.visible, "Rebirth has a shared two-line summary.")
 	await _check_reset_portraits("rebirth", ResetPreview.REBIRTH_ICON, "layer.rebirth")
 	await _capture("rebirth")
-	_fund("1e65")
+	_fund("1e11")
 	_check(not dialog._reward_chip.visible, "The live preview has no duplicate reward chip.")
 	var before := _game.snapshot()
 	await _click(dialog._cancel)
@@ -212,8 +212,7 @@ func _reset_and_shop() -> void:
 	_check(not _shell._dialog.is_open() and _game.snapshot() == before, "Back dismisses Rebirth and preserves progress.")
 	var locked_rects := SOUL_SHOP_UI_TEST.footer_rects(_shell)
 	await _click(runes._orbit._core)
-	_fund("1e65")
-	_game._state.runes.blood.power = BigNumber.parse("1e65")
+	_fund("1e11")
 	_game.state_changed.emit()
 	await LIVE_RESET_TOUCH.verify(self, _tree, _game, dialog, 0)
 	_check(not _shell._dialog.is_open() and not runes._orbit._energy._rebirth_ready

@@ -9,13 +9,17 @@ var _path: String
 
 
 func _init(directory: String) -> void:
-	_path = directory.path_join(FILE_NAME)
+	if directory.is_empty():
+		return
+	var root := DirAccess.open(directory)
+	if root != null and not root.is_link(FILE_NAME):
+		_path = directory.path_join(FILE_NAME)
 
 
 func locale() -> String:
 	var settings := ConfigFile.new()
 	var effective := TranslationServer.get_locale()
-	if settings.load(_path) != OK:
+	if _path.is_empty() or settings.load(_path) != OK:
 		return supported_locale(effective)
 	var stored: Variant = settings.get_value(SECTION, KEY, effective)
 	return supported_locale(stored if stored is String else effective)
@@ -23,6 +27,8 @@ func locale() -> String:
 
 func save_locale(locale_code: String) -> Error:
 	var settings := ConfigFile.new()
+	if _path.is_empty():
+		return ERR_UNAVAILABLE
 	var result := settings.load(_path)
 	if result != OK and result != ERR_FILE_NOT_FOUND:
 		return result

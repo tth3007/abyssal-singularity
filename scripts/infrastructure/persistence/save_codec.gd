@@ -2,15 +2,14 @@ class_name SaveCodec
 extends RefCounted
 
 # Independent of ConfigService.VERSION and the application version.
-const SCHEMA_VERSION := 6
-const RETIRED_TALENT := "khoi_nguyen"
-var _version := 1
+const SCHEMA_VERSION := 7
+const RULES := "core_v2"
 var _awakening: AwakeningCodec
 const FIELDS := [
-	"schema_version", "saved_at_unix", "simulation_remainder", "essence", "soul_shards",
+	"schema_version", "economy_rules", "saved_at_unix", "simulation_remainder", "essence", "soul_shards",
 	"runes", "soul_upgrades", "resonance_links", "lifetime", "settings",
 ]
-const RUNE_FIELDS := ["unlocked", "level", "ascension", "power", "phase", "mastery"]
+const RUNE_FIELDS := ["unlocked", "level", "ascension", "phase", "mastery", "mastery_lifetime"]
 
 # Godot accepts duplicate keys, trailing commas and rounded fractional counts.
 var _trailing_comma := RegEx.create_from_string(r",\s*[}\]]")
@@ -24,7 +23,6 @@ func _init(catalog: ConfigCatalog, pricing: RuneUpgradePricing) -> void:
 	_catalog = catalog
 	_pricing = pricing
 	if catalog.awakening_enabled:
-		_version = SCHEMA_VERSION
 		_awakening = AwakeningCodec.new(catalog)
 
 
@@ -32,10 +30,9 @@ func encode(state: GameState, saved_at_unix: int, remainder: float) -> String:
 	var runes := {}
 	for id: String in state.ordered_rune_ids():
 		runes[id] = state.runes[id].snapshot()
-		if _version == 1:
-			runes[id].erase("mastery_lifetime")
+		runes[id].erase("power")
 	var data := {
-		"schema_version": _version,
+		"schema_version": SCHEMA_VERSION, "economy_rules": RULES,
 		"saved_at_unix": saved_at_unix,
 		"simulation_remainder": remainder,
 		"essence": state.economy.essence.serialize(),
@@ -65,41 +62,33 @@ func decode(text: String) -> SaveResult:
 	var version: Variant = data.get("schema_version")
 	if not (version is float or version is int):
 		return invalid
-	if version > _version:
+	if version > SCHEMA_VERSION:
 		return SaveResult.new(SaveResult.Code.FUTURE_VERSION)
-	var legacy := _awakening.legacy_range(text) if _awakening != null and version < 2 else Vector2i()
-	var token_status := _check_tokens(text, data, legacy)
+	if version != SCHEMA_VERSION or data.get("economy_rules") != RULES:
+		return SaveResult.new(SaveResult.Code.INCOMPATIBLE)
+	var token_status := _check_tokens(text, data)
 	if token_status != SaveResult.Code.LOADED:
 		return SaveResult.new(token_status)
-	if not _count(version):
-		return invalid
-	var migrated: bool = version < _version
-	if migrated and not _migrate(data, text.substr(legacy.x, legacy.y - legacy.x).strip_edges()):
-		return invalid
 	var fields := FIELDS if _awakening == null else FIELDS + ["awakening", "talents", "singularity", "purification"]
 	if not _shape(data, fields) or not _count(data.saved_at_unix) \
 			or not _fraction(data.simulation_remainder, _catalog.game.tick_seconds):
 		return invalid
-	var normalized: bool = version == 3 and data.talents is Array and RETIRED_TALENT in data.talents
-	var candidate := _state(data, normalized)
+	var candidate := _state(data)
 	if candidate == null:
 		return invalid
 	var result := SaveResult.new(SaveResult.Code.LOADED)
 	result.state = candidate
 	result.saved_at_unix = int(data.saved_at_unix)
 	result.remainder = data.simulation_remainder
-	result.migrated = migrated or normalized
 	return result
 
 
-func _check_tokens(text: String, data: Dictionary, legacy: Vector2i) -> SaveResult.Code:
+func _check_tokens(text: String, data: Dictionary) -> SaveResult.Code:
 	for field: RegExMatch in _numeric_field.search_all(text):
-		if field.get_start() >= legacy.x and field.get_start() < legacy.y:
-			continue
 		var key := field.get_string(1)
 		var literal := field.get_string(2)
 		# A second version key must never mask a future version.
-		if key == "schema_version" and literal.to_float() > _version:
+		if key == "schema_version" and literal.to_float() > SCHEMA_VERSION:
 			return SaveResult.Code.FUTURE_VERSION
 		if key not in ["phase", "simulation_remainder", "matter_remainder", "resonance_links"] and _count_literal.search(literal) == null:
 			return SaveResult.Code.CORRUPT
@@ -112,73 +101,7 @@ func _check_tokens(text: String, data: Dictionary, legacy: Vector2i) -> SaveResu
 	return SaveResult.Code.LOADED
 
 
-func _migrate(data: Dictionary, payload: String) -> bool:
-	while data.schema_version < _version:
-		match int(data.schema_version):
-			0:
-				if not _migrate_v0(data):
-					return false
-			1:
-				if not _shape(data, FIELDS):
-					return false
-				_awakening.migrate(data, payload)
-			2:
-				if not _migrate_v2(data):
-					return false
-			3:
-				if not _shape(data, FIELDS + ["awakening", "talents"]):
-					return false
-				data.singularity = {"count": 0, "dark_matter": "0"}
-				data.schema_version = 4
-			4:
-				var row: Variant = data.get("singularity")
-				if not _shape(row, ["count", "dark_matter"]) or not _count(row.count) \
-						or row.count >= _catalog.breakthrough.convergence_count:
-					return false
-				# v4 never committed the final stage. No grants during migration.
-				row["secret_seals"] = "0"
-				row["matter_remainder"] = 0.0
-				data.schema_version = 5
-			5:
-				if not _shape(data, FIELDS + ["awakening", "talents", "singularity"]):
-					return false
-				data.purification = PurificationState.new().snapshot()
-				data.schema_version = 6
-			_:
-				return false
-	return true
-
-
-# Explicit pre-v1 fixture: no accumulator, only the original Rune roster.
-# Never apply these defaults to incomplete current saves.
-func _migrate_v0(data: Dictionary) -> bool:
-	if data.has("simulation_remainder") or not data.get("runes") is Dictionary \
-			or not data.runes.has("blood"):
-		return false
-	for id: String in _catalog.rune_ids():
-		if not data.runes.has(id):
-			var rune := RuneState.new(_catalog.rune(id).base_power)
-			rune.unlocked = false
-			data.runes[id] = rune.snapshot()
-			data.runes[id].erase("mastery_lifetime")
-	data.simulation_remainder = 0.0
-	data.schema_version = 1
-	return true
-
-
-func _migrate_v2(data: Dictionary) -> bool:
-	if not _shape(data, FIELDS + ["awakening"]) or not data.runes is Dictionary:
-		return false
-	for row: Variant in data.runes.values():
-		if not _shape(row, RUNE_FIELDS):
-			return false
-		row["mastery_lifetime"] = row.mastery
-	data["talents"] = []
-	data.schema_version = 3
-	return true
-
-
-func _state(data: Dictionary, retired_talent_present: bool) -> GameState:
+func _state(data: Dictionary) -> GameState:
 	if not data.runes is Dictionary or data.runes.size() != _catalog.rune_ids().size():
 		return null
 	var economy := EconomyState.new()
@@ -203,12 +126,6 @@ func _state(data: Dictionary, retired_talent_present: bool) -> GameState:
 		if not _restore_purification(state, data.purification):
 			return null
 		var allocations: Variant = data.talents
-		if retired_talent_present:
-			# A valid v3 save could spend one slot on the retired shared prerequisite.
-			if allocations.count(RETIRED_TALENT) != 1 or allocations.size() > _catalog.talents.budget(state.awakening.ts):
-				return null
-			allocations = allocations.duplicate()
-			allocations.erase(RETIRED_TALENT)
 		if not _catalog.talents.valid_allocations(state.awakening.ts, allocations):
 			return null
 		state.talents.assign(allocations)
@@ -278,27 +195,24 @@ func _restore_purification(state: GameState, row: Variant) -> bool:
 
 
 func _rune(id: String, row: Variant) -> RuneState:
-	var fields := RUNE_FIELDS if _version == 1 else RUNE_FIELDS + ["mastery_lifetime"]
-	if not _shape(row, fields) or not row.unlocked is bool \
+	if not _shape(row, RUNE_FIELDS) or not row.unlocked is bool \
 			or not _count(row.ascension) or not _count(row.level) \
 			or not _fraction(row.phase, 1.0):
 		return null
 	if row.level < 1 or row.level > _pricing.level_cap(int(row.ascension)):
 		return null
-	var power := _number(row.power)
 	var mastery := _number(row.mastery)
-	var lifetime := _number(row.mastery_lifetime) if _version >= 3 else mastery
+	var lifetime := _number(row.mastery_lifetime)
 	var base := _catalog.rune(id).base_power
-	if power == null or power.compare(base) < 0 or mastery == null \
+	if mastery == null \
 			or mastery.compare(mastery.floor_approx()) != 0 or lifetime == null \
 			or lifetime.compare(lifetime.floor_approx()) != 0 or lifetime.compare(mastery) < 0:
 		return null
 	if not row.unlocked and (id == "blood" or row.level != 1 or row.ascension != 0 \
-			or row.phase != 0.0 or power.compare(base) != 0):
+			or row.phase != 0.0):
 		return null
-	var rune := RuneState.new(power, row.phase, mastery)
-	if _version >= 3:
-		rune.mastery_lifetime = lifetime
+	var rune := RuneState.new(base, row.phase, mastery)
+	rune.mastery_lifetime = lifetime
 	rune.unlocked = row.unlocked
 	rune.level = int(row.level)
 	rune.ascension = int(row.ascension)

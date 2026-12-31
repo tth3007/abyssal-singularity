@@ -1,5 +1,7 @@
 extends RefCounted
 
+const OFFLINE := preload("res://tests/integration/offline_comparison.gd")
+
 var _failures := PackedStringArray()
 var _game: GameManagerNode
 var _state: GameState
@@ -48,7 +50,7 @@ func _validate_links() -> void:
 	_check(_game.set_resonance(["blood_flame"]).error_code == ProgressionResult.Code.LOCKED
 		and _game.snapshot() == before, "One sealed endpoint prevents a new link without mutating state.")
 	_state.economy.essence = BigNumber.parse("1e100")
-	for id: String in _state.runes:
+	for id: String in _catalog.rune_ids():
 		if not _state.runes[id].unlocked:
 			_check(_game.buy_rune(id).ok, "Unlock %s through GameManager." % id)
 	_check(_game.set_resonance(links).ok, "Two disjoint open pairs may be connected.")
@@ -71,8 +73,8 @@ func _production() -> void:
 	runtime.advance(52.0)
 	plain.advance(52.0)
 	for id: String in ["blood", "flame"]:
-		var gain := _state.runes[id].power.sub(BigNumber.parse("1"))
-		var normal := unlinked.runes[id].power.sub(BigNumber.parse("1"))
+		var gain := BigNumber.deserialize(runtime.snapshot().runes[id].power)
+		var normal := BigNumber.deserialize(plain.snapshot().runes[id].power)
 		_check(gain.compare(normal.mul(BigNumber.parse("3"))) == 0 and
 			_state.runes[id].mastery.compare(unlinked.runes[id].mastery) == 0,
 			"Linked %s gains triple Power with normal Mastery." % id)
@@ -111,8 +113,8 @@ func _economy() -> void:
 	_game._runtime.advance(0.25)
 	_check(_state.economy.essence.compare(plain.economy.essence) > 0, "Income must use the linked Exponent.")
 	_check(_game.set_resonance(["light_nature"]).ok, "Connect the global upgrade discount.")
-	_state.economy.essence = BigNumber.parse("8")
-	_check(not _game.buy_levels("blood", "x1").ok, "Boosted cost remains above 8 before any purchase.")
+	_state.economy.essence = BigNumber.parse("5")
+	_check(not _game.buy_levels("blood", "x1").ok, "Boosted cost remains above 5 before any purchase.")
 	_state.economy.essence = BigNumber.parse("1e100")
 	var discounted := _game.ui_snapshot("x10", "runes").rune_actions.blood as Dictionary
 	var available := _state.economy.essence
@@ -120,8 +122,10 @@ func _economy() -> void:
 		"Disconnect is free and removes bonuses.")
 	var standard := _game.ui_snapshot("x10", "runes").rune_actions.blood as Dictionary
 	# Independent decimal sums of the ten prices, with and without the 0.85 factor.
-	_check(BigNumber.deserialize(standard.cost).compare(BigNumber.parse("155.602906679857")) == 0
-		and BigNumber.deserialize(discounted.cost).compare(BigNumber.parse("132.262470677879")) == 0,
+	var full := BigNumber.deserialize(standard.cost)
+	var reduced := BigNumber.deserialize(discounted.cost)
+	_check(absf(full.log10() - BigNumber.parse("91.157578306141148934").log10()) < 1e-13
+		and absf(reduced.log10() - BigNumber.parse("77.48394156021997659390").log10()) < 1e-13,
 		"Discount must apply to the entire bulk quote.")
 	_game.set_resonance(["light_nature"])
 	_state.economy.essence = BigNumber.deserialize(discounted.cost)
@@ -142,7 +146,7 @@ func _persistence(directory: String) -> void:
 	# Compare both clocks from the identical serialized boundary. The live state
 	# still carries guard digits beyond the persisted BigNumber precision.
 	var saved := saves.load_game()
-	_check(saved.state.snapshot() == _game.snapshot(), "Storage must preserve the visible progression.")
+	_check(saved.state.snapshot() == _game._state.snapshot(), "Storage must preserve the visible progression.")
 	var online := GameBootstrap.create_runtime(_catalog, saved.state, saved.remainder)
 	var offline := GameManagerNode.new()
 	GameBootstrap.start_from_storage(offline, _catalog, directory, func() -> int: return 1017)
@@ -150,7 +154,7 @@ func _persistence(directory: String) -> void:
 	while offline.is_catching_up():
 		offline._process(0.0)
 	online.advance(17.0)
-	_check(offline.snapshot() == online.snapshot() and offline._runtime.simulation_remainder() == remainder,
+	_check(OFFLINE.same_progress(offline.snapshot(), online.snapshot()) and offline._runtime.simulation_remainder() == remainder,
 		"Active effects, fractional remainder, currencies, cycles and Mastery match online/offline.")
 	offline.free()
 	saves.load_game()
@@ -165,13 +169,13 @@ func _persistence(directory: String) -> void:
 		_game._runtime.resonance_bonuses().soul_reward == 1.0,
 		"Rebirth retains links and Mastery while links become dormant.")
 	_check(saves.save_game(_state, 1017, remainder) == SaveResult.Code.SAVED and
-		saves.load_game().state.snapshot() == _game.snapshot(), "Dormant links survive a schema-v1 round trip.")
+		saves.load_game().state.snapshot() == _game._state.snapshot(), "Dormant links survive a V2 round trip.")
 	_check(_game.set_resonance(["shadow_soul"]).ok and _state.resonance_links == ["shadow_soul"],
 		"A dormant pair may be retained while another dormant pair is removed.")
 	_check(_game.set_resonance(["shadow_soul", "frost_storm"]).error_code == ProgressionResult.Code.LOCKED,
 		"A removed pair cannot be rebooked while sealed.")
 	_state.economy.essence = BigNumber.parse("1e100")
-	for id: String in ["frost", "storm", "shadow", "soul"]:
+	for id: String in ["flame", "light", "nature", "frost", "storm", "shadow", "soul"]:
 		_check(_game.buy_rune(id).ok, "Reopen %s after Rebirth." % id)
 	_check(_game._runtime.resonance_bonuses().soul_reward == 4.0
 		and _game.set_resonance(["shadow_soul", "frost_storm"]).ok,

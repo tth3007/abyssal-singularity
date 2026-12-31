@@ -11,6 +11,9 @@ var _array: BreakthroughHandler
 var _purification: PurificationSystem
 var _milestones: Array[MasteryMilestoneConfig]
 var resonance: ResonanceHandler
+var _rate_key: Array = []
+var _cached_rates: EconomyIncomeSystem.Rates
+var last_credit: BigNumber
 var _failed: bool = false
 
 
@@ -37,30 +40,22 @@ func advance(elapsed: float) -> int:
 	if _failed or not is_finite(elapsed) or elapsed <= 0.0:
 		return 0
 	_clock.accumulate(elapsed)
-	return drain()
-
-
-func fork_for_elapsed(staged: GameState, seconds: int) -> GameRuntime:
-	var clock := GameClock.new(_clock.step_seconds, simulation_remainder())
-	clock.accumulate(seconds)
-	return GameRuntime.new(staged, clock, _income, _production, _soul_effects, resonance, _talents, _milestones, _array, _purification)
-
-
-func has_pending_step() -> bool:
-	return _clock.has_step()
-
-
-func drain(limit: int = -1, deadline_usec: int = 0) -> int:
 	var committed := 0
-	while not _failed and _clock.has_step() and committed != limit:
-		if not _step():
+	while _clock.has_step():
+		if not _step(_clock.step_seconds):
 			_failed = true
 			break
 		_clock.consume_step()
 		committed += 1
-		if deadline_usec > 0 and Time.get_ticks_usec() >= deadline_usec:
-			break
 	return committed
+
+
+func fork_for_elapsed(staged: GameState, seconds: int) -> GameRuntime:
+	var clock := GameClock.new(_clock.step_seconds, simulation_remainder())
+	var fork := GameRuntime.new(staged, clock, _income, _production, _soul_effects,
+		resonance, _talents, _milestones, _array, _purification)
+	fork._failed = seconds < 0 or (seconds > 0 and not fork._step(seconds))
+	return fork
 
 
 func simulation_remainder() -> float:
@@ -74,8 +69,18 @@ func has_failed() -> bool:
 	return _failed
 
 
-func snapshot() -> Dictionary:
-	return _state.snapshot()
+func snapshot(for_ui := false, include_runes := false) -> Dictionary:
+	var result := _state.snapshot()
+	var rates := _rates()
+	if for_ui and rates != null:
+		result["stats"] = rates.display()
+	if include_runes and rates != null:
+		result["cycle_timing"] = cycle_timing(rates)
+		result["rune_income"] = rates.attribution()
+	if rates != null:
+		for id: String in rates.powers:
+			result.runes[id].power = rates.powers[id].serialize()
+	return result
 
 
 func production(id: String) -> RuneProductionSystem:
@@ -141,79 +146,78 @@ func _amplification() -> float:
 	return _purification.amplification(_state.purification.energy) if _purification != null else 1.0
 
 
-func display_stats() -> Dictionary:
-	var bonuses := soul_bonuses()
-	var links := resonance_bonuses()
-	var talents := talent_bonuses(links)
-	var powers: Array[BigNumber] = []
-	var total_speed := 0.0
-	for id: String in _state.ordered_rune_ids():
+# Exclude balances (except Energy), phases and counters between Mastery tiers.
+# Commands increment revision. Include the relevant build inputs for detached probes.
+func _rate_inputs() -> Array:
+	var key := [_state.purification.energy, _state.breakthroughs, _state.rebirth_count,
+		_state.soul_upgrades.duplicate(), _state.resonance_links.duplicate(), _state.talents.duplicate()]
+	if _state.awakening != null:
+		var build := _state.awakening
+		key.append_array([build.ts, build.revision, build.selected, build.slots.duplicate(),
+			build.purchased_pairs.duplicate(), build.purchased_forms.duplicate(), build.ranks.duplicate()])
+	for id: String in _state.runes:
 		var rune := _state.runes[id]
-		if rune.unlocked:
-			powers.append(rune.power)
-			total_speed += _production[id].speed(rune.level, speed_factor(id, bonuses, links, talents))
-	return _income.display_stats(powers, total_speed, bonuses.multiplier,
-		bonuses.exponent + links.exponent + talents.exponent, links.income * _factor("income"), _amplification())
+		key.append_array([rune.unlocked, rune.level, rune.ascension, mastery_bonus(id)])
+	return key
 
 
-func cycle_timing() -> Dictionary[String, Dictionary]:
-	var timing: Dictionary[String, Dictionary] = {}
-	var step := _clock.step_seconds
-	var remainder := simulation_remainder()
-	var soul := soul_bonuses()
+func _rates() -> EconomyIncomeSystem.Rates:
+	var key := _rate_inputs()
+	if _cached_rates != null and key == _rate_key:
+		return _cached_rates
+	var rates := EconomyIncomeSystem.Rates.new()
+	var bonuses := soul_bonuses()
 	var links := resonance_bonuses()
 	var talents := talent_bonuses(links)
 	for id: String in _state.ordered_rune_ids():
 		var rune := _state.runes[id]
 		if not rune.unlocked:
 			continue
-		var speed_bonus: float = speed_factor(id, soul, links, talents)
-		var speed := _production[id].speed(rune.level, speed_bonus)
-		var advance := speed * step
-		if advance > 0.0 and is_finite(advance):
-			var committed_remaining := _production[id].steps_to_cycle(rune, advance, speed_bonus) * step
-			timing[id] = {
-				"remaining": maxf(0.0, committed_remaining - remainder),
-				"period": 1.0 / speed,
-				"committed_remaining": committed_remaining,
-				"step": step,
-			}
+		var factor := speed_factor(id, bonuses, links, talents)
+		var speed := _production[id].speed(rune.level, factor, rune.ascension)
+		var bonus := gain_factor(id, rune.ascension, bonuses, links, talents)
+		if not rates.include(id, _production[id].power(rune.level, rune.ascension, bonus), speed, factor):
+			return null
+	var global := links.income * (_array.income_factor(_state.breakthroughs) if _array != null else 1.0)
+	if not _income.calculate(rates, bonuses.multiplier, bonuses.exponent + links.exponent + talents.exponent,
+			global, _amplification()):
+		return null
+	_rate_key = key
+	_cached_rates = rates
+	return rates
+
+
+func display_stats() -> Dictionary:
+	var rates := _rates()
+	return rates.display() if rates != null else {}
+
+
+func cycle_timing(rates: EconomyIncomeSystem.Rates = null) -> Dictionary[String, Dictionary]:
+	var timing: Dictionary[String, Dictionary] = {}
+	if rates == null:
+		rates = _rates()
+	var step := _clock.step_seconds
+	for id: String in rates.speeds:
+		var speed := rates.speeds[id]
+		var ticks := _production[id].steps_to_cycle(_state.runes[id], speed * step, rates.speed_factors[id])
+		timing[id] = {"remaining": maxf(0.0, ticks * step - simulation_remainder()),
+			"period": 1.0 / speed, "committed_remaining": ticks * step, "step": step}
 	return timing
 
 
-func _step() -> bool:
-	var bonuses := soul_bonuses()
-	var links := resonance_bonuses()
-	var talents := talent_bonuses(links)
-	var powers: Array[BigNumber] = []
-	var speeds: Dictionary[String, float] = {}
-	var total_speed := 0.0
-	var ids := _state.ordered_rune_ids()
-	for id: String in ids:
-		var rune := _state.runes[id]
-		if rune.unlocked:
-			var speed := _production[id].speed(rune.level, speed_factor(id, bonuses, links, talents))
-			powers.append(rune.power)
-			speeds[id] = speed
-			total_speed += speed
-
-	var step_seconds := _clock.step_seconds
-	var essence := _income.essence_after_tick(
-		_state.economy, powers, total_speed, step_seconds, bonuses.multiplier,
-		bonuses.exponent + links.exponent + talents.exponent, links.income * _factor("income"), _amplification()
-	)
+# One fixed online tick or one whole offline interval. All reads precede publication.
+func _step(step_seconds: float) -> bool:
+	var rates := _rates()
+	if rates == null:
+		return false
+	var gain := rates.income.mul(BigNumber.from_factor(step_seconds))
+	var essence := _state.economy.essence.add(gain)
 	if essence == null:
 		return false
-	var next_runes: Dictionary[String, RuneState] = {}
-	for id: String in ids:
-		if not _state.runes[id].unlocked:
-			next_runes[id] = _state.runes[id]
-			continue
-		var rune := _production[id].after_tick(
-			_state.runes[id], speeds[id] * step_seconds,
-			speed_factor(id, bonuses, links, talents),
-			gain_factor(id, _state.runes[id].ascension, bonuses, links, talents)
-		)
+	var next_runes := _state.runes.duplicate()
+	for id: String in rates.speeds:
+		var rune := _production[id].after_tick(_state.runes[id],
+			rates.speeds[id] * step_seconds, rates.speed_factors[id])
 		if rune == null:
 			return false
 		next_runes[id] = rune
@@ -233,6 +237,7 @@ func _step() -> bool:
 			return false
 		_state.dark_matter = credit.amount
 		_state.matter_remainder = credit.remainder
+	last_credit = gain
 	_state.economy.essence = essence
 	_state.runes = next_runes
 	_state.purification = next_purification

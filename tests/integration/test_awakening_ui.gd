@@ -139,9 +139,9 @@ func _rebirth(directory: String, visual_checks: RefCounted) -> void:
 	var core := _shell._runes._orbit._core
 	await _tap(core)
 	var requirements := _shell._dialog._requirements
-	_check(_shell._dialog._mode == "rebirth" and requirements._rows.size() == 2
-		and requirements._progress.text.contains("0/2") and _dialog._confirm.disabled,
-		"Fresh core opens both live requirements with a disabled reset button.")
+	_check(_shell._dialog._mode == "rebirth" and requirements._rows.size() == 3
+		and requirements._progress.text.contains("0/3") and _dialog._confirm.disabled,
+		"Fresh core opens all three live requirements with a disabled reset button.")
 	await _capture("rebirth-requirements")
 	_check(requirements._milestone_rows.map(func(row: Dictionary) -> int: return row.ts) == [1, 2, 3, 4, 5, 6, 7, 8, 10],
 		"Milestones list only actual feature gates.")
@@ -151,7 +151,7 @@ func _rebirth(directory: String, visual_checks: RefCounted) -> void:
 	var quote := _game.preview_rebirth()
 	_check(_shell._dialog._mode == "rebirth" and quote.ok and not _dialog._reward_chip.visible,
 		"At the exact threshold the core opens the same milestone modal with a single reward.")
-	_game._state.economy.essence = BigNumber.parse("1e90")
+	_game._state.economy.essence = BigNumber.parse("1e12")
 	await _tap(_dialog._confirm)
 	_check(_dialog._body.text == _shell.tr("awakening.stale_quote") and _game.snapshot().rebirth_count == 0,
 		"A stale displayed quote cannot execute, and exposes the refreshed quote.")
@@ -187,15 +187,10 @@ func _resonance() -> void:
 		"Quang–Mộc immediately follows Huyết–Viêm in the visual row order.")
 	_check(rows.blood_flame.action.disabled and rows.frost_storm.action.disabled,
 		"One sealed Rune and an unowned pair disable the respective actions.")
-	_game._state.awakening.legacy_pairs = ["time_void", "shadow_soul"]
-	_game._state.resonance_links = ["time_void", "shadow_soul"]
 	_open_runes()
-	_check(rows.blood_flame._status.text == _shell.tr("awakening.replace_preference"),
-		"A migration with two gated preferences explains the valid replacement.")
 	await _tap(rows.blood_flame.action)
-	_check(_game.snapshot().resonance_links == ["time_void", "blood_flame"]
-		and _game.snapshot().awakening.legacy_pairs == ["time_void", "shadow_soul"],
-		"A valid link replaces the last gated preference and keeps both migrated permissions.")
+	_check(_game.snapshot().resonance_links == ["blood_flame"]
+		and _game.snapshot().awakening.legacy_pairs.is_empty(), "Fresh V2 grants no imported links.")
 	_check(rows.blood_flame._was_active and rows.frost_storm.action.disabled,
 		"A default open pair activates and unpaid pairs stay gated.")
 	for pair_row: ResonancePairRow in rows.values():

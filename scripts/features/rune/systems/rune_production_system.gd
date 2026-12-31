@@ -9,35 +9,44 @@ var base_period: float
 var _cycle_units: float
 var _base_speed: float
 var _speed_per_level: float
-var _base_power_gain: BigNumber
-var _ascension_gain_factor: BigNumber
+var _base: BigNumber
+var _growth: BigNumber
+var _rank_factor: BigNumber
+var _steps: RuneSteps
+var _cached_n := -1
+var _cached_rank := -1
+var _cached_power: BigNumber
 
 
-func _init(
-	config: RuneConfig, speed_per_level: float, base_power_gain: BigNumber,
-	ascension_gain_factor: BigNumber
-) -> void:
+func _init(config: RuneConfig, speed_per_level: float, growth: BigNumber,
+		rank_factor: BigNumber, steps: RuneSteps) -> void:
 	base_period = config.base_period
 	_cycle_units = config.base_period * MICROS
 	_base_speed = 1.0 / config.base_period
 	_speed_per_level = speed_per_level
-	_base_power_gain = base_power_gain
-	_ascension_gain_factor = ascension_gain_factor
+	_base = config.base_power
+	_growth = growth
+	_rank_factor = rank_factor
+	_steps = steps
 
 
-func speed(level: int, speed_bonus: float = 1.0) -> float:
-	return _base_speed * (1.0 + _speed_per_level * (level - 1)) * speed_bonus
+func speed(level: int, speed_bonus: float = 1.0, rank: int = 0) -> float:
+	var n := _steps.index(level, rank)
+	return _base_speed * (1.0 + _speed_per_level * n) * speed_bonus if n >= 0 else NAN
 
 
-func gain_per_cycle(level: int, ascension: int, gain_bonus: float = 1.0) -> BigNumber:
-	var gain := _base_power_gain.mul(BigNumber.parse(str(level)))
-	if gain == null:
+func power(level: int, rank: int, bonus: float = 1.0) -> BigNumber:
+	var n := _steps.index(level, rank)
+	if n < 0 or not is_finite(bonus) or bonus <= 0:
 		return null
-	if ascension > 0:
-		gain = gain.mul(_ascension_gain_factor.pow(float(ascension)))
-	if gain != null and gain_bonus != 1.0:
-		gain = gain.mul(BigNumber.parse(str(gain_bonus)))
-	return gain
+	if n != _cached_n or rank != _cached_rank:
+		var scaled := _base.mul(_growth.pow(n))
+		_cached_power = scaled.mul(_rank_factor.pow(rank)) if scaled != null else null
+		_cached_n = n
+		_cached_rank = rank
+	if bonus == 1.0 or _cached_power == null:
+		return _cached_power
+	return _cached_power.mul(BigNumber.from_factor(bonus))
 
 
 # Accumulate in integer microseconds of base-period progress when both
@@ -45,8 +54,7 @@ func gain_per_cycle(level: int, ascension: int, gain_bonus: float = 1.0) -> BigN
 # including after a level change or restore. Off-grid advances keep full precision.
 func _uses_cycle_units(current: RuneState, advance: float, speed_bonus: float) -> bool:
 	if _cycle_units < 1.0 or _cycle_units != roundf(_cycle_units) \
-			or _cycle_units > PHASE_SCALE or advance * _cycle_units > PHASE_SCALE \
-			or (speed_bonus == 1.0 and advance >= 1.0):
+			or _cycle_units > PHASE_SCALE or advance * _cycle_units > PHASE_SCALE:
 		return false
 	var fraction := roundf(current.phase * _cycle_units) / _cycle_units
 	if current.phase != fraction and current.phase != _stored_phase(fraction):
@@ -55,10 +63,10 @@ func _uses_cycle_units(current: RuneState, advance: float, speed_bonus: float) -
 		return true
 	# Reconstruct the source step and require exact integer microseconds
 	# after both level and Soul speed factors. Never snap an off-grid step.
-	var rate := speed(current.level, speed_bonus)
+	var rate := speed(current.level, speed_bonus, current.ascension)
 	var elapsed := roundf(advance / rate * MICROS)
 	var bonus := roundf(_speed_per_level * MICROS)
-	var extra := elapsed * bonus * (current.level - 1)
+	var extra := elapsed * bonus * _steps.index(current.level, current.ascension)
 	if rate * (elapsed / MICROS) != advance or bonus / MICROS != _speed_per_level \
 			or extra >= BigNumber.EXACT_FLOAT_LIMIT or fmod(extra, MICROS) != 0.0:
 		return false
@@ -83,7 +91,7 @@ func steps_to_cycle(current: RuneState, advance: float, speed_bonus: float) -> f
 
 
 func after_tick(
-		current: RuneState, phase_advance: float, speed_bonus: float = 1.0, gain_bonus: float = 1.0
+		current: RuneState, phase_advance: float, speed_bonus: float = 1.0
 ) -> RuneState:
 	var progress := current.phase + phase_advance
 	# Beyond this boundary a float cannot resolve individual cycles or their remainder.
@@ -95,25 +103,20 @@ func after_tick(
 		var units := roundf(current.phase * _cycle_units) + roundf(phase_advance * _cycle_units)
 		completed = floori(units / _cycle_units)
 		phase = _stored_phase((units - completed * _cycle_units) / _cycle_units)
-	return _apply_cycles(current, completed, phase, gain_bonus)
+	return _apply_cycles(current, completed, phase)
 
 
-func _apply_cycles(current: RuneState, completed: int, phase: float, gain_bonus: float) -> RuneState:
-	var next_power := current.power
+func _apply_cycles(current: RuneState, completed: int, phase: float) -> RuneState:
 	var next_mastery := current.mastery
 	var next_lifetime := current.mastery_lifetime
 	if completed > 0:
 		var cycles := BigNumber.parse(str(completed))
-		var level_gain := gain_per_cycle(current.level, current.ascension, gain_bonus)
-		if level_gain == null:
-			return null
-		next_power = current.power.add(level_gain.mul(cycles))
 		next_mastery = current.mastery.add(cycles)
 		next_lifetime = current.mastery_lifetime.add(cycles)
-		if next_power == null or next_mastery == null or next_lifetime == null:
+		if next_mastery == null or next_lifetime == null:
 			return null
 
-	var next := RuneState.new(next_power, phase, next_mastery)
+	var next := RuneState.new(current.base_power, phase, next_mastery)
 	next.mastery_lifetime = next_lifetime
 	next.level = current.level
 	next.ascension = current.ascension

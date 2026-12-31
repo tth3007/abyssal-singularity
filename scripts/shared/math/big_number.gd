@@ -88,6 +88,17 @@ static func parse(text: String) -> BigNumber:
 	return _normalize(m, e + shift)
 
 
+# Use the entire binary64 factor (e.g. 1/15 cycles/s), without str() truncation.
+static func from_factor(value: float) -> BigNumber:
+	if not is_finite(value) or value < 0.0:
+		return null
+	var exponent := 0
+	while value >= 10.0:
+		value /= 10.0
+		exponent += 1
+	return _normalize(value, exponent)
+
+
 static func deserialize(data: Dictionary) -> BigNumber:
 	if not data.get("m") is String or not data.get("e") is String:
 		return null

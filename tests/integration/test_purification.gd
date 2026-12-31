@@ -20,8 +20,8 @@ func run(directory: String) -> PackedStringArray:
 	_codec = SaveCodec.new(_catalog, GameBootstrap.create_pricing(_catalog))
 	_prices()
 	_first_breakthrough_and_chain()
-	_migration_and_persistence()
-	_offline_parity()
+	_persistence()
+	_offline_snapshot()
 	_cleanup()
 	return _failures
 
@@ -48,7 +48,7 @@ func _prices() -> void:
 
 func _first_breakthrough_and_chain() -> void:
 	var state := GM.scenario(_catalog, "ts10-transcendence")
-	state.economy.essence = BigNumber.parse("1e300")
+	state.economy.essence = BigNumber.parse("1e40")
 	var game := GameManagerNode.new()
 	GameBootstrap.start_with_catalog(game, _catalog, state)
 	_check(game.preview_purification(REALM).error_code == CODE.LOCKED, "No purchase before first breakthrough")
@@ -85,24 +85,21 @@ func _first_breakthrough_and_chain() -> void:
 	_check(game.ascend("blood").ok and state.purification.snapshot() == chain, "Ascension preserves the chain")
 	state.awakening.ts = 10
 	state.rebirth_count = 20
-	state.economy.essence = BigNumber.parse("1e300")
+	state.economy.essence = BigNumber.parse("1e40")
 	_check(game.breakthrough(game.preview_breakthrough()).ok and state.purification.snapshot() == chain,
 		"Lower breakthrough preserves the chain")
 	game.free()
 
 
-func _migration_and_persistence() -> void:
+func _persistence() -> void:
 	var state := GM.scenario(_catalog, "convergence-ready")
 	for rune: RuneState in state.runes.values():
 		rune.ascension = 5
-	var raw: Dictionary = JSON.parse_string(_codec.encode(state, NOW, 0.125))
-	raw.schema_version = 5
-	raw.erase("purification")
-	var legacy := JSON.stringify(raw)
-	_write(SaveService.MAIN, legacy)
-	var migrated := _codec.decode(legacy)
-	_check(migrated.migrated and migrated.state.snapshot() == state.snapshot() and migrated.remainder == 0.125,
-		"v5 migrates to an empty chain and keeps wallet, clock and existing progress")
+	var original := _codec.encode(state, NOW, 0.125)
+	_write(SaveService.MAIN, original)
+	var restored := _codec.decode(original)
+	_check(restored.state.snapshot() == state.snapshot() and restored.remainder == 0.125,
+		"V2 keeps wallet, clock and existing progress")
 	var game := _boot(NOW)
 	var quote := game.preview_purification("star_orb")
 	var before := game.snapshot()
@@ -113,8 +110,8 @@ func _migration_and_persistence() -> void:
 	var events: Array[int] = []
 	game.state_changed.connect(func() -> void: events.append(game.buy_purification(quote).error_code))
 	_check(game.buy_purification(quote).ok and events == [CODE.UNAVAILABLE]
-		and FileAccess.get_file_as_string(_directory.path_join(SaveService.BACKUP)) == legacy,
-		"Purchase commits once, retaining original v5 backup")
+		and FileAccess.get_file_as_string(_directory.path_join(SaveService.BACKUP)) == original,
+		"Purchase commits once, retaining original V2 backup")
 	game._process(1.0)
 	var chain: Dictionary = game.snapshot().purification
 	_check(game.breakthrough(game.preview_breakthrough()).ok and game.snapshot().purification == chain,
@@ -133,7 +130,7 @@ func _migration_and_persistence() -> void:
 	_cleanup()
 
 
-func _offline_parity() -> void:
+func _offline_snapshot() -> void:
 	var seed := GM.scenario(_catalog, "convergence-ready")
 	seed.breakthroughs += 1
 	seed.dark_matter = 50
@@ -141,7 +138,6 @@ func _offline_parity() -> void:
 	GameBootstrap.start_with_catalog(game, _catalog, seed)
 	_check(game.buy_purification(game.preview_purification(REALM)).ok
 		and game.buy_purification(game.preview_purification("crystal")).ok, "Prepare offline fixture through commands")
-	game._process(1.0)
 	var initial := _codec.encode(seed, NOW, 0.125)
 	_write(SaveService.MAIN, initial)
 	game.free()
@@ -158,11 +154,14 @@ func _offline_parity() -> void:
 		if not offline.is_catching_up():
 			break
 		offline._process(0.0)
-	_check(not offline.is_catching_up() and offline.snapshot() == runtime.snapshot()
+	_check(not offline.is_catching_up() and _equals(offline._state.purification.energy, "0.1")
+		and _equals(offline._state.purification.owned[1], "0.1")
+		and _equals(offline._state.purification.owned[2], "0")
+		and online_state.purification.owned[2].compare(BigNumber.new()) > 0
 		and offline._runtime.simulation_remainder() == 0.125,
-		"Chunked offline and online ticks agree on full snapshot and remainder")
+		"Offline never cascades but online produces downstream tiers")
 	var committed := _codec.decode(FileAccess.get_file_as_string(_directory.path_join(SaveService.MAIN)))
-	_check(committed.saved_at_unix == NOW + 2 and committed.state.snapshot() == offline.snapshot(),
+	_check(committed.saved_at_unix == NOW + 2 and committed.state.snapshot() == offline._state.snapshot(),
 		"Catch-up commits Energy, progress and timestamp together")
 	offline.free()
 

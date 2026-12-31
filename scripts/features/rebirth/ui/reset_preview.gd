@@ -15,7 +15,7 @@ static func ascension(game: GameManagerNode, entry: Dictionary) -> Dictionary:
 		ComparisonTable.row("layer.ascension", current.get("ascension"), next.get("ascension")),
 		ComparisonTable.row("stat.power", _amount(current, "power"), _amount(next, "power")),
 		ComparisonTable.row("comparison.speed_per_second", current.get("speed"), next.get("speed")),
-		ComparisonTable.row("stat.gain_per_cycle", _amount(current, "gain"), _amount(next, "gain")),
+		ComparisonTable.row("stat.level_cost", _amount(current, "cost"), _amount(next, "cost")),
 	]
 	var body: String = TranslationServer.translate("comparison.ascension_keep") if view.ok else error_text(ProgressionResult.new(view.error_code))
 	return {

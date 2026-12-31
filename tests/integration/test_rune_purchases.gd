@@ -39,24 +39,26 @@ func _check_rejected_and_exact_purchases(catalog: ConfigCatalog, failures: Packe
 		failures.append("Rejected purchase commands must preserve the snapshot and emit no signal.")
 
 	state.economy.essence = BigNumber.parse("100")
+	if manager.buy_rune("light").error_code != PurchaseResult.Code.LOCKED:
+		failures.append("Rune unlock skipped predecessor.")
 	if not manager.buy_rune("flame").ok or notices.size() != 1:
 		failures.append("An exact unlock should commit and publish once.")
 	else:
 		var flame: Dictionary = notices[0].runes.flame
 		if not flame.unlocked or flame.level != 1 or flame.phase != 0.0:
 			failures.append("Unlocked Flame did not start at level one and phase zero.")
-		_expect_value(flame.power, "1", "Power at unlock", failures)
+		_expect_value(flame.power, "7.5", "Power at unlock", failures)
 		_expect_value(flame.mastery, "0", "Mastery at unlock", failures)
 		_expect_value(notices[0].economy.essence, "0", "Exact unlock debit", failures)
 		if reentrant[0].error_code != PurchaseResult.Code.UNAVAILABLE:
 			failures.append("A purchase observer must not reenter GameManager mutations.")
 
-	state.economy.essence = BigNumber.parse("9.9999")
+	state.economy.essence = BigNumber.parse("5.9999")
 	before = manager.snapshot()
 	if manager.buy_levels("blood", "x1").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE \
 			or manager.snapshot() != before or notices.size() != 1:
 		failures.append("A purchase just below the single-level price must have no effects.")
-	state.economy.essence = BigNumber.parse("10")
+	state.economy.essence = BigNumber.parse("6")
 	var bought := manager.buy_levels("blood", "x1")
 	if not bought.ok or bought.levels_bought != 1 or notices.size() != 2:
 		failures.append("A single-level purchase at exact price should commit and publish once.")
@@ -71,7 +73,7 @@ func _check_bulk_and_cap(catalog: ConfigCatalog, failures: PackedStringArray) ->
 	var state := GameBootstrap.create_state(catalog)
 	var manager := GameManagerNode.new()
 	GameBootstrap.start_with_catalog(manager, catalog, state)
-	state.economy.essence = BigNumber.parse("20.95")
+	state.economy.essence = BigNumber.parse("12.54")
 	if manager.buy_levels("blood", "x10").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE:
 		failures.append("An unaffordable fixed bulk must reject the whole purchase.")
 	var bought := manager.buy_levels("blood", "max")
@@ -95,13 +97,15 @@ func _check_bulk_and_cap(catalog: ConfigCatalog, failures: PackedStringArray) ->
 func _check_large_balance(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
 	var state := GameBootstrap.create_state(catalog)
 	state.runes.blood.ascension = 500
-	state.economy.essence = BigNumber.parse("3e501")
+	var pricing := GameBootstrap.create_pricing(catalog)
+	var first := pricing.first_cost(catalog.rune("blood").base_upgrade_cost, 1, 500)
+	state.economy.essence = pricing.bulk_cost(first, 2)
 	var manager := GameManagerNode.new()
 	GameBootstrap.start_with_catalog(manager, catalog, state)
 	var bought := manager.buy_levels("blood", "max")
 	if bought.levels_bought != 2 or manager.snapshot().runes.blood.level != 3:
 		failures.append("Buy Max must remain affordable and bounded above 1e308.")
-	_expect_value(manager.snapshot().economy.essence, "9.05e500", "Large balance after debit", failures)
+	_expect_value(manager.snapshot().economy.essence, "0", "Large balance after debit", failures)
 	manager.free()
 
 
@@ -114,16 +118,16 @@ func _check_multiple_production(catalog: ConfigCatalog, failures: PackedStringAr
 	if not manager.buy_rune("flame").ok:
 		failures.append("Unable to unlock the second Rune for the production fixture.")
 	manager._process(0.125)
-	_expect_income(manager.snapshot().economy.essence, 1.0 / 6.0, "First two-Rune tick", failures)
+	_expect_income(manager.snapshot().economy.essence, 0.6, "First two-Rune tick", failures)
 	manager._process(14.75)
 	var boundary := manager.snapshot()
-	_expect_income(boundary.economy.essence, 10.012, "Two-Rune income at cycle boundary", failures)
-	_expect_value(boundary.runes.blood.power, "1.0036", "Blood Power after one cycle", failures)
-	_expect_value(boundary.runes.flame.power, "1.0036", "Flame Power at first cycle", failures)
+	_expect_income(boundary.economy.essence, 36.0, "Two-Rune income at cycle boundary", failures)
+	_expect_value(boundary.runes.blood.power, "1", "Blood Power after one cycle", failures)
+	_expect_value(boundary.runes.flame.power, "7.5", "Flame Power at first cycle", failures)
 	_expect_value(boundary.runes.flame.mastery, "1", "Flame mastery at first cycle", failures)
 	_expect_value(boundary.runes.light.mastery, "0", "Locked Rune mastery", failures)
 	manager._process(0.25)
-	_expect_income(manager.snapshot().economy.essence, 10.1798688266667, "Income after both cycle gains", failures)
+	_expect_income(manager.snapshot().economy.essence, 36.6, "Income after both cycles", failures)
 	manager.free()
 
 
@@ -144,9 +148,9 @@ func _check_all_runes(catalog: ConfigCatalog, failures: PackedStringArray) -> vo
 		var cycles := floori(120.25 / catalog.rune(id).base_period)
 		var rune: Dictionary = snapshot.runes[id]
 		_expect_value(rune.mastery, str(cycles), "%s mastery after 120.25s" % id, failures)
-		var expected_power := 1.0 + 0.0036 * cycles
+		var expected_power := catalog.rune(id).base_power
 		var power := BigNumber.deserialize(rune.power)
-		if power == null or absf(power.log10() - log(expected_power) / log(10.0)) > 1e-12:
+		if power == null or absf(power.log10() - expected_power.log10()) > 1e-12:
 			failures.append("%s Power differs from expected %s after 120.25s." % [id, expected_power])
 	manager.free()
 
@@ -170,7 +174,7 @@ func _check_saved_prices(catalog: ConfigCatalog, failures: PackedStringArray) ->
 	var state := GameBootstrap.create_state(catalog)
 	var manager := GameManagerNode.new()
 	GameBootstrap.start_with_catalog(manager, catalog, state)
-	var base := BigNumber.parse("10")
+	var base := BigNumber.parse("6")
 	var pricing := GameBootstrap.create_pricing(catalog)
 	var handler := RunePurchaseHandler.new(pricing)
 	var counts := {"x1": 1, "x10": 10, "x100": 100}

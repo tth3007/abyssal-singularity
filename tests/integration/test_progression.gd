@@ -1,5 +1,7 @@
 extends RefCounted
 
+const OFFLINE := preload("res://tests/integration/offline_comparison.gd")
+
 const CODE := ProgressionResult.Code
 
 var _catalog := ConfigService.new().load_catalog()
@@ -26,7 +28,6 @@ func _ascension() -> void:
 	_check(manager.ascend("flame").error_code == CODE.LOCKED, "Ascension locked Rune")
 	_check(manager.ascend("missing").error_code == CODE.UNKNOWN_RUNE, "Ascension unknown Rune")
 	rune.level = 100
-	rune.power = BigNumber.parse("1e400")
 	rune.mastery = BigNumber.parse("1e420")
 	rune.phase = 0.95
 	state.economy.essence = BigNumber.parse("123")
@@ -35,22 +36,25 @@ func _ascension() -> void:
 	var before := state.snapshot()
 	var quote := manager.preview_ascension("blood")
 	_check(quote.ok and quote.next_level_cap == 125 and quote.next_ascension == 1, "Ascension preview cap")
-	_check(is_equal_approx(quote.speed_before, 0.298) and quote.speed_after == 0.1, "Ascension speed preview")
-	_number(quote.gain_before, "0.432", "Ascension gain before")
-	_number(quote.gain_after, "0.0648", "Ascension gain after")
+	_check(is_equal_approx(quote.speed_before, 0.298) and quote.speed_after == quote.speed_before, "Ascension speed preview")
+	var comparison := manager.ascension_comparison("blood")
+	var ratio := BigNumber.deserialize(comparison.after.cost).div(BigNumber.deserialize(comparison.before.cost))
+	_number(ratio, "1.5", "Cost continuity at cap")
+	_number(quote.power_after.div(quote.power_before), "2", "Power doubles at cap")
 	_check(state.snapshot() == before and manager.ascend("blood").ok, "Ascension preview and command")
 	var after := manager.snapshot()
 	var blood: Dictionary = after.runes.blood
 	_check(blood.unlocked and blood.level == 1 and blood.ascension == 1 and blood.phase == 0.0,
 		"Ascension reset fields")
-	_check(blood.power == BigNumber.parse("1").serialize() and blood.mastery == before.runes.blood.mastery,
+	_check(blood.power == quote.power_after.serialize() and blood.mastery == before.runes.blood.mastery,
 		"Ascension power and mastery")
 	before.runes.erase("blood")
 	after.runes.erase("blood")
 	_check(before == after, "Ascension touched other Rune or progression state")
 	_check(manager.ascend("blood").error_code == CODE.BELOW_CAP, "Repeated Ascension")
+	state.economy.essence = BigNumber.deserialize(comparison.after.cost)
 	_check(manager.buy_levels("blood", "x1").ok, "Rune pricing after Ascension")
-	_number(state.economy.essence, "23", "Ascension cost factor applied to Rune price")
+	_number(state.economy.essence, "0", "Ascension cost factor applied to Rune price")
 	manager.free()
 
 
@@ -116,16 +120,15 @@ func _effects() -> void:
 	var state := GameBootstrap.create_state(_catalog)
 	var manager := _start(state)
 	state.runes.blood.ascension = 1
-	state.runes.blood.power = BigNumber.parse("2")
 	state.runes.blood.phase = 0.975
 	state.economy.soul_shards = BigNumber.parse("19")
 	for id: String in ["multiplier", "exponent", "speed", "ascension_gain"]:
 		_check(manager.buy_soul_upgrade(id).ok, "Effect purchase " + id)
 	manager._process(0.25)
-	var expected := BigNumber.parse(String.num((12.0 ** 1.01) * 0.0275, 15))
-	_check(state.economy.essence.compare(expected) == 0, "Multiplier, exponent and speed use start-of-tick power")
-	_number(state.runes.blood.power, "2.0648", "Ascension Gain affects the cycle")
-	_check(is_equal_approx(state.runes.blood.phase, 0.0025), "Speed affects phase")
+	var power := 1.085 ** 99 * 2.0 * 1.2
+	var expected := (power * 0.298 * 1.1 * 6.0) ** 1.01 * 0.25
+	_check(absf(state.economy.essence.log10() - log(expected) / log(10.0)) < 1e-12, "Start-of-tick effects")
+	_check(is_equal_approx(state.runes.blood.phase, 0.05695), "Speed affects phase")
 	_number(state.runes.blood.mastery, "1", "Boosted cycle retains mastery tracking")
 	_check(manager.preview_rebirth().error_code == CODE.BELOW_THRESHOLD, "Soul effects do not alter Rebirth gate")
 	manager.free()
@@ -136,12 +139,10 @@ func _storage_and_offline(directory: String) -> void:
 	var temp := directory.path_join(SaveService.TEMP)
 	var state := GameBootstrap.create_state(_catalog)
 	state.runes.blood.level = 100
-	state.runes.blood.power = BigNumber.parse("54")
 	state.runes.blood.phase = 0.4
 	state.runes.flame.unlocked = true
 	state.runes.flame.level = 12
 	state.runes.flame.ascension = 2
-	state.runes.flame.power = BigNumber.parse("7")
 	state.runes.void.mastery = BigNumber.parse("1e315")
 	state.runes.blood.mastery = BigNumber.parse("74")
 	state.economy.essence = BigNumber.parse("101593667325965")
@@ -216,7 +217,7 @@ func _assert_offline(directory: String, main: String) -> void:
 		if manager.is_catching_up():
 			manager._process(0.0)
 	online.advance(3.0)
-	_check(not manager.is_catching_up() and online.snapshot() == manager.snapshot()
+	_check(not manager.is_catching_up() and OFFLINE.same_progress(online.snapshot(), manager.snapshot())
 		and manager.preview_ascension("blood").ok and manager.preview_rebirth().ok,
 		"Boosted offline ticks and no automatic reset")
 	manager.free()

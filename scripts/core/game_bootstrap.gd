@@ -4,7 +4,7 @@ extends RefCounted
 # The cycle rules and MVP2 persistence ship together with the gate and quote UI.
 const ENABLE_AWAKENING := true
 
-static var save_directory := "user://"
+static var save_directory := SaveService.QA if qa_enabled() else SaveService.REAL
 
 
 static func start(manager: GameManagerNode) -> void:
@@ -25,10 +25,12 @@ static func start(manager: GameManagerNode) -> void:
 
 static func start_from_storage(
 		manager: GameManagerNode, catalog: ConfigCatalog, directory: String,
-		utc_now: Callable = Callable()
+		utc_now: Callable = Callable(), claim_elapsed := true
 ) -> SaveResult.Code:
 	if manager.is_started():
 		return SaveResult.Code.UNAVAILABLE
+	if not SaveService.safe_directory(directory) or DirAccess.make_dir_recursive_absolute(directory) != OK:
+		return SaveResult.Code.IO_ERROR
 	var pricing := create_pricing(catalog)
 	var saves := SaveService.new(SaveCodec.new(catalog, pricing), directory)
 	var loaded := saves.load_game()
@@ -37,9 +39,13 @@ static func start_from_storage(
 	if loaded.state == null:
 		return loaded.code
 	var runtime := create_runtime(catalog, loaded.state, loaded.remainder)
-	# A genuine timestamp of zero is valid. Only EMPTY skips catch-up.
-	var saved_at := -1 if loaded.code == SaveResult.Code.EMPTY else loaded.saved_at_unix
-	var clock := OfflineClock.new(catalog.offline, saved_at, utc_now)
+	var clock := OfflineClock.new(catalog.offline, loaded.saved_at_unix, utc_now)
+	if loaded.code == SaveResult.Code.EMPTY or not claim_elapsed:
+		clock.checkpoint = clock.now()
+	if loaded.code == SaveResult.Code.EMPTY:
+		var status := saves.save_game(loaded.state, clock.checkpoint, loaded.remainder)
+		if status != SaveResult.Code.SAVED:
+			return status
 	manager.start(
 		runtime, loaded.state, catalog, RunePurchaseHandler.new(pricing), saves, clock,
 		GameProgression.new(catalog, pricing)
@@ -81,11 +87,12 @@ static func create_runtime(
 		catalog: ConfigCatalog, state: GameState = null, remainder: float = 0.0
 ) -> GameRuntime:
 	var economy := catalog.economy
+	var steps := RuneSteps.new(catalog.ascension.max_level, catalog.ascension.ascension_level_bonus)
 	var production: Dictionary[String, RuneProductionSystem] = {}
 	for id: String in catalog.rune_ids():
 		production[id] = RuneProductionSystem.new(
-			catalog.rune(id), economy.speed_per_level, economy.base_power_gain,
-			catalog.ascension.ascension_gain_factor
+			catalog.rune(id), economy.speed_per_level, economy.power_growth,
+			catalog.ascension.ascension_gain_factor, steps
 		)
 	var initial := state if state != null else create_state(catalog)
 	return GameRuntime.new(
@@ -110,5 +117,4 @@ static func rune_visuals(catalog: Dictionary) -> Dictionary:
 
 
 static func qa_enabled() -> bool:
-	return OS.has_feature("abyssal_qa") or (OS.has_feature("editor") and not OS.has_feature("template")
-		and FileAccess.file_exists("res://tests/run_gm.gd") and "--qa-gm" in OS.get_cmdline_user_args())
+	return SaveService.qa_enabled()

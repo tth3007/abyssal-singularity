@@ -5,56 +5,57 @@ var _multiplier: BigNumber
 var _exponent: float
 
 
+class Rates:
+	var powers: Dictionary[String, BigNumber] = {}
+	var speeds: Dictionary[String, float] = {}
+	var speed_factors: Dictionary[String, float] = {}
+	var raw: Dictionary[String, BigNumber] = {}
+	var total := BigNumber.new()
+	var speed := 0.0
+	var income: BigNumber
+	var multiplier: BigNumber
+	var exponent: float
+
+	func include(id: String, power: BigNumber, rate: float, factor: float) -> bool:
+		if power == null or not is_finite(rate) or rate <= 0.0:
+			return false
+		powers[id] = power
+		speeds[id] = rate
+		speed_factors[id] = factor
+		raw[id] = power.mul(BigNumber.from_factor(rate))
+		total = total.add(raw[id])
+		speed += rate
+		return total != null and is_finite(speed)
+
+	func attribution() -> Dictionary:
+		var result := {}
+		for id: String in raw:
+			var share := raw[id].div(total)
+			var amount := income.mul(share) if share != null else null
+			result[id] = amount.serialize() if amount != null else BigNumber.new().serialize()
+		return result
+
+	func display() -> Dictionary:
+		return {"income": income.serialize(), "multiplier": multiplier.serialize(),
+			"exponent": exponent, "speed": speed}
+
+
 func _init(config: EconomyConfig) -> void:
 	_multiplier = BigNumber.parse(str(config.base_multiplier))
 	_exponent = config.base_exponent
 
 
-func essence_after_tick(
-		current: EconomyState, powers: Array[BigNumber], speed: float, step_seconds: float,
-		multiplier_bonus: float, exponent_bonus: float, income_bonus: float = 1.0, amplification: float = 1.0
-) -> BigNumber:
-	var income := _income_at_speed(powers, speed * step_seconds, multiplier_bonus, exponent_bonus, income_bonus, amplification)
-	return current.essence.add(income)
-
-
-func display_stats(
-		powers: Array[BigNumber], speed: float, multiplier_bonus: float,
-		exponent_bonus: float, income_bonus: float = 1.0, amplification: float = 1.0
-) -> Dictionary:
-	var multiplier := _effective_multiplier(multiplier_bonus, amplification)
-	var income := _income_at_speed(powers, speed, multiplier_bonus, exponent_bonus, income_bonus, amplification)
-	return {
-		"income": income.serialize() if income != null else {},
-		"multiplier": multiplier.serialize() if multiplier != null else {},
-		"exponent": _exponent + exponent_bonus, "speed": speed,
-	}
-
-
-func _effective_multiplier(bonus: float, amplification: float) -> BigNumber:
-	var multiplier := _multiplier if bonus == 1.0 else _multiplier.mul(BigNumber.parse(str(bonus)))
-	return multiplier if amplification == 1.0 else multiplier.mul(BigNumber.parse(str(amplification)))
-
-
-func _income_at_speed(
-		powers: Array[BigNumber], speed: float, multiplier_bonus: float, exponent_bonus: float, income_bonus: float = 1.0, amplification: float = 1.0
-) -> BigNumber:
-	var power_product := BigNumber.parse("1")
-	for power: BigNumber in powers:
-		power_product = power_product.mul(power)
-		if power_product == null:
-			return null
-	var scaled_power := power_product.mul(_multiplier)
-	if scaled_power != null and multiplier_bonus != 1.0:
-		scaled_power = scaled_power.mul(BigNumber.parse(str(multiplier_bonus)))
-	if scaled_power != null and amplification != 1.0:
-		scaled_power = scaled_power.mul(BigNumber.parse(str(amplification)))
-	if scaled_power == null:
-		return null
-	var income_power := scaled_power.pow(_exponent + exponent_bonus)
-	if income_power == null:
-		return null
-	var income := income_power.mul(BigNumber.parse(str(speed)))
-	if income != null and income_bonus != 1.0:
-		income = income.mul(BigNumber.parse(str(income_bonus)))
-	return income
+func calculate(rates: Rates, multiplier_bonus: float, exponent_bonus: float,
+		income_bonus: float, amplification: float) -> bool:
+	rates.multiplier = _multiplier.mul(BigNumber.from_factor(multiplier_bonus * amplification))
+	rates.exponent = _exponent + exponent_bonus
+	var scaled := rates.total.mul(rates.multiplier)
+	if scaled == null:
+		return false
+	var raised := scaled.pow(rates.exponent)
+	if raised == null:
+		return false
+	var income := raised.mul(BigNumber.from_factor(income_bonus))
+	# UI attribution, online ticks and offline credit use identical wallet precision.
+	rates.income = BigNumber.deserialize(income.serialize()) if income != null else null
+	return rates.income != null

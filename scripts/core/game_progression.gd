@@ -6,11 +6,13 @@ var rebirth: RebirthHandler
 var awakening: AwakeningHandler
 var cycle: CycleRebirth
 var shop := SoulShopHandler.new()
+var _pricing: RuneUpgradePricing
 var _catalog: ConfigCatalog
 
 
 func _init(catalog: ConfigCatalog, pricing: RuneUpgradePricing) -> void:
 	_catalog = catalog
+	_pricing = pricing
 	ascension = AscensionHandler.new(pricing.level_cap)
 	rebirth = RebirthHandler.new(catalog.rebirth)
 	if catalog.awakening_enabled:
@@ -28,21 +30,28 @@ func preview_ascension(state: GameState, runtime: GameRuntime, id: String) -> As
 	var talents := runtime.talent_bonuses(links)
 	return ascension.preview(
 		rune.unlocked, rune.level, rune.ascension,
-		production.speed.bind(runtime.speed_factor(id, effects, links, talents)),
+		func(level: int, count: int) -> float:
+			return production.speed(level, runtime.speed_factor(id, effects, links, talents), count),
 		func(level: int, count: int) -> BigNumber:
 			var gain := runtime.gain_factor(id, count, effects, links, talents)
-			return production.gain_per_cycle(level, count, gain)
+			return production.power(level, count, gain)
 	)
 
 
-func ascension_comparison(state: GameState, id: String, quote: AscensionHandler.Preview) -> Dictionary:
+func ascension_comparison(state: GameState, id: String, quote: AscensionHandler.Preview, cost_factor: float) -> Dictionary:
 	var rune: RuneState = state.runes.get(id) if state != null else null
 	var before := rune.snapshot() if rune != null else {}
 	var view := {"error_code": quote.error_code, "ok": quote.ok, "before": before, "after": {}}
 	if quote.ok:
 		var after := stage_ascension(state, id, quote).runes[id].snapshot()
-		before.merge({"cap": quote.current_level_cap, "speed": quote.speed_before, "gain": quote.gain_before.serialize()})
-		after.merge({"cap": quote.next_level_cap, "speed": quote.speed_after, "gain": quote.gain_after.serialize()})
+		var base := _catalog.rune(id).base_upgrade_cost
+		var factor := BigNumber.from_factor(cost_factor)
+		var cost := _pricing.first_cost(base, rune.level, rune.ascension).mul(factor)
+		var next := _pricing.first_cost(base, 1, quote.next_ascension).mul(factor)
+		before.merge({"cap": quote.current_level_cap, "speed": quote.speed_before,
+			"power": quote.power_before.serialize(), "cost": cost.serialize()}, true)
+		after.merge({"cap": quote.next_level_cap, "speed": quote.speed_after,
+			"power": quote.power_after.serialize(), "cost": next.serialize()}, true)
 		view["after"] = after
 	return view
 
@@ -50,7 +59,7 @@ func ascension_comparison(state: GameState, id: String, quote: AscensionHandler.
 func stage_ascension(state: GameState, id: String, quote: AscensionHandler.Preview) -> GameState:
 	var staged := state.progression_copy()
 	var rune := state.runes[id]
-	staged.runes[id] = rune.reset_progress(_catalog.rune(id).base_power, rune.unlocked, quote.next_ascension)
+	staged.runes[id] = rune.reset_progress(rune.unlocked, quote.next_ascension)
 	return staged
 
 
@@ -64,6 +73,7 @@ func preview_rebirth(state: GameState, runtime: GameRuntime) -> RebirthQuote:
 	source.lifetime = state.rebirth_count
 	source.balance = state.economy.soul_shards
 	source.essence = state.economy.essence
+	source.blood_rank = state.runes.blood.ascension if state.runes.blood.unlocked else 0
 	source.rune_count = _catalog.rune_ids().size()
 	for rune: RuneState in state.runes.values():
 		if rune.unlocked:

@@ -10,12 +10,14 @@ var convergence_count: int
 var _threshold: BigNumber
 var _offset: int
 var _nodes: Dictionary
+var _income_growth: float
 var _passive_factor: float
 var _gift: int
 
 
 func _init(settings: Dictionary, nodes: Dictionary, transcendence_ts: int) -> void:
 	_nodes = nodes
+	_income_growth = settings.income_growth
 	_passive_factor = settings.passive_factor
 	_gift = settings.seal_gift
 	required_ts = transcendence_ts
@@ -31,6 +33,10 @@ func unlocked(count: int, id: String) -> bool:
 
 func factor(count: int, id: String) -> float:
 	return _nodes[id].factor if unlocked(count, id) else 1.0
+
+
+func income_factor(count: int) -> float:
+	return factor(count, "income") * pow(_income_growth, clampi(count, 0, convergence_count))
 
 
 func milestones(count: int) -> Array[Dictionary]:
