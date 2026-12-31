@@ -16,8 +16,8 @@ var _purchase_quote: TalentQuote
 var _respec_quote: TalentQuote
 var _points: Label
 var _heading: Label
-var _tree: TalentTree
-var _tabs: ProgressionTabs
+var _trees: Array[TalentTree] = []
+var _columns: HBoxContainer
 var _scroll: ScrollContainer
 var _close: Button
 var _error: Label
@@ -61,7 +61,6 @@ func _ready() -> void:
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
 	var balance := UiParts.row(body, 6)
 	balance.alignment = BoxContainer.ALIGNMENT_CENTER
-	balance.add_child(UiParts.icon(POINT, 22))
 	_points = UiParts.label("", 15)
 	_points.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	balance.add_child(_points)
@@ -70,23 +69,18 @@ func _ready() -> void:
 	_respec.custom_minimum_size.y = 44
 	_respec.pressed.connect(func() -> void: respec_requested.emit(_respec_quote))
 	balance.add_child(_respec)
-	var pages: Array[Control] = []
-	var keys := PackedStringArray()
-	for branch: String in TalentTree.ICONS:
+	_columns = UiParts.row(body, 4)
+	_columns.size_flags_horizontal = SIZE_EXPAND_FILL
+	for branch: String in TalentTree.BRANCHES:
+		var frame := UiParts.page_frame(_columns)
+		frame.size_flags_horizontal = SIZE_EXPAND_FILL
 		var tree := TalentTree.new()
 		tree.configure(_nodes, branch, _effect_text)
 		tree.node_selected.connect(_select)
-		pages.append(tree)
-		keys.append("talent.branch." + branch)
-	_tabs = ProgressionTabs.new()
-	body.add_child(_tabs)
-	_tabs.build(keys, pages, [0, 0, 0, 0])
-	_tabs.selection_changed.connect(func(index: int) -> void:
-		_tree = pages[index]
-		_select(_tree.first_id)
-	)
-	_tree = pages[0]
-	_selected = _tree.first_id
+		UiParts.compact_inset(frame).add_child(tree)
+		_trees.append(tree)
+	_columns.resized.connect(_fit_branch_titles)
+	_selected = _trees[0].first_id
 	_build_detail(body)
 
 
@@ -132,12 +126,13 @@ func refresh(view: Dictionary, active: bool) -> void:
 	_respec_quote = _game.preview_talent("respec")
 	_respec.text = tr("talent.respec")
 	_respec.disabled = not active or not _respec_quote.ok
-	_tabs.refresh(0, true)
-	_tree.refresh(view, _selected)
+	for tree: TalentTree in _trees:
+		tree.refresh(view, _selected)
+	_fit_branch_titles.call_deferred()
 	var node: Dictionary = _nodes[_selected]
 	_title.text = tr("talent.node." + _selected)
 	_effect.text = _effect_text(_selected)
-	_icon.texture = TalentTree.ICONS[node.branch]
+	_icon.texture = TalentTree.node_texture(_selected)
 	var comparison: Array = view.comparisons[_selected]
 	var stat := "talent.exponent" if node.branch == "architect" else "talent.factor"
 	_comparison.display([ComparisonTable.row(stat, comparison[0], comparison[1])])
@@ -150,6 +145,17 @@ func refresh(view: Dictionary, active: bool) -> void:
 	else:
 		_purchase.text = tr("talent.purchase" if view.available > 0 else "talent.no_points")
 	_purchase.accessibility_name = _purchase.text
+
+
+func _fit_branch_titles() -> void:
+	# All four column labels share one font size and remain on a single line.
+	var font_size := 12
+	for tree: TalentTree in _trees:
+		var label := tree.heading
+		while font_size > 8 and UiParts.text_width(label, font_size) > label.size.x:
+			font_size -= 1
+	for tree: TalentTree in _trees:
+		tree.heading.add_theme_font_size_override(&"font_size", font_size)
 
 
 func reset_viewport() -> void:

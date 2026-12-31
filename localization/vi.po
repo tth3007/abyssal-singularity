@@ -756,6 +756,18 @@ msgstr "Hồn Sư"
 msgid "talent.branch.architect"
 msgstr "Sáng Thế"
 
+msgid "talent.branch.short.destruction"
+msgstr "Phá Diệt"
+
+msgid "talent.branch.short.chronomancer"
+msgstr "Thời Không"
+
+msgid "talent.branch.short.necromancer"
+msgstr "Hồn Sư"
+
+msgid "talent.branch.short.architect"
+msgstr "Sáng Thế"
+
 msgid "mastery.current_bonus"
 msgstr "+%d%% Sức Mạnh/chu kỳ"
 
