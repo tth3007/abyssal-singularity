@@ -136,21 +136,18 @@ func _breakthrough() -> void:
 	var tabs := shell._navigation.tabs
 	var normal := _gm.normal._game.snapshot()
 	await _tap(tabs[3])
-	_check(page.is_visible_in_tree() and page._action.disabled and not shell._header.visible,
-		"TS10 opens Singularity with a separate wallet below threshold")
+	_check(page.is_visible_in_tree() and page._action.disabled and shell._header.visible and not shell._header.wallets[2].visible,
+		"TS10 opens Singularity with shared header; Dark Matter remains hidden before first Breakthrough")
 	await _tap(tabs[0])
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(shell.page.tabs.buttons[1])
 	shell.page.fields[0].text = "1e324"
 	await _tap(_find("essence"))
 	await _tap(tabs[3])
-	_check(page._wallet.icon != null and page._wallet.size.y == 38 and page._cycle.get_parent().size.y == 56
+	_check(shell._header.visible and page._heading.text == tr("layer.singularity") and page._cycle.get_parent().size.y == 56
 		and page._action.theme_type_variation == &"RuneDetailAction"
 		and page._reward.text.contains("+5") and not page._action.disabled, "Ready quote and compact rows")
 	await _capture("as014-ready-vi")
-	await _tap(page._wallet)
-	_check(page._help.visible, "Wallet details by tap")
-	await _tap(page._wallet)
 	await _tap(page._action)
 	var modal := shell._dialog._dialog
 	_check(modal.visible and modal._summary.visible and modal._table.visible, "Reset, keep and comparison")
@@ -164,10 +161,14 @@ func _breakthrough() -> void:
 		and page._action.size.y >= 44, "Narrow English layout and action")
 	await _tap(page._action)
 	await _tap(modal._confirm, true)
-	_check(not modal.visible and page.is_visible_in_tree() and page._wallet.text == "5"
+	_check(not modal.visible and page.is_visible_in_tree() and shell._header._amounts[2].text == "5" and shell._header.wallets[2].visible
 		and page._action.disabled and tabs[1].disabled and tabs[2].disabled and not tabs[3].disabled
 		and shell._badge.is_visible_in_tree(), "Reset keeps GM marker and access, relocks cycle features")
 	await _capture("as014-reset-en")
+	await _tap(shell._header.wallets[2])
+	_check(shell._stat_popover._wallet_index == 2 and shell._stat_popover._wallet_rows.values[0].text == "5",
+		"Shared Dark Matter wallet details after Breakthrough")
+	await _tap(shell._stat_popover._close)
 	await _tap(tabs[-1])
 	await _tap(tabs[3])
 	_check(page.is_visible_in_tree() and _gm.normal._game.snapshot() == normal, "Reopen without touching real save")
@@ -188,13 +189,28 @@ func _convergence() -> void:
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(shell.page.tabs.buttons[0])
 	await _tap(_find("convergence-ready"))
+	await _tap(shell._navigation.tabs[0])
+	_check(shell._header.wallets[2].is_visible_in_tree()
+		and not shell._header._secondary[2].visible
+		and absf(shell._header.wallets[2].size.x - shell._header.wallets[1].size.x) <= 1.0,
+		"Before Convergence, Dark Matter occupies the right half without a passive rate")
+	await _capture("as014a-wallet-before-vi")
 	await _tap(shell._navigation.tabs[3])
 	await _tap(page._tabs.buttons[1])
 	_check(page._array.is_visible_in_tree() and page._array._rows.size() == 7
 		and page._array._rows.back().status.text == tr("mastery.state.next"), "Array shows final gate")
-	_check(page.size.x <= shell._scroll.size.x and shell._scroll.get_global_rect().encloses(
-		page._array._rows.back().art.get_global_rect()), "Array fits baseline portrait")
+	_check(page.size.x <= shell._scroll.size.x and shell._header.is_visible_in_tree(),
+		"Array fits width and uses the shared resource header.")
 	await _capture("as014a-array-vi")
+	var header_rect := shell._header.get_global_rect()
+	var footer_rect := shell._navigation.get_global_rect()
+	shell._scroll.ensure_control_visible(page._array._rows.back().art)
+	await _settle()
+	_check(shell._scroll.get_global_rect().encloses(page._array._rows.back().art.get_global_rect())
+		and shell._header.get_global_rect() == header_rect
+		and shell._navigation.get_global_rect() == footer_rect,
+		"Final milestone remains reachable in the scrolling body; header and footer stay fixed.")
+	await _capture("as014a-array-bottom-vi")
 	await _tap(page._tabs.buttons[0])
 	await _tap(page._action)
 	_check(modal._summary_rows[0].text == tr("singularity.final") and modal._table._cells.size() >= 4,
@@ -205,15 +221,27 @@ func _convergence() -> void:
 	await _tap(page._action)
 	await _tap(modal._confirm, true)
 	_check(page._action.disabled and page._action.text == tr("status.converged")
-		and page._eclipse.is_visible_in_tree() and page._header_gain.text.contains("0,5")
+		and page._eclipse.is_visible_in_tree() and shell._header._secondary[2].text.contains("0,5")
 		and _gm.session.snapshot().singularity.secret_seals == "10", "Real Convergence and rate")
 	_check(shell._scroll.get_global_rect().encloses(page._eclipse.get_global_rect())
 		and page._action.size.y >= 44, "Converged status and Eclipse fit portrait")
 	await _capture("as014a-converged-vi")
+	await _tap(shell._navigation.tabs[0])
+	var header := shell._header
+	_check(header.wallets[2].is_visible_in_tree() and header._amounts[2].text == "14"
+		and header._secondary[2].visible and header._secondary[2].text.contains("0,5"),
+		"Converged Dark Matter balance and passive rate are visible on Rune overview")
+	await _capture("as014a-wallet-converged-vi")
+	await _tap(header.wallets[2])
+	_check(shell._stat_popover._wallet_index == 2 and shell._stat_popover._wallet_rows.values[0].text == header._full_wallet_values[2],
+		"Dark Matter opens its own live wallet details")
+	await _tap(shell._stat_popover._close)
 	shell._set_language("en")
+	await _settle()
+	_check(header._secondary[2].text.contains("0.5"), "English passive rate uses the localized decimal.")
 	await _tap(shell._navigation.tabs[0])
 	await _tap(shell._navigation.tabs[3])
-	_check(page._action.disabled and page._header_gain.text.contains("0.5")
+	_check(page._action.disabled and shell._header._secondary[2].text.contains("0.5")
 		and page._eclipse.text.contains("10") and _gm.normal._game.snapshot() == normal,
 		"English Convergence retains access, no mutations in normal game")
 	await _capture("as014a-converged-en")

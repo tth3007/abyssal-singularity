@@ -76,6 +76,8 @@ func _wallet_help() -> void:
 	for locale: String in ["en", "vi"]:
 		_shell._set_language(locale)
 		for index: int in header.wallets.size():
+			if not header.wallets[index].is_visible_in_tree():
+				continue
 			var before := _game.snapshot()
 			await _driver._click(header.wallets[index])
 			_driver._check(popover.visible and popover._wallet_index == index
@@ -165,6 +167,8 @@ func _check_liquid_and_footer() -> void:
 					if timing.committed_remaining <= timing.step:
 						advance = minf(advance, (1.0 - case.y) * elapsed / timing.committed_remaining)
 					expected = minf(0.9999999999999999, case.y + advance)
+			_driver._check(is_equal_approx(_shell._runes._rows[0]._cycle_fraction, expected),
+				"Overview meter uses the same committed timing and full-period cap as the detail bar.")
 			_driver._check(is_equal_approx(cycle.bar.ratio, expected) and state.phase == case.y,
 				"The visual period cap preserves committed phase and presents interpolated progress below one cycle per second.")
 			# A value microscopically above an exact tenth is that tenth, not an extra 0.1s.

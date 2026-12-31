@@ -4,12 +4,13 @@ extends VBoxContainer
 signal stat_requested(index: int)
 signal wallet_requested(index: int)
 
-const KEYS := ["currency.essence", "currency.soul_shards"]
+const KEYS := ["currency.essence", "currency.soul_shards", "currency.dark_matter"]
 const ICONS := [
 	preload("res://assets/ui/concept/essence.png"),
 	preload("res://assets/ui/concept/soul_stones.png"),
+	preload("res://assets/ui/icons/mvp2/dark_matter.png"),
 ]
-const ACCENTS := [Color("#eec980"), Color("#bdeafd")]
+const ACCENTS := [Color("#eec980"), Color("#bdeafd"), Color("#c59aff")]
 const AMOUNT_SIZE := 15
 const SECONDARY_SIZE := 12
 
@@ -19,6 +20,7 @@ var _amounts: Array[Label] = []
 var _secondary: Array[Label] = []
 var _stats: Array[Button] = []
 var _compact := false
+var _reserved: Control
 var stat_values: Array[String] = []
 var full_stat_values: Array[String] = []
 var wallet_values: Array[String] = []
@@ -40,16 +42,18 @@ func _ready() -> void:
 	_build_stats(group)
 	var stone_row := UiParts.row(self, 4)
 	_build_wallet(stone_row, 1)
-	var reserved := Control.new()
-	reserved.mouse_filter = MOUSE_FILTER_IGNORE
-	reserved.size_flags_horizontal = SIZE_EXPAND_FILL
-	stone_row.add_child(reserved)
+	_build_wallet(stone_row, 2)
+	wallets[2].hide()
+	_reserved = Control.new()
+	_reserved.mouse_filter = MOUSE_FILTER_IGNORE
+	_reserved.size_flags_horizontal = SIZE_EXPAND_FILL
+	stone_row.add_child(_reserved)
 
 
 func _build_wallet(parent: Container, index: int) -> void:
 	var button := UiParts.button("")
 	button.theme_type_variation = &"StatRow" if index == 0 else &"ResourceWallet"
-	button.name = "EssenceWallet" if index == 0 else "StoneWallet"
+	button.name = ["EssenceWallet", "StoneWallet", "MatterWallet"][index]
 	button.custom_minimum_size = Vector2(0, 30)
 	button.size_flags_horizontal = SIZE_EXPAND_FILL
 	button.pressed.connect(wallet_requested.emit.bind(index))
@@ -111,6 +115,17 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 	_full_wallet_values = [UiParts.wallet_number(view.economy.essence), UiParts.wallet_number(view.economy.soul_shards)]
 	_full_wallet_details = [UiParts.wallet_number(view.stats.income),
 		UiParts.wallet_number(quote.reward) if quote.ok else "—"]
+	var singularity: Dictionary = view.get("singularity", {})
+	var matter := BigNumber.parse(str(singularity.get("dark_matter", "0")))
+	var rate := BigNumber.parse(str(singularity.get("rate", 0.0)))
+	var matter_visible: bool = singularity.get("count", 0) > 0
+	var converged: bool = singularity.get("converged", false)
+	wallets[2].visible = matter_visible
+	_reserved.visible = not matter_visible
+	wallet_values.append(UiParts.compact_number(matter.serialize(), true))
+	wallet_details.append(UiParts.wallet_number(rate.serialize()) if converged else "—")
+	_full_wallet_values.append(UiParts.wallet_number(matter.serialize()))
+	_full_wallet_details.append(wallet_details[2])
 	for index: int in wallets.size():
 		wallets[index].accessibility_name = tr(KEYS[index]) + " · " + _full_wallet_values[index]
 		wallets[index].accessibility_description = tr(KEYS[index] + "_help")
@@ -120,6 +135,8 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 	UiParts.fit_text(_secondary[0], tr("header.income_format") % income, SECONDARY_SIZE)
 	UiParts.fit_text(_secondary[1], tr("header.rebirth_reward") % reward if quote.ok else "", SECONDARY_SIZE)
 	_secondary[1].visible = quote.ok
+	UiParts.fit_text(_secondary[2], tr("singularity.rate") % wallet_details[2] if converged else "", SECONDARY_SIZE)
+	_secondary[2].visible = converged
 	stat_values = [
 		"×" + UiParts.compact_number(view.stats.multiplier),
 		UiParts.localized_decimal(String.num(view.stats.exponent, 4)),
@@ -151,6 +168,8 @@ func _fit_stat(button: Button) -> void:
 func _fit_amounts() -> void:
 	var shared_size := 14 if _compact else AMOUNT_SIZE
 	for label: Label in _amounts:
+		if not label.is_visible_in_tree():
+			continue
 		var width := label.get_theme_font(&"font").get_string_size(label.text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, AMOUNT_SIZE).x
 		if width > 0.0 and label.size.x > 0.0:

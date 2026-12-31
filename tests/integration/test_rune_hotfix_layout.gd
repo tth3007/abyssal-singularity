@@ -137,6 +137,8 @@ func _check_header(label: String) -> void:
 		or absf(stones.size.x - header.size.x * 0.5) > 3.0:
 		_failures.append("%s: Essence spans the upper frame and stones occupy half the lower row." % label)
 	for index: int in header.wallets.size():
+		if not header.wallets[index].is_visible_in_tree():
+			continue
 		var wallet := header.wallets[index].get_global_rect()
 		var crystal := header._crystals[index].get_global_rect()
 		var amount := header._amounts[index].get_global_rect()

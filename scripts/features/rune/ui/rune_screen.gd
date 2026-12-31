@@ -81,6 +81,7 @@ func _build_overview() -> void:
 			list.add_child(UiParts.diamond_rule())
 		var row := RuneOverviewRow.new()
 		list.add_child(row)
+		row.cycle_remainder = cycle_remainder
 		row.build(entries[index])
 		row.detail_requested.connect(_select.bind(index))
 		row.action_requested.connect(action_requested.emit)
@@ -90,7 +91,11 @@ func _build_overview() -> void:
 
 
 func _build_controls(stack: VBoxContainer) -> void:
-	var controls := UiParts.row(stack, 2)
+	var padding := MarginContainer.new()
+	padding.add_theme_constant_override(&"margin_left", 8)
+	padding.add_theme_constant_override(&"margin_right", 4)
+	stack.add_child(padding)
+	var controls := UiParts.row(padding, 2)
 	_orbit_title = UiParts.label("", 11)
 	_orbit_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_orbit_title.size_flags_vertical = SIZE_SHRINK_CENTER

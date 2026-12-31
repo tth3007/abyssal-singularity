@@ -543,6 +543,9 @@ msgstr "Produced by Runes. Spend it to unlock and upgrade Runes."
 msgid "currency.soul_shards_help"
 msgstr "Earned from Rebirth. Spend them in the Soul Hall."
 
+msgid "currency.dark_matter_help"
+msgstr "Earned from Breakthroughs. After Convergence, Essence generates Dark Matter without being consumed."
+
 msgid "nav.awakening"
 msgstr "Awakening"
 

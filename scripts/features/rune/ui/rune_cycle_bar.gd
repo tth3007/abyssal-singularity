@@ -35,10 +35,7 @@ func refresh(phase: float, timing: Dictionary, tint: Color,
 	_phase = phase
 	_period = timing.get("period", INF)
 	_seconds_at_commit = timing.get("committed_remaining", -1.0) if active else -1.0
-	_fill_rate = 1.0 / _period
-	if _seconds_at_commit > 0.0 and _seconds_at_commit <= timing.get("step", 0.0):
-		# Spread any final fractional step up to the authoritative wrap.
-		_fill_rate = minf(_fill_rate, (1.0 - _phase) / _seconds_at_commit)
+	_fill_rate = fill_rate(_phase, _period, _seconds_at_commit, timing.get("step", 0.0))
 	_reduced_motion = reduced_motion
 	if bar.tint != tint:
 		bar.tint = tint
@@ -77,11 +74,7 @@ func _update_from_clock() -> void:
 
 
 func _render(remainder: float) -> void:
-	var fraction := _phase
-	if _period <= 1.0:
-		fraction = 1.0
-	elif _seconds_at_commit > 0.0 and not _reduced_motion:
-		fraction = minf(0.9999999999999999, _phase + remainder * _fill_rate)
+	var fraction := display_phase(_phase, _period, _seconds_at_commit, _fill_rate, remainder, _reduced_motion)
 	if bar.value != fraction:
 		bar.display_fraction(fraction)
 	var tenths := -1
@@ -99,3 +92,20 @@ func _render(remainder: float) -> void:
 		remaining.text = full
 	bar.accessibility_description = full
 	remaining.accessibility_name = full
+
+
+static func fill_rate(phase: float, period: float, committed_remaining: float, step: float) -> float:
+	var rate := 1.0 / period
+	if committed_remaining > 0.0 and committed_remaining <= step:
+		# Spread the final fractional step up to the authoritative wrap.
+		rate = minf(rate, (1.0 - phase) / committed_remaining)
+	return rate
+
+
+static func display_phase(phase: float, period: float, committed_remaining: float,
+		rate: float, remainder: float, reduced_motion: bool) -> float:
+	if period <= 1.0:
+		return 1.0
+	if committed_remaining > 0.0 and not reduced_motion:
+		return minf(0.9999999999999999, phase + remainder * rate)
+	return phase

@@ -23,9 +23,18 @@ var _labels: Array[Label] = []
 var _seal: SealOverlay
 var _portrait: TextureRect
 var _amber: StyleBoxTexture
+var cycle_remainder: Callable
+var _cycle_unlocked := false
+var _cycle_fraction := 0.0
+var _phase := 0.0
+var _period := INF
+var _committed_remaining := -1.0
+var _rate := 0.0
+var _reduced_motion := false
 
 
 func build_heading() -> void:
+	set_process(false)
 	add_theme_constant_override(&"separation", 3)
 	custom_minimum_size.y = 25
 	for i: int in RATIOS.size():
@@ -43,6 +52,9 @@ func build_heading() -> void:
 
 func build(rune: Dictionary) -> void:
 	entry = rune
+	process_priority = 1
+	set_process(false)
+	visibility_changed.connect(_sync_cycle_processing)
 	custom_minimum_size.y = ROW_HEIGHT
 	add_theme_constant_override(&"separation", 3)
 	var name_cell := _cell(0)
@@ -51,6 +63,7 @@ func build(rune: Dictionary) -> void:
 	detail.mouse_filter = MOUSE_FILTER_PASS
 	name_cell.add_child(detail)
 	detail.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	detail.offset_bottom = -4
 	detail.pressed.connect(detail_requested.emit)
 	_portrait = UiParts.icon(rune.icon, 0)
 	detail.add_child(_portrait)
@@ -79,6 +92,7 @@ func build(rune: Dictionary) -> void:
 		value.mouse_filter = MOUSE_FILTER_IGNORE
 		cell.add_child(value)
 		value.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		value.offset_bottom = -4
 		value.resized.connect(func() -> void: UiParts.fit_text(value, value.text, 11))
 		_labels.append(value)
 	var action_cell := _cell(4)
@@ -90,8 +104,8 @@ func build(rune: Dictionary) -> void:
 	action.add_theme_constant_override(&"icon_max_width", 12)
 	action_cell.add_child(action)
 	action.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	action.offset_top = 2
-	action.offset_bottom = -2
+	action.offset_top = 0
+	action.offset_bottom = -4
 	action.resized.connect(_fit_action)
 	action.pressed.connect(func() -> void: action_requested.emit(entry.id, _kind))
 	_amber = (action.get_theme_stylebox(&"disabled", &"ShopPrice") as StyleBoxTexture).duplicate()
@@ -110,6 +124,7 @@ func _cell(index: int) -> Control:
 func refresh(view: Dictionary) -> void:
 	var state: Dictionary = view.runes[entry.id]
 	var quote: Dictionary = view.rune_actions[entry.id]
+	_refresh_cycle(state, view)
 	UiParts.fit_text(_name, UiParts.rune_name(entry).trim_suffix(" Ấn").trim_suffix(" Rune"), 11)
 	detail.accessibility_name = UiParts.rune_name(entry)
 	_seal.display(SealOverlay.State.OPEN if state.unlocked else SealOverlay.State.SEALED, view.reduced_motion)
@@ -139,3 +154,54 @@ func _fit_action() -> void:
 	var width := font.get_string_size(action.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 	var fitted := 11 if width <= 0.0 or budget <= 0.0 else clampi(int(11 * budget / width), 9, 11)
 	action.add_theme_font_size_override(&"font_size", fitted)
+
+
+func _refresh_cycle(state: Dictionary, view: Dictionary) -> void:
+	var was_unlocked := _cycle_unlocked
+	_cycle_unlocked = state.unlocked
+	_phase = state.phase
+	_reduced_motion = view.reduced_motion
+	var timing: Dictionary = view.get("cycle_timing", {}).get(entry.id, {})
+	_period = timing.get("period", INF)
+	_committed_remaining = timing.get("committed_remaining", -1.0) if view.active else -1.0
+	_rate = RuneCycleBar.fill_rate(_phase, _period, _committed_remaining, timing.get("step", 0.0))
+	_sync_cycle_processing()
+	_render_cycle(_committed_remaining - timing.get("remaining", _committed_remaining))
+	if was_unlocked != _cycle_unlocked:
+		queue_redraw()
+
+
+func _sync_cycle_processing() -> void:
+	set_process(_cycle_unlocked and is_visible_in_tree() and _committed_remaining > 0.0
+		and _period > 1.0 and not _reduced_motion and cycle_remainder.is_valid())
+
+
+func _process(_delta: float) -> void:
+	if not cycle_remainder.is_valid():
+		set_process(false)
+		return
+	var remainder: float = cycle_remainder.call()
+	if remainder < 0.0:
+		set_process(false)
+		return
+	_render_cycle(remainder)
+
+
+func _render_cycle(remainder: float) -> void:
+	var fraction := RuneCycleBar.display_phase(_phase, _period, _committed_remaining,
+		_rate, maxf(0.0, remainder), _reduced_motion)
+	if not is_equal_approx(fraction, _cycle_fraction):
+		_cycle_fraction = fraction
+		queue_redraw()
+
+
+func _draw() -> void:
+	if not _cycle_unlocked:
+		return
+	var left := 12.0
+	var right := size.x - 8.0
+	var y := size.y - 2.0
+	draw_line(Vector2(left, y), Vector2(right, y), Color("#302638"), 2.0, true)
+	if _cycle_fraction > 0.0:
+		draw_line(Vector2(left, y), Vector2(lerpf(left, right, _cycle_fraction), y),
+			entry.color, 2.0, true)

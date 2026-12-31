@@ -543,6 +543,9 @@ msgstr "Sinh từ các Ấn. Dùng để mở và nâng Ấn."
 msgid "currency.soul_shards_help"
 msgstr "Nhận khi Tái Sinh. Dùng trong Hồn Điện."
 
+msgid "currency.dark_matter_help"
+msgstr "Nhận khi Đột Phá. Sau Hợp Nhất, Tinh Hoa tạo thêm Dị Chất mà không bị tiêu hao."
+
 msgid "nav.awakening"
 msgstr "Thức Tỉnh"
 

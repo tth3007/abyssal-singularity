@@ -28,10 +28,10 @@ func _ready() -> void:
 
 func refresh(index: int, balance: String, detail: String, explanation: String) -> void:
 	_labels[0].text = tr("detail.balance")
-	_labels[1].text = tr("stat.income" if index == 0 else "detail.rebirth_reward")
+	_labels[1].text = tr("detail.rebirth_reward" if index == 1 else "stat.income")
 	values[0].text = balance
-	values[1].text = tr("header.income_format") % detail if index == 0 else detail
-	values[1].add_theme_color_override(&"font_color", Color("#a6fb52") if index == 0 else Color("#e9dff6"))
+	values[1].text = tr("header.income_format") % detail if index == 0 else (tr("singularity.rate") % detail if index == 2 and detail != "—" else detail)
+	values[1].add_theme_color_override(&"font_color", Color("#a6fb52") if index != 1 else Color("#e9dff6"))
 	_explanation.text = explanation
 
 

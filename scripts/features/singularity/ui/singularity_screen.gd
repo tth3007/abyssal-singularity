@@ -5,12 +5,10 @@ signal requested
 
 var _tabs := ProgressionTabs.new()
 var _array := SingularityArray.new()
-var _wallet: Button
-var _header_gain: Label
+var _heading: Label
 var _echo: TextureRect
 var _eclipse: Label
 var _unlock_frame: PanelContainer
-var _help: Label
 var _title: Label
 var _count: Label
 var _cycle: Label
@@ -29,28 +27,9 @@ func _ready() -> void:
 	theme_type_variation = &"ProgressionPanel"
 	size_flags_vertical = SIZE_EXPAND_FILL
 	var outer := UiParts.stack(self, 4)
-	_wallet = UiParts.button("")
-	_wallet.theme_type_variation = &"ResourceWallet"
-	_wallet.icon = get_theme_icon(&"matter", &"Singularity")
-	_wallet.expand_icon = true
-	_wallet.add_theme_constant_override(&"icon_max_width", 28)
-	_wallet.add_theme_font_size_override(&"font_size", 16)
-	_wallet.custom_minimum_size.y = 38
-	var header := UiParts.row(outer)
-	_wallet.size_flags_horizontal = SIZE_EXPAND_FILL
-	header.add_child(_wallet)
-	_header_gain = UiParts.label("", 14)
-	_header_gain.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_header_gain.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_header_gain.modulate = Color("#a5f68a")
-	_header_gain.size_flags_horizontal = SIZE_EXPAND_FILL
-	_header_gain.clip_text = true
-	_header_gain.resized.connect(func() -> void: UiParts.fit_text(_header_gain, _header_gain.text, 14))
-	header.add_child(_header_gain)
-	_help = UiParts.wrapped("", 13)
-	_help.hide()
-	outer.add_child(_help)
-	_wallet.pressed.connect(func() -> void: _help.visible = not _help.visible)
+	var heading := Control.new()
+	UiParts.page_frame(outer).add_child(heading)
+	_heading = UiParts.page_heading(heading, get_theme_icon(&"core", &"Singularity"))
 	outer.add_child(_tabs)
 	var body := VBoxContainer.new()
 	body.mouse_filter = MOUSE_FILTER_PASS
@@ -76,7 +55,7 @@ func _ready() -> void:
 
 func _build_core(body: VBoxContainer) -> void:
 	var hero := Control.new()
-	hero.custom_minimum_size.y = 152
+	hero.custom_minimum_size.y = 104
 	hero.size_flags_vertical = SIZE_EXPAND_FILL
 	body.add_child(hero)
 	var sky := UiParts.art(hero, preload("res://assets/ui/backgrounds/rune_nebula_cover.tres"), 0.8)
@@ -139,7 +118,7 @@ func _stat(row: HBoxContainer, key: String) -> Label:
 func _build_reward(body: VBoxContainer) -> void:
 	var row := UiParts.row(UiParts.compact_inset(UiParts.page_frame(body)), 8)
 	row.custom_minimum_size.y = 56
-	row.add_child(UiParts.icon(_wallet.icon, 44))
+	row.add_child(UiParts.icon(get_theme_icon(&"matter", &"Singularity"), 44))
 	var amounts := UiParts.stack(row, 2)
 	amounts.size_flags_horizontal = SIZE_EXPAND_FILL
 	amounts.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -161,6 +140,7 @@ func refresh(view: Dictionary, quote: BreakthroughQuote) -> void:
 		return
 	_tabs.refresh(0, view.reduced_motion)
 	_array.refresh(view.singularity.milestones, quote)
+	_heading.text = tr("layer.singularity")
 	_title.text = tr("feature.convergence" if quote.converged else "layer.singularity")
 	_echo.visible = quote.converged
 	_unlock_frame.visible = view.access.eclipse
@@ -168,13 +148,7 @@ func refresh(view: Dictionary, quote: BreakthroughQuote) -> void:
 	_cycle.get_parent().visible = not quote.converged
 	_cycle_rule.visible = not quote.converged
 	_count.text = tr("singularity.progress") % [quote.count, quote.final_stage]
-	_wallet.text = _amount(view.singularity.dark_matter)
 	var rate := tr("singularity.rate") % _amount(str(view.singularity.rate))
-	_header_gain.visible = quote.converged or quote.ok
-	UiParts.fit_text(_header_gain, rate if quote.converged else tr("singularity.preview") % quote.reward, 14)
-	_wallet.accessibility_name = tr("currency.dark_matter") + " " + _wallet.text
-	_help.text = tr("currency.dark_matter") + " · " + view.singularity.dark_matter + "\n" + tr("singularity.help")
-	_wallet.tooltip_text = _help.text
 	_action.text = tr("status.converged" if quote.converged else "singularity.action")
 	UiParts.fit_text(_cycle, "%d / %d" % [quote.ts, quote.required_ts], 15)
 	UiParts.fit_text(_current, UiParts.compact_number(view.economy.essence), 15)
