@@ -6,6 +6,7 @@ signal pressed
 const LEAF := Color("#91d6bc")
 const QUIET := Color("#7c6b8e")
 const PORTRAIT_SIZE := 38
+const DETAIL_HEIGHT := 44
 
 var pair: Dictionary
 var first: Dictionary
@@ -14,6 +15,8 @@ var action: Button
 var _names: Label
 var _effect: Label
 var _status: Label
+var _details: Control
+var _fit_signature: Array = []
 var _line: Control
 var _first_icon: TextureRect
 var _second_icon: TextureRect
@@ -68,21 +71,63 @@ func _build_pair(top: HBoxContainer) -> void:
 		icon.add_child(seal)
 		seal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		_seals.append(seal)
-	var details := UiParts.stack(top, 0)
-	details.size_flags_horizontal = SIZE_EXPAND_FILL
-	details.size_flags_vertical = SIZE_SHRINK_CENTER
+	# Fixed 56px row = 6px top + 44px content + 6px bottom.
+	# Font fallback metrics differ between headless and rendered devices; prevent
+	# the three text lines from increasing the HBox/Panel minimum height.
+	_details = Control.new()
+	_details.mouse_filter = MOUSE_FILTER_IGNORE
+	_details.custom_minimum_size.y = DETAIL_HEIGHT
+	_details.size_flags_horizontal = SIZE_EXPAND_FILL
+	_details.size_flags_vertical = SIZE_SHRINK_CENTER
+	top.add_child(_details)
 	_names = UiParts.label("", 14)
-	_names.clip_text = true
-	_names.resized.connect(func() -> void: UiParts.fit_text(_names, _names.text, 14))
-	details.add_child(_names)
 	_effect = UiParts.label("", 12)
-	_effect.clip_text = true
-	_effect.resized.connect(func() -> void: UiParts.fit_text(_effect, _effect.text, 12))
-	details.add_child(_effect)
 	_status = UiParts.label("", 10, true)
-	_status.clip_text = true
-	_status.resized.connect(func() -> void: UiParts.fit_text(_status, _status.text, 10))
-	details.add_child(_status)
+	for label: Label in [_names, _effect, _status]:
+		label.clip_text = true
+		label.mouse_filter = MOUSE_FILTER_IGNORE
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_details.add_child(label)
+	_details.resized.connect(_fit_details)
+
+
+func _fit_details() -> void:
+	if _details.size.x <= 0.0:
+		return
+	var signature := [_details.size.x, _names.text, _effect.text, _status.text]
+	if signature == _fit_signature:
+		return
+	_fit_signature = signature
+	var labels: Array[Label] = [_names, _effect, _status]
+	var preferred := [14, 12, 10]
+	for index: int in labels.size():
+		var label := labels[index]
+		label.size.x = _details.size.x
+		UiParts.fit_text(label, label.text, preferred[index])
+	# Fit real measured heights, including fallback glyphs, without cropping the
+	# text or sacrificing the 44px actionable control. Only reduce when needed.
+	var heights := PackedFloat32Array()
+	heights.resize(labels.size())
+	while true:
+		var total := 0.0
+		var candidate := -1
+		var largest := 0
+		for index: int in labels.size():
+			var label := labels[index]
+			heights[index] = ceilf(label.get_combined_minimum_size().y)
+			total += heights[index]
+			var font_size := label.get_theme_font_size(&"font_size")
+			if font_size > 8 and font_size > largest:
+				candidate = index
+				largest = font_size
+		if total <= DETAIL_HEIGHT or candidate == -1:
+			var y := maxf(0.0, floorf((DETAIL_HEIGHT - total) / 2.0))
+			for index: int in labels.size():
+				labels[index].position = Vector2(0, y)
+				labels[index].size = Vector2(_details.size.x, heights[index])
+				y += heights[index]
+			break
+		labels[candidate].add_theme_font_size_override(&"font_size", largest - 1)
 
 
 func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dictionary) -> void:
@@ -92,14 +137,12 @@ func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dicti
 	var active: bool = view.linked and view.ready
 	var accent: Color = second.color.lightened(0.26)
 	_effect.add_theme_color_override(&"font_color", LEAF if active else accent)
-	UiParts.fit_text(_names, _names.text, 14)
-	UiParts.fit_text(_effect, _effect.text, 12)
 	_status.text = tr(_status_key(view))
 	if not view.replace.is_empty():
 		_status.text = tr("awakening.replace_preference")
 	elif not view.allowed and pair.has("ts"):
 		_status.text = AwakeningDisplay.gate(pair.ts) if view.owned else tr("awakening.pair_gate") % [pair.ts, pair.price]
-	UiParts.fit_text(_status, _status.text, 10)
+	_fit_details()
 	for index: int in _seals.size():
 		var unlocked: bool = runes[pair.rune_ids[index]].unlocked
 		var icon := _seals[index].get_parent() as TextureRect

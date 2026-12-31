@@ -200,6 +200,13 @@ func _resonance() -> void:
 		"A default open pair activates and unpaid pairs stay gated.")
 	for pair_row: ResonancePairRow in rows.values():
 		_check(pair_row.size.y == 56.0, "Resonance row %s is %s px instead of 56." % [pair_row.name, pair_row.size.y])
+		var padded := pair_row.get_global_rect().grow_individual(-8, -6, -8, -6)
+		for label: Label in [pair_row._names, pair_row._effect, pair_row._status]:
+			_check(padded.grow(0.5).encloses(label.get_global_rect()) and label.size.y + 0.5 >= label.get_combined_minimum_size().y,
+				"Resonance label fits inside padded row: %s" % label.text)
+		_check(pair_row._names.get_global_rect().end.y <= pair_row._effect.global_position.y + 0.5
+			and pair_row._effect.get_global_rect().end.y <= pair_row._status.global_position.y + 0.5, "Resonance labels do not overlap.")
+		_check(pair_row.action.size.y >= 44 and padded.grow(0.5).encloses(pair_row.action.get_global_rect()), "44px action fits frame.")
 	_game._state.runes.frost.unlocked = false
 	_game.state_changed.emit()
 	await _tree.create_timer(0.36).timeout
