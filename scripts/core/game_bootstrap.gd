@@ -106,3 +106,8 @@ static func rune_visuals(catalog: Dictionary) -> Dictionary:
 			"color": visual.primary_color if visual != null else Color.WHITE,
 		}
 	return visuals
+
+
+static func qa_enabled() -> bool:
+	return OS.has_feature("abyssal_qa") or (OS.has_feature("editor") and not OS.has_feature("template")
+		and FileAccess.file_exists("res://tests/run_gm.gd") and "--qa-gm" in OS.get_cmdline_user_args())

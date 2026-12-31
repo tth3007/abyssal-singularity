@@ -38,6 +38,9 @@ func _check_export() -> void:
 	if manager == null or not manager.is_started():
 		_fail("Exported main scene did not start the game.")
 		return
+	if not OS.has_feature("abyssal_qa") or current_scene.find_child("GmEntry", true, false) == null:
+		_fail("QA package must load the GM entry via its custom feature.")
+		return
 	print("APK assets: JSON catalog, 10 typed Rune visuals/icons, theme, localization and main scene passed.")
 	quit()
 

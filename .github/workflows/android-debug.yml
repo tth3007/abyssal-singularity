@@ -69,8 +69,8 @@ jobs:
             echo "::error::Missing release baseline for the Android versionCode check."
             exit 1
           fi
-          prior="$(git show "$prior_ref:export_presets.cfg" | sed -n 's/^version\/code=//p')"
-          current="$(sed -n 's/^version\/code=//p' export_presets.cfg)"
+          prior="$(git show "$prior_ref:export_presets.cfg" | sed -n 's/^version\/code=//p' | sort -u)"
+          current="$(sed -n 's/^version\/code=//p' export_presets.cfg | sort -u)"
           for code in "$prior" "$current"; do
             if [[ ! "$code" =~ ^[1-9][0-9]{0,9}$ ]] || (( code > 2100000000 )); then
               echo "::error::Invalid Android versionCode in the export preset."
@@ -103,7 +103,7 @@ jobs:
             -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" -storepass android \
             -dname "CN=Android Debug,O=Android,C=US"
           godot --headless --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
-          godot --headless --export-debug Android "$RUNNER_TEMP/apk/$APK_NAME" 2>&1 | tee "$RUNNER_TEMP/export.log"
+          godot --headless --export-debug "Android QA" "$RUNNER_TEMP/apk/$APK_NAME" 2>&1 | tee "$RUNNER_TEMP/export.log"
           if grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$RUNNER_TEMP/"{import,export}.log; then exit 1; fi
           git diff --exit-code -- project.godot export_presets.cfg
       - name: Check Android metadata, signing, and update compatibility

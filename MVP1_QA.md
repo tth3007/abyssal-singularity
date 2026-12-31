@@ -224,3 +224,44 @@ Giữ pin và khóa ổn định qua các bản QA. Tăng `version/code` trong `
 6. Khi playtest balance, ghi giờ nâng cấp đầu, Huyết Ấn 100, xác nhận Thăng Hoa, Tái Sinh và từng mốc Ấn, cùng buy mode, lần nghỉ và Essence ngay trước reset. Dùng lượt mới để so với cột cấu hình tương ứng ở phần cân bằng AS-011.
 
 AS-011 và UI-003 còn cần thiết bị thật. Bằng chứng CI và export được đính với commit của PR. [Godot 4.7 Android export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html).
+
+## AS-GM
+
+**Quy tắc lâu dài.** Đo nhịp game, kinh tế và khả năng thực sự đạt cổng bằng lượt chơi mới từ đầu, không GM. Khi kiểm tính năng hoặc giao diện khác, mặc định dùng kịch bản GM xác định để vào thẳng trạng thái cần kiểm. Sau khởi tạo, thao tác trên màn hình thật và kiểm điều kiện, báo giá, giao dịch, lưu và tải lại bằng đường chạy thông thường. Không cày hàng giờ để mở tính năng. Kịch bản GM không chứng minh cân bằng hay thời gian đạt mốc.
+
+**Phạm vi bàn giao.** AS-GM là công cụ riêng cho QA sau AS-013. Chờ duyệt và kiểm tra ảnh CI, APK và thiết bị. Dùng preset `Android QA` có feature `abyssal_qa` trong workflow Android hiện tại. Giữ package, chứng chỉ QA và quy trình secret. Preset `Android` thông thường loại mã và icon GM. Đồng bộ hai versionCode khi chuẩn bị bản giao QA tiếp theo. Không đổi phiên bản chỉ để kiểm GM.
+
+### Thao tác
+
+Bản QA luôn mở game thật, có nhãn QA · GAME THẬT. Chạm tinh thạch bánh răng ở góc phải dưới Ấn Đồ để vào save test. Nút Thiên Phú vẫn ở góc trái. Chỉ vào khi đã ghi an toàn tiến độ thật. Nếu đang khôi phục hay chuyển phiên bản save, đợi game hoàn tất một lần lưu bình thường. Thư mục `user://qa_gm/` chứa riêng `save.json`, `save.tmp`, `save.bak` và tùy chọn ngôn ngữ. Mỗi lần vào lại tiếp tục save test đã lưu, không cộng thời gian ở ngoài phiên test.
+
+- Nhãn vàng **SAVE TEST RIÊNG** kèm tốc độ theo suốt phiên. Dùng bốn nút dưới để chơi thử. Mở lại GM từ Ấn Đồ. Chọn **Vào** sẽ thay tiến độ thử bằng kịch bản đó. **Reset test** cần xác nhận và chỉ ghi trạng thái mới vào save test. **Về game thật** lưu phiên test rồi chạy bù đúng thời gian thật đã trôi qua một lần, tối đa 8 giờ. Tốc độ trở về x1. Nếu bị tắt ứng dụng, mở lại sẽ về game thật từ checkpoint đã lưu. Nếu ghi thất bại, kiểm tra dung lượng và thử lại, không sửa hay xóa file thật.
+- **Tài nguyên** nhận Tinh Hoa dạng thập phân hoặc khoa học, ví dụ `1e65`, `1e150`. Miền nhập gồm 0 hoặc từ 1e-10000 đến 1e10000, tối đa 48 ký tự. Hồn Thạch là số nguyên từ 0 đến 999999999999. Tái Sinh là TS vòng hiện tại từ 0 đến 1000000. Giữ lifetime ít nhất bằng TS. Từ chối hạ TS nếu làm mất tính hợp lệ của quyền mua hoặc phân bổ. Có nút mở đủ 10 Ấn.
+- **Ấn & thời gian** chọn một Ấn rồi Áp dụng hoặc dùng Cả 10 Ấn. Mở Ấn, đặt Thăng Hoa 0–100 và cấp từ 1 đến trần theo cấu hình hiện hành, đưa Sức mạnh và pha về ban đầu, giữ Tinh Thông. Đây là giới hạn nhập thử. Ngoại tuyến 5 phút, 1 giờ và 8 giờ dùng cùng tác vụ chạy bù. Tốc độ x1, x10, x100 nhân thời gian đầu vào của phiên thử, giữ nguyên bước mô phỏng. Không chỉnh đồng hồ máy.
+
+### Kịch bản và kiểm thử
+
+| ID | Trạng thái đầu | Kiểm qua tính năng thật |
+|---|---|---|
+| `ts1-resonance` | TS1, mở Ấn | Vào Cộng Hưởng, Linh Trận còn khóa |
+| `ts3-formation` | TS3, đủ 10 Ấn | Vào Linh Trận, kiểm mẫu và đổi vị trí |
+| `ts6-refinement` | TS6, đã Thăng Hoa | Vào Tinh Luyện, kiểm báo giá và mua |
+| `ts9-boundary` | TS9, lifetime trên 10, đủ cổng | Siêu Việt còn khóa đến khi xác nhận Tái Sinh |
+| `ts10-transcendence` | TS10, đã đạt mốc Tinh Thông | Mở Thiên Phú, mua node và xem mốc trên Ấn |
+| `ten-runes` | TS0, mở 10 Ấn | Kiểm Ấn Đồ trước cổng Thức Tỉnh |
+
+Godot 4.7.2 từ thư mục gốc. Chỉ bật cờ editor trong môi trường thử riêng. Lệnh có `--qa-scenario` sau dấu `--` chạy fixture ở thư mục tạm của bộ kiểm thử. Khi không có `--qa-gm` bộ kiểm thử phải chứng minh cờ kịch bản không tạo được phiên thử. Không có trình xử lý CLI kịch bản trong game xuất bản.
+
+```bash
+qa_root="$(mktemp -d)"
+export XDG_DATA_HOME="$qa_root/data" XDG_CONFIG_HOME="$qa_root/config" XDG_CACHE_HOME="$qa_root/cache"
+godot --headless --editor --import
+godot --headless --quit-after 3
+godot --headless --script res://tests/run_gm.gd -- --qa-scenario ts3-formation
+godot --headless --script res://tests/run_gm.gd -- --qa-gm --qa-scenario ts3-formation
+godot --headless --script res://tests/run_gm.gd -- --qa-gm
+godot --headless --script res://tests/run_gm.gd -- --qa-gm --gm-ui
+python3 -m unittest discover -s tests/unit
+```
+
+Mở bằng editor với `godot -- --qa-gm` trong môi trường thử trên. API khởi tạo dùng chung ở `scripts/core/qa/qa_fixtures.gd`, hàm `scenario(catalog, id)`. Dùng `session.command("scenario", id)` qua `qa_session.gd` để kiểm cả ghi file. Kiểm hash main và backup sau flush, snapshot, load lại, pause/resume, kill, lỗi ghi, reset, parity tick, cổng TS9/10 và thao tác chạm VI/EN ở 320×568 và 360×800. CI phải chụp gm-entry, gm-scenarios, gm-resources, gm-runes và gm-test-orbit. Đối chiếu ảnh thật với mẫu B và ba tab đã duyệt trước nghiệm thu hình ảnh. Kiểm lại bàn phím, Back, vùng an toàn và cài đè trên thiết bị khi bản QA tổng hợp được duyệt.
