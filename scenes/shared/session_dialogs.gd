@@ -3,6 +3,8 @@ extends Control
 
 signal modal_changed(open: bool)
 
+var close_page: Callable
+
 var _game: GameManagerNode
 var _formation_gate: int
 var _dialog: PresentationDialog
@@ -10,6 +12,7 @@ var _rebirth_quote: RebirthQuote
 var _requirements: RebirthRequirements
 var _selector: FormationSelector
 var _mastery: MasteryDetail
+var _talent_requirement: Label
 var _respec_quote: TalentQuote
 var _entry: Dictionary
 var _mode := ""
@@ -36,6 +39,12 @@ func bind(game: GameManagerNode, config: Dictionary) -> void:
 	_mastery = MasteryDetail.new()
 	_mastery.dismissed.connect(_close)
 	_dialog._extra.add_child(_mastery)
+	_talent_requirement = UiParts.label("", 16)
+	_talent_requirement.custom_minimum_size.y = 58
+	_talent_requirement.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_talent_requirement.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_talent_requirement.add_theme_color_override(&"font_color", get_theme_color(&"danger", &"ShellTokens"))
+	_dialog._extra.add_child(_talent_requirement)
 	_dialog.confirmed.connect(_confirm)
 	_dialog.dismissed.connect(_close)
 	_game.offline_completed.connect(_received_offline)
@@ -80,9 +89,14 @@ func show_mastery(entry: Dictionary) -> void:
 		return
 	_entry = entry
 	_open("mastery")
-	_dialog.show_panel(tr("mastery.title") % UiParts.rune_name(entry), entry.icon, "", _mastery)
 	_mastery.refresh(view, entry.color)
-	_dialog._layout()
+	_dialog.show_panel(tr("mastery.title") % UiParts.rune_name(entry), entry.icon, "", _mastery)
+
+
+func show_talent_requirement(gate: int) -> void:
+	_open("talent_locked")
+	_talent_requirement.text = tr("awakening.unlock_requirement") + "\n" + tr("awakening.unlock_cycle") % gate
+	_dialog.show_panel(tr("nav.talent"), TalentTree.ICONS.root, "", _talent_requirement)
 
 
 func preview_respec(quote: TalentQuote) -> void:
@@ -237,6 +251,8 @@ func _close(restore_back: bool = true) -> void:
 
 func _input(event: InputEvent) -> void:
 	if not is_open():
+		if event.is_action_pressed(&"ui_cancel") and close_page.is_valid() and close_page.call():
+			get_viewport().set_input_as_handled()
 		return
 	if _mode == "loading":
 		get_viewport().set_input_as_handled()
@@ -249,13 +265,17 @@ func _input(event: InputEvent) -> void:
 		var safe_action := _dialog._cancel
 		if _mode == "offline":
 			safe_action = _dialog._claim
-		elif _mode in ["requirements", "formation", "mastery"]:
+		elif _mode in ["requirements", "formation", "mastery", "talent_locked"]:
 			safe_action = _dialog._close
 		safe_action.grab_focus()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_open() and _mode not in ["loading", "offline"]:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if not is_open() and close_page.is_valid():
+		close_page.call_deferred()
+	elif is_open() and _mode not in ["loading", "offline"]:
 		_close(false)
 		_restore_back_behavior.call_deferred()
 

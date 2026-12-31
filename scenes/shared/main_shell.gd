@@ -17,6 +17,8 @@ var _scroll: ScrollContainer
 var _runes: RuneScreen
 var _awakening: AwakeningScreen
 var _shop: SoulShopScreen
+var _talent: TalentScreen
+var _quit_on_talent_back := true
 var _settings: LanguageSettings
 var _navigation: ShellNavigation
 var _insets := Vector4.INF
@@ -67,6 +69,7 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	_dialog = SessionDialogs.new()
 	add_child(_dialog)
 	_dialog.bind(game, _catalog.awakening)
+	_dialog.close_page = _close_talent
 	_dialog.modal_changed.connect(_modal_changed)
 	_insets = Vector4.INF
 	_refresh_safe_area()
@@ -85,6 +88,8 @@ func _build_pages(visuals: Dictionary) -> void:
 	_runes.cycle_remainder = _game.cycle_presentation_remainder
 	_runes.pair_definitions = _catalog.resonance_pairs
 	_runes.pair_capacity = _catalog.max_resonance_links
+	_runes.talent_gate = _catalog.talents.unlock_ts
+	_runes.talent_requested.connect(_open_talent)
 	_runes.resonance_effect_requested.connect(_open_resonance_effect)
 	for rune: Dictionary in _catalog.runes:
 		_runes.entries.append(rune.merged(visuals[rune.id]))
@@ -114,10 +119,14 @@ func _build_pages(visuals: Dictionary) -> void:
 	_shop = SoulShopScreen.new()
 	_shop.purchase_requested.connect(_buy_soul)
 	_stack.add_child(_shop)
-	_shop.add_awakenings(_game, _catalog.awakening, _runes.entries, _catalog.talents)
-	_shop._tabs.selection_changed.connect(func(_index: int) -> void: _refresh())
-	_shop.talent_requested.connect(_confirm_talent)
-	_shop.respec_requested.connect(func(quote: TalentQuote) -> void: _dialog.preview_respec(quote))
+	_shop.add_awakenings(_game, _catalog.awakening, _runes.entries)
+	_talent = TalentScreen.new()
+	_talent.configure(_game, _catalog.talents.nodes)
+	_talent.hide()
+	_content.add_child(_talent)
+	_talent.closed.connect(func() -> void: _close_talent())
+	_talent.purchase_requested.connect(_confirm_talent)
+	_talent.respec_requested.connect(func(quote: TalentQuote) -> void: _dialog.preview_respec(quote))
 	_shop.awakening_requested.connect(_confirm_awakening)
 	_settings = LanguageSettings.new()
 	_settings.language_selected.connect(_choose_language)
@@ -129,6 +138,13 @@ func _build_pages(visuals: Dictionary) -> void:
 
 
 func _refresh() -> void:
+	if _talent.visible:
+		var talent_view := _game.ui_snapshot(_mode, "talent")
+		if talent_view.has("talent"):
+			_talent.refresh(talent_view.talent, talent_view.active)
+			_dialog.refresh()
+			return
+		_close_talent(false)
 	var view := _game.ui_snapshot(_mode, _section)
 	var unlocked: bool = view.rebirth_count > 0
 	var awakening_unlocked: bool = view.get("awakening", {}).get("ts", 0) > 0
@@ -168,7 +184,9 @@ func _modal_changed(open: bool) -> void:
 	if open:
 		_stat_popover.dismiss(true)
 		_prior_focus = get_viewport().gui_get_focus_owner()
-	_stack.focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if open else FOCUS_BEHAVIOR_INHERITED
+	var focus_mode := FOCUS_BEHAVIOR_DISABLED if open else FOCUS_BEHAVIOR_INHERITED
+	_stack.focus_behavior_recursive = focus_mode
+	_talent.focus_behavior_recursive = focus_mode
 	if not open and is_instance_valid(_prior_focus) and _prior_focus.is_visible_in_tree():
 		UiParts.grab_navigation_focus(_prior_focus)
 
@@ -238,12 +256,41 @@ func _confirm_awakening(quote: AwakeningQuote) -> void:
 			_show_notice(ResetPreview.error_key(result))
 
 
+func _open_talent() -> void:
+	if _dialog.is_open() or _talent.visible:
+		return
+	var view := _game.ui_snapshot(_mode, "talent")
+	if not view.active:
+		return
+	if not view.has("talent"):
+		_dialog.show_talent_requirement(_catalog.talents.unlock_ts)
+		return
+	_stat_popover.dismiss(false)
+	_quit_on_talent_back = get_tree().is_quit_on_go_back()
+	get_tree().set_quit_on_go_back(false)
+	_stack.hide()
+	_talent.show()
+	_talent.reset_viewport()
+	_talent.refresh(view.talent, view.active)
+	UiParts.grab_navigation_focus(_talent._close)
+
+
+func _close_talent(refresh := true) -> bool:
+	if not _talent.visible or _dialog.is_open():
+		return false
+	_talent.hide()
+	_stack.show()
+	get_tree().set_quit_on_go_back(_quit_on_talent_back)
+	if refresh:
+		_refresh()
+		UiParts.grab_navigation_focus(_runes._orbit._talent)
+	return true
+
+
 func _confirm_talent(quote: TalentQuote) -> void:
-	if not _dialog.is_open() and quote != null:
-		_notice = ""
+	if _talent.visible and not _dialog.is_open() and quote != null:
 		var result := _game.confirm_talent(quote)
-		if not result.ok:
-			_show_notice(ResetPreview.error_key(result))
+		_talent.show_error("" if result.ok else tr(ResetPreview.error_key(result)))
 
 
 func _set_resonance(links: Array[String]) -> void:

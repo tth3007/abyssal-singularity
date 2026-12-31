@@ -3,19 +3,27 @@ extends Control
 
 signal selected(index: int)
 signal rebirth_requested
+signal talent_requested
 
 const NEBULA := preload("res://assets/ui/backgrounds/rune_nebula_cover.tres")
 const MINIMUM_HEIGHT := 203.0
+const CORNER_TARGET := 54.0
+const CORNER_INSET := 2.0
+const MIN_CORNER_TARGET := 44.0
 const CORE_HIT_SIZE := Vector2(64, 64)
 const MAX_RADIUS := 142.0
 const COMPACT_PADDING := 23.5
 const LARGE_PADDING := 31.0
 
+var talent_gate: int
 var entries: Array[Dictionary] = []
 var _buttons: Array[RuneTarget] = []
 var _colors: Array[Color] = []
 var _energy: RuneOrbitEnergy
 var _core: Button
+var _talent: Button
+var _talent_seal: SealOverlay
+var _talent_icon: TextureRect
 
 
 func _ready() -> void:
@@ -43,8 +51,27 @@ func _ready() -> void:
 		add_child(target)
 		_buttons.append(target)
 		_colors.append(entries[index].color)
+	_build_talent_entry()
 	resized.connect(_position_runes)
 	_position_runes()
+
+
+func _build_talent_entry() -> void:
+	_talent = UiParts.button("")
+	_talent.name = "TalentEntry"
+	_talent.custom_minimum_size = Vector2.ONE * MIN_CORNER_TARGET
+	var empty := StyleBoxEmpty.new()
+	for style: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		_talent.add_theme_stylebox_override(style, empty)
+	_talent.pressed.connect(talent_requested.emit)
+	add_child(_talent)
+	_talent.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
+	_talent_icon = UiParts.icon(TalentTree.ICONS.root, 0)
+	_talent.add_child(_talent_icon)
+	_talent_icon.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_talent_seal = SealOverlay.new()
+	_talent.add_child(_talent_seal)
+	_talent_seal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 
 func refresh(view: Dictionary, current: int, rebirth_ready: bool, pairs: Array[Vector2i]) -> void:
@@ -58,6 +85,13 @@ func refresh(view: Dictionary, current: int, rebirth_ready: bool, pairs: Array[V
 	_core.tooltip_text = _core.accessibility_name
 	_core.visible = true
 	_core.disabled = not view.active
+	var sealed: bool = view.get("awakening", {}).get("ts", 0) < talent_gate
+	_talent.disabled = not view.active
+	_talent.accessibility_name = tr("nav.talent")
+	_talent.accessibility_description = tr("awakening.unlock_cycle") % talent_gate if sealed else ""
+	_talent.tooltip_text = _talent.accessibility_description if sealed else _talent.accessibility_name
+	_talent_icon.modulate = Color("#a899b8") if sealed else Color.WHITE
+	_talent_seal.display(SealOverlay.State.SEALED if sealed else SealOverlay.State.OPEN, view.reduced_motion)
 	_energy.refresh(_colors, producing, view.active and not view.reduced_motion, rebirth_ready, pairs)
 
 
@@ -76,9 +110,24 @@ func _position_runes() -> void:
 		var target := _buttons[index]
 		target.set_medallion_size(portrait_radius)
 		target.position = point - target.size * 0.5
+	_position_talent_entry()
 	_core.position = center - CORE_HIT_SIZE * 0.5
 	_energy.set_orbit(radius, portrait_radius)
 	queue_redraw()
+
+
+func _position_talent_entry() -> void:
+	# A square at the corner can clear each Rune horizontally or vertically.
+	var side := CORNER_TARGET
+	for rune: RuneTarget in _buttons:
+		var bounds := rune.get_rect()
+		var clearance := maxf(bounds.position.x, size.y - bounds.end.y)
+		side = minf(side, floorf(clearance - CORNER_INSET))
+	side = maxf(side, MIN_CORNER_TARGET)
+	_talent.offset_top = -side - CORNER_INSET
+	_talent.offset_bottom = -CORNER_INSET
+	_talent.offset_left = CORNER_INSET
+	_talent.offset_right = CORNER_INSET + side
 
 
 func _draw() -> void:

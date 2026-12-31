@@ -3,10 +3,8 @@ extends PanelContainer
 
 signal purchase_requested(id: String)
 signal awakening_requested(quote: AwakeningQuote)
-signal talent_requested(quote: TalentQuote)
-signal respec_requested(quote: TalentQuote)
 
-const TABS := ["shop.basic", "feature.resonance", "feature.formation", "nav.talent"]
+const TABS := ["shop.basic", "feature.resonance", "feature.formation"]
 
 var _intro: Control
 var _heading: Label
@@ -16,7 +14,6 @@ var _upgrades: VBoxContainer
 var _tabs: ProgressionTabs
 var _resonance: AwakeningShop
 var _formation: AwakeningShop
-var _talent: TalentScreen
 var _rows: Dictionary[String, SoulUpgradeCard] = {}
 var _dividers: Dictionary[String, Control] = {}
 var _ids: Array[String] = []
@@ -31,7 +28,7 @@ func _ready() -> void:
 	_heading = UiParts.page_heading(_intro, preload("res://assets/ui/icons/nav_soul_hall.png"))
 
 
-func add_awakenings(game: GameManagerNode, config: Dictionary, runes: Array[Dictionary], talents: Dictionary) -> void:
+func add_awakenings(game: GameManagerNode, config: Dictionary, runes: Array[Dictionary]) -> void:
 	_scroll = _new_scroll()
 	_upgrades = UiParts.stack(_scroll, 0)
 	_upgrades.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -43,16 +40,9 @@ func add_awakenings(game: GameManagerNode, config: Dictionary, runes: Array[Dict
 	_formation = AwakeningShop.new()
 	_formation.configure(game, config, runes, AwakeningQuote.Action.FORM)
 	formation_page.add_child(_formation)
-	var talent_page := _new_scroll()
-	_talent = TalentScreen.new()
-	_talent.configure(game, talents.nodes)
-	talent_page.add_child(_talent)
-	_talent.purchase_requested.connect(talent_requested.emit)
-	_talent.respec_requested.connect(respec_requested.emit)
 	_tabs = ProgressionTabs.new()
 	_body.add_child(_tabs)
-	_tabs.build(TABS, [_scroll, resonance_page, formation_page, talent_page],
-		[0, 0, config.forms.tu_linh.ts, talents.unlock_ts])
+	_tabs.build(TABS, [_scroll, resonance_page, formation_page], [0, 0, config.forms.tu_linh.ts])
 	_resonance.purchase_requested.connect(awakening_requested.emit)
 	_formation.purchase_requested.connect(awakening_requested.emit)
 
@@ -73,8 +63,6 @@ func refresh(view: Dictionary) -> void:
 	_resonance.refresh(view.active, ts)
 	if not _tabs.is_locked(2):
 		_formation.refresh(view.active, ts)
-	if _tabs.selected == 3 and not _tabs.is_locked(3):
-		_talent.refresh(view.talent, view.active)
 
 
 func _refresh_cards(upgrades: Array, enabled: bool) -> void:

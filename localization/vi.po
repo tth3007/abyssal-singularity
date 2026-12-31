@@ -394,7 +394,7 @@ msgid "resonance.effect.upgrade_cost_multiplier"
 msgstr "×%s chi phí tăng cấp mọi Ấn"
 
 msgid "mastery.total"
-msgstr "Tinh Thông · %s chu kỳ"
+msgstr "Chu kỳ tích lũy: %s"
 
 msgid "mastery.help"
 msgstr "Tổng chu kỳ của Ấn này, được giữ lại sau khi đặt lại."

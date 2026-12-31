@@ -14,8 +14,8 @@ var _close: Button
 
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 4)
-	_bonus = _label(self, 15)
-	_bonus.add_theme_color_override(&"font_color", get_theme_color(&"success", &"ShellTokens"))
+	_bonus = _label(self, 16)
+	_bonus.add_theme_color_override(&"font_color", Color("#a5f68a"))
 	_highest = _label(self, 13)
 	_total = _label(self, 13)
 	_progress = CosmicProgress.new()
@@ -30,13 +30,16 @@ func _ready() -> void:
 		var row := UiParts.row(frame, 3)
 		row.custom_minimum_size.y = 30
 		for column: int in range(3):
-			var cell := _label(row, 12)
+			var cell := _label(row, 13)
 			cell.size_flags_horizontal = SIZE_EXPAND_FILL
+			cell.size_flags_vertical = SIZE_FILL
 			cell.clip_text = true
-			cell.resized.connect(func() -> void: UiParts.fit_text(cell, cell.text, 12))
+			cell.resized.connect(_fit_cell.bind(cell))
 		_rows.append(row)
 	_close = UiParts.button("")
 	_close.theme_type_variation = &"CompactAction"
+	_close.custom_minimum_size.x = 148
+	_close.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_close.pressed.connect(dismissed.emit)
 	add_child(_close)
 
@@ -55,22 +58,28 @@ func refresh(view: Dictionary, tint: Color) -> void:
 	for index: int in view.milestones.size():
 		var row: Dictionary = view.milestones[index]
 		_set_row(_rows[index + 1], [UiParts.localized_number(row.threshold), "+%d%%" % roundi(row.bonus * 100),
-			tr("mastery.state." + row.status)], row.status == "reached")
+			tr("mastery.state." + row.status)], row.status)
 	_close.text = tr("action.close")
 
 
-func _set_row(row: HBoxContainer, text: Array, reached := false) -> void:
+func _set_row(row: HBoxContainer, text: Array, status := "") -> void:
 	for column: int in text.size():
 		var cell := row.get_child(column) as Label
-		UiParts.fit_text(cell, text[column], 12)
-		if reached:
-			cell.add_theme_color_override(&"font_color", get_theme_color(&"success", &"ShellTokens"))
-		else:
-			cell.remove_theme_color_override(&"font_color")
+		UiParts.fit_text(cell, text[column], 13)
+		cell.theme_type_variation = &"MutedLabel" if status == "locked" else &""
+		match status:
+			"reached": cell.add_theme_color_override(&"font_color", Color("#a5f68a"))
+			"next": cell.add_theme_color_override(&"font_color", Color("#ffe1a0"))
+			_: cell.remove_theme_color_override(&"font_color")
+
+
+func _fit_cell(cell: Label) -> void:
+	UiParts.fit_text(cell, cell.text, 13)
 
 
 func _label(parent: Container, font_size: int) -> Label:
-	var label := UiParts.wrapped("", font_size)
+	var label := UiParts.label("", font_size)
+	label.custom_minimum_size.y = label.get_theme_font(&"font").get_height(font_size)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	parent.add_child(label)

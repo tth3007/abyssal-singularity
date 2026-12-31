@@ -27,7 +27,7 @@ Chỉ lấy mức thưởng cao nhất, **không cộng dồn các hàng**, tứ
 
 ## 4. UI đề xuất
 - Rune detail: "Tinh Thông: 55 / 100" với mốc tiếp theo, dấu mốc đã đạt như hiện có; hiển thị bonus hiện hành "Sức Mạnh/chu kỳ +1%" khi mở Siêu Việt. Trước khi mở Siêu Việt, ẩn cả khu vực Tinh Thông; không hiển thị badge/tooltip khóa.
-- Chạm vào Tinh Thông để xem mọi mốc, phần thưởng, tiến trình và mốc kế tiếp; không tăng chiều cao card, không tạo thêm tab footer, tránh popup che thao tác chính. Nếu max, hiển thị "Tinh Thông tối đa" và +5%.
+- Chạm ký hiệu Tinh Thông cạnh cấp và Thăng Hoa trong chi tiết Ấn để mở popup giữa màn hình với mọi mốc, phần thưởng và tiến trình; không tăng chiều cao card, không tạo thêm tab footer, tránh popup che thao tác chính. Nếu max, hiển thị "Tinh Thông tối đa" và +5%.
 - Không dùng icon màu sắc là cách duy nhất thể hiện đạt/khóa. EN/VI, reduced motion, số lớn.
 
 ## 5. Roadmap và model

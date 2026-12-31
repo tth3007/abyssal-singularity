@@ -1,6 +1,7 @@
 class_name TalentScreen
 extends VBoxContainer
 
+signal closed
 signal purchase_requested(quote: TalentQuote)
 signal respec_requested(quote: TalentQuote)
 
@@ -16,6 +17,9 @@ var _respec_quote: TalentQuote
 var _points: Label
 var _heading: Label
 var _tree: TalentTree
+var _scroll: ScrollContainer
+var _close: Button
+var _error: Label
 var _icon: TextureRect
 var _title: Label
 var _effect: Label
@@ -35,31 +39,48 @@ func configure(game: GameManagerNode, nodes: Dictionary) -> void:
 func _ready() -> void:
 	size_flags_horizontal = SIZE_EXPAND_FILL
 	add_theme_constant_override(&"separation", 4)
-	var header := Control.new()
-	var top := UiParts.row(UiParts.compact_inset(UiParts.page_frame(self)), 5)
-	top.custom_minimum_size.y = 44
-	top.add_child(header)
-	header.size_flags_horizontal = SIZE_EXPAND_FILL
-	_heading = UiParts.page_heading(header, TalentTree.ICONS.root)
+	var page := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(self, true)), 4)
+	var header := UiParts.row(page, 4)
+	var spacer := Control.new()
+	spacer.custom_minimum_size.x = 48
+	header.add_child(spacer)
+	var heading := Control.new()
+	heading.size_flags_horizontal = SIZE_EXPAND_FILL
+	header.add_child(heading)
+	_heading = UiParts.page_heading(heading, TalentTree.ICONS.root)
+	_close = UiParts.close_button()
+	_close.name = "CloseTalent"
+	_close.pressed.connect(closed.emit)
+	header.add_child(_close)
+
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	_scroll.follow_focus = true
+	_scroll.scroll_deadzone = 8
+	page.add_child(_scroll)
+	var body := UiParts.stack(_scroll, 4)
+	body.size_flags_horizontal = SIZE_EXPAND_FILL
+	var balance := UiParts.row(body, 6)
+	balance.alignment = BoxContainer.ALIGNMENT_CENTER
+	balance.add_child(UiParts.icon(POINT, 22))
+	_points = UiParts.label("", 15)
+	_points.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	balance.add_child(_points)
 	_respec = UiParts.button("")
 	_respec.theme_type_variation = &"CompactConfirm"
 	_respec.custom_minimum_size.y = 44
 	_respec.pressed.connect(func() -> void: respec_requested.emit(_respec_quote))
-	top.add_child(_respec)
-	var balance := UiParts.row(self, 4)
-	balance.alignment = BoxContainer.ALIGNMENT_CENTER
-	balance.add_child(UiParts.icon(POINT, 22))
-	_points = UiParts.label("", 14)
-	balance.add_child(_points)
+	balance.add_child(_respec)
 	_tree = TalentTree.new()
-	add_child(_tree)
+	body.add_child(_tree)
 	_tree.configure(_nodes)
 	_tree.node_selected.connect(_select)
-	_build_detail()
+	_build_detail(body)
 
 
-func _build_detail() -> void:
-	var detail := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(self)), 3)
+func _build_detail(body: VBoxContainer) -> void:
+	var detail := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(body)), 3)
 	var row := UiParts.row(detail, 8)
 	row.custom_minimum_size.y = 56
 	_icon = UiParts.icon(null, 39)
@@ -86,6 +107,11 @@ func _build_detail() -> void:
 	_purchase.custom_minimum_size.y = 44
 	_purchase.pressed.connect(func() -> void: purchase_requested.emit(_purchase_quote))
 	detail.add_child(_purchase)
+	_error = UiParts.wrapped("", 13)
+	_error.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_error.add_theme_color_override(&"font_color", get_theme_color(&"danger", &"ShellTokens"))
+	_error.hide()
+	detail.add_child(_error)
 
 
 func _cell(parent: VBoxContainer) -> Label:
@@ -97,13 +123,15 @@ func _cell(parent: VBoxContainer) -> Label:
 
 func _select(id: String) -> void:
 	_selected = id
+	show_error("")
 	refresh(_view, _active)
 
 
 func refresh(view: Dictionary, active: bool) -> void:
 	_view = view
 	_active = active
-	_heading.text = tr("layer.transcendence")
+	_heading.text = tr("nav.talent")
+	_close.accessibility_name = tr("action.close")
 	_points.text = tr("talent.points") % [view.available, view.budget]
 	_respec_quote = _game.preview_talent("respec")
 	_respec.text = tr("talent.respec")
@@ -130,6 +158,16 @@ func refresh(view: Dictionary, active: bool) -> void:
 	else:
 		_purchase.text = tr("talent.purchase" if view.available > 0 else "talent.no_points")
 	_purchase.accessibility_name = _purchase.text
+
+
+func reset_viewport() -> void:
+	_scroll.scroll_vertical = 0
+	show_error("")
+
+
+func show_error(message: String) -> void:
+	_error.text = message
+	_error.visible = not message.is_empty()
 
 
 func _formatted(value: float) -> String:

@@ -394,7 +394,7 @@ msgid "resonance.effect.upgrade_cost_multiplier"
 msgstr "×%s Rune level upgrade costs"
 
 msgid "mastery.total"
-msgstr "Mastery · %s cycles"
+msgstr "Accumulated cycles: %s"
 
 msgid "mastery.help"
 msgstr "Lifetime cycles for this Rune, retained across resets."

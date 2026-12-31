@@ -40,9 +40,11 @@ func _portraits(driver: RefCounted, game: GameManagerNode) -> void:
 			var insets := Vector4(0, 24, 0, 48) if size.x == 320 else Vector4.ZERO
 			await _resize(size, insets)
 			_check(_visible_ids().size() == 4 and _shop._tabs.buttons[0].button_pressed
-				and _shop._tabs.buttons.size() == 4
-				and _shop._tabs.buttons[3].accessibility_name == _shop.tr("nav.talent"),
-				"All four original upgrades stay in the first of the four shop tabs; Talent is fourth.")
+				and _shop._tabs.buttons.size() == 3
+				and _shop._tabs.buttons[0].accessibility_name == _shop.tr("shop.basic")
+				and _shop._tabs.buttons[1].accessibility_name == _shop.tr("feature.resonance")
+				and _shop._tabs.buttons[2].accessibility_name == _shop.tr("feature.formation"),
+				"All four original upgrades stay in the first of exactly three Soul Hall tabs.")
 			_check_quotes(game)
 			await _check_bounds(size.y - insets.y - insets.w < 500)
 			if size.x == 360:

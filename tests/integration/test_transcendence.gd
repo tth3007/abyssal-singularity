@@ -93,7 +93,7 @@ func _unlock_and_quotes() -> void:
 		and game.preview_talent("purchase", "thien_pha").error_code == CODE.INSUFFICIENT_POINTS, "Spend one point up to budget")
 	game.free()
 	game = _boot(NOW)
-	_check(game.ui_snapshot("x1", "soul_shop").talent.available == 0 and game.confirm_talent(root).error_code == CODE.STALE_QUOTE,
+	_check(game.ui_snapshot("x1", "talent").talent.available == 0 and game.confirm_talent(root).error_code == CODE.STALE_QUOTE,
 		"Reload preserves spent points and stale revision")
 	var refund := game.preview_talent("respec")
 	before = game.snapshot()
@@ -101,10 +101,10 @@ func _unlock_and_quotes() -> void:
 	_check(game.confirm_talent(refund).error_code == CODE.SAVE_FAILED and game.snapshot() == before, "Failed respec save retains build")
 	DirAccess.remove_absolute(_directory.path_join(SaveService.TEMP))
 	_check(game.confirm_talent(refund).ok and game.confirm_talent(refund).error_code == CODE.STALE_QUOTE
-		and game.ui_snapshot("x1", "soul_shop").talent.available == 3, "Respec returns points exactly once")
+		and game.ui_snapshot("x1", "talent").talent.available == 3, "Respec returns points exactly once")
 	game.free()
 	game = _boot(NOW)
-	_check(game.ui_snapshot("x1", "soul_shop").talent.available == 3 and not game.preview_talent("respec").ok,
+	_check(game.ui_snapshot("x1", "talent").talent.available == 3 and not game.preview_talent("respec").ok,
 		"Reload retains final respec")
 	game.free()
 	_cleanup()
@@ -189,7 +189,7 @@ func _modifiers() -> void:
 	var rebirth := game.preview_rebirth()
 	_check(rebirth.ok and rebirth.reward.compare(BigNumber.parse("25")) == 0
 		and game.rebirth(rebirth).ok and game.snapshot().awakening.ts == 41
-		and game.ui_snapshot("x1", "soul_shop").talent.owned.size() == 9,
+		and game.ui_snapshot("x1", "talent").talent.owned.size() == 9,
 		"Rebirth floors 3 × 4 × 1.2 × 1.75 once and preserves the build")
 	game.free()
 

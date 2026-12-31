@@ -45,6 +45,7 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 			result["formation_active"] = not runtime.resonance_bonuses().form.is_empty()
 		"soul_shop":
 			result["shop_actions"] = shop_actions(source, state, progression, runtime)
+		"talent":
 			if runtime.transcended():
 				result["talent"] = talent_view(source.talents, state, runtime)
 	return result
