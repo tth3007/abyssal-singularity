@@ -1,5 +1,6 @@
 extends RefCounted
 
+const OVERVIEW_UI = preload("res://tests/integration/test_rune_overview_ui.gd")
 const LIVE_RESET_TOUCH = preload("res://tests/integration/test_live_reset_touch.gd")
 const OFFLINE_UI = preload("res://tests/integration/test_offline_ui.gd")
 const HEADER_UI = preload("res://tests/integration/test_header_ui.gd")
@@ -21,7 +22,8 @@ func run(tree: SceneTree, game: GameManagerNode) -> PackedStringArray:
 	_failures.append_array(await HOTFIX_LAYOUT.new().run(tree, _shell, "one-unlocked"))
 	await _languages()
 	await HEADER_UI.new().run(self, _tree, _shell, _game)
-	await _purchases()
+	await OVERVIEW_UI.new().run(self, tree, _shell, game)
+	await _unlock_and_check_cycles()
 	await _reset_and_shop()
 	await OFFLINE_UI.new().run(self, _tree, _shell, _game)
 	_failures.append_array(await RESONANCE_UI_TEST.new().run(self, _tree, _shell, _game))
@@ -73,76 +75,12 @@ func _check_settings_controls(locale: String) -> void:
 	await _tree.process_frame
 
 
-func _purchases() -> void:
-	var runes := _shell._runes
-	var card := runes._card
-	_check(runes._orbit._buttons.size() == 10 and runes.entries.all(
-		func(entry: Dictionary) -> bool: return entry.icon != null
-	), "All ten orbit buttons must use the approved textures.")
-	await _drag_content()
-	for index: int in runes.entries.size():
-		await _click(runes._orbit._buttons[index])
-		var id: String = runes.entries[index].id
-		_check(card.entry.id == id, "Orbit tap did not select %s." % id)
-		if id != "blood":
-			_check(card._action.disabled and card._status.text.contains(
-				UiParts.localized_number(_game.ui_snapshot("x1", "runes").rune_actions[id].cost)),
-				"Locked %s must show its actual unlock requirement." % id)
-	await _capture("runes-locked")
-	await SOUL_SHOP_UI_TEST.check_locked_tabs(self, _shell)
-	await _click(_shell._navigation.tabs[0])
-	await _click(runes._orbit._buttons[0])
-	_game._process(16.0)
-	await _click(card._action)
-	_check(_game.snapshot().runes.blood.level == 2, "Buy x1 must buy the first Blood level.")
-	_fund("1e9")
-	await _click(runes._modes[1])
-	await _click(card._action)
-	_check(_game.snapshot().runes.blood.level == 12, "Buy x10 must buy ten levels.")
-	await _click(runes._modes[2])
-	await _click(card._action)
-	_check(_game.snapshot().runes.blood.level == 100, "Buy x100 must stop at the cap.")
-	_check(card._action.disabled and card._action.text == "MAX" and not card._ascend.disabled, "At the cap, only Ascension is enabled.")
-	await _capture("runes-maxed-ascend")
-	await _ascension(card)
-	_fund("1e12")
-	await _click(runes._modes[3])
-	await _click(card._action)
-	_check(_game.snapshot().runes.blood.level == 125, "MAX must buy to the next affordable cap.")
-	await _unlock_and_check_cycles()
-
-
-func _ascension(card: RuneCard) -> void:
-	var modal := _shell._dialog
-	var before := _game.snapshot()
-	await _click(card._ascend)
-	_check(modal._mode == "ascension", "A maxed Rune should open Ascension confirmation.")
-	var rows := modal._dialog._table._rows
-	_check(rows[0] == [modal.tr("stat.level"), "100", "1", -1]
-		and rows[1] == [modal.tr("stat.max_level"), "100", "125", 1],
-		"Ascension compares the reset level and new cap from the staged command.")
-	_check_dialog()
-	_check(not modal._dialog._body.text.contains(_shell.tr("stat.mastery")), "Ascension hides Mastery copy.")
-	await _check_reset_portraits("ascension", ResetPreview.ASCEND_ICON,
-		"comparison.ascension_title", UiParts.rune_name(card.entry))
-	await _capture("ascension")
-	_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-	await _tree.process_frame
-	_check(not modal.is_open() and _game.snapshot() == before, "Android Back must dismiss without Ascending.")
-	await _click(card._ascend)
-	await _click(modal._dialog._cancel)
-	_check(not modal.is_open() and _game.snapshot() == before, "Cancel must leave the capped Rune as it was.")
-	await _click(card._ascend)
-	await LIVE_RESET_TOUCH.verify(self, _tree, _game, modal._dialog, 3)
-	modal._dialog.confirmed.emit()
-	_check(_game.snapshot().runes.blood.ascension == 1 and not modal.is_open(),
-		"Confirm must commit Ascension exactly once.")
-
-
 func _unlock_and_check_cycles() -> void:
 	var runes := _shell._runes
 	_fund("1e100")
 	for index: int in runes.entries.size():
+		if _shell._dialog._mode == "rune_detail":
+			await _click(_shell._dialog._dialog._close)
 		var id: String = runes.entries[index].id
 		await _click(runes._orbit._buttons[index])
 		_check(runes._modes[3].button_pressed, "Global MAX must persist across Rune selections.")
@@ -157,6 +95,7 @@ func _unlock_and_check_cycles() -> void:
 		_check(_game.snapshot().runes[id].unlocked, "%s must unlock via the selected action." % id)
 		_check(runes._card._cycle_bar.visible and runes._card._cycle_bar.remaining.text.ends_with(" giây" if TranslationServer.get_locale() == "vi" else " s"),
 			"%s must show its phase and remaining seconds." % id)
+	await _click(_shell._dialog._dialog._close)
 	_game._process(0.5)
 	_check_cycle_projection()
 	await _check_energy_and_large_values()
@@ -201,7 +140,13 @@ func _check_energy_and_large_values() -> void:
 
 
 func _check_cycle_projection() -> void:
-	var predictions := _game.ui_snapshot("x1", "runes").cycle_timing as Dictionary
+	var view := _game.ui_snapshot("x1", "runes")
+	var predictions := view.cycle_timing as Dictionary
+	var sum := BigNumber.parse("0")
+	for rate: Dictionary in view.rune_income.values():
+		sum = sum.add(BigNumber.deserialize(rate))
+	var ratio := sum.div(BigNumber.deserialize(view.stats.income))
+	_check(ratio != null and absf(float(ratio.serialize().m) * pow(10.0, float(ratio.serialize().e)) - 1.0) < 0.000001, "Rune rate shares equal aggregate Essence per second.")
 	var states := _game.snapshot().runes as Dictionary
 	var step := _game._catalog.game.tick_seconds
 	for id: String in states:
@@ -369,7 +314,7 @@ func _fund(value: String) -> void:
 
 
 func _click(button: Button) -> void:
-	for scroll: ScrollContainer in [_shell._scroll, _shell._shop._scroll]:
+	for scroll: ScrollContainer in [_shell._scroll, _shell._shop._scroll, _shell._runes._list_scroll]:
 		if scroll.is_ancestor_of(button):
 			scroll.ensure_control_visible(button)
 	await _tree.process_frame

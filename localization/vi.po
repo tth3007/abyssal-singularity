@@ -1112,3 +1112,6 @@ msgstr "Phân Thân Thiên Phú"
 
 msgid "singularity.array.convergence"
 msgstr "Hợp Nhất và Thiên Thực"
+
+msgid "rune.detail_title"
+msgstr "Chi tiết Ấn"

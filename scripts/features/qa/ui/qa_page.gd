@@ -86,7 +86,7 @@ func _build_scenarios(list: VBoxContainer) -> void:
 func _build_resources(list: VBoxContainer) -> void:
 	for index: int in RESOURCES.size():
 		var row := _row(list, RESOURCE_ICONS[index], RESOURCE_KEYS[index])
-		var field := RUNES.input_box(row, RESOURCE_KEYS[index], ["1e65", "100", "3"][index])
+		var field := RUNES.input_box(row, RESOURCE_KEYS[index], "")
 		fields.append(field)
 		_action(row, "gm.set", _set_resource.bind(index), RESOURCES[index])
 	list.add_child(UiParts.diamond_rule())
@@ -138,10 +138,6 @@ func open(view: Dictionary, speed: int) -> void:
 
 
 func sync(view: Dictionary, speed: int) -> void:
-	for index: int in 2:
-		var row: Dictionary = view.economy[RESOURCES[index]]
-		fields[index].placeholder_text = row.m if row.e == "0" else row.m + "e" + row.e
-	fields[2].placeholder_text = str(view.awakening.ts)
 	runes.refresh(view, speed)
 
 

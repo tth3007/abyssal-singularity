@@ -99,7 +99,7 @@ func _startup_report() -> void:
 
 func _resume_and_ascend() -> void:
 	var dialog := _shell._dialog._dialog
-	var action := _shell._runes._card._ascend
+	var action := _shell._runes._rows[0].action
 	_now = _manager._clock.checkpoint
 	await _click(action)
 	_check(_shell._dialog._mode == "ascension", "Saved cap must show its real Ascension action.")

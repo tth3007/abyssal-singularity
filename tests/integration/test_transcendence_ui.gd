@@ -31,7 +31,7 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	await _tap(_shell._runes._orbit._core)
 	await _capture("as013-rebirth-ready-vi")
 	await _tap(_shell._dialog._dialog._confirm)
-	_check(_game.snapshot().awakening.ts == 10 and _shell._runes._card._mastery.is_visible_in_tree()
+	_check(_game.snapshot().awakening.ts == 10 and _shell._runes._card._mastery.visible
 		and _shell._runes._orbit._talent_seal._state == SealOverlay.State.OPEN,
 		"Rebirth immediately exposes the Talent page and Mastery indicator")
 	await _check_orbit_badges(catalog)
@@ -82,8 +82,8 @@ func _check_orbit_badges(catalog: ConfigCatalog) -> void:
 		_check(badge.texture == texture and badge.visible == (texture != null), "Exact orbit badge for " + id)
 	var first := orbit._buttons[0]
 	_check(first._selected and first._laurel.visible and first._laurel.size.x < first._portrait.size.x * 0.5
-		and first._laurel.get_global_rect().get_center().y > first._portrait.get_global_rect().end.y,
-		"Selected ring remains visible with a small badge below the Rune.")
+		and first._laurel.get_global_rect().get_center().y < first._portrait.get_global_rect().position.y,
+		"Selected ring remains visible with a small badge above the Rune.")
 	await _tap(orbit._buttons[orbit.entries.find_custom(func(entry: Dictionary) -> bool: return entry.id == "light")])
 	_check(_shell._runes._card._mastery.visible and _shell._runes._card._mastery_icon.texture == MasteryBadges.NEUTRAL,
 		"Zero cycle mastery at TS10 keeps the neutral target even with high lifetime mastery.")
@@ -156,6 +156,7 @@ func _check_mastery(capture: bool) -> void:
 func _check_talent_transactions() -> void:
 	var orbit := _shell._runes._orbit
 	await _tap(orbit._buttons[1])
+	await _tap(_shell._dialog._dialog._close)
 	var selected := _shell._runes._selected
 	await _tap(orbit._talent)
 	var talent := _shell._talent
@@ -268,6 +269,8 @@ func _check_portraits() -> void:
 			await _settle()
 			_shell._apply_insets(Vector4(0, 16, 0, 20) if short else Vector4.ZERO)
 			await _check_corner()
+			if _shell._dialog._mode != "rune_detail":
+				await _tap(orbit._buttons[0])
 			await _check_mastery(false)
 			await _tap(orbit._talent)
 			await _check_talent_layout(not short)

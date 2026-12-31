@@ -78,6 +78,10 @@ func _build_actions() -> void:
 	_ascend.theme_type_variation = &"CompactConfirm"
 	_ascend.pressed.connect(func() -> void: action_requested.emit(entry.id, "ascend"))
 	actions.add_child(_ascend)
+	var amber := (_ascend.get_theme_stylebox(&"disabled") as StyleBoxTexture).duplicate() as StyleBoxTexture
+	amber.modulate_color = Color("#ffe0a1")
+	for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		_ascend.add_theme_stylebox_override(style, amber)
 
 
 

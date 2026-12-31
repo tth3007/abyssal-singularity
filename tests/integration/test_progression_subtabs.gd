@@ -57,6 +57,9 @@ func check_locked_tabs() -> void:
 func _check_locked(tabs: ProgressionTabs, index: int) -> void:
 	var button := tabs.buttons[index]
 	var expected := _shell.tr("awakening.unlock_cycle") % tabs._gates[index]
+	var first := tabs.buttons[0]
+	_driver._check(absf(button.size.x - first.size.x) <= 1.0 and is_equal_approx(button.size.y, first.size.y) and is_equal_approx(button.get_global_rect().get_center().y, first.get_global_rect().get_center().y)
+		and (button.get_theme_stylebox(&"disabled") as StyleBoxTexture).expand_margin_top == (first.get_theme_stylebox(&"normal") as StyleBoxTexture).expand_margin_top, "Locked subtab geometry matches open subtab: %s / %s, margins %s / %s" % [button.size, first.size, (button.get_theme_stylebox(&"disabled") as StyleBoxTexture).expand_margin_top, (first.get_theme_stylebox(&"normal") as StyleBoxTexture).expand_margin_top])
 	_driver._check(tabs.selected != index and not button.button_pressed and button.disabled
 		and tabs.is_locked(index) and tabs._captions[index].theme_type_variation == &"MutedLabel"
 		and tabs._seals[index]._state == SealOverlay.State.SEALED

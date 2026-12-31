@@ -253,6 +253,7 @@ func show_panel(title: String, icon: Texture2D, body: String, content: Control, 
 	_close.show()
 	_heading.text = title
 	_icon.texture = icon
+	_icon.visible = icon != null
 	_body.text = body
 	_body.visible = not body.is_empty()
 	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -278,6 +279,7 @@ func show_panel(title: String, icon: Texture2D, body: String, content: Control, 
 
 func _apply_report_style() -> void:
 	_top.show()
+	_icon.show()
 	_loading.hide()
 	_body.show()
 	_heading.clip_text = false
@@ -376,7 +378,7 @@ func _heading_height(body_width: float) -> float:
 func _title_width(body_width: float) -> float:
 	var close_width := _close.custom_minimum_size.x if _close.visible else 0.0
 	var gaps := 3 if _close.visible else 2
-	return body_width - _icon.custom_minimum_size.x - close_width \
+	return body_width - (_icon.custom_minimum_size.x if _icon.visible else 0.0) - close_width \
 		- gaps * _top.get_theme_constant(&"separation")
 
 

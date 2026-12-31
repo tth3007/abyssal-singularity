@@ -36,8 +36,10 @@ func _add_button(row: HBoxContainer, index: int) -> void:
 	button.custom_minimum_size = Vector2(48, TAB_HEIGHT)
 	button.size_flags_horizontal = SIZE_EXPAND_FILL
 	button.toggle_mode = true
+	button.clip_contents = true
 	button.pressed.connect(_select.bind(index))
 	row.add_child(button)
+	button.add_theme_stylebox_override(&"disabled", button.get_theme_stylebox(&"disabled", &"ShopPrice"))
 	var content := UiParts.row(button, 2)
 	content.mouse_filter = MOUSE_FILTER_IGNORE
 	content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -57,6 +59,8 @@ func _add_button(row: HBoxContainer, index: int) -> void:
 	seal.visible = _gates[index] > 0
 	button.add_child(seal)
 	seal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	seal.offset_top = 9
+	seal.offset_bottom = -9
 	_seals.append(seal)
 
 

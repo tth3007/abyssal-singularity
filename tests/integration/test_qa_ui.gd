@@ -52,6 +52,10 @@ func run(tree: SceneTree) -> PackedStringArray:
 	await _tap(_find("Speed10"))
 	_check(_gm.session.speed == 10 and shell._badge.text.ends_with("×10"), "visible test speed")
 	await _tap(page.tabs.buttons[1])
+	_check(page.fields.all(func(field: LineEdit) -> bool: return field.placeholder_text.is_empty()) and page.runes.level.placeholder_text.is_empty() and page.runes.rank.placeholder_text.is_empty(), "GM numeric placeholders are blank.")
+	var blank_balance: Dictionary = _gm.session.snapshot().economy
+	await _tap(_find("essence"))
+	_check(_gm.session.snapshot().economy == blank_balance and page._message.text == tr("gm.invalid"), "Blank resource input is rejected without changing balance.")
 	page.fields[0].text = "-1"
 	await _tap(_find("essence"))
 	_check(page._message.visible and page._message.text == tr("gm.invalid"), "visible rejection")
@@ -95,7 +99,9 @@ func run(tree: SceneTree) -> PackedStringArray:
 	_check(not shell._runes._card._mastery.is_visible_in_tree() and _gm.session.preview_rebirth().ok, "TS9 boundary")
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(_find("ts10-transcendence"))
-	_check(shell._runes._card._mastery.is_visible_in_tree(), "Mastery shown")
+	await _tap(shell._runes._orbit._buttons[0])
+	_check(shell._runes._card._mastery.is_visible_in_tree(), "Mastery shown in detail")
+	await _tap(shell._dialog._dialog._close)
 	await _tap(shell._runes._orbit._talent)
 	_check(shell._talent.visible and shell._badge.is_visible_in_tree(), "test Talent indicator")
 	await _tap(shell._talent._close)
@@ -236,7 +242,7 @@ func _check_orbit(shell: MainShell) -> void:
 	var talent := orbit._talent.get_global_rect()
 	_check(rect.size.x >= 44 and rect.size.y >= 44 and rect.size == talent.size
 		and rect.position.y == talent.position.y and orbit.get_global_rect().encloses(rect), "corner target " + str(rect))
-	for other: Control in orbit._buttons + [orbit._core, orbit._talent, shell._runes._card]:
+	for other: Control in orbit._buttons + [orbit._core, orbit._talent, shell._runes._overview]:
 		_check(not rect.intersects(other.get_global_rect()), "GM intersects " + other.name)
 	_check(shell._navigation.get_global_rect().end.y <= _tree.root.size.y, "footer fits")
 

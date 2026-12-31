@@ -1112,3 +1112,6 @@ msgstr "Talent Echo"
 
 msgid "singularity.array.convergence"
 msgstr "Convergence and Eclipse"
+
+msgid "rune.detail_title"
+msgstr "Rune Details"

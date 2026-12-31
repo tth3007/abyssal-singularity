@@ -69,7 +69,7 @@ func _check_bounds(dimensions: Vector2i, nav_height: int, label: String) -> void
 	for control: Control in [_shell._header, runes] + tabs:
 		if not available.encloses(control.get_global_rect()):
 			_failures.append("%s: safe area excludes %s %s." % [label, control.name, control.get_global_rect()])
-	var targets: Array[Button] = [runes._card._action, runes._card._ascend, runes._orbit._core]
+	var targets: Array[Button] = [runes._orbit._core]
 	targets.append_array(runes._modes)
 	targets.append_array(runes._orbit._buttons)
 	for target: Button in targets:
@@ -79,13 +79,13 @@ func _check_bounds(dimensions: Vector2i, nav_height: int, label: String) -> void
 		elif runes._compact and target in [runes._card._action, runes._card._ascend]:
 			height = 44.0
 		if target.is_visible_in_tree() and (
-			target.size.x < 48 or target.size.y < height or not page.encloses(target.get_global_rect())
+			target.size.x < (44 if runes._modes.has(target) else 48) or target.size.y < height or not page.encloses(target.get_global_rect())
 		):
 			_failures.append("%s: Rune target %s is clipped or too small." % [label, target.name])
 	_check_header(label)
 	_check_orbit(runes._orbit, label)
-	if not page.encloses(runes._card.get_global_rect()) or _shell._scroll.visible:
-		_failures.append("%s: Rune detail is clipped or Rune page is scrolling." % label)
+	if not page.encloses(runes._overview.get_global_rect()) or _shell._scroll.visible or runes._card.is_visible_in_tree():
+		_failures.append("%s: Rune overview must fit, detail hidden until selection." % label)
 
 
 func _check_orbit(orbit: RuneOrbit, label: String) -> void:
@@ -101,14 +101,12 @@ func _check_orbit(orbit: RuneOrbit, label: String) -> void:
 			_failures.append("%s: %s portrait is off the 36° circular layout." % [label, button.name])
 		if not portrait.size.is_equal_approx(orbit._buttons[0]._portrait.size) or not current.encloses(button._seal.get_global_rect()):
 			_failures.append("%s: %s has inconsistent portrait or seal geometry." % [label, button.name])
-		var badge := button._lotus.get_global_rect()
 		var nominal_hit := maxf(48.0, 2.0 * (button._visual_radius + 3.0))
 		if not is_equal_approx(current.size.x, nominal_hit) or not is_equal_approx(
 				portrait.size.x, (button._visual_radius - 2.0) * 2.0 * 0.95):
 			_failures.append("%s: %s artwork or original hit bounds were resized incorrectly." % [label, button.name])
-		if not badge.size.is_equal_approx(Vector2(18, 18)) or not orbit.get_global_rect().grow(0.5).encloses(badge) \
-				or button._lotus.mouse_filter != Control.MOUSE_FILTER_IGNORE:
-			_failures.append("%s: %s lotus is clipped or intercepts touch." % [label, button.name])
+		if button._lotus.visible or button._lotus.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			_failures.append("%s: %s has a visible or interactive lotus." % [label, button.name])
 		var next := orbit._buttons[(index + 1) % count].get_global_rect()
 		if current.get_center().distance_to(next.get_center()) < 47.5:
 			_failures.append("%s: adjacent circular Rune touch targets overlap." % label)

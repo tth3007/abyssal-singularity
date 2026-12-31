@@ -20,6 +20,7 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	_shell = tree.current_scene.get_node("MainShell") as MainShell
 	_bar = _shell._runes._card._cycle_bar
 	await _settings(tree)
+	_shell._runes._orbit._buttons[0].pressed.emit()
 	_slow_cycle()
 	await _pause_and_offline(tree, directory)
 	_selection_and_speed()
@@ -129,11 +130,12 @@ func _pause_and_offline(tree: SceneTree, directory: String) -> void:
 	_game.offline_completed.connect(func(seconds: int, _gain: Dictionary) -> void: reports.append(seconds))
 	var reference := GameBootstrap.create_runtime(_game._catalog, on_disk.state, on_disk.remainder)
 	reference.advance(11.0)
-	_game._process(0.0)
+	while _game.is_catching_up():
+		_game._process(0.0)
 	var committed := _game.snapshot()
-	_check(reports == [11] and reference.snapshot() == committed and _bar.is_processing()
+	_check(reports == [11] and reference.snapshot() == committed and not _bar.is_processing()
 		and is_equal_approx(_bar.bar.value, 0.1125) and _bar.remaining.text == "8,9 giây",
-		"Offline commits once and resumes selected Rune presentation from the restored remainder.")
+		"Offline commits once and suspends the hidden detail until reopened.")
 	_shell._dialog._dialog._claim.pressed.emit()
 	_shell._dialog._dialog._claim.pressed.emit()
 	var fresh := GameManagerNode.new()
@@ -142,6 +144,7 @@ func _pause_and_offline(tree: SceneTree, directory: String) -> void:
 		and is_equal_approx(fresh._runtime.simulation_remainder(), 0.125),
 		"Duplicate Claim and reloading at the same clock time grant no duplicate production.")
 	fresh.free()
+	_shell._runes._orbit._buttons[0].pressed.emit()
 	print("V16 pause, offline parity, save round-trip and duplicate Claim checked.")
 
 

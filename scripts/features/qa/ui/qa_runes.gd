@@ -29,8 +29,8 @@ func build(entries: Array[Dictionary], request: Callable) -> void:
 		portrait.texture = entries[index].icon
 		_slots.append(slot)
 	add_child(UiParts.diamond_rule())
-	level = input_box(_row("gm.level", preload("res://assets/ui/icons/rune_detail_level.png")), "gm.level", "100")
-	rank = input_box(_row("layer.ascension", preload("res://assets/ui/icons/ascension.png")), "layer.ascension", "2")
+	level = input_box(_row("gm.level", preload("res://assets/ui/icons/rune_detail_level.png")), "gm.level", "")
+	rank = input_box(_row("layer.ascension", preload("res://assets/ui/icons/ascension.png")), "layer.ascension", "")
 	var apply := UiParts.row(self)
 	action(apply, "gm.apply", _apply.bind(false), "Apply")
 	action(apply, "gm.all", _apply.bind(true), "ApplyAll")
