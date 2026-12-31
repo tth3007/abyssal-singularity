@@ -44,6 +44,7 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 			result.singularity["rate"] = source.breakthrough.passive_rate(state.breakthroughs, state.economy.essence)
 		"runes":
 			result["cycle_timing"] = runtime.cycle_timing()
+			result["rune_income"] = rune_income(result.stats, result.cycle_timing)
 			var actions := rune_actions(source, state, purchases, mode, runtime.level_cost_factor())
 			for id: String in actions:
 				actions[id]["ascend_allowed"] = active and progression != null and actions[id].maxed \
@@ -59,6 +60,24 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 			if runtime.transcended():
 				result["talent"] = talent_view(source.talents, state, runtime)
 	return result
+
+
+static func rune_income(stats: Dictionary, timing: Dictionary) -> Dictionary:
+	# Essence generation shares the multiplicative power term; speed is additive.
+	# Attribute the real total to each open Rune by its speed share, display only.
+	var rates := {}
+	var total := BigNumber.deserialize(stats.income)
+	var speed: float = stats.speed
+	if total == null or speed <= 0.0 or not is_finite(speed):
+		return rates
+	for id: String in timing:
+		var period: float = timing[id].period
+		if period > 0.0 and is_finite(period):
+			var share := BigNumber.parse(str((1.0 / period) / speed))
+			var rate := total.mul(share) if share != null else null
+			if rate != null:
+				rates[id] = rate.serialize()
+	return rates
 
 
 static func rebirth_comparison(state: GameState, progression: GameProgression, quote: RebirthQuote) -> Dictionary:

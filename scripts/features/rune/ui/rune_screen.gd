@@ -5,6 +5,7 @@ signal mode_changed(mode: String)
 signal action_requested(id: String, kind: String)
 signal talent_requested
 signal mastery_requested(entry: Dictionary)
+signal detail_requested(entry: Dictionary)
 signal rebirth_requested
 signal resonance_effect_requested(anchor: Button, title: String, effect: String, color: Color)
 
@@ -25,13 +26,15 @@ var _short := false
 var _card: RuneCard
 var _modes: Array[Button] = []
 var _selected := 0
+var _overview: PanelContainer
+var _rows: Array[RuneOverviewRow] = []
+var _list_scroll: ScrollContainer
 var _view: Dictionary
 
 
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 3)
 	size_flags_vertical = SIZE_EXPAND_FILL
-	_build_controls()
 	_orbit = RuneOrbit.new()
 	_orbit.entries = entries
 	_orbit.talent_gate = talent_gate
@@ -43,32 +46,66 @@ func _ready() -> void:
 	_orbit.add_child(_pair_chips)
 	_pair_chips.configure(pair_definitions, entries, pair_capacity)
 	_pair_chips.effect_requested.connect(resonance_effect_requested.emit)
+	_build_overview()
 	_card = RuneCard.new()
 	_card.action_requested.connect(func(id: String, kind: String) -> void: action_requested.emit(id, kind))
 	_card.mastery_requested.connect(mastery_requested.emit)
 	add_child(_card)
 	_card.set_cycle_clock(cycle_remainder)
+	_card.hide()
 
 
-func _build_controls() -> void:
-	var trim := PanelContainer.new()
-	trim.theme_type_variation = &"OrbitStrip"
-	add_child(trim)
-	var controls := UiParts.row(trim, 3)
-	_orbit_title = UiParts.label("", 13)
+func _build_overview() -> void:
+	_overview = UiParts.page_frame(self, true)
+	var stack := UiParts.stack(_overview, 0)
+	_build_controls(stack)
+	stack.add_child(UiParts.diamond_rule())
+	_list_scroll = ScrollContainer.new()
+	_list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_list_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
+	_list_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	_list_scroll.scroll_deadzone = 8
+	# Reserve the scroll rail in the fixed heading, so both grids stay aligned.
+	var header := RuneOverviewRow.new()
+	header.build_heading()
+	var heading_inset := MarginContainer.new()
+	heading_inset.add_theme_constant_override(&"margin_right", 9)
+	heading_inset.add_child(header)
+	stack.add_child(heading_inset)
+	stack.add_child(UiParts.diamond_rule())
+	stack.add_child(_list_scroll)
+	var list := UiParts.stack(_list_scroll, 0)
+	list.size_flags_horizontal = SIZE_EXPAND_FILL
+	for index: int in entries.size():
+		if index > 0:
+			list.add_child(UiParts.diamond_rule())
+		var row := RuneOverviewRow.new()
+		list.add_child(row)
+		row.build(entries[index])
+		row.detail_requested.connect(_select.bind(index))
+		row.action_requested.connect(action_requested.emit)
+		_rows.append(row)
+	_list_scroll.get_v_scroll_bar().resized.connect(func() -> void:
+		heading_inset.add_theme_constant_override(&"margin_right", roundi(_list_scroll.get_v_scroll_bar().size.x)))
+
+
+func _build_controls(stack: VBoxContainer) -> void:
+	var controls := UiParts.row(stack, 2)
+	_orbit_title = UiParts.label("", 11)
 	_orbit_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_orbit_title.size_flags_vertical = SIZE_SHRINK_CENTER
 	_orbit_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_orbit_title.theme_type_variation = &"GildedHeading"
 	_orbit_title.clip_text = true
 	controls.add_child(_orbit_title)
-	_orbit_title.resized.connect(func() -> void: UiParts.fit_text(_orbit_title, _orbit_title.text, 13))
+	_orbit_title.resized.connect(func() -> void: UiParts.fit_text(_orbit_title, _orbit_title.text, 11))
 	var group := ButtonGroup.new()
 	for mode: String in MODES:
 		var label := "MAX" if mode == "max" else mode
 		var button := UiParts.button(label)
 		button.theme_type_variation = &"RuneBuyMode"
-		button.custom_minimum_size.y = 44
+		button.custom_minimum_size = Vector2(44, 44)
+		button.add_theme_font_size_override(&"font_size", 10)
 		button.size_flags_vertical = SIZE_SHRINK_CENTER
 		button.toggle_mode = true
 		button.button_group = group
@@ -82,12 +119,14 @@ func refresh(view: Dictionary, mode: String, rebirth_ready: bool) -> void:
 	var unlocked := 0
 	for state: Dictionary in view.runes.values():
 		unlocked += int(state.unlocked)
-	UiParts.fit_text(_orbit_title, tr("orbit.title") % [unlocked, entries.size()], 13)
+	UiParts.fit_text(_orbit_title, tr("orbit.title") % [unlocked, entries.size()], 11)
 	for index: int in MODES.size():
 		_modes[index].set_pressed_no_signal(MODES[index] == mode)
 	_active_pairs = _pair_chips.refresh(view.get("pair_states", {}))
 	_rebirth_ready = rebirth_ready
 	_refresh_selection()
+	for row: RuneOverviewRow in _rows:
+		row.refresh(view)
 
 
 func set_compact(compact: bool, short: bool) -> void:
@@ -97,11 +136,13 @@ func set_compact(compact: bool, short: bool) -> void:
 	_short = short
 	add_theme_constant_override(&"separation", 1 if compact else 3)
 	_card.set_compact(compact, short)
+	_orbit.custom_minimum_size.y = 218 if compact else 240
 
 
 func _select(index: int) -> void:
 	_selected = index
 	_refresh_selection()
+	detail_requested.emit(entries[index])
 
 
 func _refresh_selection() -> void:

@@ -68,6 +68,8 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	_dialog = SessionDialogs.new()
 	add_child(_dialog)
 	_dialog.bind(game, _catalog)
+	_runes._card.reparent(_dialog._dialog._extra, false)
+	_runes.detail_requested.connect(func(entry: Dictionary) -> void: _dialog.show_rune_detail(entry, _runes._card))
 	_dialog.close_page = _close_talent
 	_dialog.modal_changed.connect(_modal_changed)
 	_insets = Vector4.INF
@@ -211,7 +213,7 @@ func _open_wallet(index: int) -> void:
 
 
 func _rune_action(id: String, kind: String) -> void:
-	if _dialog.is_open() or _game.is_catching_up():
+	if not _dialog.allows_rune_action(kind) or _game.is_catching_up():
 		return
 	match kind:
 		"ascend":

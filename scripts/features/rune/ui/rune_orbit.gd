@@ -6,7 +6,7 @@ signal rebirth_requested
 signal talent_requested
 
 const NEBULA := preload("res://assets/ui/backgrounds/rune_nebula_cover.tres")
-const MINIMUM_HEIGHT := 203.0
+const MINIMUM_HEIGHT := 240.0
 const CORNER_TARGET := 54.0
 const CORNER_INSET := 2.0
 const MIN_CORNER_TARGET := 44.0
@@ -30,7 +30,7 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	UiParts.feather_nebula(self, Vector2(24, 28))
 	custom_minimum_size.y = MINIMUM_HEIGHT
-	size_flags_vertical = SIZE_EXPAND_FILL
+	size_flags_vertical = SIZE_FILL
 	_energy = RuneOrbitEnergy.new()
 	add_child(_energy)
 	_energy.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -100,7 +100,7 @@ func refresh(view: Dictionary, current: int, rebirth_ready: bool, pairs: Array[V
 func _radius() -> float:
 	var half_extent := minf(size.x, size.y) * 0.5
 	var padding := lerpf(COMPACT_PADDING, LARGE_PADDING, clampf((half_extent - 112.0) / 38.0, 0.0, 1.0))
-	return clampf(half_extent - padding, 0.0, MAX_RADIUS)
+	return clampf(half_extent - padding - 6.0, 0.0, MAX_RADIUS)
 
 
 func _position_runes() -> void:

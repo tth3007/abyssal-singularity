@@ -60,6 +60,22 @@ func dismiss_loading() -> void:
 		_close()
 
 
+func show_rune_detail(entry: Dictionary, card: RuneCard) -> void:
+	if is_open() and _mode != "rune_detail":
+		return
+	if _game.is_catching_up():
+		return
+	_entry = entry
+	_open("rune_detail")
+	_dialog.show_panel(tr("rune.detail_title"), null, "", card)
+
+
+func allows_rune_action(kind: String) -> bool:
+	if _mode == "rune_detail" and kind == "ascend":
+		_close()
+	return not is_open() or _mode == "rune_detail"
+
+
 func preview_ascension(entry: Dictionary) -> void:
 	if is_open():
 		return
@@ -90,6 +106,8 @@ func preview_rebirth() -> void:
 
 
 func show_mastery(entry: Dictionary) -> void:
+	if _mode == "rune_detail":
+		_close()
 	if is_open() or _game.is_catching_up():
 		return
 	var view := _game.mastery_detail(entry.id)
@@ -266,7 +284,7 @@ func _input(event: InputEvent) -> void:
 		var safe_action := _dialog._cancel
 		if _mode == "offline":
 			safe_action = _dialog._claim
-		elif _mode in ["formation", "mastery"]:
+		elif _mode in ["formation", "mastery", "rune_detail"]:
 			safe_action = _dialog._close
 		safe_action.grab_focus()
 

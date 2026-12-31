@@ -32,6 +32,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	driver._fund("1e13")
 	await _tap(shell._runes._orbit.get_node("flame") as Button)
 	await _tap(shell._runes._card._action)
+	await _tap(shell._dialog._dialog._close)
 	await _tap(shell._navigation.tabs[1])
 	await _tap(rows.blood_flame.action)
 	await _tap(shell._navigation.tabs[0])
@@ -41,6 +42,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	for rune_id: String in ["frost", "storm", "time", "void"]:
 		await _tap(shell._runes._orbit.get_node(rune_id) as Button)
 		await _tap(shell._runes._card._action)
+		await _tap(shell._dialog._dialog._close)
 	await _tap(shell._navigation.tabs[1])
 	await _buy_permissions(driver, game, 2, ["frost_storm"])
 	await _tap(rows.frost_storm.action)
@@ -77,10 +79,11 @@ func _visual_states(driver: RefCounted, game: GameManagerNode) -> void:
 		and light.accessibility_name.contains(_shell.tr("status.unlock_ready")),
 		"The live price must distinguish affordable and unaffordable sealed Runes.")
 	_check(orbit._energy._pairs == [Vector2i(0, 1)] and not orbit._energy.is_processing()
-		and flame._lotus.visible and not blood._lotus.visible
+		and not flame._lotus.visible and not blood._lotus.visible
 		and flame.accessibility_name.contains(_shell.tr("status.ascend_ready")),
-		"An eligible Rune has a static labeled lotus alongside the active pair with effects off.")
+		"An eligible Rune announces Ascension without showing a lotus on the orbit.")
 	await driver._capture("v12-orbit-status-vi")
+	await _tap(_shell._dialog._dialog._close)
 	await _tap(flame)
 	_check(_shell._runes._card.entry.id == "flame" and not _shell._runes._card._ascend.disabled,
 		"The decorative badge preserves selection and agrees with the Ascension action.")
@@ -89,6 +92,7 @@ func _visual_states(driver: RefCounted, game: GameManagerNode) -> void:
 	driver._fund("1")
 	_check(light._seal._state == SealOverlay.State.SEALED and not game.snapshot().runes.light.unlocked,
 		"Falling below the quote restores silver on the still-sealed Rune.")
+	await _tap(_shell._dialog._dialog._close)
 
 
 func _orbit_effects(driver: RefCounted, game: GameManagerNode) -> void:
@@ -179,6 +183,7 @@ func _portraits(driver: RefCounted) -> void:
 			await driver._capture("resonance-" + suffix)
 			await _tap(shell._navigation.tabs[0])
 			await _tap(shell._runes._orbit.get_node("blood") as Button)
+			await _tap(shell._dialog._dialog._close)
 			shell._apply_insets(Vector4(0, 24, 0, 48))
 			await _tree.process_frame
 			await _tree.process_frame
@@ -216,6 +221,7 @@ func _portraits(driver: RefCounted) -> void:
 				_check(card._stat_row.get_global_rect().end.x <= card._title_row.get_global_rect().end.x + 0.5
 					and card._stat_row.global_position.x - card._title.get_global_rect().end.x <= 6.5,
 					"Long Void name, level and Ascension values fit together at %s." % suffix)
+				await _tap(shell._dialog._dialog._close)
 			_check(not shell._runes._card.find_children("*", "Control", true, false).any(
 				func(node: Node) -> bool: return node is MasteryDetail and node.is_visible_in_tree()
 			),
