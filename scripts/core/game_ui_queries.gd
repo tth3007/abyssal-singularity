@@ -33,6 +33,10 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 		"soul_shop": awakened or (state.breakthroughs == 0 and state.rebirth_count > 0)}
 	result.access["eclipse"] = source.breakthrough.unlocked(state.breakthroughs, "convergence")
 	result["stats"] = runtime.display_stats()
+	# Shared wallet is visible across normal pages, not only the Singularity screen.
+	if result.has("singularity"):
+		result.singularity["rate"] = source.breakthrough.passive_rate(state.breakthroughs, state.economy.essence)
+		result.singularity["converged"] = state.breakthroughs >= source.breakthrough.convergence_count
 	if section in ["runes", "awakening"] and runtime.resonance != null:
 		result["pair_states"] = runtime.resonance.pair_states(
 			state.resonance_links, state.unlocked_rune_ids(), state.awakening)
@@ -41,7 +45,6 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 			if state.awakening == null:
 				return result
 			result.singularity["milestones"] = source.breakthrough.milestones(state.breakthroughs)
-			result.singularity["rate"] = source.breakthrough.passive_rate(state.breakthroughs, state.economy.essence)
 		"runes":
 			result["cycle_timing"] = runtime.cycle_timing()
 			result["rune_income"] = rune_income(result.stats, result.cycle_timing)

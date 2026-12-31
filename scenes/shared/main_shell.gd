@@ -132,6 +132,8 @@ func _build_pages(visuals: Dictionary) -> void:
 	_singularity = SingularityScreen.new()
 	_singularity.requested.connect(func() -> void: _dialog.preview_breakthrough())
 	pages.add_child(_singularity)
+	_singularity._tabs.selection_changed.connect(func(_index: int) -> void:
+		_scroll.set_deferred("scroll_vertical", 0))
 	_settings = LanguageSettings.new()
 	_settings.language_selected.connect(_choose_language)
 	_settings.motion_selected.connect(_set_reduced_motion)
@@ -167,7 +169,7 @@ func _refresh() -> void:
 	_runes.visible = _section == "runes"
 	_scroll.visible = _section in ["awakening", "settings", "singularity"]
 	_singularity.visible = _section == "singularity"
-	_header.visible = not _singularity.visible
+	_header.show()
 	if _singularity.visible:
 		_singularity.refresh(view, _game.preview_breakthrough())
 	_awakening.visible = _section == "awakening"

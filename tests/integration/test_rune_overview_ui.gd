@@ -19,6 +19,12 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	_driver._check(runes._orbit._buttons.size() == 10 and runes.entries.all(
 		func(entry: Dictionary) -> bool: return entry.icon != null
 	), "All ten orbit buttons must use the approved textures.")
+	_driver._check(runes._rows[0]._cycle_unlocked and not runes._rows[1]._cycle_unlocked,
+		"Only open Runes display the compact cycle meter.")
+	_driver._check(runes._rows[0].custom_minimum_size.y == 48 and runes._rows[0].action.size.y >= 44,
+		"Meter preserves the 48 px row and 44 px touch target.")
+	_driver._check(runes._orbit_title.get_global_rect().position.x >= runes._overview.get_global_rect().position.x + 8,
+		"Title stays inset from the frame.")
 	await _driver._drag_content()
 	await _driver._click(runes._rows[0].detail)
 	_driver._check(_shell._dialog._mode == "rune_detail" and card.entry.id == "blood", "List name opens exact Rune detail.")
