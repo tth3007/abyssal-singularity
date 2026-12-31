@@ -1,5 +1,8 @@
 # AS-012 — Contract MVP2 V4
 
+> **Core V2 (target, chưa áp dụng runtime vc13):** Xem [CORE_V2_CONTRACT.md](CORE_V2_CONTRACT.md). Khi AS-CORE2-A/B triển khai, contract mới có ưu tiên đối với các công thức, mốc economy, offline và save đã thay đổi; nội dung cũ dưới đây là baseline Core V1/vc13. Core V2 dùng save mới tách biệt real/QA, không migrate hoặc ghi vào save V1. Các phần không bị thay thế (quyền, reset, giao dịch, ID, loot/gear) tiếp tục áp dụng. Threshold Tái Sinh/Đột Phá, modifier pipeline Power, reward, offline và save theo Core V2; không dùng ngưỡng 1e300 hay gain/cycle làm công thức mới.
+
+
 **Trạng thái:** Huy duyệt toàn bộ baseline công thức AS-012 ngày 2026-12-30. Đây là tài liệu contract Markdown; thông số là giá trị khởi điểm đã duyệt, chưa cân bằng cuối. Chỉ triển khai AS-012A sau PR AS-012 được duyệt và merge. AS-021 đo Huyết Vực, AS-024 cân bằng và QA tích hợp.
 
 [Cây thiết kế V4](MVP2_DESIGN.md) · [Thức Tỉnh và bảng điều kiện Tái Sinh](MVP2_THUC_TINH_DESIGN.md#6-approved-mvp2-rebirth-gates-and-reward-draft) · [Proposal tài nguyên](MVP2_RESOURCE_PROPOSAL.md) · [Tinh Thông](MVP2_MASTERY_PLAN.md) · [Roadmap](ROADMAP.md)

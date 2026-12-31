@@ -1,5 +1,8 @@
 # Model routing and token budget — v0.3
 
+> **Core V2 (target, chưa áp dụng runtime vc13):** Xem [CORE_V2_CONTRACT.md](CORE_V2_CONTRACT.md). Khi AS-CORE2-A/B triển khai, contract mới có ưu tiên đối với các công thức, mốc economy, offline và save đã thay đổi; nội dung cũ dưới đây là baseline Core V1/vc13. Core V2 dùng save mới tách biệt real/QA, không migrate hoặc ghi vào save V1. AS-CORE2-C dùng Dot/Markdown-only; AS-CORE2-A Astra High (BigNumber, reset, state, offline, isolation), AS-CORE2-B Sol Medium (UI/QA). Không có migration V1. Tuân approval, local checks và tiết kiệm token hiện hữu.
+
+
 Goal: lowest cost per accepted task, not lowest model price alone. Model names are preferred families, not guaranteed Codex entitlements. Resolve against runtime-supported models/efforts; never invent model IDs. API pricing and subscription quota are different. No measured savings yet.
 
 ## Routing matrix
