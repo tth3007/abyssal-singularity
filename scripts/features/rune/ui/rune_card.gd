@@ -2,6 +2,7 @@ class_name RuneCard
 extends PanelContainer
 
 signal action_requested(id: String, kind: String)
+signal mastery_requested(entry: Dictionary)
 
 var entry: Dictionary
 var _kind := ""
@@ -18,6 +19,7 @@ var _action_price: Label
 var _price_icon: TextureRect
 var _price_row: HBoxContainer
 var _ascend: Button
+var _mastery: Button
 var _stack: VBoxContainer
 var _info: HBoxContainer
 var _details: VBoxContainer
@@ -77,6 +79,7 @@ func _build_actions() -> void:
 	actions.add_child(_ascend)
 
 
+
 func _build_price_row() -> void:
 	for key: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color",
 			&"font_hover_pressed_color", &"font_focus_color", &"font_disabled_color"]:
@@ -117,6 +120,20 @@ func _build_title_row(stack: VBoxContainer) -> void:
 	_stat_row = UiParts.row(_title_row, 4)
 	_level = _stat_chip(_stat_row, preload("res://assets/ui/icons/rune_detail_level.png"))
 	_ascension = _stat_chip(_stat_row, preload("res://assets/ui/icons/rune_detail_ascension.png"))
+	_mastery = UiParts.button("")
+	_mastery.name = "MasteryAction"
+	_mastery.flat = true
+	_mastery.custom_minimum_size = Vector2(44, 44)
+	_mastery.pressed.connect(func() -> void: mastery_requested.emit(entry))
+	_stat_row.add_child(_mastery)
+	var symbol := UiParts.icon(preload("res://assets/ui/frames/trim_gem.svg"), 0)
+	_mastery.add_child(symbol)
+	symbol.set_anchors_and_offsets_preset(PRESET_CENTER)
+	symbol.offset_left = -10
+	symbol.offset_right = 10
+	symbol.offset_top = -10
+	symbol.offset_bottom = 10
+	_mastery.hide()
 
 
 func _stat_chip(parent: HBoxContainer, texture: Texture2D) -> Label:
@@ -177,10 +194,19 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_ascend.disabled = not quote.ascend_allowed
 	_ascend.tooltip_text = tr("reset.below_cap") if _ascend.disabled else _ascend.text
 	_ascend.accessibility_description = _ascend.tooltip_text
+	var mastery: Dictionary = view.get("mastery_details", {}).get(entry.id, {})
+	_mastery.visible = not mastery.is_empty()
+	_fit_title()
+	_mastery.disabled = not view.active
+	_mastery.tooltip_text = tr("stat.mastery") if mastery.is_empty() else tr("mastery.action") % [
+		tr("stat.mastery"), roundi(mastery.bonus * 100)]
+	_mastery.accessibility_name = _mastery.tooltip_text
 
 
 func _fit_title() -> void:
 	var fixed_width := 50.0 # Two 18 px icons plus 6, 4 and two 2 px gaps.
+	if _mastery.visible:
+		fixed_width += _mastery.custom_minimum_size.x + 4
 	UiParts.fit_inline([_title, _level, _ascension], [16, 12, 12], _title_row.size.x - fixed_width)
 
 

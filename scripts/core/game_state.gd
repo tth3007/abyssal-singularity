@@ -6,6 +6,7 @@ var soul_upgrades: Dictionary[String, int] = {}
 var resonance_links: Array[String] = []
 var rebirth_count: int = 0
 var awakening: AwakeningState
+var talents: Array[String] = []
 var buy_mode := "x1"
 var reduced_motion := false
 
@@ -65,6 +66,7 @@ func commit_progression(staged: GameState) -> void:
 	resonance_links = staged.resonance_links
 	reduced_motion = staged.reduced_motion
 	awakening = staged.awakening
+	talents = staged.talents
 
 
 func simulation_copy() -> GameState:
@@ -79,6 +81,7 @@ func simulation_copy() -> GameState:
 	staged.rebirth_count = rebirth_count
 	if awakening != null:
 		staged.awakening = awakening.copy()
+	staged.talents = talents.duplicate()
 	staged.buy_mode = buy_mode
 	staged.reduced_motion = reduced_motion
 	return staged

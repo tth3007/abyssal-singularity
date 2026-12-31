@@ -1,7 +1,7 @@
 class_name GameBootstrap
 extends RefCounted
 
-# The cycle rules and v2 persistence ship together with the gate and quote UI.
+# The cycle rules and MVP2 persistence ship together with the gate and quote UI.
 const ENABLE_AWAKENING := true
 
 static var save_directory := "user://"
@@ -91,7 +91,8 @@ static func create_runtime(
 	return GameRuntime.new(
 		initial, GameClock.new(catalog.game.tick_seconds, remainder), EconomyIncomeSystem.new(economy),
 		production, SoulUpgradeEffects.new(catalog.upgrades()),
-		ResonanceHandler.new(catalog.resonance_pairs(), catalog.max_resonance_links, catalog.awakening if catalog.awakening_enabled else null)
+		ResonanceHandler.new(catalog.resonance_pairs(), catalog.max_resonance_links, catalog.awakening if catalog.awakening_enabled else null),
+		catalog.talents, catalog.mastery_milestones()
 	)
 
 

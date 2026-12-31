@@ -18,6 +18,7 @@ class Inputs:
 	var form_active: bool
 	var pair_reward: float
 	var form_reward: float
+	var talent_reward := 1.0
 
 
 func _init(gates: CycleGates) -> void:
@@ -42,7 +43,7 @@ func preview(source: Inputs) -> RebirthQuote:
 		base = 3
 	elif source.essence.compare(gate.second) >= 0:
 		base = 2
-	var raw := base * source.pair_reward * source.form_reward
+	var raw := base * source.pair_reward * source.form_reward * source.talent_reward
 	if not is_finite(raw) or raw < 1 or raw >= BigNumber.EXACT_FLOAT_LIMIT:
 		quote.error_code = CODE.NUMERIC_LIMIT
 		return quote

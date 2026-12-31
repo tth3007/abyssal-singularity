@@ -62,6 +62,7 @@ func _decode(documents: Dictionary, enable_awakening: bool) -> ConfigCatalog:
 		return null
 	_check_references(records)
 	AwakeningSchema.validate(objects, records, _errors)
+	TalentSchema.validate(objects["talents/talents"], records.talents, _errors)
 	if not _errors.is_empty():
 		return null
 	return _build_catalog(objects, records, enable_awakening)
@@ -103,11 +104,15 @@ func _check_references(records: Dictionary) -> void:
 			if not records.runes.has(id):
 				_errors.append("pairs.%s: unknown rune %s" % [row.id, id])
 	var previous := BigNumber.new()
+	var previous_bonus := 0.0
 	for row: Dictionary in records.milestones.values():
 		var threshold: BigNumber = row.threshold
 		if threshold.compare(previous) <= 0:
 			_errors.append("milestones.%s: thresholds must increase" % row.id)
 		previous = threshold
+		if row.bonus <= previous_bonus or row.bonus > 1.0:
+			_errors.append("milestones.%s: bonuses must increase and be at most 1" % row.id)
+		previous_bonus = row.bonus
 
 
 func _build_catalog(objects: Dictionary, records: Dictionary, enable_awakening: bool) -> ConfigCatalog:
@@ -125,6 +130,7 @@ func _build_catalog(objects: Dictionary, records: Dictionary, enable_awakening: 
 		milestones[id] = MasteryMilestoneConfig.new(records.milestones[id])
 	return ConfigCatalog.new({
 		"awakening_enabled": enable_awakening,
+		"talents": TalentSystem.new(objects["talents/talents"], records.talents),
 		"awakening": AwakeningConfig.new(records.permissions, records.forms, objects["thuc_tinh/refinement"]),
 		"cycle_gates": CycleGates.new(records.gates, objects["progression/cycle_rebirth"].reward_step),
 		"game": GameConfig.new(objects["config/game_config"]),

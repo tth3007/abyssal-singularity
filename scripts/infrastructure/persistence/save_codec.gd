@@ -2,7 +2,7 @@ class_name SaveCodec
 extends RefCounted
 
 # Independent of ConfigService.VERSION and the application version.
-const SCHEMA_VERSION := 2
+const SCHEMA_VERSION := 3
 var _version := 1
 var _awakening: AwakeningCodec
 const FIELDS := [
@@ -31,6 +31,8 @@ func encode(state: GameState, saved_at_unix: int, remainder: float) -> String:
 	var runes := {}
 	for id: String in state.ordered_rune_ids():
 		runes[id] = state.runes[id].snapshot()
+		if _version == 1:
+			runes[id].erase("mastery_lifetime")
 	var data := {
 		"schema_version": _version,
 		"saved_at_unix": saved_at_unix,
@@ -47,6 +49,7 @@ func encode(state: GameState, saved_at_unix: int, remainder: float) -> String:
 		return ""
 	if state.awakening != null:
 		data["awakening"] = state.awakening.snapshot()
+		data["talents"] = state.talents
 	return JSON.stringify(data, "", true, true)
 
 
@@ -70,7 +73,7 @@ func decode(text: String) -> SaveResult:
 	var migrated: bool = version < _version
 	if migrated and not _migrate(data, text.substr(legacy.x, legacy.y - legacy.x).strip_edges()):
 		return invalid
-	var fields := FIELDS if _awakening == null else FIELDS + ["awakening"]
+	var fields := FIELDS if _awakening == null else FIELDS + ["awakening", "talents"]
 	if not _shape(data, fields) or not _count(data.saved_at_unix) \
 			or not _fraction(data.simulation_remainder, _catalog.game.tick_seconds):
 		return invalid
@@ -115,6 +118,9 @@ func _migrate(data: Dictionary, payload: String) -> bool:
 				if not _shape(data, FIELDS):
 					return false
 				_awakening.migrate(data, payload)
+			2:
+				if not _migrate_v2(data):
+					return false
 			_:
 				return false
 	return true
@@ -131,8 +137,21 @@ func _migrate_v0(data: Dictionary) -> bool:
 			var rune := RuneState.new(_catalog.rune(id).base_power)
 			rune.unlocked = false
 			data.runes[id] = rune.snapshot()
+			data.runes[id].erase("mastery_lifetime")
 	data.simulation_remainder = 0.0
 	data.schema_version = 1
+	return true
+
+
+func _migrate_v2(data: Dictionary) -> bool:
+	if not _shape(data, FIELDS + ["awakening"]) or not data.runes is Dictionary:
+		return false
+	for row: Variant in data.runes.values():
+		if not _shape(row, RUNE_FIELDS):
+			return false
+		row["mastery_lifetime"] = row.mastery
+	data["talents"] = []
+	data.schema_version = 3
 	return true
 
 
@@ -155,13 +174,17 @@ func _state(data: Dictionary) -> GameState:
 	var state := GameState.new(economy, runes)
 	if not _metadata(state, data) or not _progression(state, data):
 		return null
-	if _awakening != null and not _awakening.restore(state, data.awakening):
-		return null
+	if _awakening != null:
+		if not _awakening.restore(state, data.awakening) \
+				or not _catalog.talents.valid_allocations(state.awakening.ts, data.talents):
+			return null
+		state.talents.assign(data.talents)
 	return state
 
 
 func _rune(id: String, row: Variant) -> RuneState:
-	if not _shape(row, RUNE_FIELDS) or not row.unlocked is bool \
+	var fields := RUNE_FIELDS if _version == 1 else RUNE_FIELDS + ["mastery_lifetime"]
+	if not _shape(row, fields) or not row.unlocked is bool \
 			or not _count(row.ascension) or not _count(row.level) \
 			or not _fraction(row.phase, 1.0):
 		return null
@@ -169,14 +192,18 @@ func _rune(id: String, row: Variant) -> RuneState:
 		return null
 	var power := _number(row.power)
 	var mastery := _number(row.mastery)
+	var lifetime := _number(row.mastery_lifetime) if _version == 3 else mastery
 	var base := _catalog.rune(id).base_power
 	if power == null or power.compare(base) < 0 or mastery == null \
-			or mastery.compare(mastery.floor_approx()) != 0:
+			or mastery.compare(mastery.floor_approx()) != 0 or lifetime == null \
+			or lifetime.compare(lifetime.floor_approx()) != 0 or lifetime.compare(mastery) < 0:
 		return null
 	if not row.unlocked and (id == "blood" or row.level != 1 or row.ascension != 0 \
 			or row.phase != 0.0 or power.compare(base) != 0):
 		return null
 	var rune := RuneState.new(power, row.phase, mastery)
+	if _version == 3:
+		rune.mastery_lifetime = lifetime
 	rune.unlocked = row.unlocked
 	rune.level = int(row.level)
 	rune.ascension = int(row.ascension)

@@ -3,12 +3,17 @@ extends Control
 
 signal modal_changed(open: bool)
 
+var close_page: Callable
+
 var _game: GameManagerNode
 var _formation_gate: int
 var _dialog: PresentationDialog
 var _rebirth_quote: RebirthQuote
 var _requirements: RebirthRequirements
 var _selector: FormationSelector
+var _mastery: MasteryDetail
+var _talent_requirement: Label
+var _respec_quote: TalentQuote
 var _entry: Dictionary
 var _mode := ""
 var _busy := false
@@ -31,6 +36,15 @@ func bind(game: GameManagerNode, config: Dictionary) -> void:
 	_selector.configure(game, config.get("forms", {}))
 	_selector.selected.connect(_select_form)
 	_dialog._extra.add_child(_selector)
+	_mastery = MasteryDetail.new()
+	_mastery.dismissed.connect(_close)
+	_dialog._extra.add_child(_mastery)
+	_talent_requirement = UiParts.label("", 16)
+	_talent_requirement.custom_minimum_size.y = 58
+	_talent_requirement.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_talent_requirement.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_talent_requirement.add_theme_color_override(&"font_color", get_theme_color(&"danger", &"ShellTokens"))
+	_dialog._extra.add_child(_talent_requirement)
 	_dialog.confirmed.connect(_confirm)
 	_dialog.dismissed.connect(_close)
 	_game.offline_completed.connect(_received_offline)
@@ -67,6 +81,32 @@ func preview_rebirth() -> void:
 	refresh()
 
 
+func show_mastery(entry: Dictionary) -> void:
+	if is_open() or _game.is_catching_up():
+		return
+	var view := _game.mastery_detail(entry.id)
+	if view.is_empty():
+		return
+	_entry = entry
+	_open("mastery")
+	_mastery.refresh(view, entry.color)
+	_dialog.show_panel(tr("mastery.title") % UiParts.rune_name(entry), entry.icon, "", _mastery)
+
+
+func show_talent_requirement(gate: int) -> void:
+	_open("talent_locked")
+	_talent_requirement.text = tr("awakening.unlock_requirement") + "\n" + tr("awakening.unlock_cycle") % gate
+	_dialog.show_panel(tr("nav.talent"), TalentTree.ICONS.root, "", _talent_requirement)
+
+
+func preview_respec(quote: TalentQuote) -> void:
+	if is_open() or quote == null or not quote.ok:
+		return
+	_respec_quote = quote
+	_open("respec")
+	_render_respec()
+
+
 func choose_formation() -> void:
 	if is_open() or _game.is_catching_up() or not _formation_available():
 		return
@@ -98,8 +138,19 @@ func refresh() -> void:
 				_render_selector()
 			else:
 				_close()
+		"mastery":
+			var view := _game.mastery_detail(_entry.id)
+			if view.is_empty():
+				_close()
+			else:
+				_mastery.refresh(view, _entry.color)
 		"offline":
 			_dialog.show_offline(OfflineReport.duration(_seconds), UiParts.localized_number(_gain))
+
+
+func _render_respec() -> void:
+	var body := tr("talent.respec_hint") if _error.is_empty() else _error
+	_dialog.show_details(tr("talent.respec"), body, TalentScreen.POINT, _respec_quote.ok)
 
 
 func _render_requirements() -> void:
@@ -141,7 +192,7 @@ func _render_preview(quote: Dictionary) -> void:
 func _confirm() -> void:
 	if _busy or _dialog._confirm.disabled or _game.is_catching_up():
 		return
-	if _mode not in ["ascension", "rebirth"]:
+	if _mode not in ["ascension", "rebirth", "respec"]:
 		return
 	_busy = true
 	_dialog._confirm.disabled = true
@@ -151,10 +202,17 @@ func _confirm() -> void:
 			result = _game.ascend(_entry.id)
 		"rebirth":
 			result = _game.rebirth(_rebirth_quote)
+		"respec":
+			result = _game.confirm_talent(_respec_quote)
+			if not result.ok:
+				_respec_quote = _game.preview_talent("respec")
 	_busy = false
 	if not result.ok:
 		_error = ResetPreview.error_text(result)
-		refresh()
+		if _mode == "respec":
+			_render_respec()
+		else:
+			refresh()
 	else:
 		_close()
 
@@ -193,6 +251,8 @@ func _close(restore_back: bool = true) -> void:
 
 func _input(event: InputEvent) -> void:
 	if not is_open():
+		if event.is_action_pressed(&"ui_cancel") and close_page.is_valid() and close_page.call():
+			get_viewport().set_input_as_handled()
 		return
 	if _mode == "loading":
 		get_viewport().set_input_as_handled()
@@ -205,13 +265,17 @@ func _input(event: InputEvent) -> void:
 		var safe_action := _dialog._cancel
 		if _mode == "offline":
 			safe_action = _dialog._claim
-		elif _mode in ["requirements", "formation"]:
+		elif _mode in ["requirements", "formation", "mastery", "talent_locked"]:
 			safe_action = _dialog._close
 		safe_action.grab_focus()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_open() and _mode not in ["loading", "offline"]:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if not is_open() and close_page.is_valid():
+		close_page.call_deferred()
+	elif is_open() and _mode not in ["loading", "offline"]:
 		_close(false)
 		_restore_back_behavior.call_deferred()
 

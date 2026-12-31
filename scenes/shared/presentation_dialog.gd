@@ -33,6 +33,7 @@ var _insets := Vector4.ZERO
 var _compact_report := false
 var _loading: CosmicProgress
 var _extra: VBoxContainer
+var _panel_content: Control
 
 
 func _ready() -> void:
@@ -256,6 +257,7 @@ func show_panel(title: String, icon: Texture2D, body: String, content: Control, 
 	_body.visible = not body.is_empty()
 	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_extra.show()
+	_panel_content = content
 	for child: Control in _extra.get_children():
 		child.visible = child == content
 	_actions.visible = not disabled_action.is_empty()
@@ -305,7 +307,7 @@ func _layout() -> void:
 		_fit_heading(width)
 		var body_width := width - PADDING * 2
 		height = PADDING * 2 + _heading_height(body_width) + GAP
-		height += _extra.get_combined_minimum_size().y + GAP
+		height += _panel_content.get_combined_minimum_size().y + GAP
 		if _body.visible:
 			height += _text_height(_body, body_width, _body.text) + GAP * 2
 		if _actions.visible:

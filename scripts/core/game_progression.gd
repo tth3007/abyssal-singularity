@@ -25,11 +25,12 @@ func preview_ascension(state: GameState, runtime: GameRuntime, id: String) -> As
 	var production := runtime.production(id)
 	var effects := runtime.soul_bonuses()
 	var links := runtime.resonance_bonuses()
+	var talents := runtime.talent_bonuses(links)
 	return ascension.preview(
 		rune.unlocked, rune.level, rune.ascension,
-		production.speed.bind(links.speed(id, effects.speed)),
+		production.speed.bind(runtime.speed_factor(id, effects, links, talents)),
 		func(level: int, count: int) -> BigNumber:
-			var gain := links.gain(id, effects.ascension_gain, runtime.refinement(id, count))
+			var gain := runtime.gain_factor(id, count, effects, links, talents)
 			return production.gain_per_cycle(level, count, gain)
 	)
 
@@ -53,7 +54,7 @@ func stage_ascension(state: GameState, id: String, quote: AscensionHandler.Previ
 	return staged
 
 
-func preview_rebirth(state: GameState, links: ResonanceHandler.Effects) -> RebirthQuote:
+func preview_rebirth(state: GameState, links: ResonanceHandler.Effects, talent_reward: float) -> RebirthQuote:
 	if cycle == null:
 		return rebirth.preview(state.economy.essence, state.economy.soul_shards, state.rebirth_count, links.soul_reward)
 	var source := CycleRebirth.Inputs.new()
@@ -73,6 +74,7 @@ func preview_rebirth(state: GameState, links: ResonanceHandler.Effects) -> Rebir
 	source.form_active = not links.form.is_empty()
 	source.pair_reward = links.soul_reward
 	source.form_reward = links.form_reward
+	source.talent_reward = talent_reward
 	return cycle.preview(source)
 
 
@@ -81,6 +83,7 @@ func stage_rebirth(state: GameState, quote: RebirthQuote) -> GameState:
 	for id: String in state.runes:
 		var initial := RuneState.initial(_catalog.rune(id))
 		initial.mastery = state.runes[id].mastery
+		initial.mastery_lifetime = state.runes[id].mastery_lifetime
 		staged.runes[id] = initial
 	staged.economy.essence = BigNumber.new()
 	staged.economy.soul_shards = quote.balance_after
@@ -94,6 +97,15 @@ func stage_awakening(state: GameState, quote: AwakeningQuote) -> GameState:
 	var staged := state.progression_copy()
 	awakening.grant(staged.awakening, quote)
 	staged.economy.soul_shards = quote.balance_after
+	return staged
+
+
+func stage_talent(state: GameState, quote: TalentQuote) -> GameState:
+	var staged := state.progression_copy()
+	if quote.action == TalentSystem.RESPEC:
+		staged.talents.clear()
+	else:
+		staged.talents.append(quote.id)
 	return staged
 
 

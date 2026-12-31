@@ -68,7 +68,7 @@ The two wallet cells, three-factor strip, selected Rune detail and Soul Hall’s
 
 ### V16 Settings and selected Rune cycle
 
-For MVP2, retain the four-slot V16 footer through AS-012B. Thức Tỉnh replaces Cộng Hưởng in its existing slot. AS-014 adds Dị Điểm before Settings as the fifth slot. Reuse the existing frame and icon kit and 56 logical px rows for comparable lists at the 360 px reference width. The [AS-012 contract](MVP2_AS012_CONTRACT.md#8-giao-dịch-save-offline-và-ui) governs gameplay values and quote behavior.
+For MVP2, retain the four-slot V16 footer through AS-013. Thức Tỉnh replaces Cộng Hưởng in its existing slot. AS-014 adds Dị Điểm before Settings as the fifth slot. Reuse the existing frame and icon kit and 56 logical px rows for comparable lists at the 360 px reference width. The [AS-012 contract](MVP2_AS012_CONTRACT.md#8-giao-dịch-save-offline-và-ui) governs gameplay values and quote behavior.
 
 Keep the shared Settings title and content frames inside the outer frame. Use 12 logical px of total content padding and 56 px rows at the 360 px reference width. Each row starts with an unframed icon. Language, Effects and the read-only version share a centered value column. Keep the effects hint immediately below its controls with room to wrap at narrow widths. Verify VI and EN at 320, 360 and 412 logical px.
 
@@ -83,3 +83,12 @@ Resolve the Linh Trận and Tinh Luyện subtab gates from the free diagram and 
 Use shared insets on framed content. Preserve 16 logical px panel spacing and existing 11 px horizontal / 6 px vertical compact action content margins where applicable. Compact content uses 12 logical px total padding, with at least 6 per opposing edge and existing frame margins counted toward the inset. Keep a 12 px gap between Tinh Luyện comparison columns and full padding between text, icons, controls and frame rails. Retain the current-cycle Ascension condition as gain-cell tooltip and accessibility text. Outside and below the detail frame, show the localized short Ascension hint via the existing unframed `OrnamentalTextSeparator`; keep both rule segments and the caption centered. Fit VI and EN on narrow screens. Use the existing scroll fallback for short safe areas or larger text. At 360 × 800 and regular Android portrait, TS6 Tinh Luyện fits with its 44 px purchase target visible and no scrollbar.
 
 Drive the 0.2.0 Rebirth core texture from the same live quote as the confirmation entry. Use the approved B — Tái Sinh Tinh Hoa ready texture (transparent square, four violet-white petals with gold trim) without stretching, inside the original core footprint. Use a gentle pulse and the static ready icon under reduced motion. Restore the original crystal texture on the first presentation update after loss of eligibility or a committed reset.
+
+
+### AS-013 Thiên Phú và Tinh Thông
+
+Nút Thiên Phú dùng icon Siêu Việt duyệt sẵn, ở góc trái dưới của Ấn Đồ. Chừa góc phải dưới, giữ vùng chạm tách khỏi các Ấn và lõi Tái Sinh. Phong Ấn dùng cổng TS của vòng hiện tại. Chạm khi khóa chỉ mở yêu cầu TS10 màu đỏ ở giữa. Hồn Điện giữ đúng ba subtab Cơ bản, Cộng Hưởng và Linh Trận.
+
+Khi đủ cổng, mở trang Thiên Phú toàn màn hình trong safe area. Giữ nút X ở đầu trang, bốn nhánh chéo với số bậc dễ đọc, điểm, Đặt lại và chi tiết node có cột Hiện tại/Mới. 360 × 800 hiển thị toàn bộ cây và nút mua cùng lúc. Safe area ngắn dùng cuộn phần nội dung, giữ X trong tầm chạm. X và Back quay về đúng Ấn đang chọn và bốn nút footer.
+
+Tinh Thông dùng ký hiệu nhỏ cạnh cấp/Thăng Hoa trong chi tiết Ấn. Sau Siêu Việt, chạm ký hiệu để xem popup gọn ở giữa với X, nút Đóng, bonus cao nhất đang áp dụng, chu kỳ, thanh tiến độ và ba hàng mốc/thưởng/trạng thái. Đã đạt xanh, kế tiếp vàng, còn khóa dùng màu chữ giảm sắc độ. Kiểm tra nhãn và vùng chạm ở 360 × 800 và safe area ngắn bằng VI/EN.

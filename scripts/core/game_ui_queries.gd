@@ -18,7 +18,46 @@ static func catalog(source: ConfigCatalog) -> Dictionary:
 		"runes": runes, "rebirth_threshold": source.rebirth.threshold.serialize(),
 		"resonance_pairs": pairs, "max_resonance_links": source.max_resonance_links,
 		"mastery_milestones": milestones, "awakening": _awakening_catalog(source.awakening),
+		"talents": source.talents.catalog(),
 	}
+
+
+static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
+		progression: GameProgression, purchases: RunePurchaseHandler, mode: String, section: String,
+		active: bool) -> Dictionary:
+	var result := runtime.snapshot()
+	result["active"] = active
+	result["stats"] = runtime.display_stats()
+	if section in ["runes", "awakening"] and runtime.resonance != null:
+		result["pair_states"] = runtime.resonance.pair_states(
+			state.resonance_links, state.unlocked_rune_ids(), state.awakening)
+	match section:
+		"runes":
+			result["cycle_timing"] = runtime.cycle_timing()
+			var actions := rune_actions(source, state, purchases, mode, runtime.resonance_bonuses().upgrade_cost)
+			for id: String in actions:
+				actions[id]["ascend_allowed"] = active and progression != null and actions[id].maxed \
+					and progression.preview_ascension(state, runtime, id).ok
+			result["rune_actions"] = actions
+			if runtime.transcended():
+				result["mastery_details"] = mastery_details(source, state, runtime)
+		"awakening":
+			result["formation_active"] = not runtime.resonance_bonuses().form.is_empty()
+		"soul_shop":
+			result["shop_actions"] = shop_actions(source, state, progression, runtime)
+		"talent":
+			if runtime.transcended():
+				result["talent"] = talent_view(source.talents, state, runtime)
+	return result
+
+
+static func rebirth_comparison(state: GameState, progression: GameProgression, quote: RebirthQuote) -> Dictionary:
+	var view := {"error_code": quote.error_code, "ok": quote.ok, "before": state.snapshot() if state != null else {},
+		"after": {}}
+	if quote.ok:
+		view["after"] = progression.stage_rebirth(state, quote).snapshot()
+		view["reward"] = quote.reward.serialize()
+	return view
 
 
 static func rune_actions(
@@ -85,3 +124,66 @@ static func _awakening_catalog(config: AwakeningConfig) -> Dictionary:
 			"bonus": form.bonus, "slots": form.slots.duplicate()}
 	return {"pairs": pairs, "forms": forms, "rank_ts": config.rank_ts,
 		"rank_cap": config.rank_prices.size(), "gain_per_rank": config.gain_per_rank}
+
+
+static func mastery_details(source: ConfigCatalog, state: GameState, runtime: GameRuntime) -> Dictionary:
+	var result := {}
+	for id: String in state.runes:
+		var rune := state.runes[id]
+		if rune.unlocked:
+			result[id] = mastery_detail(source, rune, runtime.mastery_bonus(id))
+	return result
+
+
+static func mastery_for(source: ConfigCatalog, state: GameState, runtime: GameRuntime, id: String) -> Dictionary:
+	var rune: RuneState = state.runes.get(id)
+	if not runtime.transcended() or rune == null or not rune.unlocked:
+		return {}
+	return mastery_detail(source, rune, runtime.mastery_bonus(id))
+
+
+static func mastery_detail(source: ConfigCatalog, rune: RuneState, bonus: float) -> Dictionary:
+	var rows: Array[Dictionary] = []
+	var next: Dictionary = {}
+	var progress := 1.0
+	for milestone: MasteryMilestoneConfig in source.mastery_milestones():
+		var reached := rune.mastery.compare(milestone.threshold) >= 0
+		var row := {"threshold": milestone.threshold.serialize(), "bonus": milestone.bonus,
+			"status": "reached" if reached else "locked"}
+		if not reached and next.is_empty():
+			next = row.threshold
+			row.status = "next"
+			progress = pow(10.0, rune.mastery.log10() - milestone.threshold.log10())
+		rows.append(row)
+	return {"total": rune.mastery.serialize(), "bonus": bonus,
+		"next": next, "fraction": progress, "milestones": rows}
+
+
+static func talent_view(system: TalentSystem, state: GameState, runtime: GameRuntime) -> Dictionary:
+	var ts := state.awakening.ts
+	var budget := system.budget(ts)
+	var links := runtime.resonance_bonuses()
+	var current := runtime.talent_bonuses(links)
+	var nodes: Dictionary = system.catalog().nodes
+	var open_count := state.unlocked_rune_ids().size()
+	var comparisons := {}
+	var multiplier := runtime.soul_bonuses().multiplier
+	for id: String in nodes:
+		var build := state.talents.duplicate()
+		if id not in build:
+			build.append(id)
+		var after := system.effects(ts, build, open_count, links.active.size())
+		comparisons[id] = [_talent_stat(nodes[id], current, multiplier),
+			_talent_stat(nodes[id], after, multiplier)]
+	return {"budget": budget, "available": budget - state.talents.size(),
+		"owned": state.talents.duplicate(), "comparisons": comparisons}
+
+
+static func _talent_stat(node: Dictionary, effects: TalentSystem.Effects, multiplier: float) -> float:
+	match node.branch:
+		"root": return effects.multiplier * multiplier
+		"destruction": return effects.gain_for(node.condition)
+		"chronomancer": return effects.speed_for(node.condition)
+		"necromancer": return effects.soul
+		"architect": return effects.exponent
+	return 0.0

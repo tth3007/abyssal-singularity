@@ -21,11 +21,12 @@ Reference viewport 360×800 logical units; responsive containers and device safe
 | Soul Hall | Upgrades, next effect, cost. Soul Stones are shown in the persistent header. | locked before first Rebirth, buy, maxed, insufficient balance |
 | Resonance | Rune graph and active links, bonus preview | locked before first Rebirth; connect/disconnect, capacity reached, invalid link; list alternative to graph |
 | Singularity (AS-014/014A/015) | Dedicated Dị Chất/Nguyên Năng header, breakthrough, milestones, Tịnh Hóa chain | initially sealed; stays open after first unlock; final Convergence disables breakthrough and shows passive Dị Chất/s |
-| Mastery/statistics | Rune milestones, totals, playtime | progress and locked milestones |
+| Tinh Thông (AS-013) | Ký hiệu trong chi tiết Ấn mở popup mốc, tiến độ và thưởng | Ẩn trước Siêu Việt vòng hiện tại |
 | Offline report | elapsed/capped time, gain, summary | dismiss; reward already applied exactly once by domain |
 | Settings | language, reduced motion, later audio/notation/save controls | destructive actions require confirmation; no silent save overwrite |
 | Phân Thân (AS-016) | Five skills Luyện Ấn, Thăng Hoa, Tái Sinh, Hồn Điện, Thiên Phú | milestones 3/5/7; Nguyên Năng price/owned toggle and configurable threshold/priority |
-| Later screens | Talent tree, Stellar Cores, challenges, boss, relics, Echoes | only after approved GDD contracts |
+| Thiên Phú (AS-013) | Icon Siêu Việt ở góc trái dưới Ấn Đồ mở trang riêng | Phong Ấn đến TS10 của vòng |
+| Later screens | Stellar Cores, challenges, boss, relics, Echoes | only after approved GDD contracts |
 
 ## Components and Godot implementation
 - `MainShell`, `ResourceHeader`, `RuneOrbit`, `RuneCard`, `BuyModeSelector`, `StatChip`, `BottomNav`, `ResetPreviewDialog`, `OfflineReportDialog`, `UpgradeCard`, `ResonanceGraph`, `TooltipPanel`.
@@ -81,7 +82,7 @@ Read `LOCALIZATION.md` before implementing or modifying any player-facing text. 
 
 ## MVP2 design reference (do not enable in MVP1)
 Follow MVP2_DESIGN.md V4/ROADMAP. Approved concept is the mandatory visual baseline, with the ~80% qualitative target and core style constraints above. Keep the V9 Ấn Đồ bezel, ornate silver-violet trim, serif Vietnamese typography, cosmic nebula background, clean transparent artwork, five fixed footer icons (no sixth). Use the 14 owner-approved V4 portraits in `art/mvp2/concepts/v4/` and their manifest; older mixed mockups are art reference only. Numeric mockup examples not data.
-- Siêu Việt: 17 talent nodes, four-color heart Khởi Nguyên, four branches Phá Diệt/Thời Không/Hồn Sư/Sáng Thế linked by chain, sealed until unlocked; reset control header only; detail three-column comparisons; Tinh Thông hidden until unlocked each cycle.
+- AS-013: bottom-left Siêu Việt icon in the Rune orbit. Show the centered red TS10 requirement from the sealed icon. Once unlocked, open Thiên Phú in a separate full-screen safe-area page with the 17-node diagonal tree, points, respec and the selected node comparison. X and Back return to the selected Rune. Soul Hall retains Cơ bản, Cộng Hưởng and Linh Trận. The Tinh Thông symbol sits alongside level and Ascension after Siêu Việt and opens a compact centered milestone popup.
 - Dị Điểm screen: two equal wallets Dị Chất and Nguyên Năng without redundant currency names, same amount baseline, tap tooltip for name and values. Header +reward before Hợp Nhất, +/s after, Nguyên Năng rate, Khuếch Đại từ Nguyên Năng detail (actual amount, rate, multiplier). Subtabs Dị Điểm | Dị Điểm Đồ | Tịnh Hóa | Phân Thân. Đột phá CTA eligibility and reset confirmation; after Hợp Nhất disable CTA / badge Đã Hợp Nhất; Tinh Hoa continues increasing and is not consumed for passive Dị Chất. Milestone permanent Đồ benefits and unlocks. Keep screen available after lower loop reset.
 - Tịnh Hóa: top-down Tinh Giới IV, Tinh Vân III, Tinh Cầu II, Tinh Thể I, Nguyên Năng. Four individually recognizable cosmic sprites; flowing alchemical transfer glyphs instead of generic simple arrows; owned count, actual output/s, cost with Dị Chất icon.
 - Phân Thân: five cards Luyện Ấn, Thăng Hoa, Tái Sinh, Hồn Điện, Thiên Phú; milestone and chain seal state, price icon/amount vs Bật/Tắt, rebirth threshold field and shop/talent build priority. No repeated 'Phân Thân' prefix or redundant heading. Nguyên Năng spending warning by three-column quote, settings preference. 

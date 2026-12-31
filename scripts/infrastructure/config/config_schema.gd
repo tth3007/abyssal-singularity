@@ -2,6 +2,8 @@ class_name ConfigSchema
 extends RefCounted
 
 const OBJECTS := {
+	"talents/talents": {"unlock_ts": "positive_count", "initial_points": "positive_count",
+		"points_interval": "positive_count", "max_points": "positive_count", "talents": "array"},
 	"thuc_tinh/refinement": {"ts": "positive_count", "gain_per_rank": "positive", "prices": "array"},
 	"progression/cycle_rebirth": {"reward_step": "positive_big", "gates": "array"},
 	"config/game_config": {"tick_seconds": "positive", "autosave_seconds": "positive"},
@@ -14,12 +16,14 @@ const OBJECTS := {
 	"resonance/resonance": {"max_links": "positive_count", "pairs": "array"},
 }
 const COLLECTIONS := {
+	"talents/talents": "talents",
 	"thuc_tinh/thuc_tinh": "permissions", "thuc_tinh/formations": "forms",
 	"progression/cycle_rebirth": "gates",
 	"runes/runes": "runes", "upgrades/upgrades": "upgrades",
 	"resonance/resonance": "pairs", "mastery/mastery": "milestones",
 }
 const RECORDS := {
+	"talents": {"id": "id", "branch": "id", "prerequisite": "id", "value": "positive", "condition": "count"},
 	"permissions": {"id": "id", "ts": "positive_count", "price": "count"},
 	"forms": {"id": "id", "ts": "positive_count", "price": "count", "effect": "id",
 		"bonus": "positive", "slots": "array"},
@@ -31,7 +35,7 @@ const RECORDS := {
 	"upgrades": {"id": "id", "base_cost": "big", "cost_growth": "growth",
 		"effect_type": "upgrade_effect", "effect_per_level": "nonnegative", "max_level": "optional_cap"},
 	"pairs": {"id": "id", "rune_ids": "pair", "effect_type": "pair_effect", "value": "positive"},
-	"milestones": {"id": "id", "threshold": "positive_big"},
+	"milestones": {"id": "id", "threshold": "positive_big", "bonus": "positive"},
 }
 const UPGRADE_EFFECTS := ["multiplier", "exponent", "speed", "ascension_gain"]
 const PAIR_EFFECTS := ["power_gain_multiplier", "speed_multiplier", "soul_reward_multiplier",

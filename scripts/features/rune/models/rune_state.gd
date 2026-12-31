@@ -7,6 +7,10 @@ var ascension: int = 0
 var power: BigNumber
 var phase: float
 var mastery: BigNumber
+var _mastery_lifetime: BigNumber
+var mastery_lifetime: BigNumber:
+	get: return mastery if _mastery_lifetime == null else _mastery_lifetime
+	set(value): _mastery_lifetime = value
 
 
 func _init(
@@ -25,6 +29,7 @@ static func initial(config: RuneConfig) -> RuneState:
 
 func reset_progress(base_power: BigNumber, next_unlocked: bool, next_ascension: int) -> RuneState:
 	var rune := RuneState.new(base_power, 0.0, mastery)
+	rune.mastery_lifetime = mastery_lifetime
 	rune.unlocked = next_unlocked
 	rune.ascension = next_ascension
 	return rune
@@ -38,4 +43,5 @@ func snapshot() -> Dictionary:
 		"power": power.serialize(),
 		"phase": phase,
 		"mastery": mastery.serialize(),
+		"mastery_lifetime": mastery_lifetime.serialize(),
 	}

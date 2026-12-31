@@ -3,6 +3,8 @@ extends VBoxContainer
 
 signal mode_changed(mode: String)
 signal action_requested(id: String, kind: String)
+signal talent_requested
+signal mastery_requested(entry: Dictionary)
 signal rebirth_requested
 signal resonance_effect_requested(anchor: Button, title: String, effect: String, color: Color)
 
@@ -12,6 +14,7 @@ var cycle_remainder: Callable
 var entries: Array[Dictionary] = []
 var pair_definitions: Array = []
 var pair_capacity := 0
+var talent_gate: int
 var _pair_chips: RuneOrbitPairs
 var _active_pairs: Array[Vector2i] = []
 var _orbit: RuneOrbit
@@ -31,6 +34,8 @@ func _ready() -> void:
 	_build_controls()
 	_orbit = RuneOrbit.new()
 	_orbit.entries = entries
+	_orbit.talent_gate = talent_gate
+	_orbit.talent_requested.connect(talent_requested.emit)
 	_orbit.selected.connect(_select)
 	_orbit.rebirth_requested.connect(func() -> void: rebirth_requested.emit())
 	add_child(_orbit)
@@ -40,6 +45,7 @@ func _ready() -> void:
 	_pair_chips.effect_requested.connect(resonance_effect_requested.emit)
 	_card = RuneCard.new()
 	_card.action_requested.connect(func(id: String, kind: String) -> void: action_requested.emit(id, kind))
+	_card.mastery_requested.connect(mastery_requested.emit)
 	add_child(_card)
 	_card.set_cycle_clock(cycle_remainder)
 
