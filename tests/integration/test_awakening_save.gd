@@ -49,6 +49,12 @@ func _migration(text: String, old: GameState) -> void:
 	var snapshot := state.snapshot()
 	snapshot.erase("awakening")
 	snapshot.erase("singularity")
+	# v6 adds Purification only to enabled saves. Assert the migrated chain is
+	# empty before excluding it from the comparison of all original v1 fields.
+	var purification: Dictionary = snapshot.get("purification", {})
+	var empty := PurificationState.new().snapshot()
+	_check(purification == empty, "v1 to v6 initializes all Purification tiers and Origin Energy to zero")
+	snapshot.erase("purification")
 	_check(snapshot == old.snapshot() and state.buy_mode == old.buy_mode and migrated.remainder == 0.125
 		and migrated.saved_at_unix == _now, "Preserve all v1 metadata, phases and balances")
 	var v2 := _codec.encode(state, _now, migrated.remainder)
