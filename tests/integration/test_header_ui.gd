@@ -44,7 +44,7 @@ func _header_help() -> void:
 				0:
 					await _driver._click(popover._close)
 				1:
-					await _driver._click(_shell._navigation.tabs[3])
+					await _driver._click(_shell._navigation.tabs[-1])
 					_driver._check(_shell._settings.visible, "Outside tap dismisses the tooltip and reaches Settings.")
 					await _driver._click(_shell._navigation.tabs[0])
 				2:
@@ -133,7 +133,7 @@ func _extended_amounts() -> void:
 
 func _check_liquid_and_footer() -> void:
 	var tabs := _shell._navigation.tabs
-	var edges := [-1, 0, 0, 1]
+	var edges := [-1, 0, 0, 0, 1]
 	for index: int in tabs.size():
 		var tab := tabs[index] as FooterTab
 		_driver._check(tab.rail_edge == edges[index] and tab.show_separator == (index > 0),

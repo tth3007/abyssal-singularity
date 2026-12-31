@@ -12,7 +12,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	var viewport := tree.root.size
 	_check(shell._navigation.tabs.all(func(tab: Button) -> bool:
 		return tab.visible and tab.text.is_empty() and (tab as FooterTab).artwork != null and not tab.accessibility_name.is_empty()
-	), "First Rebirth must show four accessible icon-only tabs.")
+	), "First Rebirth must show five accessible icon-only tabs.")
 	await _tap(shell._navigation.tabs[1])
 	_check(shell._awakening._resonance.visible, "Touch must open Resonance after the first Rebirth.")
 	var rows := shell._awakening._resonance._rows
@@ -25,7 +25,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	await driver._capture("resonance-locked-members")
 	await _tap(shell._navigation.tabs[0])
 	_check(shell._runes._pair_chips._shown.is_empty(), "No active pair means no chip.")
-	await _tap(shell._navigation.tabs[3])
+	await _tap(shell._navigation.tabs[-1])
 	await _tap(shell._settings._motion_off)
 	_check(game.snapshot().reduced_motion, "Touch must persist reduced motion.")
 	await _tap(shell._navigation.tabs[0])
@@ -126,7 +126,7 @@ func _orbit_effects(driver: RefCounted, game: GameManagerNode) -> void:
 	await driver._capture("v9-resonance-effect")
 	await _tap(popover._close)
 	_check(not popover.visible, "Compact close dismisses the orbit effect tooltip.")
-	await _tap(_shell._navigation.tabs[3])
+	await _tap(_shell._navigation.tabs[-1])
 	await driver._capture("v9-settings-off")
 	await _tap(_shell._settings._motion_on)
 	_check(not game.snapshot().reduced_motion, "Turning orbit effects on clears the stored reduced-motion bit.")

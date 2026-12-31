@@ -3,6 +3,8 @@ extends RefCounted
 
 var _tables: Dictionary
 
+var breakthrough: BreakthroughHandler:
+	get: return _tables.breakthrough
 var talents: TalentSystem:
 	get: return _tables.talents
 var awakening_enabled: bool:

@@ -58,7 +58,8 @@ static func edit(catalog: ConfigCatalog, state: GameState, field: String, value:
 			if ts < 0:
 				return null
 			staged.awakening.ts = ts
-			staged.rebirth_count = maxi(ts, staged.rebirth_count)
+			var prior_cycles := staged.breakthroughs * catalog.breakthrough.required_ts
+			staged.rebirth_count = maxi(prior_cycles + ts, staged.rebirth_count)
 			# Reject downgrades that invalidate purchased rights or allocations.
 			var codec := SaveCodec.new(catalog, GameBootstrap.create_pricing(catalog))
 			if codec.decode(codec.encode(staged, 0, 0.0)).state == null:

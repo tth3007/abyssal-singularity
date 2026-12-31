@@ -86,7 +86,7 @@ func restore_back() -> void:
 
 
 func _open(section: String) -> void:
-	if not _dialog.is_open() and ShellNavigation.is_available(section, _rebirth_unlocked, _awakening_unlocked):
+	if not _dialog.is_open() and _navigation.is_available(section):
 		restore_back()
 	super(section)
 

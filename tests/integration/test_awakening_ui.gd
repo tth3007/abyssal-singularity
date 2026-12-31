@@ -64,14 +64,14 @@ func _navigation_layout(unlocked: bool) -> void:
 
 
 func _check_footer_tabs(navigation: ShellNavigation, unlocked: bool) -> void:
-	_check(navigation.tabs.size() == 4, "The existing four navigation slots remain in place.")
+	_check(navigation.tabs.size() == 5, "Singularity precedes Settings in the five-slot footer.")
 	var awakening := navigation.tabs[1] as FooterTab
 	_check(awakening._image.texture.resource_path.ends_with("/nav_awakening.png")
 		and AwakeningScreen.ICON == awakening._image.texture,
 		"Thức Tỉnh uses the same standalone icon in the footer and heading.")
 	for index: int in navigation.tabs.size():
 		var tab := navigation.tabs[index] as FooterTab
-		var locked := not unlocked and index in [1, 2]
+		var locked := index == 3 or (not unlocked and index in [1, 2])
 		_check(tab.disabled == locked and (tab._seal._state == SealOverlay.State.SEALED) == locked
 			and tab.accessibility_name == _shell.tr("nav." + ShellNavigation.SECTIONS[index]),
 			"Footer artwork, seal, and localized names coexist with the correct lock state.")

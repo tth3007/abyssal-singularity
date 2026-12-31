@@ -1,5 +1,7 @@
-[gd_resource type="Theme" load_steps=49 format=3]
+[gd_resource type="Theme" load_steps=51 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/icons/mvp2/singularity.png" id="singularity"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/mvp2/dark_matter.png" id="matter"]
 [ext_resource type="Texture2D" path="res://assets/ui/concept/panel.png" id="1_plate"]
 [ext_resource type="Texture2D" path="res://assets/ui/concept/wallet.png" id="2_wallet"]
 [ext_resource type="Texture2D" path="res://assets/ui/concept/button_glow.png" id="3_glow"]
@@ -545,6 +547,8 @@ modulate_color = Color(0.75, 0.72, 0.81, 1)
 
 
 [resource]
+Singularity/icons/core = ExtResource("singularity")
+Singularity/icons/matter = ExtResource("matter")
 default_font = ExtResource("6_serif")
 GildedHeading/base_type = &"Label"
 GildedHeading/fonts/font = SubResource("serif_emphasis")

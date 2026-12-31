@@ -72,6 +72,11 @@ func _check_invalid_catalogs(service: ConfigService) -> void:
 	_reject_awakening(service, root, "thuc_tinh/formations", "slots", "invalid template")
 	_reject_awakening(service, root, "thuc_tinh/refinement", "prices", "invalid price")
 	_reject_awakening(service, root, "progression/cycle_rebirth", "gates", "gate count")
+	var path := root.path_join("progression/breakthrough.json")
+	var reset := FileAccess.get_file_as_string(path)
+	_reject(service, root, path, reset.replace("1e300", "1e299"), "breakthrough")
+	_reject(service, root, path, reset.replace(": 10", ": 11"), "breakthrough")
+	_write(path, reset)
 	_expect(service.load_catalog(root) != null and service.errors().is_empty(), "Recover after invalid config")
 	for key: String in paths:
 		var fixture := root.path_join(key + ".json")

@@ -43,7 +43,7 @@ msgid "action.upgrade"
 msgstr "Upgrade"
 
 msgid "currency.dark_matter"
-msgstr "Dark Matter"
+msgstr "Singular Matter"
 
 msgid "currency.essence"
 msgstr "Essence"
@@ -1016,3 +1016,48 @@ msgstr "Factor"
 
 msgid "talent.exponent"
 msgstr "Exponent"
+
+msgid "nav.singularity"
+msgstr "Singularity"
+
+msgid "singularity.locked"
+msgstr "Reach Transcendence to unlock Singularity permanently."
+
+msgid "singularity.count"
+msgstr "Breakthroughs completed · %d"
+
+msgid "singularity.action"
+msgstr "Breakthrough"
+
+msgid "singularity.cycle"
+msgstr "Cycle Rebirths"
+
+msgid "singularity.current"
+msgstr "Current Essence"
+
+msgid "singularity.required"
+msgstr "Required Essence"
+
+msgid "singularity.after"
+msgstr "New balance"
+
+msgid "singularity.new_cycle"
+msgstr "Begin a new cycle"
+
+msgid "singularity.boundary"
+msgstr "The next step requires Convergence, which is currently unavailable."
+
+msgid "singularity.gate"
+msgstr "Meet both requirements in this cycle."
+
+msgid "singularity.reward"
+msgstr "Gain %s Singular Matter"
+
+msgid "singularity.help"
+msgstr "Earned on Breakthrough and kept across cycles."
+
+msgid "singularity.reset"
+msgstr "Reset Essence, Runes, Ascensions, cycle Mastery, Soul Stones, Soul Hall, Awakening and Talents."
+
+msgid "singularity.keep"
+msgstr "Keep Singularity, Singular Matter, lifetime progress, legacy rights, formation layout and settings."

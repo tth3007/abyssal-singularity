@@ -2,7 +2,7 @@ class_name SaveCodec
 extends RefCounted
 
 # Independent of ConfigService.VERSION and the application version.
-const SCHEMA_VERSION := 3
+const SCHEMA_VERSION := 4
 const RETIRED_TALENT := "khoi_nguyen"
 var _version := 1
 var _awakening: AwakeningCodec
@@ -51,6 +51,7 @@ func encode(state: GameState, saved_at_unix: int, remainder: float) -> String:
 	if state.awakening != null:
 		data["awakening"] = state.awakening.snapshot()
 		data["talents"] = state.talents
+		data["singularity"] = state.singularity_snapshot()
 	return JSON.stringify(data, "", true, true)
 
 
@@ -74,7 +75,7 @@ func decode(text: String) -> SaveResult:
 	var migrated: bool = version < _version
 	if migrated and not _migrate(data, text.substr(legacy.x, legacy.y - legacy.x).strip_edges()):
 		return invalid
-	var fields := FIELDS if _awakening == null else FIELDS + ["awakening", "talents"]
+	var fields := FIELDS if _awakening == null else FIELDS + ["awakening", "talents", "singularity"]
 	if not _shape(data, fields) or not _count(data.saved_at_unix) \
 			or not _fraction(data.simulation_remainder, _catalog.game.tick_seconds):
 		return invalid
@@ -123,6 +124,11 @@ func _migrate(data: Dictionary, payload: String) -> bool:
 			2:
 				if not _migrate_v2(data):
 					return false
+			3:
+				if not _shape(data, FIELDS + ["awakening", "talents"]):
+					return false
+				data.singularity = {"count": 0, "dark_matter": "0"}
+				data.schema_version = 4
 			_:
 				return false
 	return true
@@ -177,7 +183,7 @@ func _state(data: Dictionary, retired_talent_present: bool) -> GameState:
 	if not _metadata(state, data) or not _progression(state, data):
 		return null
 	if _awakening != null:
-		if not _awakening.restore(state, data.awakening):
+		if not _awakening.restore(state, data.awakening) or not _singularity(state, data.singularity):
 			return null
 		var allocations: Variant = data.talents
 		if retired_talent_present:
@@ -192,6 +198,26 @@ func _state(data: Dictionary, retired_talent_present: bool) -> GameState:
 	return state
 
 
+func _singularity(state: GameState, row: Variant) -> bool:
+	if not _shape(row, ["count", "dark_matter"]) or not _count(row.count):
+		return false
+	var rules := _catalog.breakthrough
+	var count := int(row.count)
+	if count >= rules.convergence_count or state.rebirth_count - state.awakening.ts < count * rules.required_ts:
+		return false
+	var value: Variant = row.dark_matter
+	if not value is String or not value.is_valid_int():
+		return false
+	var amount := int(value)
+	if str(amount) != value or amount < 0 or amount > BreakthroughHandler.LIMIT:
+		return false
+	if count == 0 and amount != 0:
+		return false
+	state.breakthroughs = count
+	state.dark_matter = amount
+	return true
+
+
 func _rune(id: String, row: Variant) -> RuneState:
 	var fields := RUNE_FIELDS if _version == 1 else RUNE_FIELDS + ["mastery_lifetime"]
 	if not _shape(row, fields) or not row.unlocked is bool \
@@ -202,7 +228,7 @@ func _rune(id: String, row: Variant) -> RuneState:
 		return null
 	var power := _number(row.power)
 	var mastery := _number(row.mastery)
-	var lifetime := _number(row.mastery_lifetime) if _version == 3 else mastery
+	var lifetime := _number(row.mastery_lifetime) if _version >= 3 else mastery
 	var base := _catalog.rune(id).base_power
 	if power == null or power.compare(base) < 0 or mastery == null \
 			or mastery.compare(mastery.floor_approx()) != 0 or lifetime == null \
@@ -212,7 +238,7 @@ func _rune(id: String, row: Variant) -> RuneState:
 			or row.phase != 0.0 or power.compare(base) != 0):
 		return null
 	var rune := RuneState.new(power, row.phase, mastery)
-	if _version == 3:
+	if _version >= 3:
 		rune.mastery_lifetime = lifetime
 	rune.unlocked = row.unlocked
 	rune.level = int(row.level)

@@ -73,12 +73,12 @@ func ui_snapshot(mode: String, section: String) -> Dictionary:
 
 func buy_rune(id: String) -> PurchaseResult:
 	if not _can_mutate():
-		return _unavailable()
+		return PurchaseResult.unavailable()
 	if _state.revision_full():
 		return PurchaseResult.new(PurchaseResult.Code.NUMERIC_LIMIT)
 	var rune: RuneState = _state.runes.get(id)
 	if rune == null:
-		return _unknown_rune()
+		return PurchaseResult.unknown_rune()
 	if rune.unlocked:
 		return PurchaseResult.new(PurchaseResult.Code.ALREADY_UNLOCKED, "Rune is already unlocked.")
 	if not _state.economy.spend_essence(_catalog.rune(id).unlock_cost):
@@ -90,12 +90,12 @@ func buy_rune(id: String) -> PurchaseResult:
 
 func buy_levels(id: String, mode: String) -> PurchaseResult:
 	if not _can_mutate():
-		return _unavailable()
+		return PurchaseResult.unavailable()
 	if _state.revision_full():
 		return PurchaseResult.new(PurchaseResult.Code.NUMERIC_LIMIT)
 	var rune: RuneState = _state.runes.get(id)
 	if rune == null:
-		return _unknown_rune()
+		return PurchaseResult.unknown_rune()
 	if not rune.unlocked:
 		return PurchaseResult.new(PurchaseResult.Code.LOCKED, "Rune is locked.")
 	var quote := _purchases.quote_levels(
@@ -126,7 +126,7 @@ func ascension_comparison(id: String) -> Dictionary:
 
 func ascend(id: String) -> ProgressionResult:
 	if not _can_mutate():
-		return _progression_unavailable()
+		return ProgressionResult.unavailable()
 	var quote := preview_ascension(id)
 	if not quote.ok:
 		return quote
@@ -138,8 +138,7 @@ func ascend(id: String) -> ProgressionResult:
 func preview_rebirth() -> RebirthQuote:
 	if not _can_preview_progression():
 		return RebirthQuote.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")
-	var links := _runtime.resonance_bonuses()
-	return _progression.preview_rebirth(_state, links, _runtime.talent_bonuses(links).soul)
+	return _progression.preview_rebirth(_state, _runtime)
 
 
 func rebirth_comparison(quote: RebirthQuote = null) -> Dictionary:
@@ -148,7 +147,7 @@ func rebirth_comparison(quote: RebirthQuote = null) -> Dictionary:
 
 func rebirth(expected: RebirthQuote = null) -> ProgressionResult:
 	if not _can_mutate():
-		return _progression_unavailable()
+		return ProgressionResult.unavailable()
 	var quote := preview_rebirth()
 	if _state.awakening != null and (expected == null or not expected.matches(quote)):
 		return ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE)
@@ -159,6 +158,21 @@ func rebirth(expected: RebirthQuote = null) -> ProgressionResult:
 	)
 
 
+func preview_breakthrough() -> BreakthroughQuote:
+	if not _can_preview_progression() or _state.awakening == null:
+		return BreakthroughQuote.new(ProgressionResult.Code.UNAVAILABLE)
+	return _progression.preview_breakthrough(_state)
+
+
+func breakthrough(expected: BreakthroughQuote) -> ProgressionResult:
+	if not _can_mutate():
+		return ProgressionResult.unavailable()
+	var quote := preview_breakthrough()
+	if expected == null or not quote.matches(expected):
+		return ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE)
+	return _commit_progression(_progression.stage_breakthrough(_state, quote), quote)
+
+
 func preview_soul_upgrade(id: String) -> SoulShopHandler.Preview:
 	if not _can_preview_progression():
 		return SoulShopHandler.Preview.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")
@@ -167,7 +181,7 @@ func preview_soul_upgrade(id: String) -> SoulShopHandler.Preview:
 
 func buy_soul_upgrade(id: String) -> ProgressionResult:
 	if not _can_mutate():
-		return _progression_unavailable()
+		return ProgressionResult.unavailable()
 	var quote := preview_soul_upgrade(id)
 	if not quote.ok:
 		return quote
@@ -176,7 +190,7 @@ func buy_soul_upgrade(id: String) -> ProgressionResult:
 
 func set_resonance(links: Array[String]) -> ProgressionResult:
 	if not _can_mutate() or _runtime.resonance == null:
-		return _progression_unavailable()
+		return ProgressionResult.unavailable()
 	var status := _runtime.resonance.validate_change(links, _state.resonance_links,
 		_state.unlocked_rune_ids(), _state.rebirth_count, _state.awakening)
 	var result := ProgressionResult.new(status)
@@ -197,7 +211,7 @@ func preview_awakening(action: AwakeningQuote.Action, id: String, other: String 
 
 func confirm_awakening(expected: AwakeningQuote) -> ProgressionResult:
 	if not _can_mutate() or expected == null or _state.awakening == null:
-		return _progression_unavailable()
+		return ProgressionResult.unavailable()
 	var quote := preview_awakening(expected.action, expected.id, expected.other)
 	if not expected.matches(quote):
 		return ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE)
@@ -216,7 +230,7 @@ func preview_talent(action: String, id: String = "") -> TalentQuote:
 
 func confirm_talent(expected: TalentQuote) -> ProgressionResult:
 	if not _can_mutate() or expected == null or _state.awakening == null:
-		return _progression_unavailable()
+		return ProgressionResult.unavailable()
 	var quote := preview_talent(expected.action, expected.id)
 	if not expected.matches(quote):
 		return ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE)
@@ -225,7 +239,7 @@ func confirm_talent(expected: TalentQuote) -> ProgressionResult:
 
 func set_reduced_motion(enabled: bool) -> ProgressionResult:
 	if not _can_mutate():
-		return _progression_unavailable()
+		return ProgressionResult.unavailable()
 	var staged := _state.progression_copy()
 	staged.reduced_motion = enabled
 	return _commit_progression(staged, ProgressionResult.new(ProgressionResult.Code.OK))
@@ -233,10 +247,6 @@ func set_reduced_motion(enabled: bool) -> ProgressionResult:
 
 func _can_preview_progression() -> bool:
 	return _progression != null and _is_active()
-
-
-func _progression_unavailable() -> ProgressionResult:
-	return ProgressionResult.new(ProgressionResult.Code.UNAVAILABLE, "Progression is unavailable.")
 
 
 func _commit_progression(staged: GameState, result: ProgressionResult, notify: Callable = Callable()) -> ProgressionResult:
@@ -261,8 +271,7 @@ func _commit_progression(staged: GameState, result: ProgressionResult, notify: C
 
 
 func _can_mutate() -> bool:
-	return is_started() and not _mutating and not _runtime.has_failed() \
-			and not _paused and not _blocked and _job == null
+	return not _mutating and _is_active()
 
 
 func _publish_purchase() -> void:
@@ -271,14 +280,6 @@ func _publish_purchase() -> void:
 	_mutating = true
 	state_changed.emit()
 	_mutating = false
-
-
-func _unavailable() -> PurchaseResult:
-	return PurchaseResult.new(PurchaseResult.Code.UNAVAILABLE, "Game cannot accept purchases.")
-
-
-func _unknown_rune() -> PurchaseResult:
-	return PurchaseResult.new(PurchaseResult.Code.UNKNOWN_RUNE, "Unknown Rune.")
 
 
 func save_game() -> SaveResult.Code:

@@ -164,5 +164,7 @@ static func footer_rects(shell: MainShell) -> Array[Rect2]:
 static func check_unlocked_tabs(driver: RefCounted, shell: MainShell, locked_rects: Array[Rect2]) -> void:
 	for index: int in locked_rects.size():
 		var tab := shell._navigation.tabs[index] as FooterTab
-		driver._check(not tab.disabled and tab._seal._state == SealOverlay.State.OPEN and tab.get_global_rect() == locked_rects[index],
-			"First Rebirth must unlock the footer in place.")
+		var locked: bool = ShellNavigation.SECTIONS[index] == "singularity"
+		driver._check(tab.disabled == locked and (tab._seal._state == SealOverlay.State.SEALED) == locked
+			and tab.get_global_rect() == locked_rects[index],
+			"First Rebirth unlocks the hall and Awakening in place, keeping Singularity sealed.")

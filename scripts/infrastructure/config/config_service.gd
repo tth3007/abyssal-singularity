@@ -61,6 +61,11 @@ func _decode(documents: Dictionary, enable_awakening: bool) -> ConfigCatalog:
 	if not _errors.is_empty():
 		return null
 	_check_references(records)
+	var reset: Dictionary = objects["progression/breakthrough"]
+	var threshold: BigNumber = reset.threshold
+	if threshold.compare(BigNumber.parse("1e300")) != 0 \
+			or reset.convergence_count != 10 or objects["talents/talents"].unlock_ts != records.gates.size():
+		_errors.append("breakthrough: expected 1e300, the Transcendence gate and ten stages")
 	AwakeningSchema.validate(objects, records, _errors)
 	TalentSchema.validate(objects["talents/talents"], records.talents, _errors)
 	if not _errors.is_empty():
@@ -130,6 +135,7 @@ func _build_catalog(objects: Dictionary, records: Dictionary, enable_awakening: 
 		milestones[id] = MasteryMilestoneConfig.new(records.milestones[id])
 	return ConfigCatalog.new({
 		"awakening_enabled": enable_awakening,
+		"breakthrough": BreakthroughHandler.new(objects["progression/breakthrough"], objects["talents/talents"].unlock_ts),
 		"talents": TalentSystem.new(objects["talents/talents"], records.talents),
 		"awakening": AwakeningConfig.new(records.permissions, records.forms, objects["thuc_tinh/refinement"]),
 		"cycle_gates": CycleGates.new(records.gates, objects["progression/cycle_rebirth"].reward_step),

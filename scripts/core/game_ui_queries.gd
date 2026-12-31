@@ -27,6 +27,10 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 		active: bool) -> Dictionary:
 	var result := runtime.snapshot()
 	result["active"] = active
+	# The only normal transition back below Transcendence is a completed breakthrough.
+	var awakened := state.awakening != null and state.awakening.ts > 0
+	result["access"] = {"awakening": awakened, "singularity": runtime.transcended() or state.breakthroughs > 0,
+		"soul_shop": awakened or (state.breakthroughs == 0 and state.rebirth_count > 0)}
 	result["stats"] = runtime.display_stats()
 	if section in ["runes", "awakening"] and runtime.resonance != null:
 		result["pair_states"] = runtime.resonance.pair_states(

@@ -27,7 +27,7 @@ func run(tree: SceneTree) -> PackedStringArray:
 	_gm.session.set_process(false)
 	var shell := _gm.test
 	var page := shell.page
-	_check(shell._navigation.tabs.size() == 4 and page.visible, "QA preserves footer")
+	_check(shell._navigation.tabs.size() == 5 and page.visible, "QA preserves footer")
 	_check(page.badge.is_visible_in_tree() and page.badge.text.contains("SAVE TEST RIÊNG"), "VI test indicator")
 	for i: int in 3:
 		await _tap(page.tabs.buttons[i])
@@ -91,6 +91,7 @@ func run(tree: SceneTree) -> PackedStringArray:
 	await _tap(shell._navigation.tabs[0])
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(_find("ts9-boundary"))
+	_check(shell._navigation.tabs[3].disabled, "TS9 cannot use lifetime Rebirths to enter Singularity")
 	_check(not shell._runes._card._mastery.is_visible_in_tree() and _gm.session.preview_rebirth().ok, "TS9 boundary")
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(_find("ts10-transcendence"))
@@ -98,6 +99,7 @@ func run(tree: SceneTree) -> PackedStringArray:
 	await _tap(shell._runes._orbit._talent)
 	_check(shell._talent.visible and shell._badge.is_visible_in_tree(), "test Talent indicator")
 	await _tap(shell._talent._close)
+	await _breakthrough()
 	_resize(Vector2i(320, 568))
 	await _settle()
 	_check_orbit(shell)
@@ -119,6 +121,52 @@ func run(tree: SceneTree) -> PackedStringArray:
 	_check(_gm.test == null and _gm.normal.is_visible_in_tree(), "return to real game")
 	_check_orbit(_gm.normal)
 	return _failures
+
+
+func _breakthrough() -> void:
+	var shell := _gm.test
+	var page := shell._singularity
+	var tabs := shell._navigation.tabs
+	var normal := _gm.normal._game.snapshot()
+	await _tap(tabs[3])
+	_check(page.is_visible_in_tree() and page._action.disabled and not shell._header.visible,
+		"TS10 opens Singularity with a separate wallet below threshold")
+	await _tap(tabs[0])
+	await _tap(shell.find_child("GmEntry", true, false))
+	await _tap(shell.page.tabs.buttons[1])
+	shell.page.fields[0].text = "1e324"
+	await _tap(_find("essence"))
+	await _tap(tabs[3])
+	_check(page._wallet.icon != null and page._wallet.size.y == 56 and page._cycle.get_parent().size.y == 56
+		and page._reward.text.contains("+5") and not page._action.disabled, "Ready quote and compact rows")
+	await _capture("as014-ready-vi")
+	await _tap(page._wallet)
+	_check(page._help.visible, "Wallet details by tap")
+	await _tap(page._wallet)
+	await _tap(page._action)
+	var modal := shell._dialog._dialog
+	_check(modal.visible and modal._summary.visible and modal._table.visible, "Reset, keep and comparison")
+	await _capture("as014-confirm-vi")
+	await _tap(modal._cancel)
+	_check(_gm.session.snapshot().singularity.count == 0, "Cancel leaves wallet intact")
+	_resize(Vector2i(320, 568))
+	shell._set_language("en")
+	await _settle()
+	_check(page.size.x <= shell._scroll.size.x and page._action.text == "Breakthrough"
+		and page._action.size.y >= 44, "Narrow English layout and action")
+	await _tap(page._action)
+	await _tap(modal._confirm)
+	_check(not modal.visible and page.is_visible_in_tree() and page._wallet.text == "5"
+		and page._action.disabled and tabs[1].disabled and tabs[2].disabled and not tabs[3].disabled
+		and shell._badge.is_visible_in_tree(), "Reset keeps GM marker and access, relocks cycle features")
+	await _capture("as014-reset-en")
+	await _tap(tabs[-1])
+	await _tap(tabs[3])
+	_check(page.is_visible_in_tree() and _gm.normal._game.snapshot() == normal, "Reopen without touching real save")
+	await _tap(tabs[0])
+	await _tap(shell.find_child("GmEntry", true, false))
+	await _tap(shell.page.tabs.buttons[0])
+	await _tap(_find("ts10-transcendence"))
 
 
 func _resize(size: Vector2i) -> void:
