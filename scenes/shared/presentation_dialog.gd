@@ -154,7 +154,7 @@ func show_details(title: String, body: String, icon: Texture2D, allow_confirm: b
 	_table.hide()
 	_heading.text = title
 	_body.text = body
-	_icon.texture = icon
+	UiParts.set_icon_art(_icon, icon)
 	var report := mode != Mode.CONFIRMATION
 	_compact_report = mode == Mode.OFFLINE
 	_apply_report_style()
@@ -185,7 +185,7 @@ func show_loading(fraction: float) -> void:
 		_compact_report = false
 		_apply_report_style()
 		_heading.text = tr("offline.catching_up")
-		_icon.texture = preload("res://assets/ui/concept/offline.png")
+		UiParts.set_icon_art(_icon, preload("res://assets/ui/concept/offline.png"))
 		_close.hide()
 		_actions.hide()
 		_summary.hide()
@@ -215,7 +215,7 @@ func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
 	_apply_report_style()
 	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_heading.text = quote.title
-	_icon.texture = quote.icon
+	UiParts.set_icon_art(_icon, quote.icon)
 	_table.display(quote.rows, quote.get("divider_after", 0))
 	_table.show()
 	var summary: Array = quote.get("summary", [])
@@ -252,7 +252,7 @@ func show_panel(title: String, icon: Texture2D, body: String, content: Control, 
 	_close.accessibility_name = tr("action.close")
 	_close.show()
 	_heading.text = title
-	_icon.texture = icon
+	UiParts.set_icon_art(_icon, icon)
 	_icon.visible = icon != null
 	_body.text = body
 	_body.visible = not body.is_empty()

@@ -29,8 +29,10 @@ func _ready() -> void:
 	theme_type_variation = &"ProgressionPair"
 	custom_minimum_size.y = AwakeningDisplay.ROW_HEIGHT
 	_frame = get_theme_stylebox(&"panel").duplicate() as StyleBoxTexture
-	_frame.content_margin_top = 2
-	_frame.content_margin_bottom = 2
+	_frame.content_margin_top = 6
+	_frame.content_margin_bottom = 6
+	_frame.content_margin_left = 8
+	_frame.content_margin_right = 8
 	add_theme_stylebox_override(&"panel", _frame)
 	_active_frame = _frame.duplicate() as StyleBoxTexture
 	_active_frame.modulate_color = Color(1.08, 1.14, 1.12)
