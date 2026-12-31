@@ -1,5 +1,16 @@
 {
   "schema_version": 1,
   "threshold": "1e300",
-  "convergence_count": 10
+  "convergence_count": 10,
+  "passive_factor": 0.1,
+  "seal_gift": 10,
+  "array_nodes": [
+    {"id": "income", "stage": 1, "factor": 1.25},
+    {"id": "level_cost", "stage": 2, "factor": 0.90},
+    {"id": "echo_core", "stage": 3, "factor": 1},
+    {"id": "soul", "stage": 4, "factor": 1.25},
+    {"id": "echo_shop", "stage": 5, "factor": 1},
+    {"id": "echo_talent", "stage": 7, "factor": 1},
+    {"id": "convergence", "stage": 10, "factor": 1}
+  ]
 }

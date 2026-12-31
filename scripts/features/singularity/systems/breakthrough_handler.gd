@@ -3,20 +3,86 @@ extends RefCounted
 
 const CODE := ProgressionResult.Code
 const LIMIT := int(BigNumber.EXACT_FLOAT_LIMIT) - 1
+# Fifteen fractional digits, independent of wallet magnitude and below 2^53.
+const FRACTION_SCALE := 1_000_000_000_000_000
 var required_ts: int
 var convergence_count: int
 var _threshold: BigNumber
 var _offset: int
+var _nodes: Dictionary
+var _passive_factor: float
+var _gift: int
 
 
-func _init(settings: Dictionary, transcendence_ts: int) -> void:
+func _init(settings: Dictionary, nodes: Dictionary, transcendence_ts: int) -> void:
+	_nodes = nodes
+	_passive_factor = settings.passive_factor
+	_gift = settings.seal_gift
 	required_ts = transcendence_ts
 	convergence_count = settings.convergence_count
 	_threshold = settings.threshold
 	_offset = _threshold.decimal_exponent() - 1
 
 
-func preview(ts: int, essence: BigNumber, count: int, balance: int, revision: int) -> BreakthroughQuote:
+# The monotonically increasing count is the permanent claim ledger.
+func unlocked(count: int, id: String) -> bool:
+	return count >= _nodes[id].stage
+
+
+func factor(count: int, id: String) -> float:
+	return _nodes[id].factor if unlocked(count, id) else 1.0
+
+
+func milestones(count: int) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var pending := true
+	for id: String in _nodes:
+		var reached := unlocked(count, id)
+		var row: Dictionary = _nodes[id].duplicate()
+		row["status"] = "reached" if reached else ("next" if pending else "locked")
+		rows.append(row)
+		if not reached:
+			pending = false
+	return rows
+
+
+func passive_rate(count: int, essence: BigNumber) -> float:
+	if count != convergence_count or essence.compare(_threshold) < 0:
+		return 0.0
+	var input := essence.log10() - _offset
+	return _passive_factor * sqrt(input) if is_finite(input) and input >= 1.0 else 0.0
+
+
+class Credit:
+	var amount: int
+	var remainder: float
+
+
+func passive_credit(count: int, essence: BigNumber, seconds: float, balance: int, remainder: float) -> Credit:
+	var delta := passive_rate(count, essence) * seconds
+	if not is_finite(delta) or delta < 0 or delta >= BigNumber.EXACT_FLOAT_LIMIT \
+			or not is_finite(remainder) or remainder < 0 or remainder >= 1 or balance < 0 or balance > LIMIT:
+		return null
+	var credit := Credit.new()
+	credit.amount = balance
+	credit.remainder = remainder
+	if balance == LIMIT or delta == 0:
+		return credit
+	# Split before scaling. Repeated decimal ticks (e.g. ten times 0.1)
+	# must cross an integer on the correct tick, including across reloads.
+	var whole := floori(delta)
+	var units := mini(roundi(remainder * FRACTION_SCALE), FRACTION_SCALE - 1)
+	units += roundi((delta - whole) * FRACTION_SCALE)
+	if units >= FRACTION_SCALE:
+		whole += 1
+		units -= FRACTION_SCALE
+	credit.amount += mini(whole, LIMIT - balance)
+	credit.remainder = float(units) / FRACTION_SCALE
+	return credit
+
+
+func preview(ts: int, essence: BigNumber, count: int, balance: int, revision: int,
+		seals: int = 0) -> BreakthroughQuote:
 	var quote := BreakthroughQuote.new(CODE.LOCKED)
 	quote.ts = ts
 	quote.required_ts = required_ts
@@ -24,14 +90,16 @@ func preview(ts: int, essence: BigNumber, count: int, balance: int, revision: in
 	quote.balance = balance
 	quote.revision = revision
 	quote.threshold = _threshold.serialize()
-	# The final transaction preserves the build and belongs to Convergence.
-	quote.at_boundary = count >= convergence_count - 1
+	quote.final_stage = convergence_count
+	quote.converged = count >= convergence_count
+	quote.is_final = count == convergence_count - 1
+	quote.seals = seals
 	var enough := essence.compare(_threshold) >= 0
 	if enough:
 		quote.fraction = 1.0
 	elif essence.compare(BigNumber.new()) > 0:
 		quote.fraction = minf(0.999, pow(10.0, essence.log10() - _threshold.log10()))
-	if quote.at_boundary or ts < required_ts:
+	if quote.converged or ts < required_ts:
 		return quote
 	if not enough:
 		quote.error_code = CODE.BELOW_THRESHOLD
@@ -40,6 +108,11 @@ func preview(ts: int, essence: BigNumber, count: int, balance: int, revision: in
 	if count < 0 or balance < 0 or revision < 0 or revision >= LIMIT or reward < 1 or balance > LIMIT - reward:
 		quote.error_code = CODE.NUMERIC_LIMIT
 		return quote
+	if quote.is_final:
+		if seals < 0 or seals > LIMIT - _gift:
+			quote.error_code = CODE.NUMERIC_LIMIT
+			return quote
+		quote.seal_gift = _gift
 	quote.reward = reward
 	quote.error_code = CODE.OK
 	return quote

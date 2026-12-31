@@ -76,20 +76,24 @@ func preview_rebirth(state: GameState, runtime: GameRuntime) -> RebirthQuote:
 	source.pair_reward = links.soul_reward
 	source.form_reward = links.form_reward
 	source.talent_reward = runtime.talent_bonuses(links).soul
+	source.array_reward = _catalog.breakthrough.factor(state.breakthroughs, "soul")
 	return cycle.preview(source)
 
 
 func preview_breakthrough(state: GameState) -> BreakthroughQuote:
 	return _catalog.breakthrough.preview(state.awakening.ts, state.economy.essence,
-		state.breakthroughs, state.dark_matter, state.awakening.revision)
+		state.breakthroughs, state.dark_matter, state.awakening.revision, state.secret_seals)
 
 
 func stage_breakthrough(state: GameState, quote: BreakthroughQuote) -> GameState:
-	var staged := _restart_runes(state, true)
-	staged.economy.soul_shards = BigNumber.new()
-	staged.soul_upgrades.clear()
-	staged.awakening.reset_lower_cycle(staged.resonance_links)
-	staged.talents.clear()
+	var staged := state.progression_copy() if quote.is_final else _restart_runes(state, true)
+	if quote.is_final:
+		staged.secret_seals += quote.seal_gift
+	else:
+		staged.economy.soul_shards = BigNumber.new()
+		staged.soul_upgrades.clear()
+		staged.awakening.reset_lower_cycle(staged.resonance_links)
+		staged.talents.clear()
 	staged.breakthroughs += 1
 	staged.dark_matter += quote.reward
 	return staged

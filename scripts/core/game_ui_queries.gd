@@ -31,14 +31,20 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 	var awakened := state.awakening != null and state.awakening.ts > 0
 	result["access"] = {"awakening": awakened, "singularity": runtime.transcended() or state.breakthroughs > 0,
 		"soul_shop": awakened or (state.breakthroughs == 0 and state.rebirth_count > 0)}
+	result.access["eclipse"] = source.breakthrough.unlocked(state.breakthroughs, "convergence")
 	result["stats"] = runtime.display_stats()
 	if section in ["runes", "awakening"] and runtime.resonance != null:
 		result["pair_states"] = runtime.resonance.pair_states(
 			state.resonance_links, state.unlocked_rune_ids(), state.awakening)
 	match section:
+		"singularity":
+			if state.awakening == null:
+				return result
+			result.singularity["milestones"] = source.breakthrough.milestones(state.breakthroughs)
+			result.singularity["rate"] = source.breakthrough.passive_rate(state.breakthroughs, state.economy.essence)
 		"runes":
 			result["cycle_timing"] = runtime.cycle_timing()
-			var actions := rune_actions(source, state, purchases, mode, runtime.resonance_bonuses().upgrade_cost)
+			var actions := rune_actions(source, state, purchases, mode, runtime.level_cost_factor())
 			for id: String in actions:
 				actions[id]["ascend_allowed"] = active and progression != null and actions[id].maxed \
 					and progression.preview_ascension(state, runtime, id).ok

@@ -66,6 +66,21 @@ func _decode(documents: Dictionary, enable_awakening: bool) -> ConfigCatalog:
 	if threshold.compare(BigNumber.parse("1e300")) != 0 \
 			or reset.convergence_count != 10 or objects["talents/talents"].unlock_ts != records.gates.size():
 		_errors.append("breakthrough: expected 1e300, the Transcendence gate and ten stages")
+	var nodes: Dictionary = records.array_nodes
+	var stages := {"income": 1, "level_cost": 2, "echo_core": 3, "soul": 4,
+		"echo_shop": 5, "echo_talent": 7, "convergence": reset.convergence_count}
+	if nodes.keys() != stages.keys() or reset.seal_gift != 10 or reset.passive_factor != 0.1:
+		_errors.append("breakthrough: invalid Array, passive or Eclipse gift")
+	else:
+		for id: String in nodes:
+			var factor: float = nodes[id].factor
+			var valid := factor == 1.0
+			if id in ["income", "soul"]:
+				valid = factor > 1.0 and factor < BigNumber.EXACT_FLOAT_LIMIT
+			elif id == "level_cost":
+				valid = factor < 1.0
+			if nodes[id].stage != stages[id] or not valid:
+				_errors.append("breakthrough: invalid stage or factor for " + id)
 	AwakeningSchema.validate(objects, records, _errors)
 	TalentSchema.validate(objects["talents/talents"], records.talents, _errors)
 	if not _errors.is_empty():
@@ -135,7 +150,8 @@ func _build_catalog(objects: Dictionary, records: Dictionary, enable_awakening: 
 		milestones[id] = MasteryMilestoneConfig.new(records.milestones[id])
 	return ConfigCatalog.new({
 		"awakening_enabled": enable_awakening,
-		"breakthrough": BreakthroughHandler.new(objects["progression/breakthrough"], objects["talents/talents"].unlock_ts),
+		"breakthrough": BreakthroughHandler.new(objects["progression/breakthrough"],
+			records.array_nodes, objects["talents/talents"].unlock_ts),
 		"talents": TalentSystem.new(objects["talents/talents"], records.talents),
 		"awakening": AwakeningConfig.new(records.permissions, records.forms, objects["thuc_tinh/refinement"]),
 		"cycle_gates": CycleGates.new(records.gates, objects["progression/cycle_rebirth"].reward_step),

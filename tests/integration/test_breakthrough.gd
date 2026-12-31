@@ -15,6 +15,9 @@ func run(directory: String) -> PackedStringArray:
 	_numeric()
 	_transaction()
 	_boundary()
+	_milestones()
+	_final_transaction()
+	_passive()
 	_offline()
 	return _failures
 
@@ -145,7 +148,8 @@ func _boundary() -> void:
 		game = GameManagerNode.new()
 		GameBootstrap.start_with_catalog(game, _catalog, state)
 		var original := game.snapshot()
-		_check(game.preview_breakthrough().at_boundary and not game.breakthrough(stale).ok and original == game.snapshot(),
+		_check(game.preview_breakthrough().ok == (count == 9) and not game.breakthrough(stale).ok
+			and original == game.snapshot(),
 			"Final transaction and post-Convergence are guarded")
 		game.free()
 	state.breakthroughs = 1
@@ -154,9 +158,175 @@ func _boundary() -> void:
 		raw.singularity.dark_matter = amount
 		_check(_codec.decode(JSON.stringify(raw)).state == null, "Reject noncanonical wallet " + str(amount))
 	raw.singularity.dark_matter = "1"
-	for count: Variant in [-1, 0, 0.5, 10, "1"]:
+	for count: Variant in [-1, 0, 0.5, 11, "1"]:
 		raw.singularity.count = count
 		_check(_codec.decode(JSON.stringify(raw)).state == null, "Reject invalid count " + str(count))
+
+
+func _milestones() -> void:
+	var rules := _catalog.breakthrough
+	for count: int in range(11):
+		var stages := [1, 2, 3, 4, 5, 7, 10]
+		var rows := rules.milestones(count)
+		for index: int in stages.size():
+			_check(rows[index].stage == stages[index] and (rows[index].status == "reached") == (count >= stages[index]),
+				"Count-derived milestone %d at %d" % [index, count])
+	var state := GameBootstrap.create_state(_catalog)
+	state.economy.essence = BigNumber.parse("1000")
+	var game := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(game, _catalog, state)
+	var baseline := game.ui_snapshot("x10", "runes")
+	_check(not baseline.access.singularity and not baseline.access.eclipse and baseline.singularity.secret_seals == "0"
+		and baseline.singularity.matter_remainder == 0.0, "Fresh game starts locked with no gifts")
+	state.breakthroughs = 1
+	var first := game.ui_snapshot("x10", "runes")
+	var income := BigNumber.deserialize(baseline.stats.income).mul(BigNumber.parse("1.25"))
+	_check(BigNumber.deserialize(first.stats.income).compare(income) == 0
+		and first.rune_actions == baseline.rune_actions, "First stage only changes income")
+	state.breakthroughs = 2
+	var second := game.ui_snapshot("x10", "runes")
+	var cost := BigNumber.deserialize(first.rune_actions.blood.cost).mul(BigNumber.parse("0.9"))
+	var actual := BigNumber.deserialize(second.rune_actions.blood.cost)
+	_check(absf(actual.log10() - cost.log10()) < 1e-12 and second.stats.income == first.stats.income
+		and first.rune_actions.flame == second.rune_actions.flame, "Single discount on bulk only")
+	var expected := state.economy.essence.sub(actual)
+	_check(game.buy_levels("blood", "x10").ok and state.economy.essence.compare(expected) == 0,
+		"Bulk quote matches actual spend")
+	game.free()
+	state = _fixture()
+	state.resonance_links = ["shadow_soul"]
+	state.breakthroughs = 3
+	game = GameManagerNode.new()
+	GameBootstrap.start_with_catalog(game, _catalog, state)
+	var before := game.preview_rebirth()
+	state.breakthroughs = 4
+	var after := game.preview_rebirth()
+	state.breakthroughs = 9
+	_check(before.ok and after.ok and before.reward.compare(BigNumber.parse("8")) == 0
+		and after.reward.compare(BigNumber.parse("10")) == 0
+		and game.preview_rebirth().reward.compare(after.reward) == 0, "Soul factor applied once before floor")
+	state.awakening.purchased_forms.append("ngung_hon")
+	state.awakening.selected = "ngung_hon"
+	state.awakening.slots = _catalog.awakening.forms.ngung_hon.slots.duplicate()
+	_check(game.preview_rebirth().reward.compare(BigNumber.parse("12")) == 0, "Floor after form and Array")
+	game.free()
+
+
+func _final_transaction() -> void:
+	var state := _fixture()
+	state.breakthroughs = 9
+	state.dark_matter = 22
+	state.rebirth_count = 100
+	var raw: Dictionary = JSON.parse_string(_codec.encode(state, NOW, 0.125))
+	raw.schema_version = 4
+	raw.singularity = {"count": 9, "dark_matter": "22"}
+	var original := JSON.stringify(raw)
+	raw.singularity.count = 10
+	_check(_codec.decode(JSON.stringify(raw)).state == null, "Impossible legacy final stage")
+	_write(SaveService.MAIN, original)
+	var game := _boot()
+	var quote := game.preview_breakthrough()
+	_check(quote.ok and quote.is_final and quote.seal_gift == 10 and game.snapshot() == state.snapshot()
+		and not game.ui_snapshot("x1", "singularity").access.eclipse, "v4 migration grants no gift")
+	_write(SaveService.TEMP, "external change")
+	_check(game.breakthrough(quote).error_code == CODE.SAVE_FAILED and game.snapshot() == state.snapshot()
+		and _read(SaveService.MAIN) == original, "Final save failure rolls back both wallets and stage")
+	DirAccess.remove_absolute(_directory.path_join(SaveService.TEMP))
+	_check(game.breakthrough(quote).ok and _read(SaveService.BACKUP) == original, "Atomic v4 backup and final commit")
+	var expected := state.progression_copy()
+	expected.breakthroughs = 10
+	expected.dark_matter = 27
+	expected.secret_seals = 10
+	_check(game.snapshot() == expected.snapshot() and game._state.talents == state.talents
+		and game._state.buy_mode == state.buy_mode and game._runtime.simulation_remainder() == 0.125
+		and game.ui_snapshot("x1", "singularity").access.eclipse, "Retain exact build and grant once")
+	_check(not game.breakthrough(quote).ok and not game.preview_breakthrough().ok, "No eleventh breakthrough")
+	game.free()
+	game = _boot()
+	_check(not game.breakthrough(quote).ok and game.snapshot() == expected.snapshot(), "No grant on reload")
+	var ascension := expected.simulation_copy()
+	ascension.runes.blood = ascension.runes.blood.reset_progress(_catalog.rune("blood").base_power, true, 5)
+	ascension.runes.blood.level = GameBootstrap.create_pricing(_catalog).level_cap(5)
+	var lower := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(lower, _catalog, ascension)
+	_check(lower.ascend("blood").ok and lower.snapshot().singularity == expected.singularity_snapshot(),
+		"Ascension remains available after Convergence")
+	lower.free()
+	_check(game.rebirth(game.preview_rebirth()).ok and game._state.awakening.ts == 11
+		and game._state.rebirth_count == 101 and game._state.secret_seals == 10
+		and game.ui_snapshot("x1", "singularity").access.eclipse and not game.preview_breakthrough().ok,
+		"Voluntary Rebirth still possible and permanent gates survive")
+	game.free()
+	_write(SaveService.MAIN, "{")
+	var backup := SaveService.new(_codec, _directory).load_game()
+	_check(backup.code == SaveResult.Code.RECOVERED_BACKUP and backup.state.snapshot() == expected.snapshot(),
+		"Recovery restores full converged snapshot")
+	_cleanup()
+	expected.secret_seals = 0
+	_check(_codec.decode(_codec.encode(expected, NOW, 0.0)).state.secret_seals == 0, "No refill of spent seals")
+	for value: Variant in [1, "01", "-1", "9007199254740992"]:
+		raw = JSON.parse_string(_codec.encode(expected, NOW, 0.0))
+		raw.singularity.secret_seals = value
+		_check(_codec.decode(JSON.stringify(raw)).state == null, "Reject malformed seal wallet")
+	expected.matter_remainder = 1.0
+	_check(_codec.decode(_codec.encode(expected, NOW, 0.0)).state == null, "Reject invalid fraction")
+
+
+func _passive() -> void:
+	var state := FIXTURES.scenario(_catalog, "convergence-ready")
+	var rules := _catalog.breakthrough
+	var limit := BreakthroughHandler.LIMIT
+	_check(rules.passive_rate(9, state.economy.essence) == 0.0 and rules.passive_rate(10, BigNumber.new()) == 0.0
+		and rules.passive_rate(10, BigNumber.parse("9.99999999999999e299")) == 0.0
+		and rules.passive_rate(10, BigNumber.parse("1e300")) == 0.1
+		and rules.preview(10, state.economy.essence, 9, 0, 0, limit - 9).error_code == CODE.NUMERIC_LIMIT,
+		"Passive threshold and final gift overflow")
+	state.breakthroughs = 10
+	state.secret_seals = 10
+	state.matter_remainder = 0.375
+	_write(SaveService.MAIN, _codec.encode(state, NOW, 0.125))
+	var game := _boot(5)
+	_write(SaveService.TEMP, "external change")
+	while game.is_catching_up():
+		game._process(0.0)
+	_check(game.snapshot() == state.snapshot() and game.offline_matter == 0
+		and _codec.decode(_read(SaveService.MAIN)).saved_at_unix == NOW,
+		"Failed catch-up rolls back credit, remainder and checkpoint")
+	DirAccess.remove_absolute(_directory.path_join(SaveService.TEMP))
+	game.retry_offline()
+	var online := GameBootstrap.create_runtime(_catalog, state, 0.125)
+	online.advance(5.0)
+	while game.is_catching_up():
+		game._process(0.0)
+	_check(game.snapshot() == online.snapshot() and game.offline_matter == 2 and state.dark_matter == 11
+		and state.matter_remainder == 0.875 and state.economy.essence.compare(BigNumber.parse("1e324")) == 0,
+		"Exact start-balance rate, online/offline parity and no debit")
+	game.free()
+	game = _boot(5)
+	_check(not game.is_catching_up() and game.snapshot() == online.snapshot(), "No offline replay after save")
+	game.free()
+	_cleanup()
+	var decimal := state.simulation_copy()
+	decimal.economy.essence = BigNumber.parse("1e315")
+	decimal.matter_remainder = 0.0
+	GameBootstrap.create_runtime(_catalog, decimal).advance(2.25)
+	var restored := _codec.decode(_codec.encode(decimal, NOW, 0.0)).state
+	_check(restored != null and restored.matter_remainder == 0.9 and restored.dark_matter == 11,
+		"Nine tenths preserved exactly across save")
+	GameBootstrap.create_runtime(_catalog, restored).advance(7.75)
+	_check(restored.dark_matter == 15 and restored.matter_remainder == 0.0,
+		"Forty decimal ticks yield four, not three with a delayed carry")
+	state.economy.essence = BigNumber.parse("1e299")
+	state.runes.blood.power = BigNumber.parse("1e301")
+	online.advance(0.25)
+	_check(state.matter_remainder == 0.875 and state.economy.essence.compare(BigNumber.parse("1e300")) > 0,
+		"Threshold crossing applies next tick, Essence uncapped")
+	online.advance(0.25)
+	_check(state.matter_remainder > 0.875, "Following tick sees higher Essence")
+	state.dark_matter = limit - 1
+	state.economy.essence = BigNumber.parse("1e9223372036854775807")
+	_check(online.advance(1.0) == 4 and state.dark_matter == limit and state.matter_remainder >= 0
+		and state.matter_remainder < 1 and state.secret_seals == 10, "Finite passive saturates without overflow")
 
 
 func _offline() -> void:
@@ -171,7 +341,7 @@ func _offline() -> void:
 		game._process(0.0)
 	online.advance(2.0)
 	_check(game.snapshot() == online.snapshot() and game.preview_breakthrough().ok
-		and game.snapshot().singularity == {"count": 1, "dark_matter": "50"}, "No automatic reset or credit")
+		and game.snapshot().singularity == state.singularity_snapshot(), "No automatic reset or credit")
 	game.free()
 	_cleanup()
 

@@ -7,6 +7,8 @@ var resonance_links: Array[String] = []
 var rebirth_count: int = 0
 var breakthroughs := 0
 var dark_matter := 0
+var matter_remainder := 0.0
+var secret_seals := 0
 var awakening: AwakeningState
 var talents: Array[String] = []
 var buy_mode := "x1"
@@ -51,7 +53,8 @@ func snapshot() -> Dictionary:
 
 
 func singularity_snapshot() -> Dictionary:
-	return {"count": breakthroughs, "dark_matter": str(dark_matter)}
+	return {"count": breakthroughs, "dark_matter": str(dark_matter),
+		"matter_remainder": matter_remainder, "secret_seals": str(secret_seals)}
 
 
 func revision_full() -> bool:
@@ -72,6 +75,8 @@ func commit_progression(staged: GameState) -> void:
 	rebirth_count = staged.rebirth_count
 	breakthroughs = staged.breakthroughs
 	dark_matter = staged.dark_matter
+	matter_remainder = staged.matter_remainder
+	secret_seals = staged.secret_seals
 	resonance_links = staged.resonance_links
 	reduced_motion = staged.reduced_motion
 	awakening = staged.awakening
@@ -90,6 +95,8 @@ func simulation_copy() -> GameState:
 	staged.rebirth_count = rebirth_count
 	staged.breakthroughs = breakthroughs
 	staged.dark_matter = dark_matter
+	staged.matter_remainder = matter_remainder
+	staged.secret_seals = secret_seals
 	if awakening != null:
 		staged.awakening = awakening.copy()
 	staged.talents = talents.duplicate()
