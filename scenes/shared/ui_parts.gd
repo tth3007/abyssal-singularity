@@ -81,6 +81,7 @@ static func close_button() -> Button:
 
 static func page_frame(parent: Container, expand := false) -> PanelContainer:
 	var frame := PanelContainer.new()
+	frame.mouse_filter = Control.MOUSE_FILTER_PASS
 	frame.theme_type_variation = &"ProgressionPair"
 	if expand:
 		frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -90,6 +91,7 @@ static func page_frame(parent: Container, expand := false) -> PanelContainer:
 
 static func compact_inset(parent: Container) -> MarginContainer:
 	var inset := MarginContainer.new()
+	inset.mouse_filter = Control.MOUSE_FILTER_PASS
 	var frame := parent.get_theme_stylebox(&"panel")
 	var total := parent.get_theme_constant(&"spacing_12", &"ShellTokens")
 	var safe_inset := total / 2.0
@@ -205,6 +207,7 @@ static func feather_nebula(node: Control, feather: Vector2) -> void:
 
 static func stack(parent: Node, gap: int = 8) -> VBoxContainer:
 	var node := VBoxContainer.new()
+	node.mouse_filter = Control.MOUSE_FILTER_PASS
 	node.add_theme_constant_override(&"separation", gap)
 	parent.add_child(node)
 	return node
@@ -212,6 +215,7 @@ static func stack(parent: Node, gap: int = 8) -> VBoxContainer:
 
 static func row(parent: Node, gap: int = 6) -> HBoxContainer:
 	var node := HBoxContainer.new()
+	node.mouse_filter = Control.MOUSE_FILTER_PASS
 	node.add_theme_constant_override(&"separation", gap)
 	parent.add_child(node)
 	return node
@@ -221,7 +225,7 @@ const IDLE_SUFFIXES := ["K", "M", "B", "T", "Qa", "Qu", "Sx", "Sp", "Oc", "No",
 	"Dc", "UDc", "DDc", "TDc", "QaDc", "QuDc", "SxDc", "SpDc", "OcDc", "NoDc", "Vg"]
 
 
-static func number(value: Dictionary, decimals := 2) -> String:
+static func number(value: Dictionary, decimals := 2, large_decimals := 3) -> String:
 	var amount := BigNumber.deserialize(value)
 	if amount == null:
 		return "—"
@@ -233,24 +237,24 @@ static func number(value: Dictionary, decimals := 2) -> String:
 		return "1K" if small == "1000" else small
 	if exponent >= 3 and exponent < 66:
 		var group := floori(exponent / 3.0) - 1
-		var scaled := _rounded_thousandths(mantissa, 1 + exponent % 3)
+		var scaled := _rounded_thousandths(mantissa, 1 + exponent % 3, large_decimals)
 		if scaled < 1000000:
 			return _print_thousandths(scaled) + IDLE_SUFFIXES[group]
 		if group + 1 < IDLE_SUFFIXES.size():
 			return "1" + IDLE_SUFFIXES[group + 1]
 		return "1e66"
-	var scientific := _rounded_thousandths(mantissa, 1)
+	var scientific := _rounded_thousandths(mantissa, 1, large_decimals)
 	if scientific == 10000 and exponent < BigNumber.MAX_EXP:
 		scientific = 1000
 		exponent += 1
 	return "%se%d" % [_print_thousandths(scientific), exponent]
 
 
-static func _rounded_thousandths(mantissa: String, whole_digits: int) -> int:
+static func _rounded_thousandths(mantissa: String, whole_digits: int, decimals := 3) -> int:
 	# Move the decimal point within the normalized digits.
 	var digits := mantissa.replace(".", "").rpad(whole_digits + 4, "0")
-	var count := whole_digits + 3
-	return digits.left(count).to_int() + int(digits.substr(count, 1).to_int() >= 5)
+	var count := whole_digits + clampi(decimals, 0, 3)
+	return (digits.left(count).to_int() + int(digits.substr(count, 1).to_int() >= 5)) * int(pow(10, 3 - decimals))
 
 
 @warning_ignore("integer_division")
@@ -266,15 +270,21 @@ static func localized_number(value: Dictionary, decimals := 2) -> String:
 	return localized_decimal(number(value, decimals))
 
 
-static func compact_number(value: Dictionary) -> String:
+static func compact_number(value: Dictionary, narrow := false) -> String:
 	var exponent := String(value.get("e", ""))
 	var digits := exponent.trim_prefix("-")
 	if digits.length() <= 7:
-		return localized_number(value)
-	# Keep even a 19-digit exponent readable in a wallet. Notes use full_number.
+		return wallet_number(value)
+	# Keep even a 19-digit exponent readable in a wallet. Notes keep the full exponent.
 	var sign_prefix := "-" if exponent.begins_with("-") else ""
-	var short_exponent := "%s%s.%se%d" % [sign_prefix, digits.left(1), digits.substr(1, 1), digits.length() - 1]
+	var short_exponent := "%s%se%d" % [sign_prefix, digits.left(1), digits.length() - 1] if narrow else \
+		"%s%s.%se%d" % [sign_prefix, digits.left(1), digits.substr(1, 1), digits.length() - 1]
 	return localized_decimal("%.1fe(%s)" % [String(value.m).to_float(), short_exponent])
+
+
+static func wallet_number(value: Dictionary) -> String:
+	# Display precision only: no mutation of BigNumber or its saved mantissa.
+	return localized_decimal(number(value, 2, 2))
 
 
 static func full_number(value: Dictionary) -> String:

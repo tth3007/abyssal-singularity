@@ -60,9 +60,10 @@ func set_medallion_size(radius: float) -> void:
 	var hit_side := maxf(HIT_SIZE.x, 2.0 * (radius + 3.0))
 	size = Vector2.ONE * hit_side
 	_set_insets(_portrait, (radius - 2.0) * _art_scale)
-	var laurel_radius := (radius + 3.0) * _art_scale
+	# A small separate badge below the medallion, never a wreath over the artwork.
+	var laurel_radius := radius * 0.34 * _art_scale
 	_set_insets(_laurel, laurel_radius)
-	var drop := radius * _art_scale * 0.46
+	var drop := radius * _art_scale + laurel_radius * 0.65
 	_laurel.offset_top += drop
 	_laurel.offset_bottom += drop
 	_set_insets(_seal, (hit_side * 0.5 - 0.5) * _art_scale)
@@ -74,6 +75,15 @@ func set_medallion_size(radius: float) -> void:
 	_lotus.offset_bottom = lotus_center.y + half_badge
 	_highlight.queue_redraw()
 	queue_redraw()
+
+
+func fit_badge_in_orbit(bottom: float) -> void:
+	# Bottommost medallion has less space. Keep its badge within the orbit
+	# instead of covering the detail card; the other badges stay below the icon.
+	var lower := position.y + size.y * 0.5 + _laurel.offset_bottom
+	var excess := maxf(0.0, lower - bottom + 1.0)
+	_laurel.offset_top -= excess
+	_laurel.offset_bottom -= excess
 
 
 func _set_insets(control: Control, radius: float) -> void:
@@ -125,15 +135,12 @@ func _has_point(point: Vector2) -> bool:
 func _draw() -> void:
 	draw_set_transform(size * 0.5, 0.0, Vector2.ONE * _art_scale)
 	var point := Vector2.ZERO
+	# Native rune artwork already includes the ornate rim. Keep a slim state ring,
+	# separate from the golden selection layer.
 	var tint: Color = entry.color if _unlocked else (GOLD if _ready_to_unlock else LOCKED)
-	draw_circle(point, _visual_radius + 2.0, Color(tint, 0.25), true, -1, true)
-	draw_circle(point, _visual_radius, Color("#10091a"), true, -1, true)
-	var trim := Vector2.ONE * (_visual_radius + 2.0) * 2.0
-	draw_texture_rect(RunePortrait.FRAME, Rect2(point - trim * 0.5, trim), false,
-		tint.lightened(0.55) if _unlocked or _ready_to_unlock else Color("#9b84b0"))
-	draw_arc(point, _visual_radius - 2.2, 0.0, TAU, 56, tint.lightened(0.18), 2.3, true)
-	if _unlocked:
-		draw_arc(point, _visual_radius + 1.0, 0.0, TAU, 56, Color(tint, 0.76), 2.2, true)
+	draw_circle(point, _visual_radius - 1.5, Color("#10091a"), true, -1, true)
+	if not _selected:
+		draw_arc(point, _visual_radius - 0.5, 0.0, TAU, 56, Color(tint, 0.78), 0.85, true)
 
 
 func _draw_highlight() -> void:

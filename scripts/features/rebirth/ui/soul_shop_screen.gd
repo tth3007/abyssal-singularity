@@ -20,6 +20,7 @@ var _ids: Array[String] = []
 
 
 func _ready() -> void:
+	mouse_filter = MOUSE_FILTER_PASS
 	theme_type_variation = &"ProgressionPanel"
 	size_flags_vertical = SIZE_EXPAND_FILL
 	_body = UiParts.stack(self, 4)

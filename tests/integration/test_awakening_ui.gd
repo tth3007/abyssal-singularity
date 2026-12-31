@@ -238,6 +238,7 @@ func _formation(subtabs: RefCounted) -> void:
 	_check(not _screen._subtabs.is_locked(1) and _screen._subtabs._captions[1].theme_type_variation != &"MutedLabel"
 		and page._selector.is_visible_in_tree(),
 		"Formation grid and chooser become available at TS3.")
+	await subtabs.check_partial_formation()
 	await _tap(page._selector)
 	var selector := _shell._dialog._selector
 	_check(selector._rows.size() == 3 and selector._rows.tu_linh.button.disabled
@@ -281,7 +282,7 @@ func _formation(subtabs: RefCounted) -> void:
 		"The 2×5 formation retains its touch targets and larger portraits at 360px.")
 	for index: int in target.size():
 		var slot := page._slots[index]
-		var expected := slot._matched if swapped[index] == target[index] else slot._neutral
+		var expected := slot._matched if swapped[index] == target[index] and _game.snapshot().runes[swapped[index]].unlocked else slot._neutral
 		_check(slot.get_theme_stylebox(&"normal") == expected, "Formation uses the border for the actual slot match.")
 	await _tap(page._slots[0])
 	_check(page._slots[0].get_theme_stylebox(&"normal") == page._slots[0]._selected,
@@ -295,6 +296,7 @@ func _formation(subtabs: RefCounted) -> void:
 		if index != other:
 			await _tap(page._slots[index])
 			await _tap(page._slots[other])
+	_check(page._link_states.count(1) == 8, "Correct open adjacent slots connect horizontally.")
 	_check(_game.ui_snapshot("x1", "awakening").formation_active and page._status.text.begins_with("10/10"),
 		"Only the exact ten slots activate the chosen form.")
 	_check(page._bonus.text == AwakeningDisplay.form_bonus(_game.ui_catalog().awakening.forms.luan_chuyen)

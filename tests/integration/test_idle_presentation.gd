@@ -21,6 +21,16 @@ func run(tree: SceneTree) -> PackedStringArray:
 			var shown := UiParts.localized_number(value)
 			if shown != target or value != original:
 				failures.append("%s idle amount %s: expected %s, got %s." % [locale, input, target, shown])
+		var compact_expected := {"39.7627073818871": "39.76", "1.99406655342609": "1.99", "1.2345e6": "1.23M", "9.99999e5": "1M", "1.23456e300": "1.23e300"}
+		for input: String in compact_expected:
+			var value := BigNumber.parse(input).serialize()
+			var original := value.duplicate()
+			var target: String = compact_expected[input]
+			if locale == "vi":
+				target = target.replace(".", ",")
+			var shown := UiParts.wallet_number(value)
+			if shown != target or value != original:
+				failures.append("%s compact wallet %s: expected %s, got %s." % [locale, input, target, shown])
 	TranslationServer.set_locale(previous_locale)
 	var root := Control.new()
 	root.theme = preload("res://resources/themes/dark_fantasy.tres")

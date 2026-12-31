@@ -132,21 +132,25 @@ func _check_mode_strip(runes: RuneScreen, label: String) -> void:
 
 func _check_header(label: String) -> void:
 	var header := _shell._header
-	var first := header._amounts[0]
-	var second := header._amounts[1]
-	if not is_equal_approx(first.global_position.y, second.global_position.y) or first.get_theme_font_size(&"font_size") != second.get_theme_font_size(&"font_size"):
-		_failures.append("%s: wallets must share the amount baseline and font size." % label)
-	var first_crystal := header._crystals[0].get_global_rect()
-	var second_crystal := header._crystals[1].get_global_rect()
-	if not first_crystal.size.is_equal_approx(second_crystal.size) or not is_equal_approx(first_crystal.get_center().y, second_crystal.get_center().y):
-		_failures.append("%s: wallet crystals must share their size and vertical center." % label)
-	var income := header._secondary[0].get_global_rect()
-	var reward := header._secondary[1].get_global_rect()
-	if not is_equal_approx(reward.position.y, income.position.y) or not is_equal_approx(reward.size.y, income.size.y) or reward.size.y <= 0.0:
-		_failures.append("%s: the wallets must reserve the same space for their secondary line." % label)
+	var essence := header.wallets[0].get_global_rect()
+	var stones := header.wallets[1].get_global_rect()
+	var bounds := header.get_global_rect().grow(0.5)
+	if not bounds.encloses(essence) or not bounds.encloses(stones) or stones.position.y <= essence.end.y \
+		or absf(stones.size.x - header.size.x * 0.5) > 3.0:
+		_failures.append("%s: Essence spans the upper frame and stones occupy half the lower row." % label)
+	for index: int in header.wallets.size():
+		var wallet := header.wallets[index].get_global_rect()
+		var crystal := header._crystals[index].get_global_rect()
+		var amount := header._amounts[index].get_global_rect()
+		if not wallet.grow(0.5).encloses(crystal) or not wallet.grow(0.5).encloses(amount) or crystal.intersects(amount):
+			_failures.append("%s: compact wallet icon/amount must be separated and contained." % label)
+		var detail := header._secondary[index]
+		if detail.visible and (not wallet.grow(0.5).encloses(detail.get_global_rect()) or amount.intersects(detail.get_global_rect())):
+			_failures.append("%s: visible wallet detail must fit its row." % label)
 	for button: Button in header._stats:
-		if button.size.y < 44 or not header.get_global_rect().grow(0.5).encloses(button.get_global_rect()):
-			_failures.append("%s: stat button is clipped or too small." % label)
+		var rect := button.get_global_rect()
+		if rect.size.y < 24 or not bounds.encloses(rect) or rect.position.y < essence.end.y or rect.end.y > stones.position.y:
+			_failures.append("%s: stat button is clipped or outside the shared Essence frame." % label)
 
 
 func _check_locked_shop(label: String) -> void:

@@ -191,3 +191,63 @@ func check_later_gates() -> void:
 	_driver._check(rows[3].caption.text == _shell.tr("awakening.requirement.form"),
 		"Fourth Rebirth shows a formation condition from its live quote.")
 	await _driver._tap(_dialog._close)
+
+
+func check_partial_formation() -> void:
+	var page := _screen._formation
+	# A locked Rune is never green, including a correctly placed one. Its
+	# adjacent connector stays off until both endpoints are open and correct.
+	var locked_id: String = _game._state.awakening.slots[1]
+	var previously_open: bool = _game._state.runes[locked_id].unlocked
+	_game._state.runes[locked_id].unlocked = false
+	_game.state_changed.emit()
+	_driver._check(page._slots[1].get_theme_stylebox(&"normal") == page._slots[1]._neutral and page._link_states[0] == 0
+		and page._link_states[1] == 0, "Sealed formation Rune and its adjacent links stay neutral.")
+	await _driver._capture("awakening-formation-partial")
+	_game._state.runes[locked_id].unlocked = previously_open
+	_game.state_changed.emit()
+	await _drag_formation_margin()
+
+
+func _drag_formation_margin() -> void:
+	var original_size := _tree.root.size
+	_tree.root.size = Vector2i(320, 568)
+	_tree.root.content_scale_size = Vector2i(320, 568)
+	await _tree.process_frame
+	await _tree.process_frame
+	var scroll := _shell._scroll
+	scroll.scroll_vertical = 0
+	await _tree.process_frame
+	_driver._check(scroll.get_v_scroll_bar().visible, "Short Linh Trận viewport requires scrolling.")
+	if scroll.get_v_scroll_bar().visible:
+		var point := scroll.get_global_rect().position + Vector2(3, scroll.size.y * 0.72)
+		var original_touch := Input.emulate_touch_from_mouse
+		var original_mouse := Input.emulate_mouse_from_touch
+		Input.emulate_touch_from_mouse = true
+		Input.emulate_mouse_from_touch = true
+		var touch := InputEventScreenTouch.new()
+		touch.pressed = true
+		touch.position = point
+		Input.parse_input_event(touch)
+		Input.flush_buffered_events()
+		var last := point
+		for delta: float in [12.0, 32.0, 60.0, 90.0]:
+			var drag := InputEventScreenDrag.new()
+			drag.position = point - Vector2(0, delta)
+			drag.relative = drag.position - last
+			last = drag.position
+			Input.parse_input_event(drag)
+			Input.flush_buffered_events()
+			await _tree.process_frame
+		var release := InputEventScreenTouch.new()
+		release.position = last
+		Input.parse_input_event(release)
+		Input.flush_buffered_events()
+		await _tree.process_frame
+		_driver._check(scroll.scroll_vertical > 0, "Touch-drag of the outer content margin scrolls Linh Trận.")
+		Input.emulate_touch_from_mouse = original_touch
+		Input.emulate_mouse_from_touch = original_mouse
+	_tree.root.size = original_size
+	_tree.root.content_scale_size = original_size
+	scroll.scroll_vertical = 0
+	await _tree.process_frame

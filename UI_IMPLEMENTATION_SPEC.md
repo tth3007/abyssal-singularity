@@ -63,7 +63,7 @@ Batch related UI work, then make one representative side-by-side screenshot pass
 
 ### V15 MVP1 compact surfaces and offline report
 
-The two wallet cells, three-factor strip, selected Rune detail and Soul Hall’s nested frames share a slim silver-violet nine-slice texture with beveled corners and a clear outer edge. Keep the current insets and icon/touch geometry. Use continuous edges without a raised gem on these surfaces. The offline reward report has one action, Claim / Nhận thưởng. Loading reflects real catch-up progress. UI VI writes `7,058 / giây` and `1,3 giây`; EN uses `/ s` and `s`. Check the header and countdown at 320, 360 and 412 logical px.
+The resource header, selected Rune detail and Soul Hall’s nested frames share a slim silver-violet nine-slice texture with beveled corners and a clear outer edge. Use the current shared insets and compact touch geometry, with the post-AS-014 header exception documented below. Use continuous edges without a raised gem on these surfaces. The offline reward report has one action, Claim / Nhận thưởng. Loading reflects real catch-up progress. UI VI writes `7,058 / giây` and `1,3 giây`; EN uses `/ s` and `s`. Check the header and countdown at 320, 360 and 412 logical px.
 
 
 ### V16 Settings and selected Rune cycle
@@ -98,3 +98,13 @@ Tinh Thông dùng vòng nguyệt quế đồng, bạc hoặc vàng cho mốc đa
 Modal Tái Sinh dùng icon bốn cánh B Tái Sinh Tinh Hoa và nút X. Hiển thị TS hiện tại → TS kế tiếp, thưởng từ quote, Điều kiện với tiến độ, và Mốc mở khóa với đường trang trí hai bên. Phân cách các hàng bằng đường mảnh. Mốc đã qua dùng dấu ✓ xanh, mốc mở tính năng gần nhất dùng chữ Kế tiếp màu vàng và các mốc còn lại dùng ổ khóa xám. Danh sách gồm TS1–8 và TS10. Các mốc xác định thời điểm đủ điều kiện, còn giá và quyền mua theo từng mục. Summary giữ hai dòng trong khung. Khi thiếu chiều cao, chỉ cuộn nội dung và giữ Hủy, Tái Sinh, X trong vùng an toàn.
 
 GM dùng shortcut chỉ có icon và tên truy cập. Tab Tài nguyên dùng ô nhập khung chủ đề gọn với vùng chạm 44 px và focus cho IME. Tab Ấn & thời gian dùng viền vuông vàng cho Ấn được chọn.
+
+
+### Post-AS-014 compact resource and content conventions
+
+- Header concept A: one full-width Essence frame with two rows. The top row has a small crystal and balance on the left, green income on the right; the lower row shares the same frame and contains the three separated production factors. Display the multiplier with ×. Soul Stone is a separate half-width left-aligned frame below; reserve the other half as empty background (no border or placeholder). Use compact row heights 30/26/30 logical px, 26/24/26 on short viewports, icons 24 px (20 short) and amount type 15 px (14 short). Keep all explanatory tap targets separate, fit numbers without clipping and do not change the simulation.
+- Wallet resources and gain in compact header, wallet info and comparable resource amounts use up to two decimal places with the existing K…Vg notation, then scientific notation. Format display strings only; preserve exact saved BigNumber and critical small factor precision. Full exponent remains available in the wallet explanation.
+- The orbit's native artwork supplies the medallion rim; use only a thin state stroke and the original gold selected indicator. Show earned mastery as a small separate laurel below the Rune, kept within the orbit, not covering the selected ring or original art. Detail badge is unchanged.
+- Linh Trận: unopened slots use the neutral frame and X-chain seal even if positioned correctly. Join horizontally adjacent open, correctly positioned slots with small mint links, only within each five-slot row. Slot selections retain gold; matching order count and activation contracts remain unchanged.
+- Standard scrolling: on any scrollable content body, decorative frames/rows and empty padding pass touch drags to the visible ScrollContainer; fixed global header/footer stay fixed and normal taps retain their actions. Use a deterministic narrow portrait margin-drag test.
+- Dị Điểm uses the existing approved core asset's inner image blended into the nebula (no duplicate square rim), compact resource wallet, and shared violet RuneDetailAction button with distinct disabled state. Keep unimplemented AS-014A/015 capabilities out of this batch.

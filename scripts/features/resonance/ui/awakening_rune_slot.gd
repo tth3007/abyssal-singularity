@@ -39,19 +39,21 @@ func _ready() -> void:
 	_seal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_caption = UiParts.label("", 11)
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_caption.clip_text = true
+	_caption.resized.connect(func() -> void: UiParts.fit_text(_caption, _caption.text, 11))
 	stack.add_child(_caption)
 
 
 func display(entry: Dictionary, caption: String, opened: bool, selected: bool, match_status: int,
 		enabled: bool, reduced_motion: bool) -> void:
 	_icon.texture = entry.icon
-	_caption.text = caption
+	UiParts.fit_text(_caption, caption, 11)
 	_seal.display(SealOverlay.State.OPEN if opened else SealOverlay.State.SEALED, reduced_motion)
 	_icon.self_modulate.a = 1.0 if opened else 0.76
 	var frame := _neutral
 	if selected:
 		frame = _selected
-	elif match_status == 1:
+	elif opened and match_status == 1:
 		frame = _matched
 	for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
 		add_theme_stylebox_override(style, frame)

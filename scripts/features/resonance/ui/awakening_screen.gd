@@ -34,6 +34,7 @@ func configure(game: GameManagerNode, catalog: Dictionary, runes: Array[Dictiona
 
 
 func _ready() -> void:
+	mouse_filter = MOUSE_FILTER_PASS
 	theme_type_variation = &"ProgressionPanel"
 	size_flags_vertical = SIZE_EXPAND_FILL
 	var body := UiParts.stack(self, 4)

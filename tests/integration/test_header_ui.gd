@@ -24,8 +24,8 @@ func _header_help() -> void:
 		_shell._set_language(locale)
 		for index: int in header._stats.size():
 			var button := header._stats[index]
-			_driver._check(not button.text.begins_with("×") and not button.text.begins_with("^")
-				and (index != 2 or button.text.ends_with(" / giây" if locale == "vi" else " / s")), "Header shows an unprefixed value with the correct unit.")
+			_driver._check(button.text.begins_with("×") == (index == 0) and not button.text.begins_with("^")
+				and (index != 2 or button.text.ends_with(" / giây" if locale == "vi" else " / s")), "Header shows the multiplier marker and correct speed unit.")
 			await _driver._click(button)
 			_driver._check(popover.visible and popover._index == index, "Each stat opens its own explanation.")
 			_driver._check(popover._example.visible and not popover._example.text.is_empty()

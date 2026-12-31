@@ -10,6 +10,8 @@ var _game: GameManagerNode
 var _config: Dictionary
 var _runes: Dictionary
 var _slots: Array[AwakeningRuneSlot] = []
+var _links: Array[Control] = []
+var _link_states := PackedByteArray()
 var _build: Dictionary
 var _first := -1
 var _selector: Button
@@ -35,8 +37,17 @@ func _ready() -> void:
 	var frame := UiParts.page_frame(self)
 	_target = _centered(frame)
 	for start: int in [0, 5]:
-		var row := UiParts.row(self, 3)
+		var row := UiParts.row(self, 0)
 		for column: int in 5:
+			if column > 0:
+				var link := Control.new()
+				link.custom_minimum_size.x = 5
+				link.mouse_filter = MOUSE_FILTER_IGNORE
+				row.add_child(link)
+				var link_index := _links.size()
+				_links.append(link)
+				_link_states.append(0)
+				link.draw.connect(_draw_link.bind(link, link_index))
 			var slot := AwakeningRuneSlot.new()
 			slot.pressed.connect(_tap.bind(start + column))
 			row.add_child(slot)
@@ -125,13 +136,30 @@ func _template_text(template: Array) -> String:
 
 func _refresh_slots(view: Dictionary, template: Array, enabled: bool) -> int:
 	var matched := 0
+	var valid := PackedByteArray()
 	for index: int in _slots.size():
 		var id: String = _build.slots[index]
 		var correct: bool = id == template[index]
 		matched += int(correct)
-		_slots[index].display(_runes[id], tr("rune.%s.short" % id), view.runes[id].unlocked, _first == index,
-			int(correct), enabled, view.reduced_motion)
+		var opened: bool = view.runes[id].unlocked
+		valid.append(int(opened and correct))
+		_slots[index].display(_runes[id], tr("rune.%s.short" % id), opened, _first == index,
+			int(correct) if opened else -1, enabled, view.reduced_motion)
+	for index: int in _links.size():
+		var left := floori(index / 4.0) * 5 + index % 4
+		var active: int = int(valid[left] and valid[left + 1])
+		if _link_states[index] != active:
+			_link_states[index] = active
+			_links[index].queue_redraw()
 	return matched
+
+
+func _draw_link(link: Control, index: int) -> void:
+	if _link_states[index] == 0:
+		return
+	var y := AwakeningRuneSlot.PORTRAIT_SIZE * 0.5
+	link.draw_line(Vector2(0, y), Vector2(link.size.x, y), AwakeningDisplay.MINT, 2.0, true)
+
 
 
 func clear_slot_selection() -> void:

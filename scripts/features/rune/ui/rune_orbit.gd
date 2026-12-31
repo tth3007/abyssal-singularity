@@ -112,6 +112,7 @@ func _position_runes() -> void:
 		var target := _buttons[index]
 		target.set_medallion_size(portrait_radius)
 		target.position = point - target.size * 0.5
+		target.fit_badge_in_orbit(size.y)
 	_position_talent_entry()
 	_core.position = center - CORE_HIT_SIZE * 0.5
 	_energy.set_orbit(radius, portrait_radius)
