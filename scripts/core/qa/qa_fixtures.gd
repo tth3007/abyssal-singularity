@@ -4,6 +4,7 @@ extends RefCounted
 const SCENARIOS := {
 	"ts1-resonance": 1, "ts3-formation": 3, "ts6-refinement": 6,
 	"ts9-boundary": 9, "ts10-transcendence": 10, "ten-runes": 0,
+	"convergence-ready": 10,
 }
 # Input limits for QA, independent of the live balance.
 const MAX_ASCENSION := 100
@@ -11,6 +12,13 @@ const MAX_CYCLE := 1_000_000
 
 
 static func scenario(catalog: ConfigCatalog, id: String) -> GameState:
+	if id == "convergence-ready":
+		var ready := scenario(catalog, "ts10-transcendence")
+		ready.breakthroughs = catalog.breakthrough.convergence_count - 1
+		ready.rebirth_count = ready.awakening.ts + ready.breakthroughs * catalog.breakthrough.required_ts
+		ready.dark_matter = ready.breakthroughs
+		ready.economy.essence = BigNumber.parse("1e324")
+		return ready
 	if not SCENARIOS.has(id):
 		return null
 	var state := GameBootstrap.create_state(catalog)
@@ -58,7 +66,8 @@ static func edit(catalog: ConfigCatalog, state: GameState, field: String, value:
 			if ts < 0:
 				return null
 			staged.awakening.ts = ts
-			var prior_cycles := staged.breakthroughs * catalog.breakthrough.required_ts
+			var prior_cycles := mini(staged.breakthroughs, catalog.breakthrough.convergence_count - 1) \
+				* catalog.breakthrough.required_ts
 			staged.rebirth_count = maxi(prior_cycles + ts, staged.rebirth_count)
 			# Reject downgrades that invalidate purchased rights or allocations.
 			var codec := SaveCodec.new(catalog, GameBootstrap.create_pricing(catalog))

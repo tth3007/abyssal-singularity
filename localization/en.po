@@ -1044,9 +1044,6 @@ msgstr "New balance"
 msgid "singularity.new_cycle"
 msgstr "Begin a new cycle"
 
-msgid "singularity.boundary"
-msgstr "The next step requires Convergence, which is currently unavailable."
-
 msgid "singularity.gate"
 msgstr "Meet both requirements in this cycle."
 
@@ -1061,3 +1058,57 @@ msgstr "Reset Essence, Runes, Ascensions, cycle Mastery, Soul Stones, Soul Hall,
 
 msgid "singularity.keep"
 msgstr "Keep Singularity, Singular Matter, lifetime progress, legacy rights, formation layout and settings."
+
+msgid "nav.singularity_tree"
+msgstr "Singularity Array"
+
+msgid "feature.convergence"
+msgstr "Convergence"
+
+msgid "status.converged"
+msgstr "Converged"
+
+msgid "currency.seal"
+msgstr "Secret Seal"
+
+msgid "singularity.eclipse"
+msgstr "Eclipse unlocked · Secret Seals ×%s"
+
+msgid "singularity.passive"
+msgstr "Passive income consumes no Essence."
+
+msgid "singularity.final"
+msgstr "Keep your build, unlock Eclipse and end Breakthroughs."
+
+msgid "singularity.preview"
+msgstr "+%d on Breakthrough"
+
+msgid "singularity.rate"
+msgstr "+%s / s"
+
+msgid "singularity.permanent"
+msgstr "Permanent milestone rewards"
+
+msgid "singularity.progress"
+msgstr "%d/%d Breakthroughs"
+
+msgid "singularity.array.income"
+msgstr "Essence income ×%s"
+
+msgid "singularity.array.level_cost"
+msgstr "Rune level cost ×%s"
+
+msgid "singularity.array.echo_core"
+msgstr "Rune, Ascension and Rebirth Echoes"
+
+msgid "singularity.array.soul"
+msgstr "Rebirth Soul Stones ×%s"
+
+msgid "singularity.array.echo_shop"
+msgstr "Soul Hall Echo"
+
+msgid "singularity.array.echo_talent"
+msgstr "Talent Echo"
+
+msgid "singularity.array.convergence"
+msgstr "Convergence and Eclipse"

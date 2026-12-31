@@ -16,7 +16,7 @@ var _paused := false
 var _parked := false
 var _returning := false
 var _since_save := 0.0
-
+var offline_matter := 0
 var _runtime: GameRuntime
 var _state: GameState
 var _catalog: ConfigCatalog
@@ -99,9 +99,8 @@ func buy_levels(id: String, mode: String) -> PurchaseResult:
 	if not rune.unlocked:
 		return PurchaseResult.new(PurchaseResult.Code.LOCKED, "Rune is locked.")
 	var quote := _purchases.quote_levels(
-		mode, rune.level, rune.ascension, _catalog.rune(id).base_upgrade_cost, _state.economy.essence,
-		_runtime.resonance_bonuses().upgrade_cost
-	)
+		mode, rune.level, rune.ascension, _catalog.rune(id).base_upgrade_cost,
+		_state.economy.essence, _runtime.level_cost_factor())
 	if not quote.result.ok:
 		return quote.result
 	if not _state.economy.spend_essence(quote.cost):
@@ -337,6 +336,7 @@ func _process_offline() -> void:
 		_abort_offline(status)
 		return
 	var seconds := _job.seconds
+	offline_matter = _job.state.dark_matter - _state.dark_matter
 	_clock.checkpoint = _job.target
 	_returning = false
 	_state = _job.state

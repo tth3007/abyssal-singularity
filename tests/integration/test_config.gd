@@ -76,6 +76,8 @@ func _check_invalid_catalogs(service: ConfigService) -> void:
 	var reset := FileAccess.get_file_as_string(path)
 	_reject(service, root, path, reset.replace("1e300", "1e299"), "breakthrough")
 	_reject(service, root, path, reset.replace(": 10", ": 11"), "breakthrough")
+	_reject(service, root, path, reset.replace("0.90", "1.01"), "breakthrough")
+	_reject(service, root, path, reset.replace("echo_shop", "echo_core"), "duplicate id")
 	_write(path, reset)
 	_expect(service.load_catalog(root) != null and service.errors().is_empty(), "Recover after invalid config")
 	for key: String in paths:

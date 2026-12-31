@@ -2,7 +2,7 @@ class_name SaveCodec
 extends RefCounted
 
 # Independent of ConfigService.VERSION and the application version.
-const SCHEMA_VERSION := 4
+const SCHEMA_VERSION := 5
 const RETIRED_TALENT := "khoi_nguyen"
 var _version := 1
 var _awakening: AwakeningCodec
@@ -100,7 +100,7 @@ func _check_tokens(text: String, data: Dictionary, legacy: Vector2i) -> SaveResu
 		# A second version key must never mask a future version.
 		if key == "schema_version" and literal.to_float() > _version:
 			return SaveResult.Code.FUTURE_VERSION
-		if key not in ["phase", "simulation_remainder", "resonance_links"] and _count_literal.search(literal) == null:
+		if key not in ["phase", "simulation_remainder", "matter_remainder", "resonance_links"] and _count_literal.search(literal) == null:
 			return SaveResult.Code.CORRUPT
 	# Each property contributes one colon. A duplicate disappears in the parsed object.
 	if text.count(":") != JSON.stringify(data).count(":"):
@@ -129,6 +129,15 @@ func _migrate(data: Dictionary, payload: String) -> bool:
 					return false
 				data.singularity = {"count": 0, "dark_matter": "0"}
 				data.schema_version = 4
+			4:
+				var row: Variant = data.get("singularity")
+				if not _shape(row, ["count", "dark_matter"]) or not _count(row.count) \
+						or row.count >= _catalog.breakthrough.convergence_count:
+					return false
+				# v4 never committed the final stage. No grants during migration.
+				row["secret_seals"] = "0"
+				row["matter_remainder"] = 0.0
+				data.schema_version = 5
 			_:
 				return false
 	return true
@@ -198,23 +207,40 @@ func _state(data: Dictionary, retired_talent_present: bool) -> GameState:
 	return state
 
 
+func _wallet(value: Variant) -> int:
+	if not value is String or not value.is_valid_int():
+		return -1
+	var amount := int(value)
+	if str(amount) != value or amount < 0 or amount > BreakthroughHandler.LIMIT:
+		return -1
+	return amount
+
+
 func _singularity(state: GameState, row: Variant) -> bool:
-	if not _shape(row, ["count", "dark_matter"]) or not _count(row.count):
+	if not _shape(row, ["count", "dark_matter", "secret_seals", "matter_remainder"]) \
+			or not _count(row.count) or not _fraction(row.matter_remainder, 1.0):
 		return false
 	var rules := _catalog.breakthrough
 	var count := int(row.count)
-	if count >= rules.convergence_count or state.rebirth_count - state.awakening.ts < count * rules.required_ts:
+	if count > rules.convergence_count:
 		return false
-	var value: Variant = row.dark_matter
-	if not value is String or not value.is_valid_int():
+	# Only the first nine stages consume a cycle. The tenth retains its TS.
+	var resets := mini(count, rules.convergence_count - 1)
+	if state.rebirth_count - state.awakening.ts < resets * rules.required_ts:
 		return false
-	var amount := int(value)
-	if str(amount) != value or amount < 0 or amount > BreakthroughHandler.LIMIT:
+	var amount := _wallet(row.dark_matter)
+	var seals := _wallet(row.secret_seals)
+	if amount < 0 or seals < 0 or (count == 0 and amount != 0):
 		return false
-	if count == 0 and amount != 0:
+	if count == rules.convergence_count:
+		if state.awakening.ts < rules.required_ts:
+			return false
+	elif seals != 0 or row.matter_remainder != 0.0:
 		return false
 	state.breakthroughs = count
 	state.dark_matter = amount
+	state.secret_seals = seals
+	state.matter_remainder = row.matter_remainder
 	return true
 
 

@@ -1044,9 +1044,6 @@ msgstr "Sau Đột Phá"
 msgid "singularity.new_cycle"
 msgstr "Bắt đầu vòng mới"
 
-msgid "singularity.boundary"
-msgstr "Lần tiếp theo cần Hợp Nhất. Tính năng này chưa mở."
-
 msgid "singularity.gate"
 msgstr "Cần đủ Tái Sinh và Tinh Hoa trong vòng này."
 
@@ -1061,3 +1058,57 @@ msgstr "Đặt lại Tinh Hoa, Ấn, Thăng Hoa, Tinh Thông vòng, Hồn Thạc
 
 msgid "singularity.keep"
 msgstr "Giữ Dị Điểm, Dị Chất, lịch sử, quyền kế thừa, bố trí Linh Trận và cài đặt."
+
+msgid "nav.singularity_tree"
+msgstr "Dị Điểm Đồ"
+
+msgid "feature.convergence"
+msgstr "Hợp Nhất"
+
+msgid "status.converged"
+msgstr "Đã Hợp Nhất"
+
+msgid "currency.seal"
+msgstr "Mật Ấn"
+
+msgid "singularity.eclipse"
+msgstr "Đã mở Thiên Thực · %s Mật Ấn"
+
+msgid "singularity.passive"
+msgstr "Sinh Dị Chất không tiêu hao Tinh Hoa."
+
+msgid "singularity.final"
+msgstr "Giữ nguyên tiến trình, mở Thiên Thực và kết thúc Đột Phá."
+
+msgid "singularity.preview"
+msgstr "+%d khi Đột Phá"
+
+msgid "singularity.rate"
+msgstr "+%s / giây"
+
+msgid "singularity.permanent"
+msgstr "Thưởng vĩnh viễn theo mốc"
+
+msgid "singularity.progress"
+msgstr "%d/%d Đột Phá"
+
+msgid "singularity.array.income"
+msgstr "Thu nhập Tinh Hoa ×%s"
+
+msgid "singularity.array.level_cost"
+msgstr "Giá nâng Ấn ×%s"
+
+msgid "singularity.array.echo_core"
+msgstr "Phân Thân Luyện Ấn, Thăng Hoa và Tái Sinh"
+
+msgid "singularity.array.soul"
+msgstr "Hồn Thạch khi Tái Sinh ×%s"
+
+msgid "singularity.array.echo_shop"
+msgstr "Phân Thân Hồn Điện"
+
+msgid "singularity.array.echo_talent"
+msgstr "Phân Thân Thiên Phú"
+
+msgid "singularity.array.convergence"
+msgstr "Hợp Nhất và Thiên Thực"

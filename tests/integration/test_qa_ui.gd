@@ -100,6 +100,7 @@ func run(tree: SceneTree) -> PackedStringArray:
 	_check(shell._talent.visible and shell._badge.is_visible_in_tree(), "test Talent indicator")
 	await _tap(shell._talent._close)
 	await _breakthrough()
+	await _convergence()
 	_resize(Vector2i(320, 568))
 	await _settle()
 	_check_orbit(shell)
@@ -156,7 +157,7 @@ func _breakthrough() -> void:
 	_check(page.size.x <= shell._scroll.size.x and page._action.text == "Breakthrough"
 		and page._action.size.y >= 44, "Narrow English layout and action")
 	await _tap(page._action)
-	await _tap(modal._confirm)
+	await _tap(modal._confirm, true)
 	_check(not modal.visible and page.is_visible_in_tree() and page._wallet.text == "5"
 		and page._action.disabled and tabs[1].disabled and tabs[2].disabled and not tabs[3].disabled
 		and shell._badge.is_visible_in_tree(), "Reset keeps GM marker and access, relocks cycle features")
@@ -168,6 +169,57 @@ func _breakthrough() -> void:
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(shell.page.tabs.buttons[0])
 	await _tap(_find("ts10-transcendence"))
+
+
+func _convergence() -> void:
+	var shell := _gm.test
+	var page := shell._singularity
+	var modal := shell._dialog._dialog
+	var normal := _gm.normal._game.snapshot()
+	_resize(Vector2i(360, 800))
+	shell._set_language("vi")
+	await _settle()
+	await _tap(shell.find_child("GmEntry", true, false))
+	await _tap(shell.page.tabs.buttons[0])
+	await _tap(_find("convergence-ready"))
+	await _tap(shell._navigation.tabs[3])
+	await _tap(page._tabs.buttons[1])
+	_check(page._array.is_visible_in_tree() and page._array._rows.size() == 7
+		and page._array._rows.back().status.text == tr("mastery.state.next"), "Array shows final gate")
+	_check(page.size.x <= shell._scroll.size.x and shell._scroll.get_global_rect().encloses(
+		page._array._rows.back().art.get_global_rect()), "Array fits baseline portrait")
+	await _capture("as014a-array-vi")
+	await _tap(page._tabs.buttons[0])
+	await _tap(page._action)
+	_check(modal._summary_rows[0].text == tr("singularity.final") and modal._table._cells.size() >= 4,
+		"Final comparison includes gift and preserved build")
+	await _capture("as014a-confirm-vi")
+	await _tap(modal._cancel)
+	_check(_gm.session.snapshot().singularity.secret_seals == "0", "Final cancel grants nothing")
+	await _tap(page._action)
+	await _tap(modal._confirm, true)
+	_check(page._action.disabled and page._action.text == tr("status.converged")
+		and page._eclipse.is_visible_in_tree() and page._header_gain.text.contains("0,5")
+		and _gm.session.snapshot().singularity.secret_seals == "10", "Real Convergence and rate")
+	_check(shell._scroll.get_global_rect().encloses(page._eclipse.get_global_rect())
+		and page._action.size.y >= 44, "Converged status and Eclipse fit portrait")
+	await _capture("as014a-converged-vi")
+	shell._set_language("en")
+	await _tap(shell._navigation.tabs[0])
+	await _tap(shell._navigation.tabs[3])
+	_check(page._action.disabled and page._header_gain.text.contains("0.5")
+		and page._eclipse.text.contains("10") and _gm.normal._game.snapshot() == normal,
+		"English Convergence retains access, no mutations in normal game")
+	await _capture("as014a-converged-en")
+	await _tap(page._tabs.buttons[1])
+	_check(page._array._rows.back().status.text.contains(tr("mastery.state.reached")), "Final milestone granted")
+	await _capture("as014a-array-en")
+	_resize(Vector2i(320, 568))
+	await _settle()
+	_check(page.size.x <= shell._scroll.size.x and page._tabs.buttons[1].size.y >= 44,
+		"Narrow English Array fits without horizontal scrolling")
+	await _tap(page._tabs.buttons[0])
+	await _tap(shell._navigation.tabs[0])
 
 
 func _resize(size: Vector2i) -> void:
@@ -209,7 +261,7 @@ func _find(tag: String) -> Button:
 	return _gm.test.page.find_child(tag, true, false)
 
 
-func _tap(button: Control) -> void:
+func _tap(button: Control, across_tick := false) -> void:
 	var parent := button.get_parent()
 	while parent != null:
 		if parent is ScrollContainer:
@@ -223,6 +275,9 @@ func _tap(button: Control) -> void:
 		event.pressed = pressed
 		event.position = button.get_global_rect().get_center()
 		_tree.root.push_input(event, true)
+		if pressed and across_tick:
+			_gm.session._process(0.25)
+			await _tree.process_frame
 	await _settle()
 
 

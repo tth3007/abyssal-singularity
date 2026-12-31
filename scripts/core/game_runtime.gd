@@ -7,6 +7,7 @@ var _income: EconomyIncomeSystem
 var _production: Dictionary[String, RuneProductionSystem]
 var _soul_effects: SoulUpgradeEffects
 var _talents: TalentSystem
+var _array: BreakthroughHandler
 var _milestones: Array[MasteryMilestoneConfig]
 var resonance: ResonanceHandler
 var _failed: bool = false
@@ -16,7 +17,7 @@ func _init(
 		state: GameState, clock: GameClock, income: EconomyIncomeSystem,
 		production: Dictionary[String, RuneProductionSystem], soul_effects: SoulUpgradeEffects,
 		resonance_handler: ResonanceHandler = null, talents: TalentSystem = null,
-		milestones: Array[MasteryMilestoneConfig] = []
+		milestones: Array[MasteryMilestoneConfig] = [], array_rules: BreakthroughHandler = null
 ) -> void:
 	_state = state
 	_clock = clock
@@ -26,6 +27,7 @@ func _init(
 	resonance = resonance_handler
 	_talents = talents
 	_milestones = milestones
+	_array = array_rules
 
 
 func advance(elapsed: float) -> int:
@@ -38,7 +40,7 @@ func advance(elapsed: float) -> int:
 func fork_for_elapsed(staged: GameState, seconds: int) -> GameRuntime:
 	var clock := GameClock.new(_clock.step_seconds, simulation_remainder())
 	clock.accumulate(seconds)
-	return GameRuntime.new(staged, clock, _income, _production, _soul_effects, resonance, _talents, _milestones)
+	return GameRuntime.new(staged, clock, _income, _production, _soul_effects, resonance, _talents, _milestones, _array)
 
 
 func has_pending_step() -> bool:
@@ -124,6 +126,14 @@ func gain_factor(id: String, ascension: int, soul: SoulUpgradeEffects.Bonuses,
 		* refinement(id, ascension) * (1.0 + mastery_bonus(id))
 
 
+func level_cost_factor() -> float:
+	return resonance_bonuses().upgrade_cost * _factor("level_cost")
+
+
+func _factor(id: String) -> float:
+	return _array.factor(_state.breakthroughs, id) if _array != null else 1.0
+
+
 func display_stats() -> Dictionary:
 	var bonuses := soul_bonuses()
 	var links := resonance_bonuses()
@@ -136,7 +146,7 @@ func display_stats() -> Dictionary:
 			powers.append(rune.power)
 			total_speed += _production[id].speed(rune.level, speed_factor(id, bonuses, links, talents))
 	return _income.display_stats(powers, total_speed, bonuses.multiplier,
-		bonuses.exponent + links.exponent + talents.exponent, links.income)
+		bonuses.exponent + links.exponent + talents.exponent, links.income * _factor("income"))
 
 
 func cycle_timing() -> Dictionary[String, Dictionary]:
@@ -183,7 +193,7 @@ func _step() -> bool:
 	var step_seconds := _clock.step_seconds
 	var essence := _income.essence_after_tick(
 		_state.economy, powers, total_speed, step_seconds, bonuses.multiplier,
-		bonuses.exponent + links.exponent + talents.exponent, links.income
+		bonuses.exponent + links.exponent + talents.exponent, links.income * _factor("income")
 	)
 	if essence == null:
 		return false
@@ -201,6 +211,15 @@ func _step() -> bool:
 			return false
 		next_runes[id] = rune
 
+	# All potentially failing Rune work has finished. Read the original balance
+	# before publishing the new Essence and the other outputs of this tick.
+	if _array != null and _state.breakthroughs == _array.convergence_count:
+		var credit := _array.passive_credit(_state.breakthroughs, _state.economy.essence, step_seconds,
+			_state.dark_matter, _state.matter_remainder)
+		if credit == null:
+			return false
+		_state.dark_matter = credit.amount
+		_state.matter_remainder = credit.remainder
 	_state.economy.essence = essence
 	_state.runes = next_runes
 	return true

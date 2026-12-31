@@ -249,6 +249,7 @@ Bản QA luôn mở game thật, có nhãn QA · GAME THẬT. Chạm tinh thạc
 | `ts9-boundary` | TS9, lifetime trên 10, đủ cổng | Siêu Việt còn khóa đến khi xác nhận Tái Sinh |
 | `ts10-transcendence` | TS10, đã đạt mốc Tinh Thông | Mở Thiên Phú, mua node và xem mốc trên Ấn |
 | `ten-runes` | TS0, mở 10 Ấn | Kiểm Ấn Đồ trước cổng Thức Tỉnh |
+| `convergence-ready` | TS10, lifetime 100, Đột Phá 9, 1e324 Tinh Hoa | Mở Dị Điểm Đồ, hủy rồi xác nhận lần 10. Kiểm giữ build, +5 Dị Chất, 10 Mật Ấn, 0,5 Dị Chất/giây và khóa Đột Phá sau khi tải lại. |
 
 Godot 4.7.2 từ thư mục gốc. Chỉ bật cờ editor trong môi trường thử riêng. Lệnh có `--qa-scenario` sau dấu `--` chạy fixture ở thư mục tạm của bộ kiểm thử. Khi không có `--qa-gm` bộ kiểm thử phải chứng minh cờ kịch bản không tạo được phiên thử. Không có trình xử lý CLI kịch bản trong game xuất bản.
 
