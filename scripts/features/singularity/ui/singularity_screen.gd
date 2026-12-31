@@ -18,6 +18,7 @@ var _hint: Label
 
 
 func _ready() -> void:
+	mouse_filter = MOUSE_FILTER_PASS
 	theme_type_variation = &"ProgressionPanel"
 	size_flags_vertical = SIZE_EXPAND_FILL
 	var body := UiParts.stack(self, 6)
@@ -25,9 +26,9 @@ func _ready() -> void:
 	_wallet.theme_type_variation = &"ResourceWallet"
 	_wallet.icon = get_theme_icon(&"matter", &"Singularity")
 	_wallet.expand_icon = true
-	_wallet.add_theme_constant_override(&"icon_max_width", 42)
-	_wallet.add_theme_font_size_override(&"font_size", 22)
-	_wallet.custom_minimum_size.y = 56
+	_wallet.add_theme_constant_override(&"icon_max_width", 28)
+	_wallet.add_theme_font_size_override(&"font_size", 16)
+	_wallet.custom_minimum_size.y = 38
 	body.add_child(_wallet)
 	_help = UiParts.wrapped("", 13)
 	_help.hide()
@@ -37,7 +38,7 @@ func _ready() -> void:
 	_build_gates(body)
 	_build_reward(body)
 	_action = UiParts.button("")
-	_action.theme_type_variation = &"PrimaryAction"
+	_action.theme_type_variation = &"RuneDetailAction"
 	_action.add_theme_font_size_override(&"font_size", 18)
 	_action.pressed.connect(requested.emit)
 	body.add_child(_action)
@@ -54,8 +55,14 @@ func _build_core(body: VBoxContainer) -> void:
 	var sky := UiParts.art(hero, preload("res://assets/ui/backgrounds/rune_nebula_cover.tres"), 0.8)
 	sky.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	UiParts.feather_nebula(sky, Vector2(12, 16))
-	var art := UiParts.art(hero, get_theme_icon(&"core", &"Singularity"), 1.0)
+	var core := AtlasTexture.new()
+	core.atlas = get_theme_icon(&"core", &"Singularity")
+	core.region = Rect2(22, 25, 212, 206)
+	core.filter_clip = true
+	var art := UiParts.art(hero, core, 1.0)
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.offset_bottom = -4
+	UiParts.feather_nebula(art, Vector2(28, 28))
 	_title = UiParts.label("", 24)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(_title)

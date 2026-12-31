@@ -137,7 +137,8 @@ func _breakthrough() -> void:
 	shell.page.fields[0].text = "1e324"
 	await _tap(_find("essence"))
 	await _tap(tabs[3])
-	_check(page._wallet.icon != null and page._wallet.size.y == 56 and page._cycle.get_parent().size.y == 56
+	_check(page._wallet.icon != null and page._wallet.size.y == 38 and page._cycle.get_parent().size.y == 56
+		and page._action.theme_type_variation == &"RuneDetailAction"
 		and page._reward.text.contains("+5") and not page._action.disabled, "Ready quote and compact rows")
 	await _capture("as014-ready-vi")
 	await _tap(page._wallet)

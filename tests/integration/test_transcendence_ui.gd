@@ -81,7 +81,9 @@ func _check_orbit_badges(catalog: ConfigCatalog) -> void:
 		var texture: Texture2D = MasteryBadges.TEXTURES.get(tiers.get(id, ""))
 		_check(badge.texture == texture and badge.visible == (texture != null), "Exact orbit badge for " + id)
 	var first := orbit._buttons[0]
-	_check(first._selected and first._laurel.visible, "Selected ring remains active with a laurel.")
+	_check(first._selected and first._laurel.visible and first._laurel.size.x < first._portrait.size.x * 0.5
+		and first._laurel.get_global_rect().get_center().y > first._portrait.get_global_rect().end.y,
+		"Selected ring remains visible with a small badge below the Rune.")
 	await _tap(orbit._buttons[orbit.entries.find_custom(func(entry: Dictionary) -> bool: return entry.id == "light")])
 	_check(_shell._runes._card._mastery.visible and _shell._runes._card._mastery_icon.texture == MasteryBadges.NEUTRAL,
 		"Zero cycle mastery at TS10 keeps the neutral target even with high lifetime mastery.")
