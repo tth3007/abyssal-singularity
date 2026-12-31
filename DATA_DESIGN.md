@@ -1,5 +1,8 @@
 # Abyssal Singularity — Data Design
 
+> **Core V2 (target, chưa áp dụng runtime vc13):** Xem [CORE_V2_CONTRACT.md](CORE_V2_CONTRACT.md). Khi AS-CORE2-A/B triển khai, contract mới có ưu tiên đối với các công thức, mốc economy, offline và save đã thay đổi; nội dung cũ dưới đây là baseline Core V1/vc13. Core V2 dùng save mới tách biệt real/QA, không migrate hoặc ghi vào save V1. Core V2 có tham số data mới và schema/namespace save riêng; không chạy migration từ schema cũ. Các chi tiết format numeric/ID/validator hiện hành giữ nguyên.
+
+
 Godot 4.x | Contract triển khai; thông số gameplay theo GDD, chưa playtest.
 
 ## 1. Quyết định định dạng

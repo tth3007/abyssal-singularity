@@ -1,5 +1,8 @@
 # Abyssal Singularity — Game Design Document
 
+> **Core V2 (target, chưa áp dụng runtime vc13):** Xem [CORE_V2_CONTRACT.md](CORE_V2_CONTRACT.md). Khi AS-CORE2-A/B triển khai, contract mới có ưu tiên đối với các công thức, mốc economy, offline và save đã thay đổi; nội dung cũ dưới đây là baseline Core V1/vc13. Core V2 dùng save mới tách biệt real/QA, không migrate hoặc ghi vào save V1. Giữ các feature/gate không bị thay thế; gain/cycle chuyển thành PowerBonus, tổng sản lượng thay tích Power.
+
+
 Status: Draft v0.1 | Nền tảng: Android portrait 9:16 | Tham chiếu: `ideal.md`
 
 ## 1. Vision

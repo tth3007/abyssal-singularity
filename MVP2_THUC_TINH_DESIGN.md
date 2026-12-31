@@ -1,5 +1,8 @@
 # Thức Tỉnh — MVP2 Feature Design
 
+> **Core V2 (target, chưa áp dụng runtime vc13):** Xem [CORE_V2_CONTRACT.md](CORE_V2_CONTRACT.md). Khi AS-CORE2-A/B triển khai, contract mới có ưu tiên đối với các công thức, mốc economy, offline và save đã thay đổi; nội dung cũ dưới đây là baseline Core V1/vc13. Core V2 dùng save mới tách biệt real/QA, không migrate hoặc ghi vào save V1. Cộng Hưởng Huyết–Viêm và Tinh Luyện chuyển từ gain mỗi chu kỳ sang PowerBonus; giá, gate và UI không thay ngoài label/derived stat. Bảng TS cũ là lịch sử; bảng TS Core V2 ở §4.
+
+
 **Status:** Owner-approved design and initial values; implementation is gated behind MVP1 acceptance and AS-012. Values are starting values, not balance-tuned results. AS-012 owns the initial modifier ordering, save migration, deterministic transaction, reset and offline contracts. AS-021/AS-024 own broader balance and integrated QA. Here, TS means the current-cycle Tái Sinh count.
 
 Thức Tỉnh is the MVP2 evolution of the current Cộng Hưởng screen. MVP1 keeps its current five pairs, two active links, effects and behavior unchanged. When the MVP2 feature is implemented, the existing Cộng Hưởng footer slot becomes **Thức Tỉnh** with three internal tabs: **Cộng Hưởng**, **Linh Trận**, and **Tinh Luyện**. It occupies the same fixed footer position; no sixth footer destination is added.

@@ -1,5 +1,8 @@
 # AGENTS.md — Abyssal Singularity
 
+> **Core V2 (target, chưa áp dụng runtime vc13):** Xem [CORE_V2_CONTRACT.md](CORE_V2_CONTRACT.md). Khi AS-CORE2-A/B triển khai, contract mới có ưu tiên đối với các công thức, mốc economy, offline và save đã thay đổi; nội dung cũ dưới đây là baseline Core V1/vc13. Core V2 dùng save mới tách biệt real/QA, không migrate hoặc ghi vào save V1. **AS-CORE2-C → A → B → AS-016.** Contract chỉ docs, logic/mutation/safety ở A, UI/QA ở B. Quy tắc online/offline parity được thay có chủ ý cho Core V2: credit fixed-snapshot, không lặp tick; GM vẫn chỉ dùng cho test tính năng, không dùng pacing. Không tự đổi schema/branch/release hoặc bỏ gate review.
+
+
 ## Mission
 Build an original offline idle incremental game in Godot 4.x, typed GDScript, Android portrait first. Communicate in Vietnamese unless asked otherwise; code identifiers and comments in English. Do not clone Revolution Idle assets or UI.
 

@@ -1,5 +1,8 @@
 # Abyssal Singularity — Technical Architecture
 
+> **Core V2 (target, chưa áp dụng runtime vc13):** Xem [CORE_V2_CONTRACT.md](CORE_V2_CONTRACT.md). Khi AS-CORE2-A/B triển khai, contract mới có ưu tiên đối với các công thức, mốc economy, offline và save đã thay đổi; nội dung cũ dưới đây là baseline Core V1/vc13. Core V2 dùng save mới tách biệt real/QA, không migrate hoặc ghi vào save V1. Core V2 derived stat từ level/rank; online fixed-tick nhưng offline snapshot O(số Ấn+tầng generator). Save V2 namespace riêng, atomic claim/checksum/backup và QA isolation giữ nguyên; không import legacy.
+
+
 Architecture contract; gameplay draft v0.1 unchanged. Godot 4.x / GDScript typed, Android-first, offline single-player. GDD.md là nguồn gameplay; ideal.md là vision. Không cần backend ở MVP.
 
 ## 1. Hybrid Feature-based architecture (MODULAR_ARCHITECTURE.md)

@@ -1,4 +1,7 @@
 # MVP2 — Kế hoạch Tinh Thông (Mastery)
+
+> **Core V2 (target, chưa áp dụng runtime vc13):** Xem [CORE_V2_CONTRACT.md](CORE_V2_CONTRACT.md). Khi AS-CORE2-A/B triển khai, contract mới có ưu tiên đối với các công thức, mốc economy, offline và save đã thay đổi; nội dung cũ dưới đây là baseline Core V1/vc13. Core V2 dùng save mới tách biệt real/QA, không migrate hoặc ghi vào save V1. Tinh Thông giữ counter/mốc/huy hiệu; bonus áp Power trực tiếp. Offline counter batch từ snapshot, bonus mới chỉ hiệu lực khi resume, không hồi tố.
+
 **Huy đã duyệt hướng planning ngày 2026-12-29; tỷ lệ là phương án đề xuất để AS-012 duyệt cấu hình ban đầu và kiểm an toàn/khả thi hẹp trước khi triển khai; tuning nhịp/hiệu ứng ở AS-021/024. Chưa thay đổi balance.** Tích hợp chốt contract ở AS-012 và triển khai cùng AS-013 (Siêu Việt + Thiên Phú) sau khi duyệt thiết kế.
 
 ## 1. Hiện trạng MVP1
