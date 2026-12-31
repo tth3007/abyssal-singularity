@@ -1,0 +1,184 @@
+extends RefCounted
+
+const CONTROLLER := preload("res://scripts/features/qa/ui/qa_controller.gd")
+const SESSION := preload("res://scripts/core/qa/qa_session.gd")
+var _tree: SceneTree
+var _gm: CONTROLLER
+var _failures := PackedStringArray()
+
+
+func run(tree: SceneTree) -> PackedStringArray:
+	_tree = tree
+	_resize(Vector2i(360, 800))
+	TranslationServer.set_locale("vi")
+	if tree.change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
+		return ["Game scene unavailable"]
+	await tree.scene_changed
+	_gm = tree.current_scene.get_node_or_null("GmController")
+	if _gm == null:
+		return ["Missing GM controller"]
+	_gm.normal._game.set_process(false)
+	await _settle()
+	_check_orbit(_gm.normal)
+	await _capture("entry")
+	await _tap(_gm.normal.find_child("GmEntry", true, false))
+	if _gm.test == null:
+		return ["GM tap did not enter test domain"]
+	_gm.session.set_process(false)
+	var shell := _gm.test
+	var page := shell.page
+	_check(shell._navigation.tabs.size() == 4 and page.visible, "QA preserves footer")
+	_check(page.badge.is_visible_in_tree() and page.badge.text.contains("SAVE TEST RIÊNG"), "VI test indicator")
+	for i: int in 3:
+		await _tap(page.tabs.buttons[i])
+		_check(page.tabs.selected == i, "select tab " + str(i))
+		_check_layout()
+		await _capture(["scenarios", "resources", "runes"][i])
+	await _tap(page.runes._slots[1])
+	page.runes.level.text = "100"
+	page.runes.rank.text = "2"
+	await _tap(_find("Apply"))
+	_check(_gm.session.snapshot().runes[page.runes._entries[1].id].level == 100, "Rune edit by tap")
+	await _tap(_find("Offline300"))
+	_check(shell._dialog.is_open() and _gm.session.is_catching_up(), "normal offline dialog")
+	while _gm.session.is_catching_up():
+		_gm.session._process(0.0)
+	await _tap(shell._dialog._dialog._claim)
+	await _tap(_find("Speed10"))
+	_check(_gm.session.speed == 10 and shell._badge.text.ends_with("×10"), "visible test speed")
+	await _tap(page.tabs.buttons[1])
+	page.fields[0].text = "-1"
+	await _tap(_find("essence"))
+	_check(page._message.visible and page._message.text == tr("gm.invalid"), "visible rejection")
+	page.fields[0].clear()
+	await _tap(page.fields[0])
+	_check(page.fields[0].has_focus(), "pointer release keeps text focus")
+	for character: String in "1e150":
+		var key := InputEventKey.new()
+		key.pressed = true
+		key.unicode = character.unicode_at(0)
+		key.keycode = character.to_upper().unicode_at(0)
+		_tree.root.push_input(key, true)
+	_check(page.fields[0].text == "1e150", "typed scientific input")
+	await _tap(_find("essence"))
+	_check(_gm.session.snapshot().economy.essence.e == "150", "scientific input")
+	await _tap(page.tabs.buttons[0])
+	await _tap(_find("ts1-resonance"))
+	_check(shell._awakening.visible and shell._awakening._subtabs.selected == 0
+		and shell._awakening._subtabs.is_locked(1), "TS1 direct, TS3 gate respected")
+	await _tap(shell._navigation.tabs[0])
+	await _tap(shell.find_child("GmEntry", true, false))
+	await _tap(_find("ts3-formation"))
+	_check(shell._awakening.visible and shell._awakening._subtabs.selected == 1
+		and not shell._awakening._subtabs.is_locked(1), "direct Formation page")
+	var parity := SESSION.FIXTURES.scenario(_gm.session._catalog, "ts3-formation")
+	parity.awakening.revision = _gm.session.snapshot().awakening.revision
+	_check(_gm.session.snapshot() == parity.snapshot(), "GUI matches CLI builder")
+	await _tap(shell._navigation.tabs[0])
+	_check_orbit(shell)
+	await _capture("test-orbit")
+	await _tap(shell.find_child("GmEntry", true, false))
+	await _tap(_find("ts6-refinement"))
+	var buy := shell._awakening._refinement._buy
+	_check(buy.is_visible_in_tree() and not buy.disabled, "TS6 normal quote")
+	await _tap(buy)
+	_check(_gm.session.snapshot().awakening.ranks.values().has(1), "normal UI refinement transaction")
+	await _tap(shell._navigation.tabs[0])
+	await _tap(shell.find_child("GmEntry", true, false))
+	await _tap(_find("ts9-boundary"))
+	_check(not shell._runes._card._mastery.is_visible_in_tree() and _gm.session.preview_rebirth().ok, "TS9 boundary")
+	await _tap(shell.find_child("GmEntry", true, false))
+	await _tap(_find("ts10-transcendence"))
+	_check(shell._runes._card._mastery.is_visible_in_tree(), "Mastery shown")
+	await _tap(shell._runes._orbit._talent)
+	_check(shell._talent.visible and shell._badge.is_visible_in_tree(), "test Talent indicator")
+	await _tap(shell._talent._close)
+	_resize(Vector2i(320, 568))
+	await _settle()
+	_check_orbit(shell)
+	await _tap(shell.find_child("GmEntry", true, false))
+	for locale: String in ["vi", "en"]:
+		shell._set_language(locale)
+		page.open(_gm.session.snapshot(), 1)
+		for index: int in 3:
+			await _tap(page.tabs.buttons[index])
+			_check_layout()
+		_check(page.badge.text.contains(tr("gm.badge")), "localized badge")
+	await _tap(_find("Reset"))
+	await _tap(_find("Cancel"))
+	_check(_gm.session.snapshot().awakening.ts == 10, "cancel reset")
+	await _tap(_find("Reset"))
+	await _tap(_find("Confirm"))
+	_check(_gm.session.snapshot().awakening.ts == 0 and _gm.session.speed == 1, "confirm reset")
+	await _tap(_find("Return"))
+	_check(_gm.test == null and _gm.normal.is_visible_in_tree(), "return to real game")
+	_check_orbit(_gm.normal)
+	return _failures
+
+
+func _resize(size: Vector2i) -> void:
+	_tree.root.size = size
+	_tree.root.content_scale_size = size
+
+
+func _check_orbit(shell: MainShell) -> void:
+	var orbit := shell._runes._orbit
+	var button: Button = orbit.get_node("GmEntry")
+	var rect := button.get_global_rect()
+	var talent := orbit._talent.get_global_rect()
+	_check(rect.size.x >= 44 and rect.size.y >= 44 and rect.size == talent.size
+		and rect.position.y == talent.position.y and orbit.get_global_rect().encloses(rect), "corner target " + str(rect))
+	for other: Control in orbit._buttons + [orbit._core, orbit._talent, shell._runes._card]:
+		_check(not rect.intersects(other.get_global_rect()), "GM intersects " + other.name)
+	_check(shell._navigation.get_global_rect().end.y <= _tree.root.size.y, "footer fits")
+
+
+func _check_layout() -> void:
+	var page := _gm.test.page
+	var bounds := page.get_global_rect()
+	_check(bounds.end.x <= _tree.root.size.x and bounds.end.y <= _tree.root.size.y, "page fit " + str(bounds))
+	var scroll: ScrollContainer = page._scrolls[page.tabs.selected]
+	_check(scroll.get_child(0).size.x <= scroll.size.x, "no horizontal overflow " + str(page.tabs.selected))
+	for button: Button in page.find_children("*", "Button", true, false):
+		if button.is_visible_in_tree():
+			_check(button.size.x >= 44 and button.size.y >= 44, "button " + button.name + str(button.size))
+	_check(_find("Return").get_global_rect().end.y <= _tree.root.size.y, "actions fit")
+
+
+func _find(tag: String) -> Button:
+	return _gm.test.page.find_child(tag, true, false)
+
+
+func _tap(button: Control) -> void:
+	var parent := button.get_parent()
+	while parent != null:
+		if parent is ScrollContainer:
+			parent.ensure_control_visible(button)
+		parent = parent.get_parent()
+	await _settle()
+	_check(button.is_visible_in_tree(), "tap hidden " + button.name)
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = button.get_global_rect().get_center()
+		_tree.root.push_input(event, true)
+	await _settle()
+
+
+func _settle() -> void:
+	for frame: int in 3:
+		await _tree.process_frame
+
+
+func _capture(tag: String) -> void:
+	for flag: String in OS.get_cmdline_user_args():
+		if flag.begins_with("--capture-gm-dir="):
+			await RenderingServer.frame_post_draw
+			var path := flag.trim_prefix("--capture-gm-dir=").path_join("gm-" + tag + ".png")
+			_check(_tree.root.get_texture().get_image().save_png(path) == OK, "capture " + tag)
+
+
+func _check(ok: bool, message: String) -> void:
+	if not ok:
+		_failures.append(message)

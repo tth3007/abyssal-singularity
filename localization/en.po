@@ -914,3 +914,75 @@ msgstr "Infinite Law"
 
 msgid "talent.effect.thien_luat_vo_cuc"
 msgstr "+%s exponent per active pair, max +%s"
+
+msgid "gm.badge"
+msgstr "TEST SAVE"
+
+msgid "gm.real"
+msgstr "QA · REAL SAVE"
+
+msgid "gm.scenarios"
+msgstr "Scenarios"
+
+msgid "gm.resources"
+msgstr "Resources"
+
+msgid "gm.time"
+msgstr "Runes & time"
+
+msgid "gm.boundary"
+msgstr "Before Transcendence"
+
+msgid "gm.ten"
+msgstr "10 Runes open"
+
+msgid "gm.milestone"
+msgstr "R%d · %s"
+
+msgid "gm.reset"
+msgstr "Reset test"
+
+msgid "gm.return"
+msgstr "Real game"
+
+msgid "gm.enter"
+msgstr "Enter"
+
+msgid "gm.set"
+msgstr "Set"
+
+msgid "gm.unlock"
+msgstr "Unlock all 10 Runes"
+
+msgid "gm.done"
+msgstr "Applied to test save"
+
+msgid "gm.confirm"
+msgstr "Reset the test save? This replaces only test progress."
+
+msgid "gm.invalid"
+msgstr "Invalid value or incompatible build"
+
+msgid "gm.apply"
+msgstr "Apply"
+
+msgid "gm.all"
+msgstr "All 10"
+
+msgid "gm.offline"
+msgstr "Offline"
+
+msgid "gm.speed"
+msgstr "Test speed"
+
+msgid "gm.minutes"
+msgstr "5 min"
+
+msgid "gm.hour"
+msgstr "1 hour"
+
+msgid "gm.hours"
+msgstr "8 hours"
+
+msgid "gm.level"
+msgstr "Rune level"

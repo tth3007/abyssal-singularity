@@ -55,7 +55,7 @@ func _select(slots: Dictionary) -> SaveResult:
 	return SaveResult.new(SaveResult.Code.CORRUPT)
 
 
-func save_game(state: GameState, timestamp: int, remainder: float) -> SaveResult.Code:
+func save_game(state: GameState, timestamp: int, remainder: float, keep_backup := false) -> SaveResult.Code:
 	if _source == SaveResult.Code.UNAVAILABLE:
 		return SaveResult.Code.UNAVAILABLE
 	var bytes := _codec.encode(state, timestamp, remainder).to_utf8_buffer()
@@ -64,6 +64,15 @@ func save_game(state: GameState, timestamp: int, remainder: float) -> SaveResult
 	# Never overwrite files replaced externally since the last successful read.
 	if _read_all() != _observed:
 		return SaveResult.Code.STORAGE_CHANGED
+	# A session handoff may flush live progress, but must keep the previous backup.
+	if keep_backup and _source in [SaveResult.Code.RECOVERED_BACKUP, SaveResult.Code.RECOVERED_TEMP]:
+		return SaveResult.Code.UNAVAILABLE
+	if keep_backup and _source == SaveResult.Code.LOADED:
+		if _observed[MAIN] == bytes:
+			return SaveResult.Code.SAVED
+		if _decode_bytes(_observed[MAIN]).migrated:
+			# Migration requires normal rotation before a handoff.
+			return SaveResult.Code.UNAVAILABLE
 	if _source == SaveResult.Code.RECOVERED_TEMP:
 		if not _rename(TEMP, MAIN):
 			return SaveResult.Code.IO_ERROR
@@ -76,12 +85,12 @@ func save_game(state: GameState, timestamp: int, remainder: float) -> SaveResult
 	_observed[TEMP] = bytes
 	if staged != _observed or _decode_bytes(staged[TEMP]).state == null:
 		return SaveResult.Code.IO_ERROR
-	return _replace()
+	return _replace(keep_backup)
 
 
-func _replace() -> SaveResult.Code:
+func _replace(keep_backup: bool) -> SaveResult.Code:
 	# Rotate only a previously validated main. Recovery must keep the good backup.
-	var rotate := _source == SaveResult.Code.LOADED
+	var rotate := _source == SaveResult.Code.LOADED and not keep_backup
 	if rotate:
 		if not _rename(MAIN, BACKUP):
 			return SaveResult.Code.IO_ERROR

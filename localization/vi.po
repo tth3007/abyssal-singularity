@@ -914,3 +914,75 @@ msgstr "Thiên Luật Vô Cực"
 
 msgid "talent.effect.thien_luat_vo_cuc"
 msgstr "Số mũ +%s mỗi cặp hiệu lực, tối đa +%s"
+
+msgid "gm.badge"
+msgstr "SAVE TEST RIÊNG"
+
+msgid "gm.real"
+msgstr "QA · GAME THẬT"
+
+msgid "gm.scenarios"
+msgstr "Kịch bản"
+
+msgid "gm.resources"
+msgstr "Tài nguyên"
+
+msgid "gm.time"
+msgstr "Ấn & thời gian"
+
+msgid "gm.boundary"
+msgstr "Trước Siêu Việt"
+
+msgid "gm.ten"
+msgstr "Mở sẵn 10 Ấn"
+
+msgid "gm.milestone"
+msgstr "TS%d · %s"
+
+msgid "gm.reset"
+msgstr "Reset test"
+
+msgid "gm.return"
+msgstr "Về game thật"
+
+msgid "gm.enter"
+msgstr "Vào"
+
+msgid "gm.set"
+msgstr "Đặt"
+
+msgid "gm.unlock"
+msgstr "Mở đủ 10 Ấn"
+
+msgid "gm.done"
+msgstr "Đã áp dụng vào save test"
+
+msgid "gm.confirm"
+msgstr "Reset save test? Chỉ tiến độ thử nghiệm sẽ được đặt lại."
+
+msgid "gm.invalid"
+msgstr "Giá trị sai hoặc không khớp tiến độ"
+
+msgid "gm.apply"
+msgstr "Áp dụng"
+
+msgid "gm.all"
+msgstr "Cả 10 Ấn"
+
+msgid "gm.offline"
+msgstr "Ngoại tuyến"
+
+msgid "gm.speed"
+msgstr "Tốc độ test"
+
+msgid "gm.minutes"
+msgstr "5 phút"
+
+msgid "gm.hour"
+msgstr "1 giờ"
+
+msgid "gm.hours"
+msgstr "8 giờ"
+
+msgid "gm.level"
+msgstr "Cấp Ấn"

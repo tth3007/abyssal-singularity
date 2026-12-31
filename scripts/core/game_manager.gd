@@ -13,6 +13,8 @@ var _clock: OfflineClock
 var _job: GameCatchUp
 var _blocked := false
 var _paused := false
+var _parked := false
+var _returning := false
 var _since_save := 0.0
 
 var _runtime: GameRuntime
@@ -329,12 +331,13 @@ func _process_offline() -> void:
 	if gain == null:
 		_abort_offline(SaveResult.Code.INVALID_STATE)
 		return
-	var status := _saves.save_game(_job.state, _job.target, _job.runtime.simulation_remainder())
+	var status := _saves.save_game(_job.state, _job.target, _job.runtime.simulation_remainder(), _returning)
 	if status != SaveResult.Code.SAVED:
 		_abort_offline(status)
 		return
 	var seconds := _job.seconds
 	_clock.checkpoint = _job.target
+	_returning = false
 	_state = _job.state
 	_runtime = _job.runtime
 	_since_save = 0.0
@@ -351,7 +354,7 @@ func _abort_offline(status: SaveResult.Code) -> void:
 
 
 func _notification(what: int) -> void:
-	if not is_started() or _mutating:
+	if not is_started() or _mutating or _parked:
 		return
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED:
