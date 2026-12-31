@@ -68,7 +68,7 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	_header.wallet_requested.connect(_open_wallet)
 	_dialog = SessionDialogs.new()
 	add_child(_dialog)
-	_dialog.bind(game, _catalog.awakening)
+	_dialog.bind(game, _catalog)
 	_dialog.close_page = _close_talent
 	_dialog.modal_changed.connect(_modal_changed)
 	_insets = Vector4.INF
@@ -144,6 +144,8 @@ func _refresh() -> void:
 			_talent.refresh(talent_view.talent, talent_view.active)
 			_dialog.refresh()
 			return
+		if _dialog._mode == "respec":
+			_dialog._close()
 		_close_talent(false)
 	var view := _game.ui_snapshot(_mode, _section)
 	var unlocked: bool = view.rebirth_count > 0
@@ -260,10 +262,7 @@ func _open_talent() -> void:
 	if _dialog.is_open() or _talent.visible:
 		return
 	var view := _game.ui_snapshot(_mode, "talent")
-	if not view.active:
-		return
-	if not view.has("talent"):
-		_dialog.show_talent_requirement(_catalog.talents.unlock_ts)
+	if not view.active or not view.has("talent"):
 		return
 	_stat_popover.dismiss(false)
 	_quit_on_talent_back = get_tree().is_quit_on_go_back()

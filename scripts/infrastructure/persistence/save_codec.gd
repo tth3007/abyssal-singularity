@@ -3,6 +3,7 @@ extends RefCounted
 
 # Independent of ConfigService.VERSION and the application version.
 const SCHEMA_VERSION := 3
+const RETIRED_TALENT := "khoi_nguyen"
 var _version := 1
 var _awakening: AwakeningCodec
 const FIELDS := [
@@ -77,14 +78,15 @@ func decode(text: String) -> SaveResult:
 	if not _shape(data, fields) or not _count(data.saved_at_unix) \
 			or not _fraction(data.simulation_remainder, _catalog.game.tick_seconds):
 		return invalid
-	var candidate := _state(data)
+	var normalized: bool = version == 3 and data.talents is Array and RETIRED_TALENT in data.talents
+	var candidate := _state(data, normalized)
 	if candidate == null:
 		return invalid
 	var result := SaveResult.new(SaveResult.Code.LOADED)
 	result.state = candidate
 	result.saved_at_unix = int(data.saved_at_unix)
 	result.remainder = data.simulation_remainder
-	result.migrated = migrated
+	result.migrated = migrated or normalized
 	return result
 
 
@@ -155,7 +157,7 @@ func _migrate_v2(data: Dictionary) -> bool:
 	return true
 
 
-func _state(data: Dictionary) -> GameState:
+func _state(data: Dictionary, retired_talent_present: bool) -> GameState:
 	if not data.runes is Dictionary or data.runes.size() != _catalog.rune_ids().size():
 		return null
 	var economy := EconomyState.new()
@@ -175,10 +177,18 @@ func _state(data: Dictionary) -> GameState:
 	if not _metadata(state, data) or not _progression(state, data):
 		return null
 	if _awakening != null:
-		if not _awakening.restore(state, data.awakening) \
-				or not _catalog.talents.valid_allocations(state.awakening.ts, data.talents):
+		if not _awakening.restore(state, data.awakening):
 			return null
-		state.talents.assign(data.talents)
+		var allocations: Variant = data.talents
+		if retired_talent_present:
+			# A valid v3 save could spend one slot on the retired shared prerequisite.
+			if allocations.count(RETIRED_TALENT) != 1 or allocations.size() > _catalog.talents.budget(state.awakening.ts):
+				return null
+			allocations = allocations.duplicate()
+			allocations.erase(RETIRED_TALENT)
+		if not _catalog.talents.valid_allocations(state.awakening.ts, allocations):
+			return null
+		state.talents.assign(allocations)
 	return state
 
 

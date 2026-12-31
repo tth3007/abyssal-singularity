@@ -38,7 +38,7 @@ func run(directory: String) -> PackedStringArray:
 	_check(session.rebirth(session.preview_rebirth()).ok and session._runtime.transcended(), "normal Rebirth")
 	_check(session.command("scenario", "ts10-transcendence") == ""
 		and session._runtime.mastery_bonus("blood") > 0, "earned Mastery")
-	var quote := session.preview_talent("purchase", "khoi_nguyen")
+	var quote := session.preview_talent("purchase", "huyet_no")
 	_check(session.confirm_talent(quote).ok and not session.confirm_talent(quote).ok, "validated talent purchase")
 	_invalid(session)
 	_speed(session)

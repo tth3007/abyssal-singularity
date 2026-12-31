@@ -1,5 +1,7 @@
 extends RefCounted
 
+const FIXTURES := preload("res://scripts/core/qa/qa_fixtures.gd")
+
 var _tree: SceneTree
 var _shell: MainShell
 var _game: GameManagerNode
@@ -11,13 +13,8 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	tree.root.size = Vector2i(360, 800)
 	tree.root.content_scale_size = tree.root.size
 	var catalog := ConfigService.new().load_catalog("res://data", true)
-	var state := GameBootstrap.create_state(catalog)
+	var state := FIXTURES.scenario(catalog, "ts9-boundary")
 	state.rebirth_count = 40
-	state.awakening.ts = 9
-	state.economy.essence = BigNumber.parse("1e285")
-	for rune: RuneState in state.runes.values():
-		rune.unlocked = true
-		rune.ascension = 5
 	state.runes.blood.mastery = BigNumber.parse("1280")
 	var codec := SaveCodec.new(catalog, GameBootstrap.create_pricing(catalog))
 	var file := FileAccess.open(directory.path_join(SaveService.MAIN), FileAccess.WRITE)
@@ -32,10 +29,12 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	_shell._set_language("vi")
 	await _check_locked()
 	await _tap(_shell._runes._orbit._core)
+	await _capture("as013-rebirth-ready-vi")
 	await _tap(_shell._dialog._dialog._confirm)
 	_check(_game.snapshot().awakening.ts == 10 and _shell._runes._card._mastery.is_visible_in_tree()
 		and _shell._runes._orbit._talent_seal._state == SealOverlay.State.OPEN,
 		"Rebirth immediately exposes the Talent page and Mastery indicator")
+	await _check_orbit_badges(catalog)
 	await _capture("as013-talent-entry-vi")
 	await _check_mastery(true)
 	await _check_talent_transactions()
@@ -55,13 +54,43 @@ func _check_locked() -> void:
 	_check(_game.snapshot().rebirth_count == 40 and orbit._talent_seal._state == SealOverlay.State.SEALED,
 		"TS9 seals Talent regardless of lifetime 40")
 	await _tap(orbit._talent)
-	var requirement := _shell._dialog._talent_requirement
-	_check(requirement.is_visible_in_tree() and _shell.tr("awakening.unlock_cycle") % 10 in requirement.text
-		and not _shell._talent.is_visible_in_tree() and _shell._navigation.is_visible_in_tree()
-		and requirement.get_theme_color(&"font_color") == requirement.get_theme_color(&"danger", &"ShellTokens"),
-		"TS9 click reveals only the current-cycle requirement in red")
+	_check(orbit._talent.disabled and orbit._talent.accessibility_description.contains(
+		_shell.tr("awakening.unlock_cycle") % 10) and not _shell._dialog.is_open()
+		and not _shell._talent.is_visible_in_tree() and _shell._navigation.is_visible_in_tree(),
+		"TS9 seals the entry without a popup and exposes the gate to accessibility.")
 	await _capture("as013-talent-locked-vi")
+
+
+func _check_orbit_badges(catalog: ConfigCatalog) -> void:
+	var fixture := FIXTURES.scenario(catalog, "ts10-transcendence")
+	var ids := {"blood": "1280", "flame": "10000", "nature": "1000000", "light": "0", "void": "1000000"}
+	for id: String in ids:
+		fixture.runes[id].mastery = BigNumber.parse(ids[id])
+	fixture.runes.light.mastery_lifetime = BigNumber.parse("1e309")
+	fixture.runes.void.unlocked = false
+	fixture.runes.void.ascension = 0
+	_game._state.commit_progression(fixture)
+	_game.state_changed.emit()
+	var orbit := _shell._runes._orbit
+	var tiers := {"blood": "cycles_100", "flame": "cycles_10k", "nature": "cycles_1m"}
+	for index: int in orbit.entries.size():
+		var id: String = orbit.entries[index].id
+		if id not in ids:
+			continue
+		var badge := orbit._buttons[index]._laurel
+		var texture: Texture2D = MasteryBadges.TEXTURES.get(tiers.get(id, ""))
+		_check(badge.texture == texture and badge.visible == (texture != null), "Exact orbit badge for " + id)
+	var first := orbit._buttons[0]
+	_check(first._selected and first._laurel.visible, "Selected ring remains active with a laurel.")
+	await _tap(orbit._buttons[orbit.entries.find_custom(func(entry: Dictionary) -> bool: return entry.id == "light")])
+	_check(_shell._runes._card._mastery.visible and _shell._runes._card._mastery_icon.texture == MasteryBadges.NEUTRAL,
+		"Zero cycle mastery at TS10 keeps the neutral target even with high lifetime mastery.")
+	await _tap(_shell._runes._card._mastery)
+	_check(_shell._dialog._mastery._bonus.text.contains("+0%"), "Neutral target opens the genuine zero-tier popup.")
 	await _tap(_shell._dialog._dialog._close)
+	await _tap(first)
+	_check(_shell._runes._card._mastery_icon.texture == first._laurel.texture,
+		"Rune title and orbit expose the same earned tier.")
 
 
 func _check_corner() -> void:
@@ -103,8 +132,11 @@ func _check_mastery(capture: bool) -> void:
 		["1M", "+5%", _shell.tr("mastery.state.locked")],
 	]
 	for index: int in expected.size():
+		if index > 0:
+			var badge := sheet._rows[index].get_child(0) as TextureRect
+			_check(badge.texture == MasteryBadges.TEXTURES.values()[index - 1], "Popup uses each exact tier art.")
 		for column: int in range(3):
-			var cell := sheet._rows[index].get_child(column) as Label
+			var cell := sheet._rows[index].get_child(column + 1) as Label
 			_check(cell.is_visible_in_tree() and cell.text == expected[index][column]
 				and cell.size.x >= UiParts.text_width(cell, cell.get_theme_font_size(&"font_size"))
 				and cell.size.y >= cell.get_theme_font(&"font").get_height(cell.get_theme_font_size(&"font_size"))
@@ -126,20 +158,31 @@ func _check_talent_transactions() -> void:
 	await _tap(orbit._talent)
 	var talent := _shell._talent
 	await _check_talent_layout(true)
-	_check(not talent._purchase.disabled, "Root purchase offered")
-	await _capture("as013-talent-vi")
+	_check(not talent._purchase.disabled, "First branch node offered directly.")
+	var total := 0
+	for index: int in talent._tabs.buttons.size():
+		await _tap(talent._tabs.buttons[index])
+		total += talent._tree._buttons.size()
+		_check(talent._tabs.selected == index and not talent._purchase.disabled,
+			"Branch tab selects its first node with an immediate valid quote.")
+		await _check_talent_layout(true)
+		await _capture(["as013-talent-vi", "as013-talent-time-vi", "as013-talent-soul-vi",
+			"as013-talent-creation-vi"][index])
+	_check(total == 16, "Exactly four tabs contain four branch nodes each.")
 	await _tap(talent._tree._buttons.thien_luat_vo_cuc)
 	_check(talent._effect.text.contains("0,005") and talent._effect.text.contains("0,01"),
 		"The longest capstone description uses real localized values")
-	await _check_talent_layout(true)
+	await _tap(talent._tabs.buttons[0])
+	await _tap(talent._tree._buttons.cuong_nang)
+	_check(talent._purchase.disabled and talent._purchase.text.contains(_shell.tr("talent.node.huyet_no")),
+		"Selecting a locked row displays its missing sequential prerequisite.")
+	await _tap(talent._tree._buttons.than_pha)
+	_check(talent._effect.text.contains("Ấn đã Thăng Hoa"), "Thần Phá names its actual condition.")
 	await _tap(talent._tree._buttons.huyet_no)
-	_check(talent._purchase.disabled and talent._purchase.text.contains(_shell.tr("talent.node.khoi_nguyen")),
-		"Selecting a locked node displays the missing prerequisite")
-	await _tap(talent._tree._buttons.khoi_nguyen)
 	await _tap(talent._purchase)
-	await _tap(talent._tree._buttons.huyet_no)
+	await _tap(talent._tree._buttons.cuong_nang)
 	_check(not talent._purchase.disabled and talent._points.text.contains("2/3"),
-		"Root purchase spends one point and exposes first branch nodes")
+		"Buying a branch node spends one point and opens its successor.")
 	await _tap(talent._purchase)
 	await _tap(talent._respec)
 	await _tap(_shell._dialog._dialog._confirm)
@@ -155,7 +198,7 @@ func _check_talent_layout(expect_no_scroll: bool) -> void:
 	var talent := _shell._talent
 	var nodes := talent._tree._buttons.values()
 	_check(talent.is_visible_in_tree() and not _shell._navigation.is_visible_in_tree()
-		and not _shell._header.is_visible_in_tree() and nodes.size() == 17
+		and not _shell._header.is_visible_in_tree() and nodes.size() == 4
 		and talent._heading.text == _shell.tr("nav.talent") and not talent._scroll.get_h_scroll_bar().visible,
 		"Talent uses the separate, localized full-screen page")
 	var area := talent.get_global_rect()
@@ -168,15 +211,14 @@ func _check_talent_layout(expect_no_scroll: bool) -> void:
 			"Talent node fits tree and has a readable touch area")
 		for other: int in range(index):
 			_check(not target.intersects(nodes[other].get_global_rect()), "Talent nodes have distinct touch areas")
-	for badge: Label in talent._tree._badges.values():
-		_check(badge.get_theme_font_size(&"font_size") >= 13 and not badge.text.is_empty()
-			and badge.size.y >= 14, "Visible branch numbering has a dedicated readable cell")
+	for row: Dictionary in talent._tree._rows.values():
+		_check(row.title.get_theme_font_size(&"font_size") >= 13 and not row.title.text.is_empty(),
+			"Each node has a readable name.")
 	var viewport := talent._scroll.get_global_rect()
 	if expect_no_scroll:
 		_check(not talent._scroll.get_v_scroll_bar().visible and viewport.encloses(talent._purchase.get_global_rect())
 			and viewport.encloses(talent._respec.get_global_rect()), "360×800 shows the tree, respec and purchase together")
 	else:
-		_check(talent._scroll.get_v_scroll_bar().visible, "Short safe area scrolls instead of clipping the tree")
 		talent._scroll.ensure_control_visible(talent._purchase)
 		await _settle()
 		_check(viewport.grow(1).encloses(talent._purchase.get_global_rect())

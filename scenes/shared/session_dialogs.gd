@@ -12,7 +12,6 @@ var _rebirth_quote: RebirthQuote
 var _requirements: RebirthRequirements
 var _selector: FormationSelector
 var _mastery: MasteryDetail
-var _talent_requirement: Label
 var _respec_quote: TalentQuote
 var _entry: Dictionary
 var _mode := ""
@@ -25,26 +24,21 @@ var _quit_on_back := true
 
 func bind(game: GameManagerNode, config: Dictionary) -> void:
 	_game = game
-	_formation_gate = config.forms.tu_linh.ts
+	_formation_gate = config.awakening.forms.tu_linh.ts
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_dialog = PresentationDialog.new()
 	add_child(_dialog)
 	_requirements = RebirthRequirements.new()
 	_dialog._extra.add_child(_requirements)
+	_requirements.configure(config.awakening, config.talents.unlock_ts)
 	_selector = FormationSelector.new()
-	_selector.configure(game, config.get("forms", {}))
+	_selector.configure(game, config.awakening.forms)
 	_selector.selected.connect(_select_form)
 	_dialog._extra.add_child(_selector)
 	_mastery = MasteryDetail.new()
 	_mastery.dismissed.connect(_close)
 	_dialog._extra.add_child(_mastery)
-	_talent_requirement = UiParts.label("", 16)
-	_talent_requirement.custom_minimum_size.y = 58
-	_talent_requirement.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_talent_requirement.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_talent_requirement.add_theme_color_override(&"font_color", get_theme_color(&"danger", &"ShellTokens"))
-	_dialog._extra.add_child(_talent_requirement)
 	_dialog.confirmed.connect(_confirm)
 	_dialog.dismissed.connect(_close)
 	_game.offline_completed.connect(_received_offline)
@@ -76,8 +70,7 @@ func preview_ascension(entry: Dictionary) -> void:
 func preview_rebirth() -> void:
 	if is_open() or _game.is_catching_up():
 		return
-	_rebirth_quote = _game.preview_rebirth()
-	_open("rebirth" if _rebirth_quote.ok else "requirements")
+	_open("rebirth")
 	refresh()
 
 
@@ -91,12 +84,6 @@ func show_mastery(entry: Dictionary) -> void:
 	_open("mastery")
 	_mastery.refresh(view, entry.color)
 	_dialog.show_panel(tr("mastery.title") % UiParts.rune_name(entry), entry.icon, "", _mastery)
-
-
-func show_talent_requirement(gate: int) -> void:
-	_open("talent_locked")
-	_talent_requirement.text = tr("awakening.unlock_requirement") + "\n" + tr("awakening.unlock_cycle") % gate
-	_dialog.show_panel(tr("nav.talent"), TalentTree.ICONS.root, "", _talent_requirement)
 
 
 func preview_respec(quote: TalentQuote) -> void:
@@ -125,14 +112,7 @@ func refresh() -> void:
 		"ascension":
 			_render_preview(ResetPreview.ascension(_game, _entry))
 		"rebirth":
-			_rebirth_quote = _game.preview_rebirth()
-			if _rebirth_quote.ok:
-				_render_preview(ResetPreview.rebirth(_game, _rebirth_quote))
-			else:
-				_mode = "requirements"
-				_render_requirements()
-		"requirements":
-			_render_requirements()
+			_render_rebirth()
 		"formation":
 			if _formation_available():
 				_render_selector()
@@ -153,17 +133,15 @@ func _render_respec() -> void:
 	_dialog.show_details(tr("talent.respec"), body, TalentScreen.POINT, _respec_quote.ok)
 
 
-func _render_requirements() -> void:
-	var quote := _game.preview_rebirth()
-	_requirements.refresh(quote)
-	var key := "awakening.requirements_ready" if quote.ok else "awakening.requirements_hint"
-	var body := tr(key)
-	if quote.requirements.is_empty() or quote.error_code == ProgressionResult.Code.NUMERIC_LIMIT:
-		body = ResetPreview.error_text(quote)
-	if not _error.is_empty():
-		body = _error
-	_dialog.show_panel(tr("awakening.requirements"), ResetPreview.REBIRTH_ICON,
-		body, _requirements, tr("layer.rebirth"))
+func _render_rebirth() -> void:
+	_rebirth_quote = _game.preview_rebirth()
+	_requirements.refresh(_rebirth_quote)
+	var body := _error
+	if body.is_empty() and (_rebirth_quote.requirements.is_empty() or
+			_rebirth_quote.error_code == ProgressionResult.Code.NUMERIC_LIMIT):
+		body = ResetPreview.error_text(_rebirth_quote)
+	_dialog.show_panel(tr("layer.rebirth"), ResetPreview.REBIRTH_ICON, body, _requirements,
+		tr("layer.rebirth"), _rebirth_quote.ok)
 
 
 func _render_selector() -> void:
@@ -265,7 +243,7 @@ func _input(event: InputEvent) -> void:
 		var safe_action := _dialog._cancel
 		if _mode == "offline":
 			safe_action = _dialog._claim
-		elif _mode in ["requirements", "formation", "mastery", "talent_locked"]:
+		elif _mode in ["formation", "mastery"]:
 			safe_action = _dialog._close
 		safe_action.grab_focus()
 

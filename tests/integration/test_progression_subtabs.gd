@@ -55,20 +55,14 @@ func check_locked_tabs() -> void:
 
 
 func _check_locked(tabs: ProgressionTabs, index: int) -> void:
-	var label := tabs.requirement
-	var inner := label.get_parent() as Control
-	var frame := inner.get_parent() as Control
-	var expected := _shell.tr("awakening.unlock_requirement") + "\n" \
-		+ _shell.tr("awakening.unlock_cycle") % tabs._gates[index]
-	_driver._check(tabs.selected == index and tabs.buttons[index].button_pressed and not tabs.buttons[index].disabled
+	var button := tabs.buttons[index]
+	var expected := _shell.tr("awakening.unlock_cycle") % tabs._gates[index]
+	_driver._check(tabs.selected != index and not button.button_pressed and button.disabled
 		and tabs.is_locked(index) and tabs._captions[index].theme_type_variation == &"MutedLabel"
-		and tabs._captions[index].get_parent().get_child_count() == 1 and label.is_visible_in_tree()
-		and label.text == expected and not tabs._pages[index].is_visible_in_tree(),
-		"Real subtab input reveals only the localized two-line cycle lock.")
-	_driver._check(frame.get_global_rect().grow(-5.0).encloses(label.get_global_rect())
-		and label.get_global_rect().get_center().distance_to(frame.get_global_rect().get_center()) <= 1.0
-		and label.get_theme_color(&"font_color") == label.get_theme_color(&"danger", &"ShellTokens"),
-		"The same red lock copy is centered with padding on all sides.")
+		and tabs._seals[index]._state == SealOverlay.State.SEALED
+		and button.accessibility_description.contains(expected) and not tabs._pages[index].is_visible_in_tree()
+		and tabs._pages[tabs.selected].is_visible_in_tree() and not _dialog.visible,
+		"Locked tab stays sealed and disabled and preserves the active page on real input.")
 
 
 func check_refinement_layout(page: RefinementScreen) -> void:
@@ -161,11 +155,11 @@ func check_rebirth_core() -> void:
 	var core := _shell._runes._orbit._core
 	_driver._fund("1e65")
 	_driver._check(not _game.preview_rebirth().ok and energy._core_texture() == RuneOrbitEnergy.CORE
-		and core.accessibility_name == _shell.tr("awakening.requirements"),
+		and core.accessibility_name == _shell.tr("layer.rebirth"),
 		"Enough Essence alone keeps the crystal intact when another MVP2 Rebirth requirement is missing.")
 	_driver._open_runes()
 	_driver._check(_game.preview_rebirth().ok and energy._core_texture() == RuneOrbitEnergy.CORE_READY
-		and core.accessibility_name == _shell.tr("action.rebirth"),
+		and core.accessibility_name == _shell.tr("layer.rebirth"),
 		"The exact eligible live quote switches to the ready icon and enables the Rebirth presentation.")
 	await _driver._capture("rebirth-core-ready")
 	_game._state.reduced_motion = true

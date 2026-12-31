@@ -35,6 +35,11 @@ func run(tree: SceneTree) -> PackedStringArray:
 		_check_layout()
 		await _capture(["scenarios", "resources", "runes"][i])
 	await _tap(page.runes._slots[1])
+	var selected := page.runes._slots[1]
+	var tile := selected.get_theme_stylebox(&"normal") as StyleBoxFlat
+	_check(selected.button_pressed and tile.border_color == Color("#ffda44")
+		and tile.corner_radius_top_left == 0, "GM selection has the square gold border.")
+	await _capture("runes-selected")
 	page.runes.level.text = "100"
 	page.runes.rank.text = "2"
 	await _tap(_find("Apply"))
@@ -124,6 +129,8 @@ func _resize(size: Vector2i) -> void:
 func _check_orbit(shell: MainShell) -> void:
 	var orbit := shell._runes._orbit
 	var button: Button = orbit.get_node("GmEntry")
+	_check(button.accessibility_name == "GM" and button.text.is_empty()
+		and button.get_child_count() == 1 and button.get_child(0) is TextureRect, "GM shortcut is icon only.")
 	var rect := button.get_global_rect()
 	var talent := orbit._talent.get_global_rect()
 	_check(rect.size.x >= 44 and rect.size.y >= 44 and rect.size == talent.size
@@ -139,6 +146,10 @@ func _check_layout() -> void:
 	_check(bounds.end.x <= _tree.root.size.x and bounds.end.y <= _tree.root.size.y, "page fit " + str(bounds))
 	var scroll: ScrollContainer = page._scrolls[page.tabs.selected]
 	_check(scroll.get_child(0).size.x <= scroll.size.x, "no horizontal overflow " + str(page.tabs.selected))
+	if page.tabs.selected == 1:
+		for field: LineEdit in page.fields:
+			_check(field.size.y == 44 and field.get_theme_stylebox(&"normal") is StyleBoxTexture,
+				"Resource field uses the compact framed input with a 44px target.")
 	for button: Button in page.find_children("*", "Button", true, false):
 		if button.is_visible_in_tree():
 			_check(button.size.x >= 44 and button.size.y >= 44, "button " + button.name + str(button.size))

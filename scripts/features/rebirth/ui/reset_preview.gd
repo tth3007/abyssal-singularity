@@ -2,7 +2,7 @@ class_name ResetPreview
 extends RefCounted
 
 const ASCEND_ICON := preload("res://assets/ui/icons/rune_detail_ascension.png")
-const REBIRTH_ICON := preload("res://assets/ui/concept/core.png")
+const REBIRTH_ICON := preload("res://assets/ui/concept/core_rebirth_ready.png")
 
 
 static func ascension(game: GameManagerNode, entry: Dictionary) -> Dictionary:
@@ -33,39 +33,6 @@ static func rebirth_snapshot(game: GameManagerNode) -> Dictionary:
 		view["reward"] = quote.reward.serialize()
 		view["balance_after"] = quote.balance_after.serialize()
 	return view
-
-
-static func rebirth(game: GameManagerNode, quote: RebirthQuote) -> Dictionary:
-	var view := game.rebirth_comparison(quote)
-	var rows := _rebirth_rows(view.before, view.after, quote.cycle >= 0)
-	return {
-		"title": TranslationServer.translate("layer.rebirth"),
-		"body": "", "rows": rows, "summary": [
-			TranslationServer.translate("comparison.rebirth_reset"),
-			TranslationServer.translate("awakening.rebirth_keep" if quote.cycle >= 0 else "comparison.rebirth_keep"),
-		],
-		"icon": REBIRTH_ICON, "divider_after": 3, "ready": view.ok, "action": "layer.rebirth",
-	}
-
-
-static func _rebirth_rows(current: Dictionary, next: Dictionary, cycle: bool) -> Array[Array]:
-	var after_wallet: Dictionary = next.get("economy", {})
-	var after_runes: Dictionary = next.get("runes", {})
-	var total := "/%d" % current.runes.size()
-	return [
-		ComparisonTable.row("currency.essence", _amount(current.economy, "essence"), _amount(after_wallet, "essence")),
-		ComparisonTable.row("comparison.unlocked_runes", _unlocked(current.runes),
-			_unlocked(after_runes) if not after_runes.is_empty() else null, total),
-		ComparisonTable.row("comparison.blood_level", current.runes.blood.level, after_runes.get("blood", {}).get("level")),
-		ComparisonTable.row("currency.soul_shards", _amount(current.economy, "soul_shards"), _amount(after_wallet, "soul_shards")),
-		ComparisonTable.row("awakening.cycle_count" if cycle else "comparison.rebirth_count",
-			current.awakening.ts if cycle else current.rebirth_count,
-			next.get("awakening", {}).get("ts") if cycle else next.get("rebirth_count")),
-	]
-
-
-static func _unlocked(runes: Dictionary) -> int:
-	return runes.values().filter(func(rune: Dictionary) -> bool: return rune.unlocked).size()
 
 
 static func _amount(snapshot: Dictionary, key: String) -> BigNumber:

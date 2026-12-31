@@ -248,11 +248,11 @@ func _reset_and_shop() -> void:
 	_check(_game.snapshot() == before_preview and not dialog._body.text.contains(_shell.tr("stat.mastery")),
 		"Core opens a preview without granting reward or naming Mastery.")
 	_check(not dialog._confirm.disabled and _shell._header._amounts[0].text == "1e1000", "Show eligible Rebirth and long values.")
-	var essence_row: Array = dialog._table._rows[0]
-	_check(essence_row[1] == "1e1000" and essence_row[2] == "0" and essence_row[3] == -1,
-		"Rebirth marks a large BigNumber reset as a decrease.")
+	var requirements := _shell._dialog._requirements
+	_check(requirements._rows[0].amounts.text.begins_with("1e1000 / ")
+		and requirements._rows[0].status.text == "✓", "Display live Essence against the threshold.")
 	_check_dialog()
-	_check(dialog._summary.visible and dialog._summary_rows.size() == 2, "Rebirth has a shared two-row summary.")
+	_check(requirements._reset.visible and requirements._keep.visible, "Rebirth has a shared two-line summary.")
 	await _check_reset_portraits("rebirth", ResetPreview.REBIRTH_ICON, "layer.rebirth")
 	await _capture("rebirth")
 	_fund("1e65")
@@ -261,8 +261,8 @@ func _reset_and_shop() -> void:
 	await _click(dialog._cancel)
 	_check(_game.snapshot() == before and not _shell._dialog.is_open(), "Rebirth Cancel must preserve all progress.")
 	await _click(runes._orbit._core)
-	_check(dialog._table._rows[3][2] == UiParts.localized_number(_game.preview_rebirth().balance_after.serialize(), 4),
-		"Table shows the quoted wallet after Rebirth.")
+	_check(requirements._reward.text == "+%s %s" % [UiParts.localized_number(_game.preview_rebirth().reward.serialize()),
+		_shell.tr("currency.soul_shards")], "The modal shows the exact reward once.")
 	_tree.root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	_check(not _shell._dialog.is_open() and _game.snapshot() == before, "Back dismisses Rebirth and preserves progress.")
 	var locked_rects := SOUL_SHOP_UI_TEST.footer_rects(_shell)
@@ -302,8 +302,9 @@ func _check_reset_portraits(mode: String, icon: Texture2D, title_key: String, ru
 			_check_dialog()
 			_check(dialog._heading.text == expected and dialog._icon.texture == icon
 				and UiParts.text_width(dialog._heading, dialog._heading.get_theme_font_size(&"font_size")) <= dialog._heading.size.x
-				and not dialog._scroll.get_v_scroll_bar().visible,
-				"%s title, icon and table fit in %s at %s. Title: %s, width: %s, scrollbar: %s." % [mode, locale, portrait, dialog._heading.text, dialog._heading.size.x, dialog._scroll.get_v_scroll_bar().visible])
+				and (mode == "rebirth" and portrait.y < 800 or not dialog._scroll.get_v_scroll_bar().visible)
+				and dialog._panel.get_global_rect().encloses(dialog._confirm.get_global_rect()),
+				"%s title, icon and action fit in %s at %s. Title: %s, width: %s, scrollbar: %s." % [mode, locale, portrait, dialog._heading.text, dialog._heading.size.x, dialog._scroll.get_v_scroll_bar().visible])
 	_tree.root.size = original
 	_tree.root.content_scale_size = original
 	_shell._set_language(language)
@@ -315,7 +316,7 @@ func _check_dialog() -> void:
 	var dialog := _shell._dialog._dialog
 	var panel := dialog._panel.get_global_rect()
 	_check(dialog.is_visible_in_tree() and _shell.get_global_rect().encloses(panel)
-		and panel.size.y <= (460.0 if dialog._summary.visible else 440.0) and dialog._scroll.size.y > 0.0
+		and panel.size.y <= (640.0 if _shell._dialog._mode == "rebirth" else 440.0) and dialog._scroll.size.y > 0.0
 		and panel.encloses((dialog._claim if _shell._dialog._mode == "offline" else dialog._close).get_global_rect()),
 		"%s dialog geometry: panel %s, scroll %s, dismiss %s." % [
 			_shell._dialog._mode, panel, dialog._scroll.size, dialog._cancel.get_global_rect(),

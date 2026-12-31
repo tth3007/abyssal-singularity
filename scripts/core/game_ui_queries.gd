@@ -146,16 +146,19 @@ static func mastery_detail(source: ConfigCatalog, rune: RuneState, bonus: float)
 	var rows: Array[Dictionary] = []
 	var next: Dictionary = {}
 	var progress := 1.0
+	var tier := ""
 	for milestone: MasteryMilestoneConfig in source.mastery_milestones():
 		var reached := rune.mastery.compare(milestone.threshold) >= 0
-		var row := {"threshold": milestone.threshold.serialize(), "bonus": milestone.bonus,
+		var row := {"id": milestone.id, "threshold": milestone.threshold.serialize(), "bonus": milestone.bonus,
 			"status": "reached" if reached else "locked"}
+		if reached:
+			tier = milestone.id
 		if not reached and next.is_empty():
 			next = row.threshold
 			row.status = "next"
 			progress = pow(10.0, rune.mastery.log10() - milestone.threshold.log10())
 		rows.append(row)
-	return {"total": rune.mastery.serialize(), "bonus": bonus,
+	return {"total": rune.mastery.serialize(), "bonus": bonus, "tier": tier,
 		"next": next, "fraction": progress, "milestones": rows}
 
 
@@ -167,21 +170,19 @@ static func talent_view(system: TalentSystem, state: GameState, runtime: GameRun
 	var nodes: Dictionary = system.catalog().nodes
 	var open_count := state.unlocked_rune_ids().size()
 	var comparisons := {}
-	var multiplier := runtime.soul_bonuses().multiplier
 	for id: String in nodes:
 		var build := state.talents.duplicate()
 		if id not in build:
 			build.append(id)
 		var after := system.effects(ts, build, open_count, links.active.size())
-		comparisons[id] = [_talent_stat(nodes[id], current, multiplier),
-			_talent_stat(nodes[id], after, multiplier)]
+		comparisons[id] = [_talent_stat(nodes[id], current),
+			_talent_stat(nodes[id], after)]
 	return {"budget": budget, "available": budget - state.talents.size(),
 		"owned": state.talents.duplicate(), "comparisons": comparisons}
 
 
-static func _talent_stat(node: Dictionary, effects: TalentSystem.Effects, multiplier: float) -> float:
+static func _talent_stat(node: Dictionary, effects: TalentSystem.Effects) -> float:
 	match node.branch:
-		"root": return effects.multiplier * multiplier
 		"destruction": return effects.gain_for(node.condition)
 		"chronomancer": return effects.speed_for(node.condition)
 		"necromancer": return effects.soul

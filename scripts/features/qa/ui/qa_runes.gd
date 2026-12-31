@@ -60,7 +60,8 @@ func _row(key: String, texture: Texture2D) -> HBoxContainer:
 static func input_box(row: Container, key: String, hint: String) -> LineEdit:
 	var field := LineEdit.new()
 	field.placeholder_text = hint
-	field.accessibility_name = key
+	field.accessibility_name = TranslationServer.translate(key)
+	field.theme_type_variation = &"CompactEdit"
 	field.custom_minimum_size = Vector2(82, 44)
 	field.size_flags_vertical = SIZE_SHRINK_CENTER
 	field.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -104,7 +105,6 @@ func _select(index: int) -> void:
 		slot.tooltip_text = slot.accessibility_name
 		var tile := StyleBoxFlat.new()
 		tile.bg_color = Color("#20152c")
-		tile.set_corner_radius_all(22)
 		if i == index:
 			tile.border_color = Color("#ffda44")
 			tile.set_border_width_all(2)

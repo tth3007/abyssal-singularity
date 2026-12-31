@@ -611,6 +611,9 @@ ShellTokens/constants/spacing_24 = 24
 ShellTokens/constants/touch_target = 48
 VBoxContainer/constants/separation = 12
 
+CompactEdit/base_type = &"LineEdit"
+CompactEdit/styles/normal = SubResource("void_mode")
+CompactEdit/styles/focus = SubResource("void_mode_focus")
 CompactPanel/base_type = &"PanelContainer"
 CompactPanel/styles/panel = SubResource("compact")
 Button/colors/font_color = Color(0.95, 0.92, 0.98, 1)
