@@ -97,10 +97,10 @@ func _check_layout(
 			failures.append("%s: a shell section is clipped or missing." % viewport)
 	if resource.get_global_rect().intersects(runes.get_global_rect()) or shell.find_child("Title", true, false) != null:
 		failures.append("%s: compact header must fit without a duplicate game title." % viewport)
-	if tabs.size() != 4 or not tabs.all(func(tab: Button) -> bool:
+	if tabs.size() != 5 or not tabs.all(func(tab: Button) -> bool:
 		return tab.text.is_empty() and (tab as FooterTab).artwork != null and not tab.accessibility_name.is_empty()
 	):
-		failures.append("Four accessible icon-only tabs must be visible at launch.")
+		failures.append("Five accessible icon-only tabs must be visible at launch.")
 	var header_height := resource.get_global_rect().end.y - bounds.position.y
 	if viewport.x == 360 and (header_height < 89.0 or header_height > 108.0):
 		failures.append("Expected a compact header at 360px, got %.1f logical pixels." % header_height)

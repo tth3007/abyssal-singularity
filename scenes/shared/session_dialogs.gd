@@ -8,6 +8,7 @@ var close_page: Callable
 var _game: GameManagerNode
 var _formation_gate: int
 var _dialog: PresentationDialog
+var _breakthrough_quote: BreakthroughQuote
 var _rebirth_quote: RebirthQuote
 var _requirements: RebirthRequirements
 var _selector: FormationSelector
@@ -65,6 +66,20 @@ func preview_ascension(entry: Dictionary) -> void:
 	_entry = entry
 	_open("ascension")
 	refresh()
+
+
+func preview_breakthrough() -> void:
+	if is_open() or _game.is_catching_up():
+		return
+	_breakthrough_quote = _game.preview_breakthrough()
+	if _breakthrough_quote.ok:
+		_open("breakthrough")
+		_render_breakthrough()
+
+
+func _render_breakthrough() -> void:
+	var icon := get_theme_icon(&"matter", &"Singularity")
+	_render_preview(SingularityScreen.comparison(_breakthrough_quote, icon))
 
 
 func preview_rebirth() -> void:
@@ -170,7 +185,7 @@ func _render_preview(quote: Dictionary) -> void:
 func _confirm() -> void:
 	if _busy or _dialog._confirm.disabled or _game.is_catching_up():
 		return
-	if _mode not in ["ascension", "rebirth", "respec"]:
+	if _mode not in ["ascension", "rebirth", "breakthrough", "respec"]:
 		return
 	_busy = true
 	_dialog._confirm.disabled = true
@@ -180,6 +195,8 @@ func _confirm() -> void:
 			result = _game.ascend(_entry.id)
 		"rebirth":
 			result = _game.rebirth(_rebirth_quote)
+		"breakthrough":
+			result = _game.breakthrough(_breakthrough_quote)
 		"respec":
 			result = _game.confirm_talent(_respec_quote)
 			if not result.ok:
@@ -187,7 +204,10 @@ func _confirm() -> void:
 	_busy = false
 	if not result.ok:
 		_error = ResetPreview.error_text(result)
-		if _mode == "respec":
+		if _mode == "breakthrough":
+			_breakthrough_quote = _game.preview_breakthrough()
+			_render_breakthrough()
+		elif _mode == "respec":
 			_render_respec()
 		else:
 			refresh()

@@ -43,7 +43,7 @@ msgid "action.upgrade"
 msgstr "Nâng"
 
 msgid "currency.dark_matter"
-msgstr "Vật Chất Tối"
+msgstr "Dị Chất"
 
 msgid "currency.essence"
 msgstr "Tinh Hoa"
@@ -1016,3 +1016,48 @@ msgstr "Hệ số"
 
 msgid "talent.exponent"
 msgstr "Lũy Thừa"
+
+msgid "nav.singularity"
+msgstr "Dị Điểm"
+
+msgid "singularity.locked"
+msgstr "Đạt Siêu Việt để mở Dị Điểm vĩnh viễn."
+
+msgid "singularity.count"
+msgstr "Đã Đột Phá %d lần"
+
+msgid "singularity.action"
+msgstr "Đột Phá"
+
+msgid "singularity.cycle"
+msgstr "Tái Sinh vòng này"
+
+msgid "singularity.current"
+msgstr "Tinh Hoa hiện có"
+
+msgid "singularity.required"
+msgstr "Tinh Hoa yêu cầu"
+
+msgid "singularity.after"
+msgstr "Sau Đột Phá"
+
+msgid "singularity.new_cycle"
+msgstr "Bắt đầu vòng mới"
+
+msgid "singularity.boundary"
+msgstr "Lần tiếp theo cần Hợp Nhất. Tính năng này chưa mở."
+
+msgid "singularity.gate"
+msgstr "Cần đủ Tái Sinh và Tinh Hoa trong vòng này."
+
+msgid "singularity.reward"
+msgstr "Nhận %s Dị Chất"
+
+msgid "singularity.help"
+msgstr "Nhận khi Đột Phá và giữ qua các vòng."
+
+msgid "singularity.reset"
+msgstr "Đặt lại Tinh Hoa, Ấn, Thăng Hoa, Tinh Thông vòng, Hồn Thạch, Hồn Điện, Thức Tỉnh và Thiên Phú."
+
+msgid "singularity.keep"
+msgstr "Giữ Dị Điểm, Dị Chất, lịch sử, quyền kế thừa, bố trí Linh Trận và cài đặt."

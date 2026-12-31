@@ -6,8 +6,7 @@ var _catalog: Dictionary
 var _section := "runes"
 var _mode := "x1"
 var _navigation_dirty := true
-var _rebirth_unlocked := false
-var _awakening_unlocked := false
+var _singularity: SingularityScreen
 var _notice := ""
 var _banner: Label
 var _header: ResourceHeader
@@ -128,6 +127,9 @@ func _build_pages(visuals: Dictionary) -> void:
 	_talent.purchase_requested.connect(_confirm_talent)
 	_talent.respec_requested.connect(func(quote: TalentQuote) -> void: _dialog.preview_respec(quote))
 	_shop.awakening_requested.connect(_confirm_awakening)
+	_singularity = SingularityScreen.new()
+	_singularity.requested.connect(func() -> void: _dialog.preview_breakthrough())
+	pages.add_child(_singularity)
 	_settings = LanguageSettings.new()
 	_settings.language_selected.connect(_choose_language)
 	_settings.motion_selected.connect(_set_reduced_motion)
@@ -148,13 +150,9 @@ func _refresh() -> void:
 			_dialog._close()
 		_close_talent(false)
 	var view := _game.ui_snapshot(_mode, _section)
-	var unlocked: bool = view.rebirth_count > 0
-	var awakening_unlocked: bool = view.get("awakening", {}).get("ts", 0) > 0
-	if unlocked != _rebirth_unlocked or awakening_unlocked != _awakening_unlocked:
-		_rebirth_unlocked = unlocked
-		_awakening_unlocked = awakening_unlocked
+	if _navigation.update_access(view):
 		_navigation_dirty = true
-	if not ShellNavigation.is_available(_section, _rebirth_unlocked, _awakening_unlocked):
+	if not _navigation.is_available(_section):
 		_section = "runes"
 		_navigation_dirty = true
 		view = _game.ui_snapshot(_mode, _section)
@@ -165,7 +163,11 @@ func _refresh() -> void:
 	_banner.visible = not _game.is_catching_up() and (not _notice.is_empty() or not view.active)
 	_banner.text = tr(_notice if not _notice.is_empty() else "status.unavailable")
 	_runes.visible = _section == "runes"
-	_scroll.visible = _section in ["awakening", "settings"]
+	_scroll.visible = _section in ["awakening", "settings", "singularity"]
+	_singularity.visible = _section == "singularity"
+	_header.visible = not _singularity.visible
+	if _singularity.visible:
+		_singularity.refresh(view, _game.preview_breakthrough())
 	_awakening.visible = _section == "awakening"
 	_shop.visible = _section == "soul_shop"
 	_settings.visible = _section == "settings"
@@ -178,7 +180,7 @@ func _refresh() -> void:
 	if _settings.visible:
 		_settings.refresh(view.reduced_motion, view.active)
 	if _navigation_dirty:
-		_navigation.refresh(_section, _rebirth_unlocked, _awakening_unlocked, view.reduced_motion)
+		_navigation.refresh(_section, view.reduced_motion)
 		_navigation_dirty = false
 	_dialog.refresh()
 
@@ -239,8 +241,8 @@ func _set_mode(mode: String) -> void:
 
 
 func _open(section: String) -> void:
-	if _dialog.is_open() or not ShellNavigation.is_available(section, _rebirth_unlocked, _awakening_unlocked):
-		_navigation.refresh(_section, _rebirth_unlocked, _awakening_unlocked)
+	if _dialog.is_open() or not _navigation.is_available(section):
+		_navigation.refresh(_section)
 		return
 	_stat_popover.dismiss(false)
 	_section = section

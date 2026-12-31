@@ -16,3 +16,7 @@ var message: String
 func _init(code: Code, detail: String = "") -> void:
 	error_code = code
 	message = detail
+
+
+static func unavailable() -> ProgressionResult:
+	return ProgressionResult.new(Code.UNAVAILABLE, "Progression is unavailable.")

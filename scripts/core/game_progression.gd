@@ -54,7 +54,8 @@ func stage_ascension(state: GameState, id: String, quote: AscensionHandler.Previ
 	return staged
 
 
-func preview_rebirth(state: GameState, links: ResonanceHandler.Effects, talent_reward: float) -> RebirthQuote:
+func preview_rebirth(state: GameState, runtime: GameRuntime) -> RebirthQuote:
+	var links := runtime.resonance_bonuses()
 	if cycle == null:
 		return rebirth.preview(state.economy.essence, state.economy.soul_shards, state.rebirth_count, links.soul_reward)
 	var source := CycleRebirth.Inputs.new()
@@ -74,18 +75,40 @@ func preview_rebirth(state: GameState, links: ResonanceHandler.Effects, talent_r
 	source.form_active = not links.form.is_empty()
 	source.pair_reward = links.soul_reward
 	source.form_reward = links.form_reward
-	source.talent_reward = talent_reward
+	source.talent_reward = runtime.talent_bonuses(links).soul
 	return cycle.preview(source)
 
 
-func stage_rebirth(state: GameState, quote: RebirthQuote) -> GameState:
+func preview_breakthrough(state: GameState) -> BreakthroughQuote:
+	return _catalog.breakthrough.preview(state.awakening.ts, state.economy.essence,
+		state.breakthroughs, state.dark_matter, state.awakening.revision)
+
+
+func stage_breakthrough(state: GameState, quote: BreakthroughQuote) -> GameState:
+	var staged := _restart_runes(state, true)
+	staged.economy.soul_shards = BigNumber.new()
+	staged.soul_upgrades.clear()
+	staged.awakening.reset_lower_cycle(staged.resonance_links)
+	staged.talents.clear()
+	staged.breakthroughs += 1
+	staged.dark_matter += quote.reward
+	return staged
+
+
+func _restart_runes(state: GameState, reset_mastery: bool) -> GameState:
 	var staged := state.progression_copy()
 	for id: String in state.runes:
 		var initial := RuneState.initial(_catalog.rune(id))
-		initial.mastery = state.runes[id].mastery
+		if not reset_mastery:
+			initial.mastery = state.runes[id].mastery
 		initial.mastery_lifetime = state.runes[id].mastery_lifetime
 		staged.runes[id] = initial
 	staged.economy.essence = BigNumber.new()
+	return staged
+
+
+func stage_rebirth(state: GameState, quote: RebirthQuote) -> GameState:
+	var staged := _restart_runes(state, false)
 	staged.economy.soul_shards = quote.balance_after
 	staged.rebirth_count += 1
 	if staged.awakening != null:

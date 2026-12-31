@@ -17,3 +17,11 @@ func _init(code: Code, detail: String = "", purchased: int = 0) -> void:
 	error_code = code
 	message = detail
 	levels_bought = purchased
+
+
+static func unavailable() -> PurchaseResult:
+	return PurchaseResult.new(PurchaseResult.Code.UNAVAILABLE, "Game cannot accept purchases.")
+
+
+static func unknown_rune() -> PurchaseResult:
+	return PurchaseResult.new(PurchaseResult.Code.UNKNOWN_RUNE, "Unknown Rune.")

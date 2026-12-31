@@ -2,6 +2,7 @@ class_name ConfigSchema
 extends RefCounted
 
 const OBJECTS := {
+	"progression/breakthrough": {"threshold": "positive_big", "convergence_count": "positive_count"},
 	"talents/talents": {"unlock_ts": "positive_count", "initial_points": "positive_count",
 		"points_interval": "positive_count", "max_points": "positive_count", "talents": "array"},
 	"thuc_tinh/refinement": {"ts": "positive_count", "gain_per_rank": "positive", "prices": "array"},

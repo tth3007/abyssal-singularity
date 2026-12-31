@@ -1,5 +1,6 @@
 extends SceneTree
 
+const BREAKTHROUGH_TEST = preload("res://tests/integration/test_breakthrough.gd")
 const TRANSCENDENCE_UI_TEST = preload("res://tests/integration/test_transcendence_ui.gd")
 const TRANSCENDENCE_TEST = preload("res://tests/integration/test_transcendence.gd")
 const AWAKENING_UI_TEST = preload("res://tests/integration/test_awakening_ui.gd")
@@ -35,7 +36,10 @@ func _run() -> void:
 	GameBootstrap.save_directory = directory
 	var flags := OS.get_cmdline_user_args()
 	var failures := PackedStringArray()
-	if "--transcendence" in flags:
+	if "--breakthrough" in flags:
+		failures = BREAKTHROUGH_TEST.new().run(directory)
+		failures.append_array(BIG_NUMBER_TEST.new().run())
+	elif "--transcendence" in flags:
 		failures = TRANSCENDENCE_TEST.new().run(directory)
 	elif "--awakening-ui" in flags or "--transcendence-ui" in flags:
 		if "--transcendence-ui" in flags:
@@ -73,6 +77,7 @@ func _run() -> void:
 		failures.append_array(BOUNDARY_TEST.new().run())
 		failures.append_array(RESONANCE_TEST.new().run(directory))
 		if not "--progression" in flags:
+			failures.append_array(BREAKTHROUGH_TEST.new().run(directory))
 			failures.append_array(TRANSCENDENCE_TEST.new().run(directory))
 			failures.append_array(AWAKENING_TEST.new().run())
 			failures.append_array(AWAKENING_SAVE_TEST.new().run(directory))

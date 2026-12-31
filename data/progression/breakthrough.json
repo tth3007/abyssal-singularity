@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "threshold": "1e300",
+  "convergence_count": 10
+}

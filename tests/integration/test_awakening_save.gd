@@ -48,6 +48,7 @@ func _migration(text: String, old: GameState) -> void:
 		and build.diagnostics.is_empty(), "Only configured legacy permissions")
 	var snapshot := state.snapshot()
 	snapshot.erase("awakening")
+	snapshot.erase("singularity")
 	_check(snapshot == old.snapshot() and state.buy_mode == old.buy_mode and migrated.remainder == 0.125
 		and migrated.saved_at_unix == _now, "Preserve all v1 metadata, phases and balances")
 	var v2 := _codec.encode(state, _now, migrated.remainder)

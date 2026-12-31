@@ -216,6 +216,11 @@ func div(other: BigNumber) -> BigNumber:
 	return _normalize(m, a - b)
 
 
+# Exact floor(log10) for positive numbers, even beyond float unit resolution.
+func decimal_exponent() -> int:
+	return _e
+
+
 func log10() -> float:
 	return float(_e) + log(_m) / log(10.0) if _m > 0 else -INF
 
