@@ -2,10 +2,10 @@ class_name SingularityArray
 extends VBoxContainer
 
 const ICONS := {
-	"income": preload("res://assets/ui/icons/essence.png"),
+	"income": preload("res://assets/ui/concept/essence.png"),
 	"level_cost": preload("res://assets/ui/icons/rune_detail_level.png"),
 	"echo_core": preload("res://assets/ui/icons/nav_resonance.png"),
-	"soul": preload("res://assets/ui/icons/soul_shards.png"),
+	"soul": preload("res://assets/ui/concept/soul_stones.png"),
 	"echo_shop": preload("res://assets/ui/icons/nav_soul_hall.png"),
 	"echo_talent": TalentTree.ENTRY_ICON,
 	"convergence": preload("res://assets/ui/icons/mvp2/singularity.png"),
@@ -44,7 +44,7 @@ func _build_row(id: String) -> void:
 	row.add_child(art)
 	var frame := UiParts.page_frame(row)
 	frame.size_flags_horizontal = SIZE_EXPAND_FILL
-	var body := UiParts.stack(UiParts.compact_inset(frame), 0)
+	var body := UiParts.stack(UiParts.compact_inset(frame, Vector2(10, 8)), 0)
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
 	var caption := UiParts.wrapped("", 14)
 	var status := UiParts.label("", 13)

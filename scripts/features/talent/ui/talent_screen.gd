@@ -77,7 +77,7 @@ func _ready() -> void:
 		var tree := TalentTree.new()
 		tree.configure(_nodes, branch, _effect_text)
 		tree.node_selected.connect(_select)
-		UiParts.compact_inset(frame).add_child(tree)
+		UiParts.compact_inset(frame, Vector2(6, 6)).add_child(tree)
 		_trees.append(tree)
 	_columns.resized.connect(_fit_branch_titles)
 	_selected = _trees[0].first_id

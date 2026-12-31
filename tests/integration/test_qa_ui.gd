@@ -130,6 +130,26 @@ func run(tree: SceneTree) -> PackedStringArray:
 	return _failures
 
 
+func _check_card_inset(control: Control, horizontal: float, vertical: float, context: String) -> void:
+	var parent := control.get_parent()
+	while parent != null and not parent is PanelContainer:
+		parent = parent.get_parent()
+	if parent == null:
+		_check(false, context + ": missing frame")
+		return
+	var frame := (parent as Control).get_global_rect()
+	var inner := Rect2(frame.position + Vector2(horizontal, vertical),
+		frame.size - Vector2(horizontal * 2.0, vertical * 2.0))
+	_check(inner.grow(0.5).encloses(control.get_global_rect()), context + ": content stays inside padded frame")
+
+
+func _check_inner_icon(icon: TextureRect, context: String) -> void:
+	var crop := icon.texture as AtlasTexture
+	_check(crop != null and crop.atlas != null and crop.region.position.x >= 24.0
+		and crop.region.end.x <= 232.0 and icon.material is ShaderMaterial,
+		context + ": original inner art, without baked square rim")
+
+
 func _breakthrough() -> void:
 	var shell := _gm.test
 	var page := shell._singularity
@@ -147,6 +167,11 @@ func _breakthrough() -> void:
 	_check(shell._header.visible and page._heading.text == tr("layer.singularity") and page._cycle.get_parent().size.y == 56
 		and page._action.theme_type_variation == &"RuneDetailAction"
 		and page._reward.text.contains("+5") and not page._action.disabled, "Ready quote and compact rows")
+	_check_card_inset(page._current, 10, 8, "Breakthrough requirements")
+	_check_card_inset(page._required, 10, 8, "Breakthrough threshold")
+	_check_card_inset(page._progress, 10, 8, "Breakthrough progress")
+	_check_card_inset(page._reward, 10, 8, "Breakthrough reward")
+	_check_inner_icon(page._reward.get_parent().get_parent().get_child(0), "Breakthrough reward")
 	await _capture("as014-ready-vi")
 	await _tap(page._action)
 	var modal := shell._dialog._dialog
@@ -201,6 +226,10 @@ func _convergence() -> void:
 		and page._array._rows.back().status.text == tr("mastery.state.next"), "Array shows final gate")
 	_check(page.size.x <= shell._scroll.size.x and shell._header.is_visible_in_tree(),
 		"Array fits width and uses the shared resource header.")
+	for row: Dictionary in page._array._rows:
+		_check_card_inset(row.caption, 10, 8, "Milestone caption")
+		_check_card_inset(row.status, 10, 8, "Milestone status")
+	_check_inner_icon(page._array._rows.back().art, "Final milestone")
 	await _capture("as014a-array-vi")
 	var header_rect := shell._header.get_global_rect()
 	var footer_rect := shell._navigation.get_global_rect()
@@ -225,16 +254,23 @@ func _convergence() -> void:
 		and _gm.session.snapshot().singularity.secret_seals == "10", "Real Convergence and rate")
 	_check(shell._scroll.get_global_rect().encloses(page._eclipse.get_global_rect())
 		and page._action.size.y >= 44, "Converged status and Eclipse fit portrait")
+	_check_card_inset(page._current, 10, 8, "Convergence requirements")
+	_check_card_inset(page._reward, 10, 8, "Convergence income")
+	_check_card_inset(page._eclipse, 10, 8, "Convergence unlock")
 	await _capture("as014a-converged-vi")
 	await _tap(shell._navigation.tabs[0])
 	var header := shell._header
 	_check(header.wallets[2].is_visible_in_tree() and header._amounts[2].text == "14"
 		and header._secondary[2].visible and header._secondary[2].text.contains("0,5"),
 		"Converged Dark Matter balance and passive rate are visible on Rune overview")
+	_check_inner_icon(header._crystals[2], "Header Dark Matter")
+	_check_inner_icon(shell._navigation.tabs[3]._image, "Singularity footer")
 	await _capture("as014a-wallet-converged-vi")
 	await _tap(header.wallets[2])
 	_check(shell._stat_popover._wallet_index == 2 and shell._stat_popover._wallet_rows.values[0].text == header._full_wallet_values[2],
 		"Dark Matter opens its own live wallet details")
+	_check_inner_icon(shell._stat_popover._icon, "Dark Matter popup")
+	await _capture("as014a-wallet-popup-vi")
 	await _tap(shell._stat_popover._close)
 	shell._set_language("en")
 	await _settle()

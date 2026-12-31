@@ -89,13 +89,12 @@ static func page_frame(parent: Container, expand := false) -> PanelContainer:
 	return frame
 
 
-static func compact_inset(parent: Container) -> MarginContainer:
+static func compact_inset(parent: Container, minimum := Vector2(8, 6)) -> MarginContainer:
 	var inset := MarginContainer.new()
 	inset.mouse_filter = Control.MOUSE_FILTER_PASS
 	var frame := parent.get_theme_stylebox(&"panel")
-	var total := parent.get_theme_constant(&"spacing_12", &"ShellTokens")
-	var safe_inset := total / 2.0
 	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		var safe_inset := minimum.x if side in [SIDE_LEFT, SIDE_RIGHT] else minimum.y
 		inset.add_theme_constant_override(
 			["margin_left", "margin_top", "margin_right", "margin_bottom"][side],
 			maxi(0, ceili(safe_inset - frame.get_margin(side))))
@@ -139,13 +138,43 @@ static func button(value: String) -> Button:
 
 static func icon(texture: Texture2D, side: float) -> TextureRect:
 	var node := TextureRect.new()
-	node.texture = texture
+	set_icon_art(node, texture)
 	node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	node.custom_minimum_size = Vector2(side, side)
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return node
+
+
+# These three legacy emblems have an ornamental square baked into the source.
+# Keep the approved original resource, but render only its inner artwork in UI controls.
+static var _inner_icons: Dictionary[String, AtlasTexture] = {}
+
+
+static func set_icon_art(node: TextureRect, texture: Texture2D) -> void:
+	if node.has_meta(&"inner_emblem"):
+		node.material = null
+		node.remove_meta(&"inner_emblem")
+	node.texture = texture
+	if texture == null or texture.resource_path not in [
+		"res://assets/ui/icons/mvp2/singularity.png",
+		"res://assets/ui/icons/mvp2/dark_matter.png",
+		"res://assets/ui/icons/mvp2/transcendence.png"]:
+		return
+	var path := texture.resource_path
+	if not _inner_icons.has(path):
+		var crop := AtlasTexture.new()
+		crop.atlas = texture
+		crop.region = Rect2(24, 27, 208, 202)
+		crop.filter_clip = true
+		_inner_icons[path] = crop
+	node.texture = _inner_icons[path]
+	var cutout := ShaderMaterial.new()
+	cutout.shader = preload("res://assets/ui/frames/crystal_cutout.gdshader")
+	cutout.set_shader_parameter(&"use_chroma", false)
+	node.material = cutout
+	node.set_meta(&"inner_emblem", true)
 
 
 static func crystal(texture: Texture2D, side: float) -> TextureRect:
