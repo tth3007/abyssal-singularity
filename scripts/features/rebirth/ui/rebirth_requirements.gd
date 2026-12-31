@@ -4,6 +4,7 @@ extends VBoxContainer
 const ART := {
 	"essence": preload("res://assets/ui/concept/essence.png"),
 	"open": preload("res://assets/ui/concept/compass.png"),
+	"blood": preload("res://assets/ui/icons/rune_detail_ascension.png"),
 	"ascension": preload("res://assets/ui/icons/rune_detail_ascension.png"),
 	"defaults": preload("res://assets/ui/icons/nav_resonance.png"),
 	"form": preload("res://assets/ui/icons/nav_array.png"),

@@ -1,5 +1,6 @@
 extends SceneTree
 
+const CORE_V2_TEST = preload("res://tests/integration/test_core_v2.gd")
 const PURIFICATION_TEST = preload("res://tests/integration/test_purification.gd")
 const BREAKTHROUGH_TEST = preload("res://tests/integration/test_breakthrough.gd")
 const TRANSCENDENCE_UI_TEST = preload("res://tests/integration/test_transcendence_ui.gd")
@@ -37,7 +38,11 @@ func _run() -> void:
 	GameBootstrap.save_directory = directory
 	var flags := OS.get_cmdline_user_args()
 	var failures := PackedStringArray()
-	if "--purification" in flags:
+	if "--core-v2" in flags:
+		failures = CORE_V2_TEST.new().run()
+		failures.append_array(OFFLINE_TEST.new().run(directory))
+		failures.append_array(SAVE_SERVICE_TEST.new().run(directory))
+	elif "--purification" in flags:
 		failures = PURIFICATION_TEST.new().run(directory)
 		failures.append_array(CONFIG_TEST.new().run())
 	elif "--breakthrough" in flags:
@@ -81,6 +86,7 @@ func _run() -> void:
 		failures.append_array(BOUNDARY_TEST.new().run())
 		failures.append_array(RESONANCE_TEST.new().run(directory))
 		if not "--progression" in flags:
+			failures.append_array(CORE_V2_TEST.new().run())
 			failures.append_array(BREAKTHROUGH_TEST.new().run(directory))
 			failures.append_array(PURIFICATION_TEST.new().run(directory))
 			failures.append_array(TRANSCENDENCE_TEST.new().run(directory))

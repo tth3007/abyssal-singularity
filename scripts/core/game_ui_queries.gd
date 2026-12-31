@@ -4,6 +4,7 @@ extends RefCounted
 
 
 static func catalog(source: ConfigCatalog) -> Dictionary:
+	var threshold := source.cycle_gates.next(0).threshold if source.awakening_enabled else source.rebirth.threshold
 	var runes: Array[Dictionary] = []
 	for id: String in source.rune_ids():
 		var rune := source.rune(id)
@@ -15,7 +16,7 @@ static func catalog(source: ConfigCatalog) -> Dictionary:
 	for milestone: MasteryMilestoneConfig in source.mastery_milestones():
 		milestones.append(milestone.threshold.serialize())
 	return {
-		"runes": runes, "rebirth_threshold": source.rebirth.threshold.serialize(),
+		"runes": runes, "rebirth_threshold": threshold.serialize(),
 		"resonance_pairs": pairs, "max_resonance_links": source.max_resonance_links,
 		"mastery_milestones": milestones, "awakening": _awakening_catalog(source.awakening),
 		"talents": source.talents.catalog(),
@@ -25,14 +26,13 @@ static func catalog(source: ConfigCatalog) -> Dictionary:
 static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 		progression: GameProgression, purchases: RunePurchaseHandler, mode: String, section: String,
 		active: bool) -> Dictionary:
-	var result := runtime.snapshot()
+	var result := runtime.snapshot(true, section == "runes")
 	result["active"] = active
 	# The only normal transition back below Transcendence is a completed breakthrough.
 	var awakened := state.awakening != null and state.awakening.ts > 0
 	result["access"] = {"awakening": awakened, "singularity": runtime.transcended() or state.breakthroughs > 0,
 		"soul_shop": awakened or (state.breakthroughs == 0 and state.rebirth_count > 0)}
 	result.access["eclipse"] = source.breakthrough.unlocked(state.breakthroughs, "convergence")
-	result["stats"] = runtime.display_stats()
 	# Shared wallet is visible across normal pages, not only the Singularity screen.
 	if result.has("singularity"):
 		result.singularity["rate"] = source.breakthrough.passive_rate(state.breakthroughs, state.economy.essence)
@@ -47,8 +47,6 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 			result.singularity["milestones"] = source.breakthrough.milestones(state.breakthroughs)
 			result["purification"] = source.purification.view(state.purification, state.breakthroughs > 0)
 		"runes":
-			result["cycle_timing"] = runtime.cycle_timing()
-			result["rune_income"] = rune_income(result.stats, result.cycle_timing)
 			var actions := rune_actions(source, state, purchases, mode, runtime.level_cost_factor())
 			for id: String in actions:
 				actions[id]["ascend_allowed"] = active and progression != null and actions[id].maxed \
@@ -66,29 +64,11 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 	return result
 
 
-static func rune_income(stats: Dictionary, timing: Dictionary) -> Dictionary:
-	# Essence generation shares the multiplicative power term; speed is additive.
-	# Attribute the real total to each open Rune by its speed share, display only.
-	var rates := {}
-	var total := BigNumber.deserialize(stats.income)
-	var speed: float = stats.speed
-	if total == null or speed <= 0.0 or not is_finite(speed):
-		return rates
-	for id: String in timing:
-		var period: float = timing[id].period
-		if period > 0.0 and is_finite(period):
-			var share := BigNumber.parse(str((1.0 / period) / speed))
-			var rate := total.mul(share) if share != null else null
-			if rate != null:
-				rates[id] = rate.serialize()
-	return rates
-
-
-static func rebirth_comparison(state: GameState, progression: GameProgression, quote: RebirthQuote) -> Dictionary:
-	var view := {"error_code": quote.error_code, "ok": quote.ok, "before": state.snapshot() if state != null else {},
+static func rebirth_comparison(state: GameState, runtime: GameRuntime, progression: GameProgression, quote: RebirthQuote) -> Dictionary:
+	var view := {"error_code": quote.error_code, "ok": quote.ok, "before": runtime.snapshot() if runtime != null else {},
 		"after": {}}
 	if quote.ok:
-		view["after"] = progression.stage_rebirth(state, quote).snapshot()
+		view["after"] = runtime.fork_for_elapsed(progression.stage_rebirth(state, quote), 0).snapshot()
 		view["reward"] = quote.reward.serialize()
 	return view
 
@@ -113,7 +93,8 @@ static func rune_actions(
 			row["maxed"] = quote.result.error_code == PurchaseResult.Code.LEVEL_CAP
 		else:
 			row["cost"] = config.unlock_cost.serialize()
-			row["allowed"] = config.unlock_cost.compare(state.economy.essence) <= 0
+			row["allowed"] = GameRunePurchases.unlock_allowed(id, catalog_data.rune_ids(), state.runes) \
+				and config.unlock_cost.compare(state.economy.essence) <= 0
 			row["maxed"] = false
 		actions[id] = row
 	return actions

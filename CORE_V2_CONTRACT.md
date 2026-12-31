@@ -1,5 +1,9 @@
 # Abyssal Singularity — Core V2: hợp đồng kinh tế và tiến trình
 
+> **Core V2 QA · Huy, 31-12-2026** — Quy định này thay thế hướng dẫn GM cũ bên dưới. Bản QA chơi và dùng GM trên cùng một MainShell, GameManager và save `user://core_v2/qa`. Giữ màn chơi GM vc13, hiển thị QA và tốc độ. Đóng công cụ trở về chính phiên đó. Reset phải xác nhận, đưa về game mới ×1. Đo pacing từ đầu ở ×1, không dùng lệnh GM. Bản thường tắt GM và chỉ dùng `user://core_v2/real`. Hai bản không dùng chung save, không đụng dữ liệu V1.
+
+> **AS-CORE2-A** triển khai logic và save schema 7 trong namespace Core V2. Huy đã duyệt `versionName = 1.2.0` cho APK V2 đầu tiên. Giữ version nội bộ và versionCode hiện tại ở A. Chỉ đổi cấu hình build và xuất APK trong đợt QA/export được duyệt. UI giữ nguyên asset, khung, layout và padding, chỉ cập nhật số liệu và nhãn cần thiết.
+
 **Trạng thái:** Contract mục tiêu Core V2; có hiệu lực định hướng triển khai khi PR này được owner duyệt merge. Hướng cộng sản lượng thay cho tích Power đã được Huy chọn ngày 31-12-2026; Huy yêu cầu Core V2 áp dụng công thức mới ngay, bỏ migration V1 (31-12-2026). Save Core V2 khởi tạo mới trong namespace riêng, không xóa hoặc sửa save Core V1. Các tham số thử nghiệm và policy dưới đây được trình duyệt qua PR trước khi sửa runtime.
 
 **Branch:** Core V2 uses `release2` forked from the exact Core V1 vc13 baseline; all Core V2 PRs/fixes/APK exports target `release2`. `release` remains frozen, never merge V2 there. See [GIT_WORKFLOW.md](GIT_WORKFLOW.md).

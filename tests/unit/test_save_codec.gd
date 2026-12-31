@@ -9,7 +9,7 @@ func run() -> PackedStringArray:
 	_catalog = ConfigService.new().load_catalog()
 	_codec = SaveCodec.new(_catalog, GameBootstrap.create_pricing(_catalog))
 	_round_trip()
-	_migration()
+	_version_guard()
 	_invalid_values()
 	_check_tokens_and_clock()
 	return _failures
@@ -19,7 +19,6 @@ func _round_trip() -> void:
 	var state := GameBootstrap.create_state(_catalog)
 	state.economy.essence = BigNumber.parse("9.999999999999998e9223372036854775807")
 	state.economy.soul_shards = BigNumber.parse("1.25e-9223372036854775808")
-	state.runes.blood.power = BigNumber.parse("1.23456789012345e350")
 	state.runes.blood.mastery = BigNumber.parse("1e400")
 	state.runes.blood.level = 125
 	state.runes.blood.ascension = 1
@@ -32,7 +31,7 @@ func _round_trip() -> void:
 	state.reduced_motion = true
 	var encoded := _codec.encode(state, 1234, 0.125)
 	var restored := _codec.decode(encoded)
-	if restored.code != SaveResult.Code.LOADED or restored.migrated \
+	if restored.code != SaveResult.Code.LOADED \
 			or restored.state.snapshot() != state.snapshot() or restored.saved_at_unix != 1234 \
 			or restored.remainder != 0.125 or restored.state.rebirth_count != 2 \
 			or restored.state.soul_upgrades != state.soul_upgrades \
@@ -53,25 +52,15 @@ func _round_trip() -> void:
 		_failures.append("Loading must restore deterministic Rune order.")
 
 
-func _migration() -> void:
-	var text := FileAccess.get_file_as_string("res://tests/fixtures/saves/v0.json")
-	var first := _codec.decode(text)
-	var second := _codec.decode(text)
-	if first.state == null or not first.migrated or second.state == null:
-		_failures.append("Could not migrate v0 fixture.")
-		return
-	var expected := GameBootstrap.create_state(_catalog)
-	expected.economy.essence = BigNumber.parse("1.25e400")
-	expected.runes.blood = RuneState.new(BigNumber.parse("1.1"), 0.25, BigNumber.parse("1"))
-	expected.runes.blood.level = 2
-	expected.buy_mode = "x10"
-	expected.reduced_motion = true
-	var canonical := _codec.encode(expected, 42, 0.0)
-	for result: SaveResult in [first, second]:
-		if _codec.encode(result.state, result.saved_at_unix, result.remainder) != canonical:
-			_failures.append("Migration changed progress, granted rewards or lost metadata.")
-	if _codec.decode(canonical).migrated:
-		_failures.append("Current schema ran a second migration.")
+func _version_guard() -> void:
+	var current := _codec.encode(GameBootstrap.create_state(_catalog), 42, 0.0)
+	var data: Dictionary = JSON.parse_string(current)
+	if data.schema_version != 7 or data.economy_rules != "core_v2" or data.runes.blood.has("power"):
+		_failures.append("Expected V2 only, with derived Power.")
+	for version: int in 7:
+		data.schema_version = version
+		if _codec.decode(JSON.stringify(data)).code != SaveResult.Code.INCOMPATIBLE:
+			_failures.append("Accepted older schema " + str(version))
 
 
 func _check_tokens_and_clock() -> void:
@@ -132,5 +121,5 @@ func _invalid_values() -> void:
 
 func _reject(data: Dictionary, label: String) -> void:
 	var result := _codec.decode(JSON.stringify(data, "", true, true))
-	if result.state != null or result.code != SaveResult.Code.CORRUPT:
+	if result.state != null or result.code not in [SaveResult.Code.CORRUPT, SaveResult.Code.INCOMPATIBLE]:
 		_failures.append("Accepted malformed save: " + label)

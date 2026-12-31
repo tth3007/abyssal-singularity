@@ -1,9 +1,8 @@
 extends RefCounted
 
-const LEGACY_POWER := "1.276e3"
-const LEGACY_ESSENCE := "3.751e10"
-const LEGACY_PHASE := 0.4375
-var _legacy_bytes: PackedByteArray
+const SAVED_ESSENCE := "3.751e10"
+const SAVED_PHASE := 0.4375
+var _saved_bytes: PackedByteArray
 
 var _failures := PackedStringArray()
 var _now := 0
@@ -15,10 +14,10 @@ var _shell: MainShell
 func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	_tree = tree
 	_now = int(Time.get_unix_time_from_system())
-	var catalog := ConfigService.new().load_catalog()
+	var catalog := ConfigService.new().load_catalog("res://data", true)
 	var save_path := directory.path_join(SaveService.MAIN)
 	if not _seed_fixture(catalog, save_path):
-		return ["Could not create the isolated 0.1.0 playtest save."]
+		return ["Could not create the isolated Core V2 playtest save."]
 	_tree.root.size = Vector2i(360, 800)
 	_tree.root.content_scale_size = Vector2i(360, 800)
 	TranslationServer.set_locale("vi")
@@ -28,7 +27,7 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	_manager = _tree.root.get_node("GameManager") as GameManagerNode
 	_shell = _tree.current_scene.get_node("MainShell") as MainShell
 	if not _manager.is_started():
-		return ["The valid 0.1.0 save failed to start."]
+		return ["The valid Core V2 save failed to start."]
 	_manager.set_process(false)
 	_now = _manager._clock.now()
 	_manager._clock._utc_now = func() -> int: return _now
@@ -46,14 +45,15 @@ func _seed_fixture(catalog: ConfigCatalog, path: String) -> bool:
 		return false
 	var state := GameBootstrap.create_state(catalog)
 	state.runes.blood.level = 100
-	state.runes.blood.phase = LEGACY_PHASE
-	state.runes.blood.power = BigNumber.parse(LEGACY_POWER)
-	state.economy.essence = BigNumber.parse(LEGACY_ESSENCE)
+	state.runes.blood.phase = SAVED_PHASE
+	state.economy.essence = BigNumber.parse(SAVED_ESSENCE)
 	var codec := SaveCodec.new(catalog, GameBootstrap.create_pricing(catalog))
 	state.rebirth_count = 7
+	state.awakening.ts = 7
+	state.awakening.purchased_pairs = ["time_void"]
 	state.resonance_links = ["time_void"]
-	_legacy_bytes = codec.encode(state, _now - 120, 0.0).to_utf8_buffer()
-	var written := file.store_buffer(_legacy_bytes)
+	_saved_bytes = codec.encode(state, _now - 120, 0.0).to_utf8_buffer()
+	var written := file.store_buffer(_saved_bytes)
 	file.close()
 	return written
 
@@ -62,15 +62,15 @@ func _startup_report() -> void:
 	var loaded := _manager.snapshot()
 	_check(loaded.runes.blood.level == 100 and loaded.runes.blood.ascension == 0,
 		"Cold start must preserve the original Blood progression.")
-	_check(loaded.runes.blood.power == BigNumber.parse(LEGACY_POWER).serialize()
-		and loaded.economy.essence == BigNumber.parse(LEGACY_ESSENCE).serialize()
-		and loaded.runes.blood.phase == LEGACY_PHASE,
+	_check(loaded.runes.blood.power == BigNumber.parse("1.085").pow(99).serialize()
+		and loaded.economy.essence == BigNumber.parse(SAVED_ESSENCE).serialize()
+		and loaded.runes.blood.phase == SAVED_PHASE,
 		"Cold start must preserve phase, Power and Essence earned with the original balance.")
-	_check(loaded.rebirth_count == 7 and loaded.awakening.ts == 0
-		and loaded.awakening.legacy_pairs == ["time_void"] and loaded.resonance_links == ["time_void"],
-		"Actual startup preserves lifetime, the configured permission and preference; cycle TS starts at zero.")
-	_check(_shell._navigation.tabs[1].disabled and not _shell._navigation.tabs[2].disabled,
-		"Legacy lifetime opens Soul Hall but cannot bypass the Awakening cycle gate.")
+	_check(loaded.rebirth_count == 7 and loaded.awakening.ts == 7
+		and loaded.awakening.purchased_pairs == ["time_void"] and loaded.resonance_links == ["time_void"],
+		"Actual startup preserves lifetime, the configured permission and preference; cycle TS is restored.")
+	_check(not _shell._navigation.tabs[1].disabled and not _shell._navigation.tabs[2].disabled,
+		"TS7 opens Soul Hall and Awakening.")
 	_check(_manager.is_catching_up(), "Old save must trigger startup catch-up.")
 	_finish_catch_up()
 	await _settle()
@@ -79,7 +79,7 @@ func _startup_report() -> void:
 	await _capture("playtest-offline-360x800-vi")
 	var after := _manager.snapshot()
 	var backup := GameBootstrap.save_directory.path_join(SaveService.BACKUP)
-	_check(FileAccess.get_file_as_bytes(backup) == _legacy_bytes, "First v2 commit keeps the byte-identical v1 backup.")
+	_check(FileAccess.get_file_as_bytes(backup) == _saved_bytes, "First v2 commit keeps the byte-identical V2 backup.")
 	var checkpoint := _manager._clock.checkpoint
 	var dialog := _shell._dialog._dialog
 	_check(dialog._claim.has_focus() and not dialog._close.is_visible_in_tree(),

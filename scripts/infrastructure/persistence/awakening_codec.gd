@@ -2,59 +2,10 @@ class_name AwakeningCodec
 extends RefCounted
 
 var _config: AwakeningConfig
-var _limit: int
 
 
 func _init(catalog: ConfigCatalog) -> void:
 	_config = catalog.awakening
-	_limit = catalog.max_resonance_links
-
-
-# Preserve even unrepresentable numbers and malformed nested entries verbatim.
-# Only scan parsed v0/v1 documents. Skip quoted punctuation and nested values.
-func legacy_range(text: String) -> Vector2i:
-	var key := RegEx.create_from_string(r'"resonance_links"\s*:\s*').search(text)
-	if key == null:
-		return Vector2i()
-	var start := key.get_end()
-	var depth := 0
-	var tokens := RegEx.create_from_string(r'"(?:\\.|[^"\\])*"|[\[\]{},]')
-	for token: RegExMatch in tokens.search_all(text, start):
-		var value := token.get_string()
-		if depth == 0 and value in [",", "}"]:
-			return Vector2i(start, token.get_start())
-		if value in ["[", "{"]:
-			depth += 1
-		elif value in ["]", "}"]:
-			depth -= 1
-	return Vector2i()
-
-
-func migrate(data: Dictionary, payload: String) -> void:
-	var source: Variant = data.resonance_links
-	var build := AwakeningState.new(_config)
-	var history: Variant = data.get("lifetime")
-	var count: Variant = history.get("rebirth_count") if history is Dictionary else null
-	if not source is Array:
-		build.diagnostics.append("invalid_container")
-	else:
-		for i: int in source.size():
-			var id: Variant = source[i]
-			if not id is String or not _config.pairs.has(id):
-				build.diagnostics.append("invalid_id:%d" % i)
-			elif not _count(count) or count == 0:
-				build.diagnostics.append("locked:%d" % i)
-			elif id in build.legacy_pairs:
-				build.diagnostics.append("duplicate:%d" % i)
-			elif build.legacy_pairs.size() >= _limit:
-				build.diagnostics.append("excess:%d" % i)
-			else:
-				build.legacy_pairs.append(id)
-	if not build.diagnostics.is_empty():
-		build.legacy_payload = payload if not payload.is_empty() else JSON.stringify(source, "", false, true)
-	data.resonance_links = build.legacy_pairs.duplicate()
-	data.awakening = build.snapshot()
-	data.schema_version = 2
 
 
 func restore(state: GameState, row: Variant) -> bool:
@@ -64,12 +15,10 @@ func restore(state: GameState, row: Variant) -> bool:
 		return false
 	if not _count(row.ts) or row.ts > state.rebirth_count or not _count(row.revision) \
 			or not _strings(row.diagnostics) or not row.legacy_payload is String \
-			or row.diagnostics.is_empty() != row.legacy_payload.is_empty():
+			or not row.diagnostics.is_empty() or not row.legacy_payload.is_empty():
 		return false
 	build.ts = int(row.ts)
 	build.revision = int(row.revision)
-	build.diagnostics.assign(row.diagnostics)
-	build.legacy_payload = row.legacy_payload
 	if not _pairs(build, row, state) or not _forms(build, row) or not _ranks(build, row.ranks, state):
 		return false
 	state.awakening = build
@@ -77,11 +26,8 @@ func restore(state: GameState, row: Variant) -> bool:
 
 
 func _pairs(build: AwakeningState, row: Dictionary, state: GameState) -> bool:
-	if not _unique(row.legacy_pairs, _config.pairs) or row.legacy_pairs.size() > _limit \
-			or (not row.legacy_pairs.is_empty() and state.rebirth_count == 0) \
-			or not _unique(row.purchased_pairs, _config.pairs):
+	if row.legacy_pairs != [] or not _unique(row.purchased_pairs, _config.pairs):
 		return false
-	build.legacy_pairs.assign(row.legacy_pairs)
 	for id: String in row.purchased_pairs:
 		if build.owns_pair(_config, id) or build.ts < _config.pairs[id].ts:
 			return false

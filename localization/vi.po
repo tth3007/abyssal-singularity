@@ -154,10 +154,10 @@ msgid "offline.title"
 msgstr "Thưởng ngoại tuyến"
 
 msgid "reset.ascend_format"
-msgstr "Thăng Hoa %d · Cấp tối đa mới %d\nTốc Độ %s → %s\nSức mạnh mỗi chu kỳ %s → %s"
+msgstr "Thăng Hoa %d · Cấp tối đa mới %d\nTốc Độ %s → %s\nSức mạnh Ấn %s → %s"
 
 msgid "reset.ascend_info"
-msgstr "Ấn này về cấp 1 và đặt lại sức mạnh, chu kỳ. Bạn giữ Tinh Hoa và các Ấn đã mở."
+msgstr "Về cấp 1 và bắt đầu lại chu kỳ. Giữ Tốc Độ, Tinh Hoa và các Ấn đã mở."
 
 msgid "reset.below_cap"
 msgstr "Đạt cấp tối đa của Ấn này để Thăng Hoa."
@@ -265,7 +265,7 @@ msgid "stat.exponent"
 msgstr "Lũy Thừa"
 
 msgid "stat.gain_per_cycle"
-msgstr "Sức mạnh mỗi chu kỳ"
+msgstr "Sức mạnh Ấn"
 
 msgid "stat.income"
 msgstr "Thu nhập"
@@ -379,7 +379,7 @@ msgid "resonance.no_slot"
 msgstr "Hãy ngắt một liên kết trước"
 
 msgid "resonance.effect.power_gain_multiplier"
-msgstr "×%s Sức Mạnh/chu kỳ cho cả hai"
+msgstr "×%s Sức Mạnh Ấn cho cả hai"
 
 msgid "resonance.effect.speed_multiplier"
 msgstr "×%s Tốc Độ cho cả hai"
@@ -427,34 +427,34 @@ msgid "header.rebirth_reward"
 msgstr "+%s"
 
 msgid "stat.multiplier_help"
-msgstr "Nhân tích Sức Mạnh của các Ấn đã mở trước khi tính Lũy Thừa."
+msgstr "Nhân tổng Sức Mạnh × Tốc Độ trước Lũy Thừa."
 
 msgid "stat.multiplier_example"
 msgstr "Ví dụ: 100 × 2 = 200."
 
 msgid "stat.multiplier_source"
-msgstr "Nguồn: Hồn Điện."
+msgstr "Hồn Điện và Nguyên Năng"
 
 msgid "stat.exponent_help"
-msgstr "Nâng tích Sức Mạnh đã khuếch đại lên Lũy Thừa này trước khi nhân với Tốc Độ."
+msgstr "Áp dụng cho tổng sản lượng Ấn đã khuếch đại."
 
 msgid "stat.exponent_example"
-msgstr "Ví dụ: 100^1,10 ≈ 158,49 trước khi nhân với Tốc Độ."
+msgstr "100^1,10 ≈ 158,49"
 
 msgid "stat.exponent_source"
-msgstr "Nguồn: Hồn Điện và Cộng Hưởng."
+msgstr "Hồn Điện, Cộng Hưởng và Thiên Phú"
 
 msgid "stat.speed_help"
-msgstr "Tổng chu kỳ/giây của các Ấn đã mở. Thu nhập tỷ lệ với tổng này."
+msgstr "Tổng chu kỳ/giây. Mỗi Ấn dùng Tốc Độ riêng."
 
 msgid "stat.speed_example"
-msgstr "2 → 4 chu kỳ/giây nhân đôi hệ số Tốc Độ."
+msgstr "Tốc Độ một Ấn gấp đôi thì sản lượng gốc của Ấn đó gấp đôi."
 
 msgid "stat.speed_source"
-msgstr "Nguồn: Cấp Ấn, Hồn Điện và Cộng Hưởng."
+msgstr "Cấp, Hồn Điện, Cộng Hưởng, Linh Trận và Thiên Phú"
 
 msgid "stat.income_formula"
-msgstr "Thu nhập = (tích Sức Mạnh của Ấn đã mở × Khuếch Đại)^Lũy Thừa × tổng Tốc Độ"
+msgstr "Thu nhập = (Σ(Sức Mạnh × Tốc Độ) × Khuếch Đại)^Lũy Thừa × thưởng"
 
 msgid "settings.orbit_effects"
 msgstr "Hiệu ứng Ấn Đồ"
@@ -772,7 +772,7 @@ msgid "talent.branch.short.architect"
 msgstr "Sáng Thế"
 
 msgid "mastery.current_bonus"
-msgstr "+%d%% Sức Mạnh/chu kỳ"
+msgstr "+%d%% Sức Mạnh Ấn"
 
 msgid "mastery.highest"
 msgstr "Chỉ áp dụng mốc cao nhất"
@@ -808,25 +808,25 @@ msgid "talent.node.huyet_no"
 msgstr "Huyết Nộ"
 
 msgid "talent.effect.huyet_no"
-msgstr "Sức Mạnh/chu kỳ +%d%%"
+msgstr "Sức Mạnh Ấn +%d%%"
 
 msgid "talent.node.cuong_nang"
 msgstr "Cuồng Năng"
 
 msgid "talent.effect.cuong_nang"
-msgstr "Sức Mạnh/chu kỳ +%d%%"
+msgstr "Sức Mạnh Ấn +%d%%"
 
 msgid "talent.node.thien_pha"
 msgstr "Thiên Phá"
 
 msgid "talent.effect.thien_pha"
-msgstr "Sức Mạnh/chu kỳ +%d%%"
+msgstr "Sức Mạnh Ấn +%d%%"
 
 msgid "talent.node.than_pha"
 msgstr "Thần Phá"
 
 msgid "talent.effect.than_pha"
-msgstr "Sức Mạnh/chu kỳ +%d%% cho Ấn đã Thăng Hoa"
+msgstr "Sức Mạnh Ấn +%d%% cho Ấn đã Thăng Hoa"
 
 msgid "talent.node.thoi_luu"
 msgstr "Thời Lưu"
@@ -901,10 +901,7 @@ msgid "talent.effect.thien_luat_vo_cuc"
 msgstr "Số mũ +%s mỗi cặp hiệu lực, tối đa +%s"
 
 msgid "gm.badge"
-msgstr "SAVE TEST RIÊNG"
-
-msgid "gm.real"
-msgstr "QA · GAME THẬT"
+msgstr "QA · V2"
 
 msgid "gm.scenarios"
 msgstr "Kịch bản"
@@ -925,10 +922,10 @@ msgid "gm.milestone"
 msgstr "TS%d · %s"
 
 msgid "gm.reset"
-msgstr "Reset test"
+msgstr "Reset QA"
 
 msgid "gm.return"
-msgstr "Về game thật"
+msgstr "Đóng GM"
 
 msgid "gm.enter"
 msgstr "Vào"
@@ -940,10 +937,10 @@ msgid "gm.unlock"
 msgstr "Mở đủ 10 Ấn"
 
 msgid "gm.done"
-msgstr "Đã áp dụng vào save test"
+msgstr "Đã áp dụng vào game QA"
 
 msgid "gm.confirm"
-msgstr "Reset save test? Chỉ tiến độ thử nghiệm sẽ được đặt lại."
+msgstr "Đặt lại tiến độ QA đang chơi và đưa tốc độ về ×1?"
 
 msgid "gm.invalid"
 msgstr "Giá trị sai hoặc không khớp tiến độ"
@@ -1118,3 +1115,12 @@ msgstr "Hợp Nhất và Thiên Thực"
 
 msgid "rune.detail_title"
 msgstr "Chi tiết Ấn"
+
+msgid "stat.level_cost"
+msgstr "Giá nâng cấp"
+
+msgid "awakening.requirement.blood"
+msgstr "Thăng Hoa Huyết Ấn"
+
+msgid "offline.energy"
+msgstr "Nguyên Năng +%s"

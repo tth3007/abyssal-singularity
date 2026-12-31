@@ -154,10 +154,10 @@ msgid "offline.title"
 msgstr "Offline Reward"
 
 msgid "reset.ascend_format"
-msgstr "Ascension %d · New cap %d\nSpeed %s → %s\nGain per cycle %s → %s"
+msgstr "Ascension %d · New cap %d\nSpeed %s → %s\nPower %s → %s"
 
 msgid "reset.ascend_info"
-msgstr "This Rune returns to level 1 and resets its power and cycle. You keep Essence and unlocked Runes."
+msgstr "Return to level 1 and restart the cycle. Keep Speed, Essence and unlocked Runes."
 
 msgid "reset.below_cap"
 msgstr "Reach this Rune’s level cap to Ascend."
@@ -265,7 +265,7 @@ msgid "stat.exponent"
 msgstr "Exponent"
 
 msgid "stat.gain_per_cycle"
-msgstr "Gain per cycle"
+msgstr "Power"
 
 msgid "stat.income"
 msgstr "Income"
@@ -331,7 +331,7 @@ msgid "status.unlocked"
 msgstr "Unlocked"
 
 msgid "upgrade.ascension_gain"
-msgstr "Ascension Gain"
+msgstr "Ascension Power"
 
 msgid "upgrade.exponent"
 msgstr "Exponent"
@@ -379,7 +379,7 @@ msgid "resonance.no_slot"
 msgstr "Disconnect another link first"
 
 msgid "resonance.effect.power_gain_multiplier"
-msgstr "×%s Power per cycle for both"
+msgstr "×%s Power for both"
 
 msgid "resonance.effect.speed_multiplier"
 msgstr "×%s Speed for both"
@@ -427,34 +427,34 @@ msgid "header.rebirth_reward"
 msgstr "+%s"
 
 msgid "stat.multiplier_help"
-msgstr "Multiplies the product of unlocked Rune Power before applying the Exponent."
+msgstr "Scales the sum of Power × Speed before the Exponent."
 
 msgid "stat.multiplier_example"
 msgstr "Example: 100 × 2 = 200."
 
 msgid "stat.multiplier_source"
-msgstr "Source: Soul Hall."
+msgstr "Soul Hall and Origin Energy"
 
 msgid "stat.exponent_help"
-msgstr "Raises the multiplied Rune Power to this Exponent before applying Speed."
+msgstr "Applies to the amplified sum of Rune output."
 
 msgid "stat.exponent_example"
-msgstr "Example: 100^1.10 ≈ 158.49 before Speed."
+msgstr "100^1.10 ≈ 158.49"
 
 msgid "stat.exponent_source"
-msgstr "Sources: Soul Hall and Resonance."
+msgstr "Soul Hall, Resonance and Talents"
 
 msgid "stat.speed_help"
-msgstr "Total cycles per second of unlocked Runes. Income scales with this total."
+msgstr "Total cycles per second. Each Rune uses its own Speed."
 
 msgid "stat.speed_example"
-msgstr "2 → 4 cycles/s doubles the Speed factor."
+msgstr "Double one Rune’s Speed to double its raw output."
 
 msgid "stat.speed_source"
-msgstr "Sources: Rune levels, Soul Hall and Resonance."
+msgstr "Levels, Soul Hall, Resonance, Formation and Talents"
 
 msgid "stat.income_formula"
-msgstr "Income = (product of unlocked Rune Power × Multiplier)^Exponent × total Speed"
+msgstr "Income = (Σ(Power × Speed) × Multiplier)^Exponent × bonuses"
 
 msgid "settings.orbit_effects"
 msgstr "Rune Array Effects"
@@ -772,7 +772,7 @@ msgid "talent.branch.short.architect"
 msgstr "Creation"
 
 msgid "mastery.current_bonus"
-msgstr "+%d%% Power per cycle"
+msgstr "+%d%% Power"
 
 msgid "mastery.highest"
 msgstr "Highest milestone applies"
@@ -808,25 +808,25 @@ msgid "talent.node.huyet_no"
 msgstr "Blood Fury"
 
 msgid "talent.effect.huyet_no"
-msgstr "Power per cycle +%d%%"
+msgstr "Power +%d%%"
 
 msgid "talent.node.cuong_nang"
 msgstr "Raging Power"
 
 msgid "talent.effect.cuong_nang"
-msgstr "Power per cycle +%d%%"
+msgstr "Power +%d%%"
 
 msgid "talent.node.thien_pha"
 msgstr "Heavenbreaker"
 
 msgid "talent.effect.thien_pha"
-msgstr "Power per cycle +%d%%"
+msgstr "Power +%d%%"
 
 msgid "talent.node.than_pha"
 msgstr "Godbreaker"
 
 msgid "talent.effect.than_pha"
-msgstr "Power per cycle +%d%% for Ascended Runes"
+msgstr "Power +%d%% for Ascended Runes"
 
 msgid "talent.node.thoi_luu"
 msgstr "Time Flow"
@@ -901,10 +901,7 @@ msgid "talent.effect.thien_luat_vo_cuc"
 msgstr "+%s exponent per active pair, max +%s"
 
 msgid "gm.badge"
-msgstr "TEST SAVE"
-
-msgid "gm.real"
-msgstr "QA · REAL SAVE"
+msgstr "QA · V2"
 
 msgid "gm.scenarios"
 msgstr "Scenarios"
@@ -925,10 +922,10 @@ msgid "gm.milestone"
 msgstr "R%d · %s"
 
 msgid "gm.reset"
-msgstr "Reset test"
+msgstr "Reset QA"
 
 msgid "gm.return"
-msgstr "Real game"
+msgstr "Close GM"
 
 msgid "gm.enter"
 msgstr "Enter"
@@ -940,10 +937,10 @@ msgid "gm.unlock"
 msgstr "Unlock all 10 Runes"
 
 msgid "gm.done"
-msgstr "Applied to test save"
+msgstr "Applied to QA game"
 
 msgid "gm.confirm"
-msgstr "Reset the test save? This replaces only test progress."
+msgstr "Reset current QA progress and return to ×1 speed?"
 
 msgid "gm.invalid"
 msgstr "Invalid value or incompatible build"
@@ -1118,3 +1115,12 @@ msgstr "Convergence and Eclipse"
 
 msgid "rune.detail_title"
 msgstr "Rune Details"
+
+msgid "stat.level_cost"
+msgstr "Level cost"
+
+msgid "awakening.requirement.blood"
+msgstr "Blood Ascension"
+
+msgid "offline.energy"
+msgstr "Origin Energy +%s"

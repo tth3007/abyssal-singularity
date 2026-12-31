@@ -17,7 +17,7 @@ static func scenario(catalog: ConfigCatalog, id: String) -> GameState:
 		ready.breakthroughs = catalog.breakthrough.convergence_count - 1
 		ready.rebirth_count = ready.awakening.ts + ready.breakthroughs * catalog.breakthrough.required_ts
 		ready.dark_matter = ready.breakthroughs
-		ready.economy.essence = BigNumber.parse("1e324")
+		ready.economy.essence = BigNumber.parse("1e64")
 		return ready
 	if not SCENARIOS.has(id):
 		return null
@@ -27,7 +27,7 @@ static func scenario(catalog: ConfigCatalog, id: String) -> GameState:
 	state.rebirth_count = cycle + 20 if cycle > 0 else 0
 	state.economy.soul_shards = BigNumber.parse("100")
 	var gate := catalog.cycle_gates.next(cycle)
-	state.economy.essence = gate.threshold if cycle == 9 else BigNumber.parse("1e65")
+	state.economy.essence = gate.threshold
 	for rune: RuneState in state.runes.values():
 		rune.unlocked = true
 		if cycle == 9:
@@ -87,7 +87,7 @@ static func edit(catalog: ConfigCatalog, state: GameState, field: String, value:
 				if field == "unlock" and source.unlocked:
 					continue
 				# simulation_copy shares RuneState objects. Replace, never modify one in place.
-				var next := source.reset_progress(catalog.rune(key).base_power, true, rank if field == "rune" else 0)
+				var next := source.reset_progress(true, rank if field == "rune" else 0)
 				if field == "rune":
 					next.level = level
 				staged.runes[key] = next

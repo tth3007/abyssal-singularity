@@ -142,7 +142,7 @@ func _refresh_price(active: bool, capped: bool) -> void:
 
 
 func _gain_row(rank: int, next: Variant) -> Array:
-	var row := ComparisonTable.row("stat.gain_per_cycle", _bonus(rank), _bonus(next) if next != null else null)
+	var row := ComparisonTable.row("stat.power", _bonus(rank), _bonus(next) if next != null else null)
 	row[3] = 1 if next != null else 0
 	return row
 

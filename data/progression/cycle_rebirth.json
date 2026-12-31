@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "reward_step": "1e25",
+  "reward_step": "10",
   "gates": [
     {
       "id": "ts_1",
-      "threshold": "1e65",
+      "threshold": "1e11",
       "all_ascended": 0,
       "subset_ascended": 0,
       "subset_size": 0,
-      "requires": "none"
+      "requires": "blood"
     },
     {
       "id": "ts_2",
-      "threshold": "1e80",
+      "threshold": "1e15",
       "all_ascended": 1,
       "subset_ascended": 0,
       "subset_size": 0,
@@ -20,7 +20,7 @@
     },
     {
       "id": "ts_3",
-      "threshold": "1e100",
+      "threshold": "1e17",
       "all_ascended": 0,
       "subset_ascended": 2,
       "subset_size": 5,
@@ -28,7 +28,7 @@
     },
     {
       "id": "ts_4",
-      "threshold": "1e125",
+      "threshold": "1e18",
       "all_ascended": 1,
       "subset_ascended": 0,
       "subset_size": 0,
@@ -36,7 +36,7 @@
     },
     {
       "id": "ts_5",
-      "threshold": "1e150",
+      "threshold": "1e20",
       "all_ascended": 2,
       "subset_ascended": 0,
       "subset_size": 0,
@@ -44,7 +44,7 @@
     },
     {
       "id": "ts_6",
-      "threshold": "1e175",
+      "threshold": "1e24",
       "all_ascended": 2,
       "subset_ascended": 3,
       "subset_size": 5,
@@ -52,7 +52,7 @@
     },
     {
       "id": "ts_7",
-      "threshold": "1e200",
+      "threshold": "1e27",
       "all_ascended": 3,
       "subset_ascended": 0,
       "subset_size": 0,
@@ -60,7 +60,7 @@
     },
     {
       "id": "ts_8",
-      "threshold": "1e230",
+      "threshold": "1e31",
       "all_ascended": 3,
       "subset_ascended": 4,
       "subset_size": 5,
@@ -68,7 +68,7 @@
     },
     {
       "id": "ts_9",
-      "threshold": "1e260",
+      "threshold": "1e34",
       "all_ascended": 4,
       "subset_ascended": 0,
       "subset_size": 0,
@@ -76,7 +76,7 @@
     },
     {
       "id": "ts_10",
-      "threshold": "1e285",
+      "threshold": "1e38",
       "all_ascended": 4,
       "subset_ascended": 5,
       "subset_size": 5,

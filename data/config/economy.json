@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "cost_growth": 1.095,
+  "cost_growth": 1.09,
   "speed_per_level": 0.02,
-  "base_power_gain": "0.0036",
+  "power_growth": "1.085",
   "base_multiplier": 4,
   "base_exponent": 1
 }

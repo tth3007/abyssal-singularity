@@ -13,10 +13,10 @@ var _clock: OfflineClock
 var _job: GameCatchUp
 var _blocked := false
 var _paused := false
-var _parked := false
-var _returning := false
+var _speed := 1
 var _since_save := 0.0
 var offline_matter := 0
+var offline_energy := BigNumber.new()
 var _runtime: GameRuntime
 var _state: GameState
 var _catalog: ConfigCatalog
@@ -76,16 +76,10 @@ func buy_rune(id: String) -> PurchaseResult:
 		return PurchaseResult.unavailable()
 	if _state.revision_full():
 		return PurchaseResult.new(PurchaseResult.Code.NUMERIC_LIMIT)
-	var rune: RuneState = _state.runes.get(id)
-	if rune == null:
-		return PurchaseResult.unknown_rune()
-	if rune.unlocked:
-		return PurchaseResult.new(PurchaseResult.Code.ALREADY_UNLOCKED, "Rune is already unlocked.")
-	if not _state.economy.spend_essence(_catalog.rune(id).unlock_cost):
-		return PurchaseResult.new(PurchaseResult.Code.INSUFFICIENT_ESSENCE, "Insufficient Essence.")
-	rune.unlocked = true
-	_publish_purchase()
-	return PurchaseResult.new(PurchaseResult.Code.OK)
+	var result := GameRunePurchases.unlock(_catalog.rune(id), _catalog.rune_ids(), _state.runes, _state.economy)
+	if result.ok:
+		_publish_purchase()
+	return result
 
 
 func buy_levels(id: String, mode: String) -> PurchaseResult:
@@ -93,21 +87,10 @@ func buy_levels(id: String, mode: String) -> PurchaseResult:
 		return PurchaseResult.unavailable()
 	if _state.revision_full():
 		return PurchaseResult.new(PurchaseResult.Code.NUMERIC_LIMIT)
-	var rune: RuneState = _state.runes.get(id)
-	if rune == null:
-		return PurchaseResult.unknown_rune()
-	if not rune.unlocked:
-		return PurchaseResult.new(PurchaseResult.Code.LOCKED, "Rune is locked.")
-	var quote := _purchases.quote_levels(
-		mode, rune.level, rune.ascension, _catalog.rune(id).base_upgrade_cost,
-		_state.economy.essence, _runtime.level_cost_factor())
-	if not quote.result.ok:
-		return quote.result
-	if not _state.economy.spend_essence(quote.cost):
-		return PurchaseResult.new(PurchaseResult.Code.NUMERIC_LIMIT, "Essence debit failed.")
-	rune.level += quote.result.levels_bought
-	_publish_purchase()
-	return quote.result
+	var result := GameRunePurchases.buy(_state, _catalog.rune(id), mode, _purchases, _runtime.level_cost_factor())
+	if result.ok:
+		_publish_purchase()
+	return result
 
 
 func preview_ascension(id: String) -> AscensionHandler.Preview:
@@ -120,7 +103,7 @@ func ascension_comparison(id: String) -> Dictionary:
 	var quote := preview_ascension(id)
 	if _progression == null:
 		return {"ok": false, "error_code": quote.error_code, "before": {}, "after": {}}
-	return _progression.ascension_comparison(_state, id, quote)
+	return _progression.ascension_comparison(_state, id, quote, _runtime.level_cost_factor())
 
 
 func ascend(id: String) -> ProgressionResult:
@@ -141,7 +124,7 @@ func preview_rebirth() -> RebirthQuote:
 
 
 func rebirth_comparison(quote: RebirthQuote = null) -> Dictionary:
-	return GameUiQueries.rebirth_comparison(_state, _progression, quote if quote != null else preview_rebirth())
+	return GameUiQueries.rebirth_comparison(_state, _runtime, _progression, quote if quote != null else preview_rebirth())
 
 
 func rebirth(expected: RebirthQuote = null) -> ProgressionResult:
@@ -336,49 +319,41 @@ func retry_offline() -> void:
 
 func _begin_offline() -> void:
 	_blocked = false
-	var pending := GameCatchUp.new(_clock, _state, _runtime, _catalog.game.tick_seconds)
+	var pending := GameCatchUp.new(_clock, _state, _runtime)
 	if pending.seconds > 0:
 		_job = pending
 		offline_progress.emit(0.0)
 
 
 func _process_offline() -> void:
-	var finished := _job.process_chunk()
 	if _job.runtime.has_failed():
 		_abort_offline(SaveResult.Code.INVALID_STATE)
 		return
-	if not finished:
-		offline_progress.emit(_job.progress())
-		return
-	var gain := _job.state.economy.essence.sub(_state.economy.essence)
-	if gain == null:
-		_abort_offline(SaveResult.Code.INVALID_STATE)
-		return
-	var status := _saves.save_game(_job.state, _job.target, _job.runtime.simulation_remainder(), _returning)
+	var status := _saves.save_game(_job.state, _job.target, _job.runtime.simulation_remainder())
 	if status != SaveResult.Code.SAVED:
 		_abort_offline(status)
 		return
 	var seconds := _job.seconds
+	offline_energy = _job.state.purification.energy.sub(_state.purification.energy)
 	offline_matter = _job.state.dark_matter - _state.dark_matter
 	_clock.checkpoint = _job.target
-	_returning = false
 	_state = _job.state
 	_runtime = _job.runtime
 	_since_save = 0.0
 	_job = null
 	offline_progress.emit(1.0)
 	state_changed.emit()
-	offline_completed.emit(seconds, gain.serialize())
+	offline_completed.emit(seconds, _runtime.last_credit.serialize())
 
 
 func _abort_offline(status: SaveResult.Code) -> void:
+	_blocked = not _job.synthetic
 	_job = null
-	_blocked = true
 	_report_failure(status)
 
 
 func _notification(what: int) -> void:
-	if not is_started() or _mutating or _parked:
+	if not is_started() or _mutating:
 		return
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED:
@@ -410,6 +385,7 @@ func _process(delta: float) -> void:
 	if not _can_mutate():
 		return
 	_mutating = true
+	delta *= _speed
 	var committed := _runtime.advance(delta)
 	if committed > 0:
 		state_changed.emit()

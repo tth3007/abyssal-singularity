@@ -2,7 +2,7 @@ extends RefCounted
 
 const ACTION := AwakeningQuote.Action
 const CODE := ProgressionResult.Code
-const THRESHOLDS := [65, 80, 100, 125, 150, 175, 200, 230, 260, 285, 285]
+const THRESHOLDS := [11, 15, 17, 18, 20, 24, 27, 31, 34, 38, 38]
 const ALL := [0, 1, 0, 1, 2, 2, 3, 3, 4, 4, 4]
 const FIVE := [0, 0, 2, 0, 0, 3, 0, 4, 0, 5, 5]
 
@@ -41,6 +41,10 @@ func _gates() -> void:
 	for ts: int in THRESHOLDS.size():
 		_start(ts, ALL[ts])
 		_state.economy.essence = BigNumber.parse("1e%d" % THRESHOLDS[ts])
+		if ts == 0:
+			_state.runes.flame.ascension = 1
+			_check(not _game.preview_rebirth().ok, "TS1 specifically requires Blood Ascension")
+			_state.runes.blood.ascension = 1
 		if ts == 2:
 			_set_five(2, 5)
 			_check(not _game.preview_rebirth().ok, "TS3 needs both free pairs")
@@ -81,7 +85,7 @@ func _bands(exponent: int) -> void:
 	_state.economy.essence = BigNumber.new()
 	_check(not _game.preview_rebirth().ok, "Zero fails")
 	for band: int in 3:
-		var edge := exponent + band * 25
+		var edge := exponent + band
 		_state.economy.essence = BigNumber.parse("9.99999999999999e%d" % (edge - 1))
 		var below := _game.preview_rebirth()
 		_check((not below.ok if band == 0 else _reward(below, band)), "Below %d" % edge)
@@ -166,7 +170,7 @@ func _ranks() -> void:
 		and _game._runtime.refinement("blood", 0) == 1.0, "Rank dormant")
 	_state.runes.blood.level = 100
 	var preview := _game.preview_ascension("blood")
-	_check(preview.ok and preview.gain_after.compare(BigNumber.parse("0.0675")) == 0 and
+	_check(preview.ok and is_equal_approx(preview.power_after.log10() - preview.power_before.log10(), log(2.5) / log(10.0)) and
 		_game.ascend("blood").ok and _game._runtime.refinement("blood", 1) == 1.25, "Reactivation after one Ascension")
 	_state.awakening.reset_lower_cycle(_state.resonance_links)
 	_check(_state.awakening.ranks.is_empty(), "Ranks cleared by lower reset")
@@ -175,9 +179,9 @@ func _ranks() -> void:
 
 func _numeric() -> void:
 	_start(6, 4)
-	_state.economy.essence = BigNumber.parse("1e200")
+	_state.economy.essence = BigNumber.parse("1e27")
 	var old := _game.preview_rebirth()
-	_state.economy.essence = BigNumber.parse("1e225")
+	_state.economy.essence = BigNumber.parse("1e28")
 	_check(_game.rebirth(old).error_code == CODE.STALE_QUOTE and not _game.rebirth().ok, "Changed reward band")
 	_state.economy.soul_shards = BigNumber.parse("1e200")
 	_check(_game.preview_awakening(ACTION.RANK, "blood").error_code == CODE.NUMERIC_LIMIT

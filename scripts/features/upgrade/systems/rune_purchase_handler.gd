@@ -36,7 +36,7 @@ func quote_levels(
 		return Quote.new(PurchaseResult.new(PurchaseResult.Code.LEVEL_CAP, "Rune is at its level cap."))
 	var first := _pricing.first_cost(base_cost, level, ascension)
 	if first != null and cost_factor != 1.0:
-		first = first.mul(BigNumber.parse(str(cost_factor)))
+		first = first.mul(BigNumber.from_factor(cost_factor))
 	if first == null:
 		return _numeric_limit()
 	var count: int

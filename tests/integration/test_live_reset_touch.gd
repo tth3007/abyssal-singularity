@@ -27,8 +27,8 @@ static func verify(driver: RefCounted, tree: SceneTree, game: GameManagerNode,
 	game._process(step)
 	await tree.process_frame
 	await tree.process_frame
-	driver._check(cell.text != before,
-		"A production tick updates the same visible quote cell between touch-down and release.")
+	driver._check((cell.text != before if row == 0 else cell.text == before),
+		"Production updates Essence but leaves derived Ascension Power unchanged during a touch.")
 	driver._check(dialog._confirm.get_global_rect() == button_rect and dialog._panel.get_global_rect() == panel_rect
 		and cell.get_global_rect() == cell_rect,
 		"Live production must preserve confirmation bounds while touch is held. Button %s → %s, panel %s → %s, cell %s → %s." % [
@@ -46,6 +46,6 @@ static func verify(driver: RefCounted, tree: SceneTree, game: GameManagerNode,
 	var backup := FileAccess.get_file_as_bytes(save_directory.path_join(SaveService.BACKUP))
 	driver._check(not previous_save.is_empty() and backup == previous_save, "Reset rotates the save exactly once.")
 	var saved := game._saves.load_game()
-	driver._check(saved.state != null and saved.state.snapshot() == game.snapshot(),
+	driver._check(saved.state != null and saved.state.snapshot() == game._state.snapshot(),
 		"The confirmation is persisted before the result is presented.")
 	driver._check(game.snapshot().runes.blood.mastery == mastery, "The commit retains Mastery from the live tick.")

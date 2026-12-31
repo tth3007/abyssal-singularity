@@ -20,7 +20,7 @@ func run(directory: String) -> PackedStringArray:
 	_failed_commit()
 	_recovery()
 	_boundaries()
-	_benchmark()
+	_capped_batch()
 	for slot: String in [MAIN, BACKUP, TEMP]:
 		var path := directory.path_join(slot)
 		if FileAccess.file_exists(path) and DirAccess.remove_absolute(path) != OK:
@@ -66,7 +66,7 @@ func _locked(manager: GameManagerNode) -> bool:
 
 func _lifecycle() -> void:
 	var manager := _boot(SaveResult.Code.EMPTY)
-	if manager.is_catching_up() or FileAccess.file_exists(_directory.path_join(MAIN)):
+	if manager.is_catching_up() or _codec.decode(_read()).saved_at_unix != _utc:
 		_failures.append("First launch attempted to claim time since epoch.")
 	manager._process(0.125)
 	manager.notification(PAUSE)
@@ -105,19 +105,17 @@ func _interrupted() -> void:
 	var before := _read()
 	var manager := _boot()
 	var initial := manager.snapshot()
-	manager._process(60.0)
 	if not manager.is_catching_up() or not _locked(manager) or manager.snapshot() != initial:
 		_failures.append("A partial chunk escaped the transaction.")
 	manager.notification(PAUSE)
 	manager.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
 	manager.notification(RESUME)
-	manager._process(1.0)
 	manager.free()
 	if _read() != before:
 		_failures.append("Interrupted chunk overwrote its recovery point.")
 	var loaded := _codec.decode(before)
 	var online := GameBootstrap.create_runtime(_catalog, loaded.state, loaded.remainder)
-	online.advance(_utc - loaded.saved_at_unix)
+	online = online.fork_for_elapsed(loaded.state, _utc - loaded.saved_at_unix)
 	manager = _boot()
 	var events: Array[int] = []
 	manager.offline_completed.connect(func(seconds: int, gain: Dictionary) -> void:
@@ -139,7 +137,7 @@ func _failed_commit() -> void:
 	var initial := manager.snapshot()
 	var failures: Array[int] = []
 	manager.save_failed.connect(func(code: SaveResult.Code) -> void: failures.append(code))
-	var future := '{"schema_version":2}'
+	var future := '{"schema_version":8}'
 	_write(future, TEMP)
 	_finish(manager)
 	manager._process(100.0)
@@ -159,7 +157,7 @@ func _failed_commit() -> void:
 
 
 func _recovery() -> void:
-	var fixture := FileAccess.get_file_as_string("res://tests/fixtures/saves/v0.json")
+	var fixture := _codec.encode(GameBootstrap.create_state(_catalog), 42, 0.0)
 	_write(fixture, BACKUP)
 	_write("{")
 	_utc = 43
@@ -169,7 +167,7 @@ func _recovery() -> void:
 	var online := GameBootstrap.create_runtime(_catalog, loaded.state)
 	online.advance(1.0)
 	if _read() != _codec.encode(loaded.state, _utc, 0.0) or _read(BACKUP) != fixture:
-		_failures.append("Recovery failed to migrate before simulation or damaged the backup.")
+		_failures.append("Recovery failed to preserve the V2 backup.")
 	manager.free()
 
 
@@ -185,54 +183,30 @@ func _boundaries() -> void:
 		_failures.append("Integral elapsed time rounded a fraction into an extra tick.")
 
 
-func _benchmark() -> void:
-	var state := GameBootstrap.create_state(_catalog)
-	for rune: RuneState in state.runes.values():
-		rune.unlocked = true
-		rune.level = 4
-	state.runes.blood.power = BigNumber.parse("1.25e410")
-	state.economy.essence = BigNumber.parse("1e400")
-	state.rebirth_count = 3
-	state.buy_mode = "max"
-	_write(_codec.encode(state, 0, 0.125))
-	_utc = 100000
-	var manager := _boot()
-	_measure_chunks(manager)
-	var online := GameBootstrap.create_runtime(_catalog, state, 0.125)
-	var started := Time.get_ticks_usec()
-	var steps := online.advance(28800.0)
-	var elapsed := Time.get_ticks_usec() - started
-	print("Online fixed steps / 10 runes: %d us, %d ticks, %.1f us/tick" % [
-		elapsed, steps, float(elapsed) / maxi(steps, 1),
-	])
-	if steps != 115200 or manager.snapshot() != online.snapshot() \
-			or _read() != _codec.encode(state, _utc, 0.125):
-		_failures.append("Capped run differed from online ticks or reset large economy.")
-	manager.free()
-	manager = _boot()
-	if manager.is_catching_up() or manager.snapshot() != online.snapshot():
-		_failures.append("Relaunch reclaimed capped time or changed the saved state.")
-	manager.free()
-
-
-func _measure_chunks(manager: GameManagerNode) -> void:
-	var progress: Array[float] = []
-	manager.offline_progress.connect(func(value: float) -> void: progress.append(value))
-	var start := Time.get_ticks_usec()
-	var durations := PackedInt64Array()
-	while manager.is_catching_up() and durations.size() < 120000:
-		var frame := Time.get_ticks_usec()
-		manager._process(30.0)
-		durations.append(Time.get_ticks_usec() - frame)
-	var elapsed := Time.get_ticks_usec() - start
-	if not durations.is_empty():
-		durations.sort()
-		print("Offline 8h / 10 runes: %d us, %d chunks, p95 %d us, max %d us" % [
-			elapsed, durations.size(), durations[ceili(0.95 * durations.size()) - 1], durations[-1]
-		])
-	if progress.size() < 2 or progress.back() != 1.0:
-		_failures.append("Capped catch-up did not yield or complete.")
-	for i: int in range(1, progress.size()):
-		if progress[i] <= progress[i - 1]:
-			_failures.append("Offline progress must increase.")
-			break
+func _capped_batch() -> void:
+	for seconds: int in [28800, 32400]:
+		var state := GameBootstrap.create_state(_catalog)
+		for rune: RuneState in state.runes.values():
+			rune.unlocked = true
+			rune.phase = 0.25
+		var runtime := GameBootstrap.create_runtime(_catalog, state)
+		var expected := BigNumber.deserialize(runtime.display_stats().income).mul(BigNumber.parse("28800"))
+		_write(_codec.encode(state, 100, 0.125))
+		_utc = 100 + seconds
+		var manager := _boot()
+		manager._process(0.0)
+		if manager.is_catching_up() or manager._state.economy.essence.compare(expected) != 0 \
+				or manager.cycle_presentation_remainder() != 0.125 or _codec.decode(_read()).saved_at_unix != _utc:
+			_failures.append("Capped interval must commit once in one frame")
+		for id: String in _catalog.rune_ids():
+			var cycles := 0.25 + 28800.0 / _catalog.rune(id).base_period
+			var rune := manager._state.runes[id]
+			if rune.mastery.compare(BigNumber.parse(str(floori(cycles)))) != 0 \
+					or rune.mastery_lifetime.compare(rune.mastery) != 0 or not is_equal_approx(rune.phase, fmod(cycles, 1.0)):
+				_failures.append("Wrong batch phase or counters for " + id)
+		var committed := manager.snapshot()
+		manager.free()
+		manager = _boot()
+		if manager.is_catching_up() or manager.snapshot() != committed:
+			_failures.append("Relaunch reclaimed capped time")
+		manager.free()

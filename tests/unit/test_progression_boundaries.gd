@@ -87,7 +87,6 @@ func _boosted_cycles() -> void:
 	if blood.mastery.compare(BigNumber.parse("9")) != 0 or blood.phase != 0.0:
 		_failures.append("Boosted Blood should reach cycle 9 exactly at tick 200.")
 	runtime.advance(0.75)
-	offline.drain()
 	if runtime.snapshot() != offline.snapshot():
 		_failures.append("Boosted cycle boundary changed after save/load and offline catch-up.")
 	state.soul_upgrades.speed = 7

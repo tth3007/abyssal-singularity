@@ -3,6 +3,8 @@
 > **Owner rule (31-12-2026): branch separation.** `release` is the frozen Core V1 baseline (vc13). All Core V2 and later work, including feature/fix/test branches, Codex tasks, CI, APK exports and versionCode changes, uses the latest `origin/release2` as its base and PR destination. Do not merge or push V2 work into `release`. Existing examples below that say `release` describe V1; for Core V2 substitute `release2`. Exact-head CI and separate owner merge approval still apply. Do not alter repository/default-branch settings or signing environment rules without owner approval.
 
 
+**Core V2 APK version policy (Huy approved).** The first delivered V2 QA APK uses `versionName = 1.2.0`. Each subsequent newly exported APK increments the patch by exactly one (`1.2.1`, `1.2.2`, …) and uses a strictly increasing Android `versionCode`. Only Huy may choose a different minor or major version. Do not bump either field for ordinary PRs, CI checks or a re-download of the same APK. Apply version changes only on the `release2` line under the existing exact-head approval gates for version, merge and export.
+
 ## 1. Connection and authorization
 - Use the GitHub connector or authenticated Git/Codex workspace. Verify owner/repository, remote `origin`, write access and current branch before modifying anything. If missing, ask the owner for the repository URL and connection; never request tokens in chat or store secrets in source.
 - The owner's request to implement a task under this workflow authorizes task-scoped branch creation, commits, pushes and PR creation only. Merge requires separate explicit approval for that PR and its reviewed head commit. Do not change repository settings, delete branches, force push or publish releases without separate permission.

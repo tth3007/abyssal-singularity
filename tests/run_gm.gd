@@ -16,18 +16,21 @@ func _run() -> void:
 	if DirAccess.make_dir_absolute(directory) != OK:
 		quit(1)
 		return
-	GameBootstrap.save_directory = directory
+	var active := "qa" if GameBootstrap.qa_enabled() else "real"
+	if GameBootstrap.save_directory != "user://core_v2/" + active:
+		failures.append("Wrong default save namespace")
+	GameBootstrap.save_directory = directory.path_join("core_v2/" + active)
 	if not GameBootstrap.qa_enabled():
-		var session := SESSION.new()
 		var manager := GameManagerNode.new()
 		GameBootstrap.start(manager)
-		if session.enter(manager) or session.command("scenario", "ts3-formation") == "":
+		var session := SESSION.new(manager)
+		if SaveService.safe_directory(SaveService.QA) or session.command("scenario", "ts3-formation") == "" \
+				or session.command("offline", "300") == "" or session.command("speed", "10") == "":
 			failures.append("Non-QA allowed session or CLI fixture")
-		session.free()
 		manager.free()
 		change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 		await scene_changed
-		if current_scene.find_child("GmEntry", true, false) != null or DirAccess.dir_exists_absolute(directory.path_join(SESSION.FOLDER)):
+		if current_scene.find_child("GmEntry", true, false) != null or DirAccess.dir_exists_absolute(directory.path_join("core_v2/qa")):
 			failures.append("Unexpected non-QA entry")
 		print("GM disabled. Scenario flag ignored, no test directory or shortcut.")
 		if "--qa-gm" in args:
@@ -39,12 +42,10 @@ func _run() -> void:
 		var id := args[index] if index < args.size() else ""
 		var manager := GameManagerNode.new()
 		GameBootstrap.start(manager)
-		var session := SESSION.new()
-		if not session.enter(manager) or session.command("scenario", id) != "":
+		if SESSION.new(manager).command("scenario", id) != "":
 			failures.append("Expected one of " + str(SESSION.FIXTURES.SCENARIOS.keys()))
 		else:
-			print("GM ", id, " TS=", session.snapshot().awakening.ts, " active=", session.ui_snapshot("x1", "runes").active)
-		session.free()
+			print("GM ", id, " TS=", manager.snapshot().awakening.ts, " active=", manager.ui_snapshot("x1", "runes").active)
 		manager.free()
 	else:
 		failures.append_array(SAVES.new().run(directory))

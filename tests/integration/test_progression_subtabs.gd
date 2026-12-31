@@ -156,10 +156,11 @@ func check_refinement_requirement(page: RefinementScreen, current: int, next: in
 func check_rebirth_core() -> void:
 	var energy := _shell._runes._orbit._energy
 	var core := _shell._runes._orbit._core
-	_driver._fund("1e65")
+	_driver._fund("1e11")
 	_driver._check(not _game.preview_rebirth().ok and energy._core_texture() == RuneOrbitEnergy.CORE
 		and core.accessibility_name == _shell.tr("layer.rebirth"),
 		"Enough Essence alone keeps the crystal intact when another MVP2 Rebirth requirement is missing.")
+	_game._state.runes.blood.ascension = 1
 	_driver._open_runes()
 	_driver._check(_game.preview_rebirth().ok and energy._core_texture() == RuneOrbitEnergy.CORE_READY
 		and core.accessibility_name == _shell.tr("layer.rebirth"),
@@ -172,7 +173,7 @@ func check_rebirth_core() -> void:
 	_game._state.reduced_motion = false
 	_driver._fund("1")
 	check_core_cleared()
-	_driver._fund("1e65")
+	_driver._fund("1e11")
 
 
 func check_core_cleared() -> void:

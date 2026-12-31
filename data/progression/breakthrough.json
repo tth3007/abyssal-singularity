@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
-  "threshold": "1e300",
+  "threshold": "1e40",
+  "income_growth": 1.5,
   "convergence_count": 10,
   "passive_factor": 0.1,
   "seal_gift": 10,

@@ -65,12 +65,14 @@ func _decode(documents: Dictionary, enable_awakening: bool) -> ConfigCatalog:
 			or purification.output_per_second.compare(BigNumber.parse("1")) > 0 \
 			or purification.amplification_factor > 1.0:
 		_errors.append("purification: invalid tier order, growth, output rate or amplification")
+	if objects["config/economy"].power_growth.compare(BigNumber.parse("1")) <= 0:
+		_errors.append("economy: expected increasing power")
 	_check_references(records)
 	var reset: Dictionary = objects["progression/breakthrough"]
 	var threshold: BigNumber = reset.threshold
-	if threshold.compare(BigNumber.parse("1e300")) != 0 \
+	if reset.income_growth != 1.5 or threshold.compare(BigNumber.parse("1e40")) != 0 \
 			or reset.convergence_count != 10 or objects["talents/talents"].unlock_ts != records.gates.size():
-		_errors.append("breakthrough: expected 1e300, the Transcendence gate and ten stages")
+		_errors.append("breakthrough: expected 1e40, the Transcendence gate and ten stages")
 	var nodes: Dictionary = records.array_nodes
 	var stages := {"income": 1, "level_cost": 2, "echo_core": 3, "soul": 4,
 		"echo_shop": 5, "echo_talent": 7, "convergence": reset.convergence_count}

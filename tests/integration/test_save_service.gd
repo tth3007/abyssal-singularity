@@ -3,7 +3,7 @@ extends RefCounted
 const MAIN := SaveService.MAIN
 const BACKUP := SaveService.BACKUP
 const TEMP := SaveService.TEMP
-const FUTURE := '{"schema_version":2}'
+const FUTURE := '{"schema_version":8}'
 const BROKEN := '{"schema_version":1,"runes":'
 
 var _catalog: ConfigCatalog
@@ -73,17 +73,17 @@ func _lifecycle() -> void:
 
 
 func _recovery() -> void:
-	var fixture := FileAccess.get_file_as_string("res://tests/fixtures/saves/v0.json")
+	var fixture := _codec.encode(GameBootstrap.create_state(_catalog), 42, 0.0)
 	_write(MAIN, BROKEN)
 	_write(BACKUP, fixture)
 	var saves := SaveService.new(_codec, _directory)
 	var recovered := saves.load_game()
-	if recovered.code != SaveResult.Code.RECOVERED_BACKUP or not recovered.migrated \
+	if recovered.code != SaveResult.Code.RECOVERED_BACKUP \
 			or recovered.saved_at_unix != 42 or _read(MAIN) != BROKEN:
 		_failures.append("Recovery must report the source and avoid writing during load.")
 		return
 	if saves.save_game(recovered.state, 100, 0.125) != SaveResult.Code.SAVED \
-			or _read(BACKUP) != fixture or saves.load_game().migrated:
+			or _read(BACKUP) != fixture or saves.load_game().state == null:
 		_failures.append("Recovery rotated corrupt bytes over a valid backup.")
 	var current := _read(MAIN)
 	DirAccess.rename_absolute(_directory.path_join(MAIN), _directory.path_join(TEMP))
@@ -112,7 +112,7 @@ func _blocked_saves() -> void:
 				or _read(MAIN) != pair[0] or _read(BACKUP) != pair[1]:
 			_failures.append("Blocked storage was writable.")
 	_write(BACKUP, valid)
-	var ambiguous := '{"schema_version":2,' + valid.substr(1)
+	var ambiguous := '{"schema_version":8,' + valid.substr(1)
 	_write(MAIN, ambiguous)
 	var duplicate := SaveService.new(_codec, _directory)
 	if duplicate.load_game().code != SaveResult.Code.FUTURE_VERSION \

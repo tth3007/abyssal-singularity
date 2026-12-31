@@ -14,88 +14,14 @@ func run(directory: String) -> PackedStringArray:
 	_directory = directory
 	_catalog = ConfigService.new().load_catalog("res://data", true)
 	_codec = SaveCodec.new(_catalog, GameBootstrap.create_pricing(_catalog))
-	_migrations()
-	_v3_retired_talent()
+	var fixture := _state_at(10)
+	for invalid: Array in [["khoi_nguyen"], ["huyet_no", "huyet_no"], ["than_pha"], ["bogus"]]:
+		fixture.talents.assign(invalid)
+		_check(_codec.decode(_v2(fixture)).state == null, "Reject invalid talent allocation")
 	_unlock_and_quotes()
 	_crossings_and_offline()
 	_modifiers()
 	return _failures
-
-
-func _migrations() -> void:
-	var v0 := _codec.decode(FileAccess.get_file_as_string("res://tests/fixtures/saves/v0.json"))
-	_check(v0.migrated and v0.state.runes.blood.mastery.compare(v0.state.runes.blood.mastery_lifetime) == 0,
-		"v0 migrates both counters")
-	var legacy_catalog := ConfigService.new().load_catalog()
-	var legacy_codec := SaveCodec.new(legacy_catalog, GameBootstrap.create_pricing(legacy_catalog))
-	var old := GameBootstrap.create_state(legacy_catalog)
-	old.rebirth_count = 40
-	old.runes.blood.mastery = BigNumber.parse("1e309")
-	var v1 := _codec.decode(legacy_codec.encode(old, NOW, 0.125))
-	_check(v1.migrated and v1.state.awakening.ts == 0 and v1.state.rebirth_count == 40
-		and _catalog.talents.budget(v1.state.awakening.ts) == 0
-		and v1.state.runes.blood.mastery_lifetime.compare(old.runes.blood.mastery) == 0,
-		"v1 counter and lifetime history migrate without granting talents")
-	var state := _state_at(9)
-	state.economy.soul_shards = BigNumber.parse("33")
-	state.soul_upgrades.multiplier = 2
-	state.awakening.purchased_pairs = ["frost_storm"]
-	state.awakening.purchased_forms = ["luan_chuyen"]
-	state.awakening.selected = "luan_chuyen"
-	state.awakening.ranks.blood = 1
-	state.buy_mode = "x10"
-	state.reduced_motion = true
-	state.runes.blood.phase = 0.75
-	state.runes.blood.mastery = BigNumber.parse("99")
-	var migrated := _codec.decode(_v2(state))
-	_check(migrated.migrated and migrated.state.snapshot() == state.snapshot() and migrated.remainder == 0.125
-		and migrated.state.buy_mode == "x10", "v2 retains resources, upgrades, permissions, ranks, phase, remainder and settings")
-
-
-func _v3_retired_talent() -> void:
-	var state := _state_at(15)
-	state.economy.soul_shards = BigNumber.parse("33")
-	state.soul_upgrades.multiplier = 2
-	state.runes.blood.mastery = BigNumber.parse("100")
-	state.runes.blood.mastery_lifetime = BigNumber.parse("10000")
-	var raw: Dictionary = JSON.parse_string(_codec.encode(state, NOW, 0.125))
-	raw.schema_version = 3
-	raw.erase("purification")
-	raw.erase("singularity")
-	for allocations: Array in [[], ["huyet_no", "cuong_nang", "thoi_luu"]]:
-		state.awakening.ts = 10 if allocations.is_empty() else 15
-		raw.awakening.ts = state.awakening.ts
-		var budget := _catalog.talents.budget(state.awakening.ts)
-		state.talents.assign(allocations)
-		raw.talents = ["khoi_nguyen"] + allocations
-		var old_save := JSON.stringify(raw)
-		var decoded := _codec.decode(old_save)
-		_check(decoded.migrated and decoded.state != null and decoded.state.snapshot() == state.snapshot()
-			and decoded.remainder == 0.125 and decoded.saved_at_unix == NOW,
-			"v3 removes only Khởi Nguyên and retains branch allocations and unrelated progress")
-		_write(SaveService.MAIN, old_save)
-		for attempt: int in 2:
-			var game := _boot(NOW)
-			var view := game.ui_snapshot("x1", "talent")
-			_check(view.talent.available == budget - allocations.size() and view.talent.owned == allocations
-				and view.stats.multiplier == BigNumber.parse("8").serialize(),
-				"v3 reload %d derives the refund once and has no root multiplier" % attempt)
-			_check(game.save_game() == SaveResult.Code.SAVED, "Normalize through ordinary save")
-			game.free()
-		var normalized := _codec.decode(FileAccess.get_file_as_string(_directory.path_join(SaveService.MAIN)))
-		_check(not normalized.migrated and normalized.state != null and normalized.state.talents == allocations,
-			"Saved v3 allocations are canonical")
-		_cleanup()
-	for allocations: Variant in ["khoi_nguyen", [42], ["other"], ["khoi_nguyen", "khoi_nguyen"], ["gia_toc"],
-			["khoi_nguyen", "gia_toc"], ["khoi_nguyen", "other"], ["khoi_nguyen", "huyet_no", "huyet_no"],
-			["khoi_nguyen", "huyet_no", "thoi_luu", "tu_hon", "khac_an"]]:
-		raw.talents = allocations
-		_check(_codec.decode(JSON.stringify(raw)).code == SaveResult.Code.CORRUPT,
-			"Reject malformed, overbudget or out-of-order legacy allocations: %s" % [allocations])
-	raw.awakening.ts = 9
-	raw.talents = ["khoi_nguyen"]
-	_check(_codec.decode(JSON.stringify(raw)).code == SaveResult.Code.CORRUPT,
-		"TS9 never accepts legacy allocations")
 
 
 func _unlock_and_quotes() -> void:
@@ -156,33 +82,35 @@ func _crossings_and_offline() -> void:
 	state.runes.blood.phase = 0.975
 	state.runes.blood.mastery = BigNumber.parse("99")
 	_write(SaveService.MAIN, _v2(state))
-	var migrated := _codec.decode(_v2(state)).state
-	var online := GameBootstrap.create_runtime(_catalog, migrated, 0.125)
+	var restored := _codec.decode(_v2(state)).state
+	var online := GameBootstrap.create_runtime(_catalog, restored, 0.125)
 	online.advance(0.25)
-	_check(migrated.runes.blood.power.compare(BigNumber.parse("1.0036")) == 0
+	_check(online.last_credit.compare(BigNumber.parse("0.1")) == 0
 		and online.mastery_bonus("blood") == 0.01, "99→100 uses the old tier for its completing tick")
 	online.advance(10.0)
-	_check(migrated.runes.blood.power.compare(BigNumber.parse("1.007236")) == 0,
+	_check(online.last_credit.compare(BigNumber.parse("0.101")) == 0,
 		"The next completed cycle uses +1% once")
 	_cleanup()
 	state.runes.blood.phase = 0.0
 	state.soul_upgrades.speed = 400000000
 	_write(SaveService.MAIN, _v2(state))
-	migrated = _codec.decode(_v2(state)).state
-	online = GameBootstrap.create_runtime(_catalog, migrated, 0.125)
+	restored = _codec.decode(_v2(state)).state
+	online = GameBootstrap.create_runtime(_catalog, restored, 0.125)
 	online.advance(0.25)
-	_check(migrated.runes.blood.power.compare(BigNumber.parse("3601")) == 0
-		and migrated.runes.blood.mastery.compare(BigNumber.parse("1000099")) == 0
+	_check(online.last_credit.compare(BigNumber.parse("4000000.1")) == 0
+		and restored.runes.blood.mastery.compare(BigNumber.parse("1000099")) == 0
 		and online.mastery_bonus("blood") == 0.05, "Large batch crosses all tiers with old gain")
 	online.advance(0.25)
-	_check(migrated.runes.blood.power.compare(BigNumber.parse("7381")) == 0, "Next batch uses highest +5% only")
+	_check(online.last_credit.compare(BigNumber.parse("4200000.105")) == 0, "Next batch uses highest +5% only")
 	online.advance(0.5)
 	var game := _boot(NOW + 1)
 	_check(game.is_catching_up() and not game.preview_talent("purchase", "huyet_no").ok,
 		"Catch-up locks talent commands")
 	game._process(0.0)
-	_check(game.snapshot() == online.snapshot() and game.cycle_presentation_remainder() == 0.125,
-		"Offline reuses the same fixed ticks, tier transitions and remainder")
+	_check(game.snapshot().runes == online.snapshot().runes and game.cycle_presentation_remainder() == 0.125
+		and game._state.economy.essence.compare(BigNumber.parse("16000000.4")) == 0
+		and game._state.economy.essence.compare(restored.economy.essence) < 0,
+		"One offline batch preserves cycles and remainder without retroactive Mastery")
 	game.free()
 	_cleanup()
 
@@ -243,14 +171,7 @@ func _state_at(ts: int) -> GameState:
 
 
 func _v2(state: GameState) -> String:
-	var raw: Dictionary = JSON.parse_string(_codec.encode(state, NOW, 0.125))
-	raw.schema_version = 2
-	raw.erase("purification")
-	raw.erase("singularity")
-	raw.erase("talents")
-	for row: Dictionary in raw.runes.values():
-		row.erase("mastery_lifetime")
-	return JSON.stringify(raw)
+	return _codec.encode(state, NOW, 0.125)
 
 
 func _boot(now: int) -> GameManagerNode:

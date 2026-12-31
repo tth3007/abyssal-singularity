@@ -1,5 +1,7 @@
 # AS-011 · QA MVP1 và xuất Android 0.1.0
 
+> **Core V2 QA · Huy, 31-12-2026** — Quy định này thay thế hướng dẫn GM cũ bên dưới. Bản QA chơi và dùng GM trên cùng một MainShell, GameManager và save `user://core_v2/qa`. Giữ màn chơi GM vc13, hiển thị QA và tốc độ. Đóng công cụ trở về chính phiên đó. Reset phải xác nhận, đưa về game mới ×1. Đo pacing từ đầu ở ×1, không dùng lệnh GM. Bản thường tắt GM và chỉ dùng `user://core_v2/real`. Hai bản không dùng chung save, không đụng dữ liệu V1.
+
 ## Phạm vi và cách chạy lại
 
 Godot 4.7.2, JDK 17 và Android SDK build-tools 35.0.1. Workflow **Android debug export** xuất APK ARM64 với Godot template debug, package `org.abyssalsingularity.game`, versionName `0.1.0` và versionCode `2` cho bản QA ổn định đầu tiên. APK cũ dùng versionCode `1`. Manifest của template yêu cầu Android API 24 trở lên và nhắm API 36. Project bật ETC2/ASTC và dùng Void Rune launcher đã duyệt. Artifact `Abyssal-Singularity-disposable-non-upgradeable-0.1.0` dùng khóa mới cho mỗi lần export. Artifact `Abyssal-Singularity-qa-0.1.0` chỉ được tạo khi job ký QA thành công sau push lên `release`. Cả hai có checksum, kích thước, metadata, chữ ký, đối chiếu với AS-009 và kết quả smoke tài nguyên.

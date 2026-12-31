@@ -1,5 +1,7 @@
 # Abyssal Singularity — Roadmap
 
+> **AS-CORE2-A** triển khai logic và save schema 7 trong namespace Core V2. Huy đã duyệt `versionName = 1.2.0` cho APK V2 đầu tiên. Giữ version nội bộ và versionCode hiện tại ở A. Chỉ đổi cấu hình build và xuất APK trong đợt QA/export được duyệt. UI giữ nguyên asset, khung, layout và padding, chỉ cập nhật số liệu và nhãn cần thiết.
+
 > **Owner rule (31-12-2026): branch separation.** `release` is the frozen Core V1 baseline (vc13). All Core V2 and later work, including feature/fix/test branches, Codex tasks, CI, APK exports and versionCode changes, uses the latest `origin/release2` as its base and PR destination. Do not merge or push V2 work into `release`. Existing examples below that say `release` describe V1; for Core V2 substitute `release2`. Exact-head CI and separate owner merge approval still apply. Do not alter repository/default-branch settings or signing environment rules without owner approval.
 
 

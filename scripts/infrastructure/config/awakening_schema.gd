@@ -13,7 +13,7 @@ const DEFAULTS := ["blood_flame", "light_nature"]
 
 
 static func validate(objects: Dictionary, records: Dictionary, errors: PackedStringArray) -> void:
-	if records.runes.size() != RUNES.size() or not records.runes.has_all(RUNES) \
+	if records.runes.keys() != RUNES \
 			or objects["resonance/resonance"].max_links != 2:
 		errors.append("awakening: expected ten canonical Runes and two links")
 	_pairs(records, errors)
@@ -72,6 +72,6 @@ static func _gates(gates: Dictionary, step: BigNumber, errors: PackedStringArray
 				or second == null or second.mul(step) == null or gate.subset_size > RUNES.size() \
 				or (gate.subset_size == 0) != (gate.subset_ascended == 0) \
 				or (gate.subset_size > 0 and gate.subset_ascended <= gate.all_ascended) \
-				or gate.requires not in ["none", "defaults", "form"]:
+				or gate.requires != {0: "blood", 2: "defaults", 3: "form"}.get(i, "none"):
 			errors.append("rebirth: invalid gate " + gate.id)
 		previous = gate.threshold

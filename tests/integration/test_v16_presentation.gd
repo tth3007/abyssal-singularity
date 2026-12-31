@@ -16,6 +16,7 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	if not _game.is_started():
 		return ["Main scene did not start GameManager."]
 	_game.set_process(false)
+	_wall_time = _game._clock.checkpoint
 	_game._clock._utc_now = func() -> int: return _wall_time
 	_shell = tree.current_scene.get_node("MainShell") as MainShell
 	_bar = _shell._runes._card._cycle_bar
@@ -103,8 +104,8 @@ func _slow_cycle() -> void:
 		"One full Blood cycle shows each tenth and resets on exactly its committed wrap.")
 	_check(reference.advance(10.0) == 40 and reference.snapshot() == _game.snapshot()
 		and _game._state.runes.blood.mastery.compare(BigNumber.parse("1")) == 0
-		and _game._state.runes.blood.power.compare(BigNumber.parse("1.0036")) == 0,
-		"640 UI frames equal 40 authoritative ticks, one mastery credit and the original gain.")
+		and BigNumber.deserialize(_game.snapshot().runes.blood.power).compare(BigNumber.parse("1")) == 0,
+		"640 UI frames equal 40 authoritative ticks, one mastery credit and constant Power.")
 	print("V16 Blood cycle: 640 frames and %d tenth transitions checked." % changes)
 
 
@@ -133,7 +134,7 @@ func _pause_and_offline(tree: SceneTree, directory: String) -> void:
 	while _game.is_catching_up():
 		_game._process(0.0)
 	var committed := _game.snapshot()
-	_check(reports == [11] and reference.snapshot() == committed and not _bar.is_processing()
+	_check(reports == [11] and preload("res://tests/integration/offline_comparison.gd").same_progress(reference.snapshot(), committed.duplicate(true)) and not _bar.is_processing()
 		and is_equal_approx(_bar.bar.value, 0.1125) and _bar.remaining.text == "8,9 giây",
 		"Offline commits once and suspends the hidden detail until reopened.")
 	_shell._dialog._dialog._claim.pressed.emit()
@@ -161,7 +162,7 @@ func _selection_and_speed() -> void:
 	_check(_game.buy_levels("blood", "x1").ok and _bar._period < 10.0
 		and _bar.bar.value > 0.1125, "Buying a level reprojects with effective speed.")
 	_check(_game.buy_levels("blood", "max").ok and _game.ascend("blood").ok
-		and is_equal_approx(_bar.bar.value, 0.0125) and _bar.remaining.text == "9,9 giây",
+		and is_equal_approx(_bar.bar.value, 0.03725) and _bar.remaining.text == "3,4 giây",
 		"Ascension resets the phase and immediately displays the new period.")
 	for rune: RuneState in _game._state.runes.values():
 		rune.unlocked = true

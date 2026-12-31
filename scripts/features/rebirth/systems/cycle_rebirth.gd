@@ -13,6 +13,7 @@ class Inputs:
 	var balance: BigNumber
 	var ascensions: Array[int] = []
 	var rune_count: int
+	var blood_rank: int
 	var defaults_active: int
 	var default_count: int
 	var form_active: bool
@@ -68,6 +69,8 @@ func _requirements(quote: RebirthQuote, gate: CycleGates.Gate, source: Inputs) -
 	if gate.subset_size > 0:
 		_ascensions(quote, source, gate.subset_ascended, gate.subset_size)
 	match gate.requires:
+		"blood":
+			_check(quote, "blood", source.blood_rank, 1)
 		"defaults":
 			_check(quote, "defaults", source.defaults_active, source.default_count)
 		"form":

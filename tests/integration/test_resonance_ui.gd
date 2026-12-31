@@ -39,7 +39,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	_check(shell._runes._pair_chips._shown.size() == 1, "One active pair shows one chip.")
 	await _visual_states(driver, game)
 	driver._fund("1e13")
-	for rune_id: String in ["frost", "storm", "time", "void"]:
+	for rune_id: String in ["light", "nature", "frost", "storm", "shadow", "soul", "time", "void"]:
 		await _tap(shell._runes._orbit.get_node(rune_id) as Button)
 		await _tap(shell._runes._card._action)
 		await _tap(shell._dialog._dialog._close)

@@ -1,9 +1,9 @@
 extends RefCounted
 
-const CONTROLLER := preload("res://scripts/features/qa/ui/qa_controller.gd")
+const SHELL := preload("res://scripts/features/qa/ui/qa_shell.gd")
 const SESSION := preload("res://scripts/core/qa/qa_session.gd")
 var _tree: SceneTree
-var _gm: CONTROLLER
+var _gm: SHELL
 var _failures := PackedStringArray()
 
 
@@ -14,21 +14,29 @@ func run(tree: SceneTree) -> PackedStringArray:
 	if tree.change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
 		return ["Game scene unavailable"]
 	await tree.scene_changed
-	_gm = tree.current_scene.get_node_or_null("GmController")
+	_gm = tree.current_scene.get_node_or_null("MainShell")
 	if _gm == null:
-		return ["Missing GM controller"]
-	_gm.normal._game.set_process(false)
+		return ["Missing QA gameplay shell"]
+	var original := _gm._game
+	original.set_process(false)
+	_check(original == tree.root.get_node("GameManager") and original._saves._root.ends_with("core_v2/qa")
+		and not _gm.page.visible and _gm._badge.is_visible_in_tree()
+		and _gm._badge.text.ends_with("×1"), "launch straight to one QA gameplay shell")
 	await _settle()
-	_check_orbit(_gm.normal)
+	_check_orbit(_gm)
+	var positions := [_gm._header.get_rect(), _gm._runes.get_rect(), _gm._navigation.get_rect()]
 	await _capture("entry")
-	await _tap(_gm.normal.find_child("GmEntry", true, false))
-	if _gm.test == null:
-		return ["GM tap did not enter test domain"]
-	_gm.session.set_process(false)
-	var shell := _gm.test
+	await _tap(_gm.find_child("GmEntry", true, false))
+	await _tap(_find("Return"))
+	_check(positions == [_gm._header.get_rect(), _gm._runes.get_rect(), _gm._navigation.get_rect()],
+		"same viewport and state keep header, body and footer geometry across GM")
+	await _tap(_gm.find_child("GmEntry", true, false))
+	if not _gm.page.visible:
+		return ["GM tap did not open controls"]
+	var shell := _gm
 	var page := shell.page
 	_check(shell._navigation.tabs.size() == 5 and page.visible, "QA preserves footer")
-	_check(page.badge.is_visible_in_tree() and page.badge.text.contains("SAVE TEST RIÊNG"), "VI test indicator")
+	_check(page.badge.is_visible_in_tree() and page.badge.text.contains("QA · V2"), "VI test indicator")
 	for i: int in 3:
 		await _tap(page.tabs.buttons[i])
 		_check(page.tabs.selected == i, "select tab " + str(i))
@@ -43,19 +51,19 @@ func run(tree: SceneTree) -> PackedStringArray:
 	page.runes.level.text = "100"
 	page.runes.rank.text = "2"
 	await _tap(_find("Apply"))
-	_check(_gm.session.snapshot().runes[page.runes._entries[1].id].level == 100, "Rune edit by tap")
+	_check(_gm._game.snapshot().runes[page.runes._entries[1].id].level == 100, "Rune edit by tap")
 	await _tap(_find("Offline300"))
-	_check(shell._dialog.is_open() and _gm.session.is_catching_up(), "normal offline dialog")
-	while _gm.session.is_catching_up():
-		_gm.session._process(0.0)
+	_check(shell._dialog.is_open() and _gm._game.is_catching_up(), "normal offline dialog")
+	while _gm._game.is_catching_up():
+		_gm._game._process(0.0)
 	await _tap(shell._dialog._dialog._claim)
 	await _tap(_find("Speed10"))
-	_check(_gm.session.speed == 10 and shell._badge.text.ends_with("×10"), "visible test speed")
+	_check(_gm._session.speed == 10 and shell._badge.text.ends_with("×10"), "visible test speed")
 	await _tap(page.tabs.buttons[1])
 	_check(page.fields.all(func(field: LineEdit) -> bool: return field.placeholder_text.is_empty()) and page.runes.level.placeholder_text.is_empty() and page.runes.rank.placeholder_text.is_empty(), "GM numeric placeholders are blank.")
-	var blank_balance: Dictionary = _gm.session.snapshot().economy
+	var blank_balance: Dictionary = _gm._game.snapshot().economy
 	await _tap(_find("essence"))
-	_check(_gm.session.snapshot().economy == blank_balance and page._message.text == tr("gm.invalid"), "Blank resource input is rejected without changing balance.")
+	_check(_gm._game.snapshot().economy == blank_balance and page._message.text == tr("gm.invalid"), "Blank resource input is rejected without changing balance.")
 	page.fields[0].text = "-1"
 	await _tap(_find("essence"))
 	_check(page._message.visible and page._message.text == tr("gm.invalid"), "visible rejection")
@@ -70,7 +78,11 @@ func run(tree: SceneTree) -> PackedStringArray:
 		_tree.root.push_input(key, true)
 	_check(page.fields[0].text == "1e150", "typed scientific input")
 	await _tap(_find("essence"))
-	_check(_gm.session.snapshot().economy.essence.e == "150", "scientific input")
+	_check(_gm._game.snapshot().economy.essence.e == "150", "scientific input")
+	await _tap(_find("Return"))
+	_check(not page.visible and shell._game == original and original.snapshot().economy.essence.e == "150"
+		and shell._badge.text.ends_with("×10"), "GM edit and speed survive closing controls")
+	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(page.tabs.buttons[0])
 	await _tap(_find("ts1-resonance"))
 	_check(shell._awakening.visible and shell._awakening._subtabs.selected == 0
@@ -80,9 +92,9 @@ func run(tree: SceneTree) -> PackedStringArray:
 	await _tap(_find("ts3-formation"))
 	_check(shell._awakening.visible and shell._awakening._subtabs.selected == 1
 		and not shell._awakening._subtabs.is_locked(1), "direct Formation page")
-	var parity := SESSION.FIXTURES.scenario(_gm.session._catalog, "ts3-formation")
-	parity.awakening.revision = _gm.session.snapshot().awakening.revision
-	_check(_gm.session.snapshot() == parity.snapshot(), "GUI matches CLI builder")
+	var parity := SESSION.FIXTURES.scenario(_gm._game._catalog, "ts3-formation")
+	parity.awakening.revision = _gm._game.snapshot().awakening.revision
+	_check(_gm._game.snapshot() == parity.snapshot(), "GUI matches CLI builder")
 	await _tap(shell._navigation.tabs[0])
 	_check_orbit(shell)
 	await _capture("test-orbit")
@@ -91,12 +103,12 @@ func run(tree: SceneTree) -> PackedStringArray:
 	var buy := shell._awakening._refinement._buy
 	_check(buy.is_visible_in_tree() and not buy.disabled, "TS6 normal quote")
 	await _tap(buy)
-	_check(_gm.session.snapshot().awakening.ranks.values().has(1), "normal UI refinement transaction")
+	_check(_gm._game.snapshot().awakening.ranks.values().has(1), "normal UI refinement transaction")
 	await _tap(shell._navigation.tabs[0])
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(_find("ts9-boundary"))
 	_check(shell._navigation.tabs[3].disabled, "TS9 cannot use lifetime Rebirths to enter Singularity")
-	_check(not shell._runes._card._mastery.is_visible_in_tree() and _gm.session.preview_rebirth().ok, "TS9 boundary")
+	_check(not shell._runes._card._mastery.is_visible_in_tree() and _gm._game.preview_rebirth().ok, "TS9 boundary")
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(_find("ts10-transcendence"))
 	await _tap(shell._runes._orbit._buttons[0])
@@ -113,20 +125,21 @@ func run(tree: SceneTree) -> PackedStringArray:
 	await _tap(shell.find_child("GmEntry", true, false))
 	for locale: String in ["vi", "en"]:
 		shell._set_language(locale)
-		page.open(_gm.session.snapshot(), 1)
+		page.open(_gm._game.snapshot(), 1)
 		for index: int in 3:
 			await _tap(page.tabs.buttons[index])
 			_check_layout()
 		_check(page.badge.text.contains(tr("gm.badge")), "localized badge")
 	await _tap(_find("Reset"))
 	await _tap(_find("Cancel"))
-	_check(_gm.session.snapshot().awakening.ts == 10, "cancel reset")
+	_check(_gm._game.snapshot().awakening.ts == 10, "cancel reset")
 	await _tap(_find("Reset"))
 	await _tap(_find("Confirm"))
-	_check(_gm.session.snapshot().awakening.ts == 0 and _gm.session.speed == 1, "confirm reset")
+	_check(_gm._game.snapshot().awakening.ts == 0 and _gm._session.speed == 1, "confirm reset")
 	await _tap(_find("Return"))
-	_check(_gm.test == null and _gm.normal.is_visible_in_tree(), "return to real game")
-	_check_orbit(_gm.normal)
+	_check(not page.visible and shell.is_visible_in_tree() and shell._game == original
+		and shell._badge.text.ends_with("×1"), "close GM restores same game at x1")
+	_check_orbit(_gm)
 	return _failures
 
 
@@ -151,17 +164,17 @@ func _check_inner_icon(icon: TextureRect, context: String) -> void:
 
 
 func _breakthrough() -> void:
-	var shell := _gm.test
+	var shell := _gm
 	var page := shell._singularity
 	var tabs := shell._navigation.tabs
-	var normal := _gm.normal._game.snapshot()
+	var active := _gm._game
 	await _tap(tabs[3])
 	_check(page.is_visible_in_tree() and page._action.disabled and shell._header.visible and not shell._header.wallets[2].visible,
 		"TS10 opens Singularity with shared header; Dark Matter remains hidden before first Breakthrough")
 	await _tap(tabs[0])
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(shell.page.tabs.buttons[1])
-	shell.page.fields[0].text = "1e324"
+	shell.page.fields[0].text = "1e64"
 	await _tap(_find("essence"))
 	await _tap(tabs[3])
 	_check(shell._header.visible and page._heading.text == tr("layer.singularity") and page._cycle.get_parent().size.y == 56
@@ -178,7 +191,7 @@ func _breakthrough() -> void:
 	_check(modal.visible and modal._summary.visible and modal._table.visible, "Reset, keep and comparison")
 	await _capture("as014-confirm-vi")
 	await _tap(modal._cancel)
-	_check(_gm.session.snapshot().singularity.count == 0, "Cancel leaves wallet intact")
+	_check(_gm._game.snapshot().singularity.count == 0, "Cancel leaves wallet intact")
 	_resize(Vector2i(320, 568))
 	shell._set_language("en")
 	await _settle()
@@ -196,7 +209,7 @@ func _breakthrough() -> void:
 	await _tap(shell._stat_popover._close)
 	await _tap(tabs[-1])
 	await _tap(tabs[3])
-	_check(page.is_visible_in_tree() and _gm.normal._game.snapshot() == normal, "Reopen without touching real save")
+	_check(page.is_visible_in_tree() and _gm._game == active, "Reopen in the same QA game")
 	await _tap(tabs[0])
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(shell.page.tabs.buttons[0])
@@ -204,10 +217,10 @@ func _breakthrough() -> void:
 
 
 func _convergence() -> void:
-	var shell := _gm.test
+	var shell := _gm
 	var page := shell._singularity
 	var modal := shell._dialog._dialog
-	var normal := _gm.normal._game.snapshot()
+	var active := _gm._game
 	_resize(Vector2i(360, 800))
 	shell._set_language("vi")
 	await _settle()
@@ -246,12 +259,12 @@ func _convergence() -> void:
 		"Final comparison includes gift and preserved build")
 	await _capture("as014a-confirm-vi")
 	await _tap(modal._cancel)
-	_check(_gm.session.snapshot().singularity.secret_seals == "0", "Final cancel grants nothing")
+	_check(_gm._game.snapshot().singularity.secret_seals == "0", "Final cancel grants nothing")
 	await _tap(page._action)
 	await _tap(modal._confirm, true)
 	_check(page._action.disabled and page._action.text == tr("status.converged")
 		and page._eclipse.is_visible_in_tree() and shell._header._secondary[2].text.contains("0,5")
-		and _gm.session.snapshot().singularity.secret_seals == "10", "Real Convergence and rate")
+		and _gm._game.snapshot().singularity.secret_seals == "10", "Real Convergence and rate")
 	_check(shell._scroll.get_global_rect().encloses(page._eclipse.get_global_rect())
 		and page._action.size.y >= 44, "Converged status and Eclipse fit portrait")
 	_check_card_inset(page._current, 10, 8, "Convergence requirements")
@@ -278,8 +291,8 @@ func _convergence() -> void:
 	await _tap(shell._navigation.tabs[0])
 	await _tap(shell._navigation.tabs[3])
 	_check(page._action.disabled and shell._header._secondary[2].text.contains("0.5")
-		and page._eclipse.text.contains("10") and _gm.normal._game.snapshot() == normal,
-		"English Convergence retains access, no mutations in normal game")
+		and page._eclipse.text.contains("10") and _gm._game == active,
+		"English Convergence retains access, same game manager")
 	await _capture("as014a-converged-en")
 	await _tap(page._tabs.buttons[1])
 	_check(page._array._rows.back().status.text.contains(tr("mastery.state.reached")), "Final milestone granted")
@@ -312,7 +325,7 @@ func _check_orbit(shell: MainShell) -> void:
 
 
 func _check_layout() -> void:
-	var page := _gm.test.page
+	var page := _gm.page
 	var bounds := page.get_global_rect()
 	_check(bounds.end.x <= _tree.root.size.x and bounds.end.y <= _tree.root.size.y, "page fit " + str(bounds))
 	var scroll: ScrollContainer = page._scrolls[page.tabs.selected]
@@ -328,7 +341,7 @@ func _check_layout() -> void:
 
 
 func _find(tag: String) -> Button:
-	return _gm.test.page.find_child(tag, true, false)
+	return _gm.page.find_child(tag, true, false)
 
 
 func _tap(button: Control, across_tick := false) -> void:
@@ -346,7 +359,7 @@ func _tap(button: Control, across_tick := false) -> void:
 		event.position = button.get_global_rect().get_center()
 		_tree.root.push_input(event, true)
 		if pressed and across_tick:
-			_gm.session._process(0.25)
+			_gm._game._process(0.25)
 			await _tree.process_frame
 	await _settle()
 

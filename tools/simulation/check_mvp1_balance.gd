@@ -17,7 +17,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var traces: Variant = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
-	var catalog := ConfigService.new().load_catalog()
+	var catalog := ConfigService.new().load_catalog("res://data", true)
 	if not traces is Array or traces.size() != 3 or catalog == null:
 		push_error("Expected the three baseline policy traces and a validated catalog.")
 		quit(1)
@@ -66,7 +66,7 @@ func _verify_rebirth(catalog: ConfigCatalog, state: GameState) -> bool:
 	var probe := GameManagerNode.new()
 	GameBootstrap.start_with_catalog(probe, catalog, state.simulation_copy())
 	var preview := probe.preview_rebirth()
-	var result := probe.rebirth()
+	var result := probe.rebirth(preview)
 	var snapshot := probe.snapshot()
 	probe.free()
 	return result.ok and snapshot.rebirth_count == 1 and snapshot.economy.soul_shards == preview.reward.serialize()
