@@ -6,16 +6,9 @@
   "max_points": 9,
   "talents": [
     {
-      "id": "khoi_nguyen",
-      "branch": "root",
-      "prerequisite": "none",
-      "value": 0.1,
-      "condition": 0
-    },
-    {
       "id": "huyet_no",
       "branch": "destruction",
-      "prerequisite": "khoi_nguyen",
+      "prerequisite": "none",
       "value": 0.1,
       "condition": 0
     },
@@ -43,7 +36,7 @@
     {
       "id": "thoi_luu",
       "branch": "chronomancer",
-      "prerequisite": "khoi_nguyen",
+      "prerequisite": "none",
       "value": 0.05,
       "condition": 0
     },
@@ -71,7 +64,7 @@
     {
       "id": "tu_hon",
       "branch": "necromancer",
-      "prerequisite": "khoi_nguyen",
+      "prerequisite": "none",
       "value": 0.1,
       "condition": 0
     },
@@ -99,7 +92,7 @@
     {
       "id": "khac_an",
       "branch": "architect",
-      "prerequisite": "khoi_nguyen",
+      "prerequisite": "none",
       "value": 0.003,
       "condition": 0
     },

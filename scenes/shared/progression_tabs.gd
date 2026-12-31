@@ -6,10 +6,10 @@ signal selection_changed(index: int)
 const TAB_HEIGHT := 44
 
 var buttons: Array[Button] = []
-var requirement: Label
 var selected := 0
 
 var _captions: Array[Label] = []
+var _seals: Array[SealOverlay] = []
 var _pages: Array[Control] = []
 var _keys: PackedStringArray
 var _gates: PackedInt32Array
@@ -28,12 +28,6 @@ func build(keys: PackedStringArray, pages: Array[Control], gates: PackedInt32Arr
 	var inset := UiParts.compact_inset(UiParts.page_frame(self, true))
 	for page: Control in pages:
 		inset.add_child(page)
-	requirement = UiParts.wrapped("", 15)
-	requirement.name = "SubtabRequirement"
-	requirement.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	requirement.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	requirement.add_theme_color_override(&"font_color", get_theme_color(&"danger", &"ShellTokens"))
-	inset.add_child(requirement)
 	_select(0)
 
 
@@ -59,9 +53,14 @@ func _add_button(row: HBoxContainer, index: int) -> void:
 	content.add_child(caption)
 	buttons.append(button)
 	_captions.append(caption)
+	var seal := SealOverlay.new()
+	seal.visible = _gates[index] > 0
+	button.add_child(seal)
+	seal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_seals.append(seal)
 
 
-func refresh(cycle: int, _reduced_motion: bool) -> void:
+func refresh(cycle: int, reduced_motion: bool) -> void:
 	_cycle = cycle
 	for index: int in buttons.size():
 		var title := tr(_keys[index])
@@ -71,8 +70,11 @@ func refresh(cycle: int, _reduced_motion: bool) -> void:
 		button.accessibility_description = _requirement_text(index) if locked else ""
 		button.tooltip_text = button.accessibility_description
 		UiParts.fit_text(_captions[index], title, 14)
-		# Text-only subtabs remain navigable even while the feature is locked.
+		button.disabled = locked
+		_seals[index].display(SealOverlay.State.SEALED if locked else SealOverlay.State.OPEN, reduced_motion)
 		_captions[index].theme_type_variation = &"MutedLabel" if locked else &""
+	if is_locked(selected):
+		_select(0)
 	_show_page()
 
 
@@ -85,6 +87,8 @@ func _requirement_text(index: int) -> String:
 
 
 func _select(index: int) -> void:
+	if is_locked(index):
+		return
 	var changed := selected != index
 	selected = index
 	for page: int in buttons.size():
@@ -99,5 +103,3 @@ func _show_page() -> void:
 	var locked := is_locked(selected)
 	for index: int in _pages.size():
 		_pages[index].visible = index == selected and not locked
-	requirement.visible = locked
-	requirement.text = _requirement_text(selected) if locked else ""

@@ -7,7 +7,7 @@ const SCENARIO_KEYS := ["feature.resonance", "feature.formation", "feature.refin
 	"gm.boundary", "layer.transcendence", "gm.ten"]
 const SCENARIO_ICONS := [preload("res://assets/ui/icons/resonance.png"), FormationScreen.FORMATION_ICON,
 	preload("res://assets/ui/icons/stat_speed.png"), preload("res://assets/ui/icons/rebirth.png"),
-	TalentTree.ICONS.root, preload("res://assets/ui/concept/compass.png")]
+	TalentTree.ENTRY_ICON, preload("res://assets/ui/concept/compass.png")]
 const RESOURCES := ["essence", "soul_shards", "cycle"]
 const RESOURCE_KEYS := ["currency.essence", "currency.soul_shards", "layer.rebirth"]
 const RESOURCE_ICONS := [preload("res://assets/ui/icons/essence.png"),
@@ -130,8 +130,9 @@ func open(view: Dictionary, speed: int) -> void:
 	for scroll: ScrollContainer in _scrolls:
 		scroll.scroll_vertical = 0
 	_message.hide()
-	for field: LineEdit in fields:
-		field.clear()
+	for index: int in fields.size():
+		fields[index].accessibility_name = tr(RESOURCE_KEYS[index])
+		fields[index].clear()
 	sync(view, speed)
 
 

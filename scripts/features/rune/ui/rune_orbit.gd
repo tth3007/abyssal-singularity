@@ -66,7 +66,7 @@ func _build_talent_entry() -> void:
 	_talent.pressed.connect(talent_requested.emit)
 	add_child(_talent)
 	_talent.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
-	_talent_icon = UiParts.icon(TalentTree.ICONS.root, 0)
+	_talent_icon = UiParts.icon(TalentTree.ENTRY_ICON, 0)
 	_talent.add_child(_talent_icon)
 	_talent_icon.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_talent_seal = SealOverlay.new()
@@ -76,17 +76,19 @@ func _build_talent_entry() -> void:
 
 func refresh(view: Dictionary, current: int, rebirth_ready: bool, pairs: Array[Vector2i]) -> void:
 	var producing := PackedByteArray()
+	var mastery: Dictionary = view.get("mastery_details", {})
 	for index: int in _buttons.size():
 		var id: String = entries[index].id
 		var state: Dictionary = view.runes[id]
 		_buttons[index].refresh(state, view.rune_actions[id], index == current, view.active, view.reduced_motion)
+		_buttons[index].display_mastery(mastery.get(id, {}))
 		producing.append(int(state.unlocked))
-	_core.accessibility_name = tr("action.rebirth" if rebirth_ready else "awakening.requirements")
+	_core.accessibility_name = tr("layer.rebirth")
 	_core.tooltip_text = _core.accessibility_name
 	_core.visible = true
 	_core.disabled = not view.active
 	var sealed: bool = view.get("awakening", {}).get("ts", 0) < talent_gate
-	_talent.disabled = not view.active
+	_talent.disabled = sealed or not view.active
 	_talent.accessibility_name = tr("nav.talent")
 	_talent.accessibility_description = tr("awakening.unlock_cycle") % talent_gate if sealed else ""
 	_talent.tooltip_text = _talent.accessibility_description if sealed else _talent.accessibility_name

@@ -42,7 +42,7 @@ func add_awakenings(game: GameManagerNode, config: Dictionary, runes: Array[Dict
 	formation_page.add_child(_formation)
 	_tabs = ProgressionTabs.new()
 	_body.add_child(_tabs)
-	_tabs.build(TABS, [_scroll, resonance_page, formation_page], [0, 0, config.forms.tu_linh.ts])
+	_tabs.build(TABS, [_scroll, resonance_page, formation_page], [0, config.pairs.blood_flame.ts, config.forms.tu_linh.ts])
 	_resonance.purchase_requested.connect(awakening_requested.emit)
 	_formation.purchase_requested.connect(awakening_requested.emit)
 
@@ -60,7 +60,8 @@ func refresh(view: Dictionary) -> void:
 	var ts: int = view.awakening.ts
 	_tabs.refresh(ts, view.reduced_motion)
 	_refresh_cards(view.shop_actions, view.active)
-	_resonance.refresh(view.active, ts)
+	if not _tabs.is_locked(1):
+		_resonance.refresh(view.active, ts)
 	if not _tabs.is_locked(2):
 		_formation.refresh(view.active, ts)
 

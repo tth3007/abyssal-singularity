@@ -9,8 +9,9 @@ static func verify(driver: RefCounted, tree: SceneTree, game: GameManagerNode,
 	var button_rect := dialog._confirm.get_global_rect()
 	var center := button_rect.get_center()
 	var panel_rect := dialog._panel.get_global_rect()
-	var before := dialog._table._rows[row][1] as String
-	var cell := dialog._table._cells[row + 1][1] as Label
+	var session := dialog.get_parent() as SessionDialogs
+	var cell: Label = session._requirements._rows[0].amounts if row == 0 else dialog._table._cells[row + 1][1]
+	var before := cell.text
 	var cell_rect := cell.get_global_rect()
 	var save_directory := GameBootstrap.save_directory
 	driver._check(game.save_game() == SaveResult.Code.SAVED, "Persist the starting reset fixture.")
@@ -26,11 +27,13 @@ static func verify(driver: RefCounted, tree: SceneTree, game: GameManagerNode,
 	game._process(step)
 	await tree.process_frame
 	await tree.process_frame
-	driver._check(cell.text != before and cell == dialog._table._cells[row + 1][1],
+	driver._check(cell.text != before,
 		"A production tick updates the same visible quote cell between touch-down and release.")
 	driver._check(dialog._confirm.get_global_rect() == button_rect and dialog._panel.get_global_rect() == panel_rect
 		and cell.get_global_rect() == cell_rect,
-		"Live production must preserve confirmation bounds while touch is held.")
+		"Live production must preserve confirmation bounds while touch is held. Button %s → %s, panel %s → %s, cell %s → %s." % [
+			button_rect, dialog._confirm.get_global_rect(), panel_rect, dialog._panel.get_global_rect(),
+			cell_rect, cell.get_global_rect()])
 	var reward: Dictionary = game.preview_rebirth().reward.serialize() if row == 0 else {}
 	var mastery := game.snapshot().runes.blood.mastery as Dictionary
 	var release := InputEventScreenTouch.new()

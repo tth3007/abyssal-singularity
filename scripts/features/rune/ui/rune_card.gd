@@ -20,6 +20,7 @@ var _price_icon: TextureRect
 var _price_row: HBoxContainer
 var _ascend: Button
 var _mastery: Button
+var _mastery_icon: TextureRect
 var _stack: VBoxContainer
 var _info: HBoxContainer
 var _details: VBoxContainer
@@ -126,13 +127,13 @@ func _build_title_row(stack: VBoxContainer) -> void:
 	_mastery.custom_minimum_size = Vector2(44, 44)
 	_mastery.pressed.connect(func() -> void: mastery_requested.emit(entry))
 	_stat_row.add_child(_mastery)
-	var symbol := UiParts.icon(preload("res://assets/ui/frames/trim_gem.svg"), 0)
-	_mastery.add_child(symbol)
-	symbol.set_anchors_and_offsets_preset(PRESET_CENTER)
-	symbol.offset_left = -10
-	symbol.offset_right = 10
-	symbol.offset_top = -10
-	symbol.offset_bottom = 10
+	_mastery_icon = UiParts.icon(null, 0)
+	_mastery.add_child(_mastery_icon)
+	_mastery_icon.set_anchors_and_offsets_preset(PRESET_CENTER)
+	_mastery_icon.offset_left = -13
+	_mastery_icon.offset_right = 13
+	_mastery_icon.offset_top = -13
+	_mastery_icon.offset_bottom = 13
 	_mastery.hide()
 
 
@@ -196,6 +197,7 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_ascend.accessibility_description = _ascend.tooltip_text
 	var mastery: Dictionary = view.get("mastery_details", {}).get(entry.id, {})
 	_mastery.visible = not mastery.is_empty()
+	_mastery_icon.texture = MasteryBadges.TEXTURES.get(mastery.get("tier", ""), MasteryBadges.NEUTRAL)
 	_fit_title()
 	_mastery.disabled = not view.active
 	_mastery.tooltip_text = tr("stat.mastery") if mastery.is_empty() else tr("mastery.action") % [

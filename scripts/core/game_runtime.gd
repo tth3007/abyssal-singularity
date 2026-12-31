@@ -135,7 +135,7 @@ func display_stats() -> Dictionary:
 		if rune.unlocked:
 			powers.append(rune.power)
 			total_speed += _production[id].speed(rune.level, speed_factor(id, bonuses, links, talents))
-	return _income.display_stats(powers, total_speed, bonuses.multiplier * talents.multiplier,
+	return _income.display_stats(powers, total_speed, bonuses.multiplier,
 		bonuses.exponent + links.exponent + talents.exponent, links.income)
 
 
@@ -182,7 +182,7 @@ func _step() -> bool:
 
 	var step_seconds := _clock.step_seconds
 	var essence := _income.essence_after_tick(
-		_state.economy, powers, total_speed, step_seconds, bonuses.multiplier * talents.multiplier,
+		_state.economy, powers, total_speed, step_seconds, bonuses.multiplier,
 		bonuses.exponent + links.exponent + talents.exponent, links.income
 	)
 	if essence == null:

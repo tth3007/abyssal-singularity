@@ -1,137 +1,132 @@
 class_name TalentTree
-extends Control
+extends VBoxContainer
 
 signal node_selected(id: String)
 
+const ENTRY_ICON := preload("res://assets/ui/icons/mvp2/transcendence.png")
 const ICONS := {
-	"root": preload("res://assets/ui/icons/mvp2/transcendence.png"),
 	"destruction": preload("res://assets/ui/icons/mvp2/talent_destruction.png"),
 	"chronomancer": preload("res://assets/ui/icons/mvp2/talent_chronomancer.png"),
 	"necromancer": preload("res://assets/ui/icons/mvp2/talent_necromancer.png"),
 	"architect": preload("res://assets/ui/icons/mvp2/talent_architect.png"),
 }
-const ROOT := "khoi_nguyen"
-const DIRECTIONS := {
-	"destruction": Vector2(-1, -1), "chronomancer": Vector2(1, -1),
-	"necromancer": Vector2(-1, 1), "architect": Vector2(1, 1),
-}
-const BRANCH_COLORS := {
-	"root": Color("#f0bf80"), "destruction": Color("#fa9a9f"), "chronomancer": Color("#88d9fa"),
+const TINTS := {
+	"destruction": Color("#fa9a9f"), "chronomancer": Color("#88d9fa"),
 	"necromancer": Color("#91e3fd"), "architect": Color("#e2a0fa"),
 }
-const NODE_SIDE := 44.0
+const MUTED := Color("#9c90ad")
+const GOLD := Color("#f2cc74")
 
+var first_id: String
 var _nodes: Dictionary
 var _buttons: Dictionary[String, Button] = {}
-var _headings: Dictionary[String, Label] = {}
-var _icons: Dictionary[String, TextureRect] = {}
-var _badges: Dictionary[String, Label] = {}
-var _tiers: Dictionary[String, int] = {}
-var _view: Dictionary
-var _selected := ROOT
+var _rows: Dictionary[String, Dictionary] = {}
+var _links: Dictionary[String, ColorRect] = {}
 
 
-func configure(nodes: Dictionary) -> void:
+func configure(nodes: Dictionary, branch: String, effect_text: Callable) -> void:
 	_nodes = nodes
-	custom_minimum_size.y = 470
-	var nebula := UiParts.art(self, preload("res://assets/ui/backgrounds/rune_nebula_cover.tres"), 0.46)
-	nebula.show_behind_parent = true
-	nebula.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	UiParts.feather_nebula(nebula, Vector2(24, 28))
-	resized.connect(_layout)
-	_add_node(ROOT, 0)
-	for branch: String in DIRECTIONS:
-		var label := UiParts.label("", 16)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.clip_text = true
-		label.add_theme_color_override(&"font_color", BRANCH_COLORS[branch])
-		add_child(label)
-		_headings[branch] = label
-		var previous := ROOT
-		for tier: int in range(1, 5):
-			for id: String in nodes:
-				if nodes[id].branch == branch and nodes[id].prerequisite == previous:
-					_add_node(id, tier)
-					previous = id
-					break
-	_layout()
+	add_theme_constant_override(&"separation", 0)
+	var prerequisite := ""
+	while true:
+		var id := _successor(branch, prerequisite)
+		if id.is_empty():
+			break
+		if _buttons.is_empty():
+			first_id = id
+		else:
+			_add_link(id)
+		_add_node(id, branch, effect_text)
+		prerequisite = id
 
 
-func _add_node(id: String, tier: int) -> void:
+func _successor(branch: String, prerequisite: String) -> String:
+	for id: String in _nodes:
+		var node: Dictionary = _nodes[id]
+		if node.branch == branch and node.prerequisite == prerequisite:
+			return id
+	return ""
+
+
+func _add_link(id: String) -> void:
+	var link := ColorRect.new()
+	link.mouse_filter = MOUSE_FILTER_IGNORE
+	link.custom_minimum_size = Vector2(2, 7)
+	var inset := MarginContainer.new()
+	inset.add_theme_constant_override(&"margin_left", 27)
+	link.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	inset.add_child(link)
+	add_child(inset)
+	_links[id] = link
+
+
+func _add_node(id: String, branch: String, effect_text: Callable) -> void:
 	var button := UiParts.button("")
 	button.name = id
-	button.custom_minimum_size = Vector2.ONE * (50.0 if id == ROOT else NODE_SIDE)
-	button.flat = true
+	button.theme_type_variation = &"OrbitEffectChip"
+	button.custom_minimum_size.y = 56
 	button.pressed.connect(node_selected.emit.bind(id))
 	add_child(button)
+	var row := UiParts.row(button, 7)
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	row.offset_left = 6
+	row.offset_right = -9
+
+	var portrait := RunePortrait.new()
+	portrait.texture = ICONS[branch]
+	portrait.rim = TINTS[branch]
+	portrait.custom_minimum_size = Vector2(44, 44)
+	portrait.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(portrait)
+
+	var captions := UiParts.stack(row, 1)
+	captions.mouse_filter = MOUSE_FILTER_IGNORE
+	captions.size_flags_horizontal = SIZE_EXPAND_FILL
+	captions.size_flags_vertical = SIZE_SHRINK_CENTER
+	var title := _fitted_label(captions, 15)
+	var effect := _fitted_label(captions, 12)
+	var state := UiParts.label("✓", 18)
+	state.mouse_filter = MOUSE_FILTER_IGNORE
+	state.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	state.add_theme_color_override(&"font_color", Color("#a5f68a"))
+	row.add_child(state)
+	var lock := UiParts.padlock()
+	lock.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(lock)
+
 	_buttons[id] = button
-	_tiers[id] = tier
-	var icon := UiParts.icon(ICONS[_nodes[id].branch], 0)
-	button.add_child(icon)
-	icon.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_icons[id] = icon
-	if tier > 0:
-		var badge := UiParts.label(str(tier), 14)
-		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		badge.mouse_filter = MOUSE_FILTER_IGNORE
-		badge.add_theme_color_override(&"font_outline_color", Color("#130822"))
-		badge.add_theme_constant_override(&"outline_size", 6)
-		button.add_child(badge)
-		badge.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM)
-		badge.offset_left = -10
-		badge.offset_right = 10
-		badge.offset_top = -19
-		badge.offset_bottom = 0
-		_badges[id] = badge
+	_rows[id] = {"portrait": portrait, "title": title, "effect": effect, "check": state, "lock": lock,
+		"effect_text": effect_text, "tint": TINTS[branch]}
+
+
+func _fitted_label(parent: Container, font_size: int) -> Label:
+	var caption := UiParts.label("", font_size)
+	caption.mouse_filter = MOUSE_FILTER_IGNORE
+	caption.clip_text = true
+	caption.resized.connect(func() -> void: UiParts.fit_text(caption, caption.text, font_size))
+	parent.add_child(caption)
+	return caption
 
 
 func refresh(view: Dictionary, selected: String) -> void:
-	_view = view
-	_selected = selected
-	for branch: String in _headings:
-		UiParts.fit_text(_headings[branch], tr("talent.branch." + branch), 16)
 	for id: String in _buttons:
-		var button := _buttons[id]
 		var owned: bool = id in view.owned
-		var locked: bool = id != ROOT and _nodes[id].prerequisite not in view.owned
+		var locked: bool = id != first_id and _nodes[id].prerequisite not in view.owned
 		var status := "talent.owned" if owned else ("talent.prerequisite_short" if locked else "talent.available")
-		_icons[id].modulate = Color("#b8a9c5") if locked else Color.WHITE
-		if _badges.has(id):
-			_badges[id].add_theme_color_override(&"font_color", Color("#a2f594") if owned else Color("#f9e9ff"))
-		button.tooltip_text = "%s · %s" % [tr("talent.node." + id), tr(status)]
+		var button := _buttons[id]
+		var row: Dictionary = _rows[id]
+		var title := tr("talent.node." + id)
+		var effect: String = row.effect_text.call(id)
+		button.tooltip_text = "%s · %s · %s" % [title, effect, tr(status)]
 		button.accessibility_name = button.tooltip_text
-	queue_redraw()
-
-
-func _layout() -> void:
-	var center := size * 0.5
-	var spread := Vector2(maxf(1.0, (center.x - NODE_SIDE * 0.5 - 3.0) / 4.0), 47.0)
-	for id: String in _buttons:
-		var direction: Vector2 = DIRECTIONS.get(_nodes[id].branch, Vector2.ZERO)
-		var button := _buttons[id]
-		button.size = button.custom_minimum_size
-		button.position = center + direction * spread * _tiers[id] - button.size * 0.5
-	for branch: String in _headings:
-		var heading := _headings[branch]
-		var direction: Vector2 = DIRECTIONS[branch]
-		heading.size = Vector2(center.x, 23)
-		heading.position = Vector2(0 if direction.x < 0 else center.x, 0 if direction.y < 0 else size.y - 23)
-		UiParts.fit_text(heading, heading.text, 16)
-	queue_redraw()
-
-
-func _draw() -> void:
-	for id: String in _buttons:
-		var button := _buttons[id]
-		var point := button.position + button.size * 0.5
-		var tint: Color = BRANCH_COLORS[_nodes[id].branch]
-		if id != ROOT:
-			var parent := _buttons[_nodes[id].prerequisite]
-			var start := parent.position + parent.size * 0.5
-			draw_line(start, point, Color(tint, 0.24), 4.0, true)
-			draw_dashed_line(start, point, Color(tint, 0.85), 1.4, 3.0, true, true)
-		var owned: bool = id in _view.get("owned", [])
-		if id == _selected or owned:
-			draw_rect(button.get_rect().grow(1), Color("#c0ff9e") if owned else tint, false, 1.5, true)
+		button.theme_type_variation = &"ShopPrice" if id == selected else &"OrbitEffectChip"
+		row.portrait.modulate = MUTED if locked else Color.WHITE
+		row.title.modulate = GOLD if id == selected else (MUTED if locked else Color.WHITE)
+		row.effect.modulate = MUTED if locked else Color.WHITE
+		row.check.visible = owned
+		row.lock.visible = locked
+		UiParts.fit_text(row.title, title, 15)
+		UiParts.fit_text(row.effect, effect, 12)
+		if _links.has(id):
+			_links[id].color = Color(MUTED, 0.65) if locked else row.tint

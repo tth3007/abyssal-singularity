@@ -243,7 +243,7 @@ func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
 		UiParts.grab_navigation_focus(_cancel)
 
 
-func show_panel(title: String, icon: Texture2D, body: String, content: Control, disabled_action := "") -> void:
+func show_panel(title: String, icon: Texture2D, body: String, content: Control, action := "", allow_confirm := false) -> void:
 	_comparison = false
 	_compact_report = false
 	_apply_report_style()
@@ -260,17 +260,20 @@ func show_panel(title: String, icon: Texture2D, body: String, content: Control, 
 	_panel_content = content
 	for child: Control in _extra.get_children():
 		child.visible = child == content
-	_actions.visible = not disabled_action.is_empty()
-	_cancel.hide()
+	_actions.visible = not action.is_empty()
+	_cancel.visible = _actions.visible
+	_cancel.text = tr("action.cancel")
 	_claim.hide()
 	_confirm.visible = _actions.visible
-	_confirm.text = disabled_action
-	_confirm.disabled = true
+	_confirm.text = action
+	_confirm.disabled = not allow_confirm
 	_layout()
 	if not visible:
 		_scroll.scroll_vertical = 0
 		show()
-		UiParts.grab_navigation_focus(_close)
+		UiParts.grab_navigation_focus(_cancel if _actions.visible else _close)
+	elif _confirm.disabled and _confirm.has_focus():
+		UiParts.grab_navigation_focus(_cancel)
 
 
 func _apply_report_style() -> void:

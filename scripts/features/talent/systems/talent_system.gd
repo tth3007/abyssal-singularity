@@ -1,7 +1,7 @@
 class_name TalentSystem
 extends RefCounted
 
-const ROOT := "khoi_nguyen"
+const NO_PREREQUISITE := "none"
 const BRANCHES := ["destruction", "chronomancer", "necromancer", "architect"]
 const PURCHASE := "purchase"
 const RESPEC := "respec"
@@ -14,7 +14,6 @@ var _nodes: Dictionary
 
 
 class Effects:
-	var multiplier := 1.0
 	var gain := 1.0
 	var ascended_gain := 0.0
 	var gain_ascension := 1
@@ -56,7 +55,7 @@ func valid_allocations(ts: int, allocations: Variant) -> bool:
 		seen[id] = true
 	for id: String in allocations:
 		var prerequisite: String = _nodes[id].prerequisite
-		if id != ROOT and not seen.has(prerequisite):
+		if prerequisite != NO_PREREQUISITE and not seen.has(prerequisite):
 			return false
 	return true
 
@@ -79,7 +78,8 @@ func _validate(ts: int, allocations: Array[String], action: String, id: String) 
 		return ProgressionResult.Code.INVALID_TARGET
 	if id in allocations:
 		return ProgressionResult.Code.ALREADY_OWNED
-	if id != ROOT and _nodes[id].prerequisite not in allocations:
+	var prerequisite: String = _nodes[id].prerequisite
+	if prerequisite != NO_PREREQUISITE and prerequisite not in allocations:
 		return ProgressionResult.Code.LOCKED
 	if allocations.size() == points:
 		return ProgressionResult.Code.INSUFFICIENT_POINTS
@@ -97,7 +97,6 @@ func effects(ts: int, allocations: Array[String], open_runes: int, active_pairs:
 		var node: Dictionary = _nodes[id]
 		var value: float = node.value
 		match node.branch:
-			"root": result.multiplier += value
 			"destruction":
 				if node.condition > 0:
 					result.ascended_gain = value
@@ -119,4 +118,8 @@ func effects(ts: int, allocations: Array[String], open_runes: int, active_pairs:
 
 
 func catalog() -> Dictionary:
-	return {"unlock_ts": unlock_ts, "nodes": _nodes.duplicate(true)}
+	var nodes := _nodes.duplicate(true)
+	for node: Dictionary in nodes.values():
+		if node.prerequisite == NO_PREREQUISITE:
+			node.prerequisite = ""
+	return {"unlock_ts": unlock_ts, "nodes": nodes}

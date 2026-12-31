@@ -63,12 +63,12 @@ Mastery theo tổng chu kỳ; mốc 100/1e4/1e6 thử nghiệm. MVP1 lưu và t�
 ## 5. Các tầng mở rộng (MVP2 V4, contract AS-012)
 | Tầng | Điều kiện | Tính năng |
 |---|---|---|
-| Siêu Việt | 10 Tái Sinh trong vòng | Thiên Phú 17 node, Tinh Thông |
+| Siêu Việt | 10 Tái Sinh trong vòng | Thiên Phú 16 node, Tinh Thông |
 | Dị Điểm | 10 Tái Sinh trong vòng; Tinh Hoa ≥1e300 để Đột Phá | Dị Chất, Dị Điểm Đồ, Tịnh Hóa, Phân Thân |
 | Hợp Nhất | mốc Đột Phá 10 dự kiến | Kết thúc reset tầng Dị Điểm; Dị Chất/s theo Tinh Hoa không tiêu hao |
 | Thiên Thực | Hợp Nhất/10 Đột Phá | Dị Vực 3 vùng ×5 mốc, Trang Bị, Cổ Vật, Hiến Tế |
 | Khai Nguyên | sau MVP2 | thiết kế riêng |
-Dị Điểm 1–9 là full lower-loop reset. Mốc 10 dự kiến giữ build ở lần cuối, mở Hợp Nhất (AS-012 review ngoại lệ). Tịnh Hóa: Tinh Giới IV → Tinh Vân III → Tinh Cầu II → Tinh Thể I → Nguyên Năng; Dị Chất mua tầng hạch, Khuếch Đại theo Nguyên Năng khả dụng. Thiên Phú 1 Khởi Nguyên + 4 nhánh ×4 (Phá Diệt, Thời Không, Hồn Sư, Sáng Thế); Tinh Thông chỉ thưởng sau Siêu Việt. Thưởng Đột Phá draft max(1,floor(sqrt(log10(E)-299))); Dị Chất/s sau Hợp Nhất hàm tăng đơn điệu từ Tinh Hoa hiện có khi E≥1e300, không dùng/giảm/cap Tinh Hoa, chỉ một hệ số đã duyệt. Không tự Đột Phá.
+Dị Điểm 1–9 là full lower-loop reset. Mốc 10 dự kiến giữ build ở lần cuối, mở Hợp Nhất (AS-012 review ngoại lệ). Tịnh Hóa: Tinh Giới IV → Tinh Vân III → Tinh Cầu II → Tinh Thể I → Nguyên Năng; Dị Chất mua tầng hạch, Khuếch Đại theo Nguyên Năng khả dụng. Thiên Phú có 4 nhánh × 4 node (Phá Diệt, Thời Không, Hồn Sư, Sáng Thế), mở trực tiếp node đầu của từng nhánh; Tinh Thông chỉ thưởng sau Siêu Việt. Thưởng Đột Phá draft max(1,floor(sqrt(log10(E)-299))); Dị Chất/s sau Hợp Nhất hàm tăng đơn điệu từ Tinh Hoa hiện có khi E≥1e300, không dùng/giảm/cap Tinh Hoa, chỉ một hệ số đã duyệt. Không tự Đột Phá.
 
 ## 6. Reset matrix
 MVP1 giữ nguyên hành vi Ascension/Rebirth; bảng full và đề xuất mới trong MVP2_DESIGN.md là chuẩn contract AS-012.

@@ -327,3 +327,25 @@ static func diamond_rule() -> Control:
 		]), tint)
 	)
 	return rule
+
+
+static func thin_rule() -> ColorRect:
+	var rule := ColorRect.new()
+	rule.custom_minimum_size.y = 1
+	rule.color = Color("#795c90", 0.60)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rule
+
+
+static func padlock() -> Control:
+	var icon := Control.new()
+	icon.custom_minimum_size = Vector2(16, 16)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.draw.connect(func() -> void:
+		var center := icon.size * 0.5
+		var tint := Color("#a79bb3")
+		icon.draw_arc(center + Vector2(0, -2), 3.5, PI, TAU, 16, tint, 1.5, true)
+		icon.draw_rect(Rect2(center + Vector2(-5, -2), Vector2(10, 8)), tint)
+		icon.draw_circle(center + Vector2(0, 1.5), 1.1, Color("#241a32"), true, -1, true)
+	)
+	return icon

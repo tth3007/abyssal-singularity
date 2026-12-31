@@ -26,9 +26,10 @@ func _ready() -> void:
 	var frame := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(self)), 0)
 	for index: int in range(4):
 		if index > 0:
-			frame.add_child(UiParts.diamond_rule())
+			frame.add_child(UiParts.thin_rule())
 		var row := UiParts.row(frame, 3)
 		row.custom_minimum_size.y = 30
+		row.add_child(UiParts.icon(null, 25))
 		for column: int in range(3):
 			var cell := _label(row, 13)
 			cell.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -38,7 +39,7 @@ func _ready() -> void:
 		_rows.append(row)
 	_close = UiParts.button("")
 	_close.theme_type_variation = &"CompactAction"
-	_close.custom_minimum_size.x = 148
+	_close.custom_minimum_size = Vector2(148, 44)
 	_close.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_close.pressed.connect(dismissed.emit)
 	add_child(_close)
@@ -57,6 +58,8 @@ func refresh(view: Dictionary, tint: Color) -> void:
 	_set_row(_rows[0], [tr("mastery.milestone"), tr("mastery.bonus"), tr("mastery.status")])
 	for index: int in view.milestones.size():
 		var row: Dictionary = view.milestones[index]
+		var badge := _rows[index + 1].get_child(0) as TextureRect
+		badge.texture = MasteryBadges.TEXTURES.get(row.id)
 		_set_row(_rows[index + 1], [UiParts.localized_number(row.threshold), "+%d%%" % roundi(row.bonus * 100),
 			tr("mastery.state." + row.status)], row.status)
 	_close.text = tr("action.close")
@@ -64,7 +67,7 @@ func refresh(view: Dictionary, tint: Color) -> void:
 
 func _set_row(row: HBoxContainer, text: Array, status := "") -> void:
 	for column: int in text.size():
-		var cell := row.get_child(column) as Label
+		var cell := row.get_child(column + 1) as Label
 		UiParts.fit_text(cell, text[column], 13)
 		cell.theme_type_variation = &"MutedLabel" if status == "locked" else &""
 		match status:

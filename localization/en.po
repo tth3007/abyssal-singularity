@@ -519,12 +519,6 @@ msgstr "Rebirth count"
 msgid "comparison.rebirth_reward"
 msgstr "Reward: +%s Soul Stones."
 
-msgid "comparison.rebirth_reset"
-msgstr "Reset: Essence and Runes (level, power, cycle and Ascension)."
-
-msgid "comparison.rebirth_keep"
-msgstr "Keep: permanent upgrades and Resonance settings (effects require the linked Runes)."
-
 msgid "comparison.shop_title"
 msgstr "%s details"
 
@@ -648,11 +642,8 @@ msgstr "Takes effect after Ascension"
 msgid "awakening.refinement_hint"
 msgstr "Bonus takes effect after Ascension in this cycle"
 
-msgid "awakening.requirements"
-msgstr "Rebirth Requirements"
-
 msgid "awakening.requirement_progress"
-msgstr "Rebirth %d · %d/%d"
+msgstr "%d/%d met"
 
 msgid "awakening.requirement.essence"
 msgstr "Essence"
@@ -669,12 +660,6 @@ msgstr "Active default links"
 msgid "awakening.requirement.form"
 msgstr "Active formation"
 
-msgid "awakening.requirements_hint"
-msgstr "Meet all requirements to Rebirth."
-
-msgid "awakening.requirements_ready"
-msgstr "All requirements met. Tap the core to confirm Rebirth."
-
 msgid "awakening.met"
 msgstr "Met"
 
@@ -686,9 +671,6 @@ msgstr "The quote changed. Review the updated values and try again."
 
 msgid "awakening.numeric_limit"
 msgstr "The amount exceeds the supported limit."
-
-msgid "awakening.rebirth_keep"
-msgstr "Keep: Soul Hall upgrades, link permissions and choices, formation patterns and layout, refinement ranks."
 
 msgid "awakening.cycle_count"
 msgstr "Cycle Rebirths"
@@ -762,12 +744,6 @@ msgstr "Locked"
 msgid "talent.prerequisite"
 msgstr "Requires %s"
 
-msgid "talent.current"
-msgstr "Current"
-
-msgid "talent.next"
-msgstr "New"
-
 msgid "talent.branch.destruction"
 msgstr "Destruction"
 
@@ -812,12 +788,6 @@ msgstr "Next"
 
 msgid "mastery.state.locked"
 msgstr "Locked"
-
-msgid "talent.node.khoi_nguyen"
-msgstr "Origin"
-
-msgid "talent.effect.khoi_nguyen"
-msgstr "Multiplier +%d%%"
 
 msgid "talent.node.huyet_no"
 msgstr "Blood Fury"
@@ -986,3 +956,51 @@ msgstr "8 hours"
 
 msgid "gm.level"
 msgstr "Rune level"
+
+msgid "rebirth.transition"
+msgstr "Rebirth %d → %d"
+
+msgid "rebirth.conditions"
+msgstr "Conditions"
+
+msgid "rebirth.milestones"
+msgstr "Unlock milestones"
+
+msgid "rebirth.milestone.hall"
+msgstr "Soul Hall · Resonance"
+
+msgid "rebirth.milestone.frost"
+msgstr "Frost · Storm"
+
+msgid "rebirth.milestone.formation"
+msgstr "Formation · Gathering Array"
+
+msgid "rebirth.milestone.shadow"
+msgstr "Moon · Sun"
+
+msgid "rebirth.milestone.rotation"
+msgstr "Circulation Array"
+
+msgid "rebirth.milestone.refinement"
+msgstr "Refinement"
+
+msgid "rebirth.milestone.time"
+msgstr "Time · Void"
+
+msgid "rebirth.milestone.stasis"
+msgstr "Soul Array"
+
+msgid "rebirth.milestone.transcendence"
+msgstr "Transcendence · Talents · Mastery"
+
+msgid "rebirth.reset_short"
+msgstr "Reset: Essence, Runes, Ascension"
+
+msgid "rebirth.keep_short"
+msgstr "Keep: Soul Shards, upgrades, setups, Mastery, Talents"
+
+msgid "talent.factor"
+msgstr "Factor"
+
+msgid "talent.exponent"
+msgstr "Exponent"

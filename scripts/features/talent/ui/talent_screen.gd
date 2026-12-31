@@ -11,22 +11,20 @@ var _game: GameManagerNode
 var _nodes: Dictionary
 var _view: Dictionary
 var _active := false
-var _selected := TalentTree.ROOT
+var _selected: String
 var _purchase_quote: TalentQuote
 var _respec_quote: TalentQuote
 var _points: Label
 var _heading: Label
 var _tree: TalentTree
+var _tabs: ProgressionTabs
 var _scroll: ScrollContainer
 var _close: Button
 var _error: Label
 var _icon: TextureRect
 var _title: Label
 var _effect: Label
-var _before_label: Label
-var _after_label: Label
-var _before: Label
-var _after: Label
+var _comparison: ComparisonTable
 var _purchase: Button
 var _respec: Button
 
@@ -47,7 +45,7 @@ func _ready() -> void:
 	var heading := Control.new()
 	heading.size_flags_horizontal = SIZE_EXPAND_FILL
 	header.add_child(heading)
-	_heading = UiParts.page_heading(heading, TalentTree.ICONS.root)
+	_heading = UiParts.page_heading(heading, TalentTree.ENTRY_ICON)
 	_close = UiParts.close_button()
 	_close.name = "CloseTalent"
 	_close.pressed.connect(closed.emit)
@@ -72,10 +70,23 @@ func _ready() -> void:
 	_respec.custom_minimum_size.y = 44
 	_respec.pressed.connect(func() -> void: respec_requested.emit(_respec_quote))
 	balance.add_child(_respec)
-	_tree = TalentTree.new()
-	body.add_child(_tree)
-	_tree.configure(_nodes)
-	_tree.node_selected.connect(_select)
+	var pages: Array[Control] = []
+	var keys := PackedStringArray()
+	for branch: String in TalentTree.ICONS:
+		var tree := TalentTree.new()
+		tree.configure(_nodes, branch, _effect_text)
+		tree.node_selected.connect(_select)
+		pages.append(tree)
+		keys.append("talent.branch." + branch)
+	_tabs = ProgressionTabs.new()
+	body.add_child(_tabs)
+	_tabs.build(keys, pages, [0, 0, 0, 0])
+	_tabs.selection_changed.connect(func(index: int) -> void:
+		_tree = pages[index]
+		_select(_tree.first_id)
+	)
+	_tree = pages[0]
+	_selected = _tree.first_id
 	_build_detail(body)
 
 
@@ -92,16 +103,8 @@ func _build_detail(body: VBoxContainer) -> void:
 	captions.add_child(_title)
 	_effect = UiParts.wrapped("", 13)
 	captions.add_child(_effect)
-	var columns := UiParts.row(detail, 3)
-	columns.add_child(UiParts.icon(POINT, 22))
-	var current := UiParts.stack(columns, 0)
-	var next := UiParts.stack(columns, 0)
-	for column: VBoxContainer in [current, next]:
-		column.size_flags_horizontal = SIZE_EXPAND_FILL
-	_before_label = _cell(current)
-	_before = _cell(current)
-	_after_label = _cell(next)
-	_after = _cell(next)
+	_comparison = ComparisonTable.new()
+	detail.add_child(_comparison)
 	_purchase = UiParts.button("")
 	_purchase.theme_type_variation = &"CompactAction"
 	_purchase.custom_minimum_size.y = 44
@@ -112,13 +115,6 @@ func _build_detail(body: VBoxContainer) -> void:
 	_error.add_theme_color_override(&"font_color", get_theme_color(&"danger", &"ShellTokens"))
 	_error.hide()
 	detail.add_child(_error)
-
-
-func _cell(parent: VBoxContainer) -> Label:
-	var label := UiParts.label("", 13)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	parent.add_child(label)
-	return label
 
 
 func _select(id: String) -> void:
@@ -136,24 +132,20 @@ func refresh(view: Dictionary, active: bool) -> void:
 	_respec_quote = _game.preview_talent("respec")
 	_respec.text = tr("talent.respec")
 	_respec.disabled = not active or not _respec_quote.ok
+	_tabs.refresh(0, true)
 	_tree.refresh(view, _selected)
 	var node: Dictionary = _nodes[_selected]
 	_title.text = tr("talent.node." + _selected)
-	_effect.text = _effect_text(node)
+	_effect.text = _effect_text(_selected)
 	_icon.texture = TalentTree.ICONS[node.branch]
-	_before_label.text = tr("talent.current")
-	_after_label.text = tr("talent.next")
 	var comparison: Array = view.comparisons[_selected]
-	_before.text = _formatted(comparison[0])
-	var increase: bool = comparison[1] > comparison[0]
-	_after.text = ("↑ " if increase else "") + _formatted(comparison[1])
-	_after.add_theme_color_override(&"font_color", get_theme_color(
-		&"success" if increase else &"font_color", &"ShellTokens" if increase else &"Label"))
+	var stat := "talent.exponent" if node.branch == "architect" else "talent.factor"
+	_comparison.display([ComparisonTable.row(stat, comparison[0], comparison[1])])
 	_purchase_quote = _game.preview_talent("purchase", _selected)
 	_purchase.disabled = not active or not _purchase_quote.ok
 	if _selected in view.owned:
 		_purchase.text = tr("talent.owned")
-	elif _selected != TalentTree.ROOT and node.prerequisite not in view.owned:
+	elif not node.prerequisite.is_empty() and node.prerequisite not in view.owned:
 		_purchase.text = tr("talent.prerequisite") % tr("talent.node." + node.prerequisite)
 	else:
 		_purchase.text = tr("talent.purchase" if view.available > 0 else "talent.no_points")
@@ -175,8 +167,9 @@ func _formatted(value: float) -> String:
 	return UiParts.localized_decimal(formatted)
 
 
-func _effect_text(node: Dictionary) -> String:
-	var format := tr("talent.effect." + _selected)
+func _effect_text(id: String) -> String:
+	var node: Dictionary = _nodes[id]
+	var format := tr("talent.effect." + id)
 	if node.branch == "architect":
 		var value := _formatted(node.value)
 		return format % value if node.condition == 0 else format % [value, _formatted(node.value * node.condition)]

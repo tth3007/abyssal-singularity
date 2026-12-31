@@ -3,19 +3,16 @@ extends RefCounted
 
 
 static func validate(settings: Dictionary, nodes: Dictionary, errors: PackedStringArray) -> void:
-	if nodes.size() != 17 or not nodes.has(TalentSystem.ROOT):
-		errors.append("talents: expected root and 16 branch nodes")
+	if nodes.size() != 16:
+		errors.append("talents: expected 16 branch nodes")
 		return
-	var root: Dictionary = nodes[TalentSystem.ROOT]
-	if root.branch != "root" or root.prerequisite != "none" or root.condition != 0:
-		errors.append("talents: invalid root")
 	for node: Dictionary in nodes.values():
 		if node.value > 1.0:
 			errors.append("talents.%s: bonus must be at most 1" % node.id)
 	if settings.max_points < settings.initial_points or settings.max_points > nodes.size():
 		errors.append("talents: invalid point limits")
 	for branch: String in TalentSystem.BRANCHES:
-		var previous := TalentSystem.ROOT
+		var previous := TalentSystem.NO_PREREQUISITE
 		for tier: int in range(1, 5):
 			var next := _successor(nodes, branch, previous)
 			if next.is_empty():

@@ -13,6 +13,8 @@ var _visual_radius := 18.0
 var _portrait: RunePortrait
 var _seal: SealOverlay
 var _lotus: TextureRect
+var _laurel: TextureRect
+var _highlight: Control
 var _art_scale: float
 var _unlocked := false
 var _ready_to_unlock := false
@@ -29,6 +31,9 @@ func _ready() -> void:
 	_portrait.texture = entry.icon
 	add_child(_portrait)
 	_portrait.set_anchors_and_offsets_preset(PRESET_CENTER)
+	_laurel = UiParts.icon(null, 0)
+	add_child(_laurel)
+	_laurel.set_anchors_and_offsets_preset(PRESET_CENTER)
 	_seal = SealOverlay.new()
 	_seal.medallion = true
 	add_child(_seal)
@@ -39,10 +44,15 @@ func _ready() -> void:
 	add_child(_lotus)
 	_lotus.set_anchors_and_offsets_preset(PRESET_CENTER)
 	_lotus.hide()
+	_highlight = Control.new()
+	_highlight.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_highlight)
+	_highlight.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_highlight.draw.connect(_draw_highlight)
 	set_medallion_size(_visual_radius)
 	resized.connect(queue_redraw)
-	focus_entered.connect(queue_redraw)
-	focus_exited.connect(queue_redraw)
+	focus_entered.connect(_highlight.queue_redraw)
+	focus_exited.connect(_highlight.queue_redraw)
 
 
 func set_medallion_size(radius: float) -> void:
@@ -50,6 +60,11 @@ func set_medallion_size(radius: float) -> void:
 	var hit_side := maxf(HIT_SIZE.x, 2.0 * (radius + 3.0))
 	size = Vector2.ONE * hit_side
 	_set_insets(_portrait, (radius - 2.0) * _art_scale)
+	var laurel_radius := (radius + 3.0) * _art_scale
+	_set_insets(_laurel, laurel_radius)
+	var drop := radius * _art_scale * 0.46
+	_laurel.offset_top += drop
+	_laurel.offset_bottom += drop
 	_set_insets(_seal, (hit_side * 0.5 - 0.5) * _art_scale)
 	var lotus_center := Vector2(1, -1) * radius * _art_scale * 0.72
 	var half_badge := _lotus.custom_minimum_size.x * 0.5
@@ -57,6 +72,7 @@ func set_medallion_size(radius: float) -> void:
 	_lotus.offset_right = lotus_center.x + half_badge
 	_lotus.offset_top = lotus_center.y - half_badge
 	_lotus.offset_bottom = lotus_center.y + half_badge
+	_highlight.queue_redraw()
 	queue_redraw()
 
 
@@ -75,6 +91,7 @@ func refresh(state: Dictionary, action: Dictionary, selected: bool, active: bool
 		_unlocked = unlocked
 		_ready_to_unlock = ready_to_unlock
 		_selected = selected
+		_highlight.queue_redraw()
 		queue_redraw()
 	var seal := SealOverlay.State.OPEN if unlocked else SealOverlay.State.SEALED
 	if ready_to_unlock:
@@ -93,6 +110,14 @@ func refresh(state: Dictionary, action: Dictionary, selected: bool, active: bool
 	tooltip_text = label
 
 
+func display_mastery(view: Dictionary) -> void:
+	_laurel.texture = MasteryBadges.TEXTURES.get(view.get("tier", ""))
+	_laurel.visible = _laurel.texture != null
+	if _laurel.visible:
+		accessibility_name += " · " + tr("mastery.action") % [tr("stat.mastery"), roundi(view.bonus * 100)]
+		tooltip_text = accessibility_name
+
+
 func _has_point(point: Vector2) -> bool:
 	return point.distance_squared_to(size * 0.5) <= size.x * size.x * 0.25
 
@@ -109,14 +134,19 @@ func _draw() -> void:
 	draw_arc(point, _visual_radius - 2.2, 0.0, TAU, 56, tint.lightened(0.18), 2.3, true)
 	if _unlocked:
 		draw_arc(point, _visual_radius + 1.0, 0.0, TAU, 56, Color(tint, 0.76), 2.2, true)
+
+
+func _draw_highlight() -> void:
+	_highlight.draw_set_transform(size * 0.5, 0.0, Vector2.ONE * _art_scale)
+	var point := Vector2.ZERO
 	if _selected:
 		var ring := _visual_radius + 1.5
-		draw_arc(point, ring, 0.0, TAU, 56, SELECTED, 1.35, true)
+		_highlight.draw_arc(point, ring, 0.0, TAU, 56, SELECTED, 1.35, true)
 		for direction: Vector2 in [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]:
 			var tip := point + direction * ring
 			var side := direction.orthogonal() * 2.2
-			draw_colored_polygon(PackedVector2Array([
+			_highlight.draw_colored_polygon(PackedVector2Array([
 				tip + direction * 4.5, tip + side, tip - direction * 3.2, tip - side,
 			]), SELECTED)
 	if has_focus():
-		draw_arc(point, _visual_radius - 3.5, 0.0, TAU, 40, Color("#c0a2ef"), 1.4, true)
+		_highlight.draw_arc(point, _visual_radius - 3.5, 0.0, TAU, 40, Color("#c0a2ef"), 1.4, true)

@@ -6,14 +6,14 @@ Bản [contract AS-012](MVP2_AS012_CONTRACT.md) tập hợp công thức, dữ l
 ## 1. Cây tính năng
 
 - MVP1: 10 Ấn, Thăng Hoa, Tái Sinh, Hồn Điện, Cộng Hưởng, Tinh Thông tích ngầm, lưu/offline. MVP2 Thức Tỉnh giữ nguyên pair IDs hiện hữu và bổ sung Linh Trận/Tinh Luyện theo [thiết kế riêng](MVP2_THUC_TINH_DESIGN.md).
-- SIÊU VIỆT: 10 Tái Sinh trong vòng hiện tại; Thiên Phú 17 node, Tinh Thông từng Ấn.
+- SIÊU VIỆT: 10 Tái Sinh trong vòng hiện tại; Thiên Phú 16 node, Tinh Thông từng Ấn.
 - DỊ ĐIỂM: sau Siêu Việt, nút Đột phá khi 10 Tái Sinh vòng hiện tại và Tinh Hoa ≥1e300. Thưởng Dị Chất; Đột Phá 1–9 reset các lớp thấp. Dị Điểm Đồ cấp thưởng một lần theo mốc. Tịnh Hóa tạo Nguyên Năng qua Tinh Giới → Tinh Vân → Tinh Cầu → Tinh Thể. Phân Thân mở theo mốc và mua bằng Nguyên Năng.
 - HỢP NHẤT: mốc Đột Phá cuối cùng dự kiến 10; không còn Đột Phá/reset Dị Điểm sau đó, tự phát sinh Dị Chất/giây khi Tinh Hoa ≥1e300 mà không tiêu hao hoặc giới hạn Tinh Hoa. Mở Thiên Thực cùng mốc. Đề xuất lần 10 là giao dịch cuối nhận thưởng và giữ build hiện tại; xác nhận ngoại lệ reset ở AS-012.
 - THIÊN THỰC: Dị Vực → Đội hình Ấn, DPS, chiến đấu farm Vàng/Mật Ấn/Cổ Phù; Trang Bị 6 loại, rương 9 phẩm, phân rã Linh Năng; Cổ Vật thường/hiếm/siêu cấp, Hiến Tế tăng sức mạnh vĩnh viễn và cap.
 - Sau MVP2: Cổ Vật Tối Thượng, **Thử Thách Siêu Việt (tùy chọn, MVP3)**, Chiều Không Gian, Khai Nguyên, thêm Dị Vực và admin cân bằng riêng. Thử Thách không phải điều kiện hay nội dung MVP2. Không hiện chức năng chưa triển khai ngoài trạng thái Đang phát triển phù hợp.
 
 ## 2. Siêu Việt và Thiên Phú
-Mở ở 10 Tái Sinh VÒNG HIỆN TẠI, không reset tại thời điểm mở. Khởi Nguyên trung tâm (trái tim bốn màu, +10% Khuếch Đại đề xuất), bắt buộc trước bốn nhánh, mỗi nhánh 4 node (3 node chuẩn + capstone riêng), tổng 17 node. Đề xuất 3 điểm lúc 10 Tái Sinh, +1 mỗi 5, cap 9 tại 40; không mở được mọi nhánh cùng lúc; respec miễn phí ngoài reset/fight, không cấp điểm trùng. Giữ ID hiện có.
+Mở ở 10 Tái Sinh VÒNG HIỆN TẠI, không reset tại thời điểm mở. Bốn nhánh, mỗi nhánh 4 node (3 node chuẩn và capstone), tổng 16 node. Có thể mua node đầu của mỗi nhánh ngay khi có điểm. Ba node sau cần node liền trước trong cùng nhánh. Ngân sách 3 điểm tại TS10, thêm 1 mỗi 5 TS, tối đa 9 tại TS40. Giữ ID và hiệu ứng của các node nhánh. Respec miễn phí ngoài reset/fight. Khi nạp save v3 cũ, bỏ phân bổ Khởi Nguyên và hiệu ứng +10% Khuếch Đại. Giữ các phân bổ nhánh hợp lệ và tính số điểm còn lại từ ngân sách.
 | Nhánh | Node 1–3 (giá trị draft) | Capstone |
 |---|---|---|
 | Phá Diệt | Huyết Nộ +10%, Cuồng Năng +15%, Thiên Phá +20% gain | Thần Phá +10% gain nếu Ấn đã Thăng Hoa |

@@ -20,15 +20,10 @@ static func shortcut(orbit: RuneOrbit, callback: Callable) -> void:
 	var icon := UiParts.icon(ICON, 0)
 	button.add_child(icon)
 	icon.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	icon.offset_top = -2
-	icon.offset_bottom = -9
-	var caption := UiParts.label("GM", 10)
-	caption.mouse_filter = MOUSE_FILTER_IGNORE
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.add_child(caption)
-	caption.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-	caption.offset_top = -16
-	caption.offset_bottom = -2
+	icon.offset_left = 4
+	icon.offset_right = -4
+	icon.offset_top = 3
+	icon.offset_bottom = -3
 	var mirror := func() -> void:
 		var left := orbit._talent.get_rect()
 		button.size = left.size

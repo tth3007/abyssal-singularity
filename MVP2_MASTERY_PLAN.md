@@ -25,9 +25,9 @@ Chỉ lấy mức thưởng cao nhất, **không cộng dồn các hàng**, tứ
 - Không cộng bonus ngược vào lượng Sức Mạnh đã sinh. Snapshot đầu tick 0,25 giây chọn một tier cho toàn bộ batch. Khi vượt một hoặc nhiều mốc, tick kế tiếp mới dùng tier cao nhất mới. Online và offline dùng cùng một đường tính.
 - Phải giữ BigNumber, chặn NaN/Infinity và dữ liệu không hợp lệ; threshold và tỷ lệ là data config, không hardcode.
 
-## 4. UI đề xuất
-- Rune detail: "Tinh Thông: 55 / 100" với mốc tiếp theo, dấu mốc đã đạt như hiện có; hiển thị bonus hiện hành "Sức Mạnh/chu kỳ +1%" khi mở Siêu Việt. Trước khi mở Siêu Việt, ẩn cả khu vực Tinh Thông; không hiển thị badge/tooltip khóa.
-- Chạm ký hiệu Tinh Thông cạnh cấp và Thăng Hoa trong chi tiết Ấn để mở popup giữa màn hình với mọi mốc, phần thưởng và tiến trình; không tăng chiều cao card, không tạo thêm tab footer, tránh popup che thao tác chính. Nếu max, hiển thị "Tinh Thông tối đa" và +5%.
+## 4. UI 0.2.0
+- Rune detail: Khi TS vòng ≥ 10, Ấn đã mở dùng vòng nguyệt quế đồng, bạc hoặc vàng theo mốc cao nhất đã đạt trong vòng hiện tại. Huy hiệu ôm nửa dưới của Ấn trên Ấn Đồ và xuất hiện cạnh cấp/Thăng Hoa trong chi tiết. Dưới 100, chi tiết dùng ký hiệu trung tính. Trước Siêu Việt hoặc khi Ấn bị Phong Ấn, ẩn cả huy hiệu và ký hiệu.
+- Chạm ký hiệu Tinh Thông cạnh cấp và Thăng Hoa trong chi tiết Ấn để mở popup giữa màn hình với ba huy hiệu, mốc, phần thưởng và trạng thái có nhãn. Giữ vùng chạm hiện tại và chiều cao card. Nếu max, hiển thị "Tinh Thông tối đa" và +5%.
 - Không dùng icon màu sắc là cách duy nhất thể hiện đạt/khóa. EN/VI, reduced motion, số lớn.
 
 ## 5. Roadmap và model

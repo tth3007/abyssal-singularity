@@ -519,12 +519,6 @@ msgstr "Lần Tái Sinh"
 msgid "comparison.rebirth_reward"
 msgstr "Thưởng: +%s Hồn Thạch."
 
-msgid "comparison.rebirth_reset"
-msgstr "Đặt lại: Tinh Hoa, Ấn (cấp, sức mạnh, chu kỳ, Thăng Hoa)."
-
-msgid "comparison.rebirth_keep"
-msgstr "Giữ: nâng cấp vĩnh viễn, thiết lập Cộng Hưởng (hiệu ứng chỉ hoạt động khi đủ Ấn)."
-
 msgid "comparison.shop_title"
 msgstr "Chi tiết %s"
 
@@ -648,11 +642,8 @@ msgstr "Hiệu lực sau Thăng Hoa"
 msgid "awakening.refinement_hint"
 msgstr "Hiệu lực sau Thăng Hoa trong vòng này"
 
-msgid "awakening.requirements"
-msgstr "Yêu Cầu Tái Sinh"
-
 msgid "awakening.requirement_progress"
-msgstr "Lần %d · %d/%d"
+msgstr "%d/%d đạt"
 
 msgid "awakening.requirement.essence"
 msgstr "Tinh Hoa"
@@ -669,12 +660,6 @@ msgstr "Cặp mặc định hoạt động"
 msgid "awakening.requirement.form"
 msgstr "Linh Trận hoạt động"
 
-msgid "awakening.requirements_hint"
-msgstr "Đạt đủ yêu cầu để thực hiện Tái Sinh."
-
-msgid "awakening.requirements_ready"
-msgstr "Đã đủ yêu cầu. Chạm Lõi để xác nhận Tái Sinh."
-
 msgid "awakening.met"
 msgstr "Đã đạt"
 
@@ -686,9 +671,6 @@ msgstr "Báo giá đã thay đổi. Xem thông tin mới rồi thử lại."
 
 msgid "awakening.numeric_limit"
 msgstr "Số lượng vượt giới hạn hỗ trợ."
-
-msgid "awakening.rebirth_keep"
-msgstr "Giữ: nâng cấp Hồn Điện, quyền và cặp đã chọn, đồ án và bố trí Linh Trận, cấp Tinh Luyện."
 
 msgid "awakening.cycle_count"
 msgstr "Tái Sinh trong vòng"
@@ -762,12 +744,6 @@ msgstr "Đang khóa"
 msgid "talent.prerequisite"
 msgstr "Cần %s"
 
-msgid "talent.current"
-msgstr "Hiện tại"
-
-msgid "talent.next"
-msgstr "Mới"
-
 msgid "talent.branch.destruction"
 msgstr "Phá Diệt"
 
@@ -812,12 +788,6 @@ msgstr "Kế tiếp"
 
 msgid "mastery.state.locked"
 msgstr "Đang khóa"
-
-msgid "talent.node.khoi_nguyen"
-msgstr "Khởi Nguyên"
-
-msgid "talent.effect.khoi_nguyen"
-msgstr "Khuếch Đại +%d%%"
 
 msgid "talent.node.huyet_no"
 msgstr "Huyết Nộ"
@@ -986,3 +956,51 @@ msgstr "8 giờ"
 
 msgid "gm.level"
 msgstr "Cấp Ấn"
+
+msgid "rebirth.transition"
+msgstr "Lần %d → %d"
+
+msgid "rebirth.conditions"
+msgstr "Điều kiện"
+
+msgid "rebirth.milestones"
+msgstr "Mốc mở khóa"
+
+msgid "rebirth.milestone.hall"
+msgstr "Hồn Điện · Cộng Hưởng"
+
+msgid "rebirth.milestone.frost"
+msgstr "Băng · Lôi"
+
+msgid "rebirth.milestone.formation"
+msgstr "Linh Trận · Tụ Linh"
+
+msgid "rebirth.milestone.shadow"
+msgstr "Nguyệt · Nhật"
+
+msgid "rebirth.milestone.rotation"
+msgstr "Luân Chuyển Trận"
+
+msgid "rebirth.milestone.refinement"
+msgstr "Tinh Luyện"
+
+msgid "rebirth.milestone.time"
+msgstr "Tuế · Hư Không"
+
+msgid "rebirth.milestone.stasis"
+msgstr "Ngưng Hồn Trận"
+
+msgid "rebirth.milestone.transcendence"
+msgstr "Siêu Việt · Thiên Phú · Tinh Thông"
+
+msgid "rebirth.reset_short"
+msgstr "Đặt lại: Tinh Hoa, Ấn, Thăng Hoa"
+
+msgid "rebirth.keep_short"
+msgstr "Giữ: Hồn Thạch, nâng cấp, thiết lập, Tinh Thông, Thiên Phú"
+
+msgid "talent.factor"
+msgstr "Hệ số"
+
+msgid "talent.exponent"
+msgstr "Lũy Thừa"

@@ -2,6 +2,7 @@ extends RefCounted
 
 const CODE := ProgressionResult.Code
 const NOW := 3000
+const FIXTURES := preload("res://scripts/core/qa/qa_fixtures.gd")
 
 var _failures := PackedStringArray()
 var _catalog: ConfigCatalog
@@ -14,6 +15,7 @@ func run(directory: String) -> PackedStringArray:
 	_catalog = ConfigService.new().load_catalog("res://data", true)
 	_codec = SaveCodec.new(_catalog, GameBootstrap.create_pricing(_catalog))
 	_migrations()
+	_v3_retired_talent()
 	_unlock_and_quotes()
 	_crossings_and_offline()
 	_modifiers()
@@ -48,52 +50,88 @@ func _migrations() -> void:
 	var migrated := _codec.decode(_v2(state))
 	_check(migrated.migrated and migrated.state.snapshot() == state.snapshot() and migrated.remainder == 0.125
 		and migrated.state.buy_mode == "x10", "v2 retains resources, upgrades, permissions, ranks, phase, remainder and settings")
-	for allocations: Array in [["khoi_nguyen"], ["other"], ["khoi_nguyen", "khoi_nguyen"], ["gia_toc"]]:
-		var raw: Dictionary = JSON.parse_string(_codec.encode(state, NOW, 0.125))
-		if allocations != ["khoi_nguyen"]:
-			raw.awakening.ts = 10
+
+
+func _v3_retired_talent() -> void:
+	var state := _state_at(15)
+	state.economy.soul_shards = BigNumber.parse("33")
+	state.soul_upgrades.multiplier = 2
+	state.runes.blood.mastery = BigNumber.parse("100")
+	state.runes.blood.mastery_lifetime = BigNumber.parse("10000")
+	var raw: Dictionary = JSON.parse_string(_codec.encode(state, NOW, 0.125))
+	for allocations: Array in [[], ["huyet_no", "cuong_nang", "thoi_luu"]]:
+		state.awakening.ts = 10 if allocations.is_empty() else 15
+		raw.awakening.ts = state.awakening.ts
+		var budget := _catalog.talents.budget(state.awakening.ts)
+		state.talents.assign(allocations)
+		raw.talents = ["khoi_nguyen"] + allocations
+		var old_save := JSON.stringify(raw)
+		var decoded := _codec.decode(old_save)
+		_check(decoded.migrated and decoded.state != null and decoded.state.snapshot() == state.snapshot()
+			and decoded.remainder == 0.125 and decoded.saved_at_unix == NOW,
+			"v3 removes only Khởi Nguyên and retains branch allocations and unrelated progress")
+		_write(SaveService.MAIN, old_save)
+		for attempt: int in 2:
+			var game := _boot(NOW)
+			var view := game.ui_snapshot("x1", "talent")
+			_check(view.talent.available == budget - allocations.size() and view.talent.owned == allocations
+				and view.stats.multiplier == BigNumber.parse("8").serialize(),
+				"v3 reload %d derives the refund once and has no root multiplier" % attempt)
+			_check(game.save_game() == SaveResult.Code.SAVED, "Normalize through ordinary save")
+			game.free()
+		var normalized := _codec.decode(FileAccess.get_file_as_string(_directory.path_join(SaveService.MAIN)))
+		_check(not normalized.migrated and normalized.state != null and normalized.state.talents == allocations,
+			"Saved v3 allocations are canonical")
+		_cleanup()
+	for allocations: Variant in ["khoi_nguyen", [42], ["other"], ["khoi_nguyen", "khoi_nguyen"], ["gia_toc"],
+			["khoi_nguyen", "gia_toc"], ["khoi_nguyen", "other"], ["khoi_nguyen", "huyet_no", "huyet_no"],
+			["khoi_nguyen", "huyet_no", "thoi_luu", "tu_hon", "khac_an"]]:
 		raw.talents = allocations
 		_check(_codec.decode(JSON.stringify(raw)).code == SaveResult.Code.CORRUPT,
-			"Reject invalid or locked allocation: %s" % [allocations])
+			"Reject malformed, overbudget or out-of-order legacy allocations: %s" % [allocations])
+	raw.awakening.ts = 9
+	raw.talents = ["khoi_nguyen"]
+	_check(_codec.decode(JSON.stringify(raw)).code == SaveResult.Code.CORRUPT,
+		"TS9 never accepts legacy allocations")
 
 
 func _unlock_and_quotes() -> void:
 	var budgets := {9: 0, 10: 3, 14: 3, 15: 4, 20: 5, 39: 8, 40: 9, 100: 9}
 	for ts: int in budgets:
 		_check(_catalog.talents.budget(ts) == budgets[ts], "Exact point budget at TS%d" % ts)
-	var state := _state_at(9)
-	state.economy.essence = BigNumber.parse("1e285")
-	for rune: RuneState in state.runes.values():
-		rune.unlocked = true
-		rune.ascension = 5
+	var state := FIXTURES.scenario(_catalog, "ts9-boundary")
+	state.rebirth_count = 40
 	state.runes.blood.mastery = BigNumber.parse("1e4")
 	state.runes.blood.mastery_lifetime = BigNumber.parse("2e4")
 	_write(SaveService.MAIN, _codec.encode(state, NOW, 0.125))
 	var game := _boot(NOW)
-	_check(game.preview_talent("purchase", "khoi_nguyen").error_code == CODE.LOCKED
+	_check(game.preview_talent("purchase", "huyet_no").error_code == CODE.LOCKED
 		and game.mastery_detail("blood").is_empty(), "TS9 stays locked with lifetime TS40")
 	_check(game.rebirth(game.preview_rebirth()).ok and game.snapshot().awakening.ts == 10
 		and game.snapshot().rebirth_count == 41 and game.mastery_detail("blood").bonus == 0.03
 		and game.snapshot().runes.blood.mastery_lifetime == BigNumber.parse("2e4").serialize(),
 		"TS9→10 unlocks once and preserves both Mastery counters")
-	var root := game.preview_talent("purchase", "khoi_nguyen")
-	_check(root.ok and game.preview_talent("purchase", "huyet_no").error_code == CODE.LOCKED
+	var first := game.preview_talent("purchase", "huyet_no")
+	for id: String in ["huyet_no", "thoi_luu", "tu_hon", "khac_an"]:
+		_check(game.preview_talent("purchase", id).ok, "TS10 offers the first node of each branch")
+	_check(game.ui_snapshot("x1", "talent").talent.available == 3
+		and game.preview_talent("purchase", "cuong_nang").error_code == CODE.LOCKED
 		and game.preview_talent("purchase", "missing").error_code == CODE.INVALID_TARGET, "Enforce exact prerequisites")
 	var before := game.snapshot()
 	var commits: Array[int] = []
 	game.state_changed.connect(func() -> void: commits.append(1))
 	_write(SaveService.TEMP, "occupied")
-	_check(game.confirm_talent(root).error_code == CODE.SAVE_FAILED and game.snapshot() == before and commits.is_empty(),
+	_check(game.confirm_talent(first).error_code == CODE.SAVE_FAILED and game.snapshot() == before and commits.is_empty(),
 		"Failed purchase save keeps progression and does not publish")
 	DirAccess.remove_absolute(_directory.path_join(SaveService.TEMP))
-	_check(game.confirm_talent(root).ok and game.confirm_talent(root).error_code == CODE.STALE_QUOTE
+	_check(game.confirm_talent(first).ok and game.confirm_talent(first).error_code == CODE.STALE_QUOTE
 		and commits.size() == 1, "Purchase and retry commit once")
-	_check(game.confirm_talent(game.preview_talent("purchase", "huyet_no")).ok
-		and game.confirm_talent(game.preview_talent("purchase", "cuong_nang")).ok
-		and game.preview_talent("purchase", "thien_pha").error_code == CODE.INSUFFICIENT_POINTS, "Spend one point up to budget")
+	_check(game.confirm_talent(game.preview_talent("purchase", "cuong_nang")).ok
+		and game.confirm_talent(game.preview_talent("purchase", "thien_pha")).ok
+		and game.preview_talent("purchase", "than_pha").error_code == CODE.INSUFFICIENT_POINTS, "Spend one point up to budget")
 	game.free()
 	game = _boot(NOW)
-	_check(game.ui_snapshot("x1", "talent").talent.available == 0 and game.confirm_talent(root).error_code == CODE.STALE_QUOTE,
+	_check(game.ui_snapshot("x1", "talent").talent.available == 0 and game.confirm_talent(first).error_code == CODE.STALE_QUOTE,
 		"Reload preserves spent points and stale revision")
 	var refund := game.preview_talent("respec")
 	before = game.snapshot()
@@ -137,7 +175,7 @@ func _crossings_and_offline() -> void:
 	_check(migrated.runes.blood.power.compare(BigNumber.parse("7381")) == 0, "Next batch uses highest +5% only")
 	online.advance(0.5)
 	var game := _boot(NOW + 1)
-	_check(game.is_catching_up() and not game.preview_talent("purchase", "khoi_nguyen").ok,
+	_check(game.is_catching_up() and not game.preview_talent("purchase", "huyet_no").ok,
 		"Catch-up locks talent commands")
 	game._process(0.0)
 	_check(game.snapshot() == online.snapshot() and game.cycle_presentation_remainder() == 0.125,
@@ -148,7 +186,7 @@ func _crossings_and_offline() -> void:
 
 func _modifiers() -> void:
 	var state := _state_at(40)
-	state.talents = ["khoi_nguyen", "huyet_no", "cuong_nang", "thien_pha", "than_pha",
+	state.talents = ["huyet_no", "cuong_nang", "thien_pha", "than_pha",
 		"thoi_luu", "gia_toc", "thoi_vuc", "vinh_hang"]
 	state.runes.blood.mastery = BigNumber.parse("1e6")
 	state.awakening.ranks.blood = 3
@@ -160,9 +198,9 @@ func _modifiers() -> void:
 	_check(is_equal_approx(runtime.gain_factor("blood", 1, runtime.soul_bonuses(), links, talent), 3.0 * 1.55 * 1.15 * 1.05),
 		"Gain uses Resonance, additive talent nodes, refinement, and mastery in separate buckets")
 	_check(is_equal_approx(talent.gain_for(0), 1.45) and is_equal_approx(talent.speed_for(14.999), 1.30)
-		and is_equal_approx(talent.speed_for(15.0), 1.50) and talent.multiplier == 1.1,
-		"Gain and speed capstones apply at exact boundaries and root has its own multiplier")
-	state.talents = ["khoi_nguyen", "tu_hon", "nhiep_hon", "van_hon", "luan_hoi",
+		and is_equal_approx(talent.speed_for(15.0), 1.50),
+		"Gain and speed capstones apply at exact boundaries")
+	state.talents = ["thoi_luu", "tu_hon", "nhiep_hon", "van_hon", "luan_hoi",
 		"khac_an", "hu_khong_phap", "thien_luat", "thien_luat_vo_cuc"]
 	_check(_catalog.talents.quote(40, 0, state.talents, "purchase", "huyet_no").error_code == CODE.INSUFFICIENT_POINTS,
 		"TS40 blocks a tenth node even when its prerequisite is met")

@@ -66,4 +66,4 @@ Noto Serif is bundled under the SIL Open Font License 1.1. The font and notice a
 
 ## MVP2 AS-013 — Thiên Phú
 
-Godot imports the six approved 256 × 256 icons from `assets/ui/icons/mvp2/`. These PNGs are byte-identical copies of the corresponding originals in `art/mvp2/assets/ui/icons/mvp2/`, which the editor excludes with `.gdignore`. Thiên Phú uses the approved Siêu Việt icon for Khởi Nguyên inside the four-branch tree. The V4 concept images remain design references.
+Godot imports the six approved 256 × 256 icons from `assets/ui/icons/mvp2/`. These PNGs are byte-identical copies of the corresponding originals in `art/mvp2/assets/ui/icons/mvp2/`, which the editor excludes with `.gdignore`. Thiên Phú uses the approved Siêu Việt icon at the orbit entry and in the page heading. The three approved Nguyệt quế PNGs sit in the same folder for the 100, 10K and 1M Tinh Thông tiers. The V4 concept images remain design references.

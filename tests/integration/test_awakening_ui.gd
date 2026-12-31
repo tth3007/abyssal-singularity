@@ -139,21 +139,23 @@ func _rebirth(directory: String, visual_checks: RefCounted) -> void:
 	var core := _shell._runes._orbit._core
 	await _tap(core)
 	var requirements := _shell._dialog._requirements
-	_check(_shell._dialog._mode == "requirements" and requirements._rows.size() == 2
-		and requirements._progress.text.ends_with("0/2") and _dialog._confirm.disabled,
+	_check(_shell._dialog._mode == "rebirth" and requirements._rows.size() == 2
+		and requirements._progress.text.contains("0/2") and _dialog._confirm.disabled,
 		"Fresh core opens both live requirements with a disabled reset button.")
 	await _capture("rebirth-requirements")
+	_check(requirements._milestone_rows.map(func(row: Dictionary) -> int: return row.ts) == [1, 2, 3, 4, 5, 6, 7, 8, 10],
+		"Milestones list only actual feature gates.")
 	await _tap(_dialog._close)
 	await visual_checks.check_rebirth_core()
 	await _tap(core)
 	var quote := _game.preview_rebirth()
 	_check(_shell._dialog._mode == "rebirth" and quote.ok and not _dialog._reward_chip.visible,
-		"At the exact threshold the core opens the single-wallet-row quote.")
+		"At the exact threshold the core opens the same milestone modal with a single reward.")
 	_game._state.economy.essence = BigNumber.parse("1e90")
 	await _tap(_dialog._confirm)
 	_check(_dialog._body.text == _shell.tr("awakening.stale_quote") and _game.snapshot().rebirth_count == 0,
 		"A stale displayed quote cannot execute, and exposes the refreshed quote.")
-	_check(_dialog._table._rows[3][2] == "2", "Updated comparison shows the new reward band.")
+	_check(requirements._reward.text == "+2 " + _shell.tr("currency.soul_shards"), "Updated comparison shows the new reward band.")
 	_check(_game.save_game() == SaveResult.Code.SAVED, "Fresh real entry writes the staged v2 fixture.")
 	var path := directory.path_join(SaveService.MAIN)
 	var original := FileAccess.get_file_as_string(path)
@@ -308,6 +310,7 @@ func _refinement(subtabs: RefCounted) -> void:
 	_check(_screen._subtabs.is_locked(2) and not page._buy.is_visible_in_tree(),
 		"TS5 Refinement hides the purchase and keeps the feature sealed.")
 	_checkpoint(6)
+	await _tap(_screen._tabs[2])
 	await _tree.process_frame
 	await _tree.process_frame
 	_check(page._buy.disabled, "Refinement also needs that Rune to Ascend.")
