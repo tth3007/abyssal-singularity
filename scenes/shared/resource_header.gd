@@ -21,6 +21,7 @@ var _secondary: Array[Label] = []
 var _stats: Array[Button] = []
 var _compact := false
 var _reserved: Control
+var _gold_reserved: Control
 var stat_values: Array[String] = []
 var full_stat_values: Array[String] = []
 var wallet_values: Array[String] = []
@@ -48,6 +49,10 @@ func _ready() -> void:
 	_reserved.mouse_filter = MOUSE_FILTER_IGNORE
 	_reserved.size_flags_horizontal = SIZE_EXPAND_FILL
 	stone_row.add_child(_reserved)
+	_gold_reserved = Control.new()
+	_gold_reserved.mouse_filter = MOUSE_FILTER_IGNORE
+	_gold_reserved.size_flags_horizontal = SIZE_EXPAND_FILL
+	stone_row.add_child(_gold_reserved)
 
 
 func _build_wallet(parent: Container, index: int) -> void:
@@ -64,7 +69,7 @@ func _build_wallet(parent: Container, index: int) -> void:
 	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	row.offset_left = 6
 	row.offset_right = -6
-	var image := UiParts.icon(ICONS[index], 24)
+	var image := UiParts.icon(ICONS[index], 24 if index == 0 else 20)
 	_crystals.append(image)
 	image.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(image)
@@ -133,9 +138,10 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 		_amounts[index].text = wallet_values[index]
 	_fit_amounts()
 	UiParts.fit_text(_secondary[0], tr("header.income_format") % income, SECONDARY_SIZE)
-	UiParts.fit_text(_secondary[1], tr("header.rebirth_reward") % reward if quote.ok else "", SECONDARY_SIZE)
-	_secondary[1].visible = quote.ok
-	UiParts.fit_text(_secondary[2], tr("singularity.rate") % wallet_details[2] if converged else "", SECONDARY_SIZE)
+	UiParts.fit_text(_secondary[1], "", SECONDARY_SIZE)
+	# The narrow Soul Stone wallet shows its balance only; the quote remains in the wallet popup.
+	_secondary[1].hide()
+	UiParts.fit_text(_secondary[2], tr("singularity.rate") % wallet_details[2] if converged else "", 10)
 	_secondary[2].visible = converged
 	stat_values = [
 		"×" + UiParts.compact_number(view.stats.multiplier),
@@ -202,8 +208,8 @@ func set_compact(compact: bool) -> void:
 	_compact = compact
 	for wallet: Button in wallets:
 		wallet.custom_minimum_size.y = 26 if compact else 30
-	for crystal: TextureRect in _crystals:
-		crystal.custom_minimum_size = Vector2.ONE * (20 if compact else 24)
+	for index: int in _crystals.size():
+		_crystals[index].custom_minimum_size = Vector2.ONE * (20 if compact or index > 0 else 24)
 	for button: Button in _stats:
 		button.custom_minimum_size.y = 24 if compact else 26
 		button.add_theme_constant_override(&"icon_max_width", 16 if compact else 19)

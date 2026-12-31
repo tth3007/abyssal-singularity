@@ -18,6 +18,7 @@ var _motion_off: Button
 var _motion_help: Label
 var _version_label: Label
 var _version: Label
+var _qa_badge: Label
 
 
 func _ready() -> void:
@@ -74,6 +75,13 @@ func _ready() -> void:
 	_version.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	version_row.add_child(version_face)
 	version_face.add_child(_version)
+	_qa_badge = UiParts.label("", 13)
+	_qa_badge.name = "QaBadge"
+	_qa_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_qa_badge.add_theme_color_override(&"font_color", Color("#ffc75c"))
+	_qa_badge.custom_minimum_size.y = 24
+	_qa_badge.hide()
+	content.add_child(_qa_badge)
 
 
 func refresh(reduced_motion: bool, active: bool) -> void:

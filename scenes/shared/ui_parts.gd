@@ -147,7 +147,7 @@ static func icon(texture: Texture2D, side: float) -> TextureRect:
 	return node
 
 
-# These three legacy emblems have an ornamental square baked into the source.
+# These legacy emblems have an ornamental square baked into the source.
 # Keep the approved original resource, but render only its inner artwork in UI controls.
 static var _inner_icons: Dictionary[String, AtlasTexture] = {}
 
@@ -158,6 +158,7 @@ static func set_icon_art(node: TextureRect, texture: Texture2D) -> void:
 		node.remove_meta(&"inner_emblem")
 	node.texture = texture
 	if texture == null or texture.resource_path not in [
+		"res://assets/ui/icons/rebirth.png",
 		"res://assets/ui/icons/mvp2/singularity.png",
 		"res://assets/ui/icons/mvp2/dark_matter.png",
 		"res://assets/ui/icons/mvp2/transcendence.png"]:

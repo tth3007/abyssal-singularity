@@ -6,6 +6,7 @@ var _catalog: Dictionary
 var _section := "runes"
 var _mode := "x1"
 var _navigation_dirty := true
+var _chapter_sync := false
 var _singularity: SingularityScreen
 var _notice := ""
 var _banner: Label
@@ -26,7 +27,6 @@ var _stack: VBoxContainer
 var _prior_focus: Control
 @onready var _content: MarginContainer = %SafeContent
 
-
 func _ready() -> void:
 	%Background.color = Color("#10071b")
 	var backdrop := UiParts.art(%Background, preload("res://assets/ui/backgrounds/rune_nebula_cover.tres"), 0.82)
@@ -43,11 +43,9 @@ func _ready() -> void:
 		add_child(poll)
 		poll.start()
 
-
 func _enter_immersive_mode() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	_refresh_safe_area.call_deferred()
-
 
 func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, preferences: PresentationPreferences) -> void:
 	_game = game
@@ -91,6 +89,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	_runes.pair_capacity = _catalog.max_resonance_links
 	_runes.talent_gate = _catalog.talents.unlock_ts
 	_runes.talent_requested.connect(_open_talent)
+	_runes.settings_requested.connect(_open.bind("settings"))
 	_runes.resonance_effect_requested.connect(_open_resonance_effect)
 	for rune: Dictionary in _catalog.runes:
 		_runes.entries.append(rune.merged(visuals[rune.id]))
@@ -109,18 +108,16 @@ func _build_pages(visuals: Dictionary) -> void:
 	var pages := UiParts.stack(_scroll)
 	pages.size_flags_horizontal = SIZE_EXPAND_FILL
 	pages.size_flags_vertical = SIZE_EXPAND_FILL
+	_shop = SoulShopScreen.new()
+	_shop.configure(_game, _catalog.awakening, _runes.entries)
+	_shop.purchase_requested.connect(_buy_soul)
 	_awakening = AwakeningScreen.new()
-	_awakening.configure(_game, _catalog, _runes.entries)
+	_awakening.configure(_game, _catalog, _runes.entries, _shop)
 	_awakening.links_requested.connect(_set_resonance)
 	_awakening.action_requested.connect(_confirm_awakening)
 	_awakening.selector_requested.connect(func() -> void: _dialog.choose_formation())
 	pages.add_child(_awakening)
-	_awakening._subtabs.selection_changed.connect(func(_index: int) -> void:
-		_scroll.set_deferred("scroll_vertical", 0))
-	_shop = SoulShopScreen.new()
-	_shop.purchase_requested.connect(_buy_soul)
-	_stack.add_child(_shop)
-	_shop.add_awakenings(_game, _catalog.awakening, _runes.entries)
+	_awakening._subtabs.selection_changed.connect(_chapter_tab_changed)
 	_talent = TalentScreen.new()
 	_talent.configure(_game, _catalog.talents.nodes)
 	_talent.hide()
@@ -142,7 +139,6 @@ func _build_pages(visuals: Dictionary) -> void:
 	_stack.add_child(_navigation)
 	_navigation.section_requested.connect(_open)
 
-
 func _refresh() -> void:
 	if _talent.visible:
 		var talent_view := _game.ui_snapshot(_mode, "talent")
@@ -153,7 +149,7 @@ func _refresh() -> void:
 		if _dialog._mode == "respec":
 			_dialog._close()
 		_close_talent(false)
-	var view := _game.ui_snapshot(_mode, _section)
+	var view := _game.ui_snapshot(_mode, "rebirth" if _section in ["awakening", "soul_shop"] else _section)
 	if _navigation.update_access(view):
 		_navigation_dirty = true
 	if not _navigation.is_available(_section):
@@ -167,20 +163,22 @@ func _refresh() -> void:
 	_banner.visible = not _game.is_catching_up() and (not _notice.is_empty() or not view.active)
 	_banner.text = tr(_notice if not _notice.is_empty() else "status.unavailable")
 	_runes.visible = _section == "runes"
-	_scroll.visible = _section in ["awakening", "settings", "singularity"]
+	_scroll.visible = _section in ["awakening", "soul_shop", "settings", "singularity"]
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _section == "soul_shop" else ScrollContainer.SCROLL_MODE_AUTO
 	_singularity.visible = _section == "singularity"
 	_header.show()
 	if _singularity.visible:
 		_singularity.refresh(view, _game.preview_breakthrough())
-	_awakening.visible = _section == "awakening"
-	_shop.visible = _section == "soul_shop"
+	_awakening.visible = _section in ["awakening", "soul_shop"]
 	_settings.visible = _section == "settings"
 	if _runes.visible:
 		_runes.refresh(view, _mode, rebirth_quote.ok and view.active)
 	if _awakening.visible:
+		_chapter_sync = true
 		_awakening.refresh(view)
-	if _shop.visible:
-		_shop.refresh(view)
+		_section = "soul_shop" if _awakening._subtabs.selected == 0 else "awakening"
+		_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _section == "soul_shop" else ScrollContainer.SCROLL_MODE_AUTO
+		_chapter_sync = false
 	if _settings.visible:
 		_settings.refresh(view.reduced_motion, view.active)
 	if _navigation_dirty:
@@ -198,21 +196,17 @@ func _modal_changed(open: bool) -> void:
 	if not open and is_instance_valid(_prior_focus) and _prior_focus.is_visible_in_tree():
 		UiParts.grab_navigation_focus(_prior_focus)
 
-
 func _open_resonance_effect(anchor: Button, title: String, effect: String, color: Color) -> void:
 	if not _dialog.is_open():
 		_stat_popover.open_effect(anchor, title, effect, color)
-
 
 func _open_stat(index: int) -> void:
 	if not _dialog.is_open():
 		_stat_popover.open(index, _header._stats[index], _header.full_stat_values)
 
-
 func _open_wallet(index: int) -> void:
 	if not _dialog.is_open():
 		_header.open_wallet(index, _stat_popover)
-
 
 func _rune_action(id: String, kind: String) -> void:
 	if not _dialog.allows_rune_action(kind) or _game.is_catching_up():
@@ -230,7 +224,6 @@ func _rune_action(id: String, kind: String) -> void:
 			if not _game.buy_levels(id, _mode).ok:
 				_show_notice("status.unavailable")
 
-
 func _buy_soul(id: String) -> void:
 	if _dialog.is_open() or _game.is_catching_up():
 		return
@@ -243,18 +236,31 @@ func _set_mode(mode: String) -> void:
 	_mode = mode
 	_refresh()
 
-
 func _open(section: String) -> void:
+	if section == "rebirth":
+		section = "soul_shop"
 	if _dialog.is_open() or not _navigation.is_available(section):
 		_navigation.refresh(_section)
 		return
 	_stat_popover.dismiss(false)
 	_section = section
+	if section in ["soul_shop", "awakening"]:
+		_chapter_sync = true
+		_awakening.open_section(_game.ui_snapshot(_mode, section), section)
+		_chapter_sync = false
 	_notice = ""
 	_navigation_dirty = true
 	_refresh()
 	_scroll.set_deferred("scroll_vertical", 0)
 
+func _chapter_tab_changed(index: int) -> void:
+	_scroll.set_deferred("scroll_vertical", 0)
+	if _chapter_sync or not _awakening.visible or _dialog.is_open():
+		return
+	_section = "soul_shop" if index == 0 else "awakening"
+	_notice = ""
+	_navigation_dirty = true
+	_refresh()
 
 func _confirm_awakening(quote: AwakeningQuote) -> void:
 	if not _dialog.is_open() and quote != null:
@@ -262,7 +268,6 @@ func _confirm_awakening(quote: AwakeningQuote) -> void:
 		var result := _game.confirm_awakening(quote) if quote.ok else quote
 		if not result.ok:
 			_show_notice(ResetPreview.error_key(result))
-
 
 func _open_talent() -> void:
 	if _dialog.is_open() or _talent.visible:
@@ -279,7 +284,6 @@ func _open_talent() -> void:
 	_talent.refresh(view.talent, view.active)
 	UiParts.grab_navigation_focus(_talent._close)
 
-
 func _close_talent(refresh := true) -> bool:
 	if not _talent.visible or _dialog.is_open():
 		return false
@@ -291,28 +295,23 @@ func _close_talent(refresh := true) -> bool:
 		UiParts.grab_navigation_focus(_runes._orbit._talent)
 	return true
 
-
 func _confirm_talent(quote: TalentQuote) -> void:
 	if _talent.visible and not _dialog.is_open() and quote != null:
 		var result := _game.confirm_talent(quote)
 		_talent.show_error("" if result.ok else tr(ResetPreview.error_key(result)))
 
-
 func _set_resonance(links: Array[String]) -> void:
 	if not _dialog.is_open():
 		_show_action_failure(_game.set_resonance(links))
-
 
 func _set_reduced_motion(enabled: bool) -> void:
 	if not _dialog.is_open():
 		_show_action_failure(_game.set_reduced_motion(enabled))
 
-
 func _show_action_failure(result: ProgressionResult) -> void:
 	if not result.ok:
 		_show_notice("status.save_failed" if result.error_code == ProgressionResult.Code.SAVE_FAILED
 			else "status.unavailable")
-
 
 func _choose_language(locale: String) -> void:
 	if _preferences.save_locale(locale) != OK:
@@ -320,12 +319,10 @@ func _choose_language(locale: String) -> void:
 		return
 	_set_language(locale)
 
-
 func _set_language(locale: String) -> void:
 	TranslationServer.set_locale(locale)
 	_navigation_dirty = true
 	_refresh()
-
 
 func _offline_progress(fraction: float) -> void:
 	if _game.is_catching_up():
@@ -341,7 +338,6 @@ func _show_notice(message: String) -> void:
 	_notice = message
 	_refresh()
 
-
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and OS.has_feature("android"):
 		_enter_immersive_mode()
@@ -350,16 +346,13 @@ func _notification(what: int) -> void:
 		if _game != null and _game.is_started():
 			_refresh_after_resume.call_deferred()
 
-
 func _refresh_after_resume() -> void:
 	if not _game.is_catching_up():
 		_dialog.dismiss_loading()
 	_refresh()
 
-
 func _refresh_safe_area() -> void:
 	_apply_insets(ShellSafeArea.android_insets(get_window(), size))
-
 
 func _apply_insets(insets: Vector4) -> void:
 	if _runes != null:
@@ -381,7 +374,6 @@ func _apply_insets(insets: Vector4) -> void:
 	if _stat_popover != null:
 		_stat_popover.set_insets(insets)
 
-
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
 		get_viewport().set_meta(&"pointer_input", true)
@@ -389,7 +381,6 @@ func _input(event: InputEvent) -> void:
 			_release_pointer_focus.call_deferred()
 	elif event is InputEventKey or event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
 		get_viewport().set_meta(&"pointer_input", false)
-
 
 func _release_pointer_focus() -> void:
 	var viewport := get_viewport()

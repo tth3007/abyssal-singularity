@@ -20,26 +20,11 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	_stack.add_child(page)
 	_stack.move_child(page, _navigation.get_index())
 	page.build(_runes.entries, request, _open.bind("runes"))
-	_badge = UiParts.label("", 13)
-	_badge.name = "QaBadge"
-	_badge.mouse_filter = MOUSE_FILTER_IGNORE
-	_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_badge.add_theme_color_override(&"font_color", Color("#ffc75c"))
-	add_child(_badge)
-	_badge.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
-	_dialog.modal_changed.connect(func(open: bool) -> void: _badge.visible = open or not page.visible)
+	_badge = _settings._qa_badge
+	_badge.show()
 	_insets = Vector4.INF
 	_refresh_safe_area()
 	_refresh()
-
-
-func _apply_insets(insets: Vector4) -> void:
-	if _badge != null:
-		_badge.offset_left = insets.x
-		_badge.offset_right = -insets.z
-		_badge.offset_top = insets.y
-		insets.y += 20.0
-	super(insets)
 
 
 func _release_pointer_focus() -> void:
@@ -85,7 +70,6 @@ func _refresh() -> void:
 	if page == null:
 		return
 	_badge.text = tr("gm.badge") + "  ×%d" % _session.speed
-	_badge.visible = not page.visible or _dialog.is_open()
 	page.badge.text = _badge.text
 	if page.visible:
 		_runes.hide()
@@ -105,7 +89,7 @@ func request(field: String, value := "", id := "", rank := "") -> void:
 		_open("runes")
 		if value in ["ts1-resonance", "ts3-formation", "ts6-refinement"]:
 			_open("awakening")
-			_awakening._subtabs._select(SESSION.FIXTURES.SCENARIOS.keys().find(value))
+			_awakening._subtabs._select(SESSION.FIXTURES.SCENARIOS.keys().find(value) + 1)
 	elif field == "reset":
 		page.open(_game.snapshot(), _session.speed)
 		page.feedback("")

@@ -64,20 +64,21 @@ func _navigation_layout(unlocked: bool) -> void:
 
 
 func _check_footer_tabs(navigation: ShellNavigation, unlocked: bool) -> void:
-	_check(navigation.tabs.size() == 5, "Singularity precedes Settings in the five-slot footer.")
+	_check(navigation.tabs.size() == 5, "Five chapter navigation slots; settings is a separate shortcut.")
 	var awakening := navigation.tabs[1] as FooterTab
-	_check(awakening._image.texture.resource_path.ends_with("/nav_awakening.png")
-		and AwakeningScreen.ICON == awakening._image.texture,
-		"Thức Tỉnh uses the same standalone icon in the footer and heading.")
+	_check(awakening._image.texture is AtlasTexture
+		and AwakeningScreen.ICON == (awakening._image.texture as AtlasTexture).atlas
+		and awakening._image.material is ShaderMaterial,
+		"Tái Sinh uses the same standalone icon in the footer and heading.")
 	for index: int in navigation.tabs.size():
 		var tab := navigation.tabs[index] as FooterTab
-		var locked := index == 3 or (not unlocked and index in [1, 2])
+		var locked := index >= 2 or (not unlocked and index == 1)
 		_check(tab.disabled == locked and (tab._seal._state == SealOverlay.State.SEALED) == locked
 			and tab.accessibility_name == _shell.tr("nav." + ShellNavigation.SECTIONS[index]),
 			"Footer artwork, seal, and localized names coexist with the correct lock state.")
 		var prior := _shell._section
 		await _tap(tab)
-		var expected: String = prior if locked else ShellNavigation.SECTIONS[index]
+		var expected: String = prior if locked else ("soul_shop" if index == 1 else ShellNavigation.SECTIONS[index])
 		_check(_shell._section == expected and tab.button_pressed == not locked,
 			"Real footer input selects only an available section.")
 		if not locked:
@@ -182,6 +183,7 @@ func _rebirth(directory: String, visual_checks: RefCounted) -> void:
 
 func _resonance() -> void:
 	await _tap(_shell._navigation.tabs[1])
+	await _tap(_shell._awakening._tabs[0])
 	var rows := _screen._resonance._rows
 	_check(rows.light_nature.get_index() == rows.blood_flame.get_index() + 1,
 		"Quang–Mộc immediately follows Huyết–Viêm in the visual row order.")
@@ -213,14 +215,16 @@ func _resonance() -> void:
 		"Only the actually locked member keeps its seal.")
 	await _capture("awakening-resonance")
 	_checkpoint(2)
-	_check(_screen._subtabs.is_locked(1), "TS2 still seals Formation.")
+	_check(_screen._subtabs.is_locked(2), "TS2 still seals Formation.")
 	_open_runes()
-	await _tap(_shell._navigation.tabs[2])
-	await _tap(_shell._shop._tabs.buttons[0])
+	await _tap(_shell._navigation.tabs[1])
+
 	await _capture("soul-shop-basic")
-	await _tap(_shell._shop._tabs.buttons[1])
+
 	var price := _shell._shop.find_child("Buy_frost_storm", true, false) as Button
 	_check(not price.disabled and price.text == "2", "Soul Hall shows the real pair price at TS2.")
+	_shell._shop._scroll.ensure_control_visible(price)
+	await _tree.process_frame
 	await _capture("soul-shop-resonance")
 	var balance := _game._state.economy.soul_shards
 	await _tap(price)
@@ -229,6 +233,7 @@ func _resonance() -> void:
 		and _game._state.economy.soul_shards.compare(balance.sub(BigNumber.parse("2"))) == 0,
 		"Pair permission purchase commits once and opens no dialog.")
 	await _tap(_shell._navigation.tabs[1])
+	await _tap(_shell._awakening._tabs[0])
 	await _tap(rows.frost_storm.action)
 	_check(rows.frost_storm._was_active, "Owned pair can activate only after its two Runes open.")
 
@@ -237,7 +242,7 @@ func _formation(subtabs: RefCounted) -> void:
 	_checkpoint(3)
 	await _tap(_screen._tabs[1])
 	var page := _screen._formation
-	_check(not _screen._subtabs.is_locked(1) and _screen._subtabs._captions[1].theme_type_variation != &"MutedLabel"
+	_check(not _screen._subtabs.is_locked(2) and _screen._subtabs._captions[2].theme_type_variation != &"MutedLabel"
 		and page._selector.is_visible_in_tree(),
 		"Formation grid and chooser become available at TS3.")
 	await subtabs.check_partial_formation()
@@ -249,6 +254,7 @@ func _formation(subtabs: RefCounted) -> void:
 	await _tap(_dialog._close)
 	await subtabs.check_formation_prices()
 	await _tap(_shell._navigation.tabs[1])
+	await _tap(_shell._awakening._tabs[1])
 	await _tap(page._selector)
 	var form_textures := {}
 	for id: String in selector._rows:
@@ -311,7 +317,7 @@ func _formation(subtabs: RefCounted) -> void:
 func _refinement(subtabs: RefCounted) -> void:
 	await _tap(_screen._tabs[2])
 	var page := _screen._refinement
-	_check(_screen._subtabs.is_locked(2) and not page._buy.is_visible_in_tree(),
+	_check(_screen._subtabs.is_locked(3) and not page._buy.is_visible_in_tree(),
 		"TS5 Refinement hides the purchase and keeps the feature sealed.")
 	_checkpoint(6)
 	await _tap(_screen._tabs[2])

@@ -37,7 +37,7 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 	if result.has("singularity"):
 		result.singularity["rate"] = source.breakthrough.passive_rate(state.breakthroughs, state.economy.essence)
 		result.singularity["converged"] = state.breakthroughs >= source.breakthrough.convergence_count
-	if section in ["runes", "awakening"] and runtime.resonance != null:
+	if section in ["runes", "awakening", "rebirth"] and runtime.resonance != null:
 		result["pair_states"] = runtime.resonance.pair_states(
 			state.resonance_links, state.unlocked_rune_ids(), state.awakening)
 	match section:
@@ -54,6 +54,9 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 			result["rune_actions"] = actions
 			if runtime.transcended():
 				result["mastery_details"] = mastery_details(source, state, runtime)
+		"rebirth":
+			result["shop_actions"] = shop_actions(source, state, progression, runtime)
+			result["formation_active"] = not runtime.resonance_bonuses().form.is_empty()
 		"awakening":
 			result["formation_active"] = not runtime.resonance_bonuses().form.is_empty()
 		"soul_shop":

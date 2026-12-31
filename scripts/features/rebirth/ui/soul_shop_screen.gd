@@ -4,67 +4,61 @@ extends PanelContainer
 signal purchase_requested(id: String)
 signal awakening_requested(quote: AwakeningQuote)
 
-const TABS := ["shop.basic", "feature.resonance", "feature.formation"]
-
-var _intro: Control
-var _heading: Label
 var _body: VBoxContainer
 var _scroll: ScrollContainer
 var _upgrades: VBoxContainer
-var _tabs: ProgressionTabs
 var _resonance: AwakeningShop
 var _formation: AwakeningShop
+var _pair_heading: OrnamentalTextSeparator
+var _form_heading: OrnamentalTextSeparator
 var _rows: Dictionary[String, SoulUpgradeCard] = {}
 var _dividers: Dictionary[String, Control] = {}
 var _ids: Array[String] = []
+var _game: GameManagerNode
+var _config: Dictionary
+var _runes: Array[Dictionary]
+
+
+func configure(game: GameManagerNode, config: Dictionary, runes: Array[Dictionary]) -> void:
+	_game = game
+	_config = config
+	_runes = runes
 
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_PASS
-	theme_type_variation = &"ProgressionPanel"
+	add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
 	size_flags_vertical = SIZE_EXPAND_FILL
-	_body = UiParts.stack(self, 4)
-	_intro = Control.new()
-	UiParts.page_frame(_body).add_child(_intro)
-	_heading = UiParts.page_heading(_intro, preload("res://assets/ui/icons/nav_soul_hall.png"))
-
-
-func add_awakenings(game: GameManagerNode, config: Dictionary, runes: Array[Dictionary]) -> void:
-	_scroll = _new_scroll()
-	_upgrades = UiParts.stack(_scroll, 0)
-	_upgrades.size_flags_horizontal = SIZE_EXPAND_FILL
-	var resonance_page := _new_scroll()
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
+	_scroll.follow_focus = true
+	_scroll.scroll_deadzone = 8
+	add_child(_scroll)
+	_body = UiParts.stack(_scroll, 0)
+	_body.size_flags_horizontal = SIZE_EXPAND_FILL
+	_upgrades = UiParts.stack(_body, 0)
+	_pair_heading = OrnamentalTextSeparator.new()
+	_body.add_child(_pair_heading)
 	_resonance = AwakeningShop.new()
-	_resonance.configure(game, config, runes, AwakeningQuote.Action.PAIR)
-	resonance_page.add_child(_resonance)
-	var formation_page := _new_scroll()
+	_body.add_child(_resonance)
+	_resonance.configure(_game, _config, _runes, AwakeningQuote.Action.PAIR)
+	_form_heading = OrnamentalTextSeparator.new()
+	_body.add_child(_form_heading)
 	_formation = AwakeningShop.new()
-	_formation.configure(game, config, runes, AwakeningQuote.Action.FORM)
-	formation_page.add_child(_formation)
-	_tabs = ProgressionTabs.new()
-	_body.add_child(_tabs)
-	_tabs.build(TABS, [_scroll, resonance_page, formation_page], [0, config.pairs.blood_flame.ts, config.forms.tu_linh.ts])
+	_body.add_child(_formation)
+	_formation.configure(_game, _config, _runes, AwakeningQuote.Action.FORM)
 	_resonance.purchase_requested.connect(awakening_requested.emit)
 	_formation.purchase_requested.connect(awakening_requested.emit)
 
 
-func _new_scroll() -> ScrollContainer:
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	scroll.scroll_deadzone = 8
-	return scroll
-
-
 func refresh(view: Dictionary) -> void:
-	_heading.text = tr("nav.soul_shop")
 	var ts: int = view.awakening.ts
-	_tabs.refresh(ts, view.reduced_motion)
+	_pair_heading.label.text = tr("shop.unlock_pairs")
+	_form_heading.label.text = tr("shop.unlock_forms")
 	_refresh_cards(view.shop_actions, view.active)
-	if not _tabs.is_locked(1):
-		_resonance.refresh(view.active, ts)
-	if not _tabs.is_locked(2):
-		_formation.refresh(view.active, ts)
+	_resonance.refresh(view.active, ts)
+	_formation.refresh(view.active, ts)
 
 
 func _refresh_cards(upgrades: Array, enabled: bool) -> void:

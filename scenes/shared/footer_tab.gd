@@ -25,10 +25,10 @@ func set_selected(active: bool) -> void:
 
 
 func set_compact(compact: bool) -> void:
-	custom_minimum_size.y = 48.0 if compact else 61.0
-	var icon_side := 46.0 if compact else 55.0
+	custom_minimum_size.y = 44.0 if compact else 52.0
+	var icon_side := 40.0 if compact else 46.0
 	_center(_image, Vector2.ONE * icon_side)
-	_center(_seal, Vector2.ONE * (47.0 if compact else 55.0))
+	_center(_seal, Vector2.ONE * (40.0 if compact else 46.0))
 
 
 func set_locked(locked: bool, reduced_motion: bool) -> void:

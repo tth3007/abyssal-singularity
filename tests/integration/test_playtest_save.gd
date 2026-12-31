@@ -69,7 +69,7 @@ func _startup_report() -> void:
 	_check(loaded.rebirth_count == 7 and loaded.awakening.ts == 7
 		and loaded.awakening.purchased_pairs == ["time_void"] and loaded.resonance_links == ["time_void"],
 		"Actual startup preserves lifetime, the configured permission and preference; cycle TS is restored.")
-	_check(not _shell._navigation.tabs[1].disabled and not _shell._navigation.tabs[2].disabled,
+	_check(not _shell._navigation.tabs[1].disabled and _shell._navigation.tabs[2].disabled,
 		"TS7 opens Soul Hall and Awakening.")
 	_check(_manager.is_catching_up(), "Old save must trigger startup catch-up.")
 	_finish_catch_up()

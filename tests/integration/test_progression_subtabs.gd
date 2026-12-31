@@ -27,22 +27,23 @@ func check_locked_tabs() -> void:
 		for locale: String in ["en", "vi"]:
 			_shell._set_language(locale)
 			await _driver._tap(_shell._navigation.tabs[1])
+			await _driver._tap(_shell._awakening._tabs[0])
 			await _driver._tap(_screen._tabs[1])
-			_check_locked(_screen._subtabs, 1)
+			_check_locked(_screen._subtabs, 2)
 			_driver._check(not _screen._formation._selector.is_visible_in_tree() and not _dialog.visible,
 				"A locked Formation tab exposes no chooser or popup.")
 			if size.x == 360 and locale == "vi":
 				await _driver._capture("awakening-formation-locked")
 			await _driver._tap(_screen._tabs[2])
-			_check_locked(_screen._subtabs, 2)
+			_check_locked(_screen._subtabs, 3)
 			_driver._check(not _screen._refinement._comparison.is_visible_in_tree(),
 				"A locked Refinement tab exposes no comparison.")
 			if size.x == 360 and locale == "vi":
 				await _driver._capture("awakening-refinement-locked")
-			await _driver._tap(_shell._navigation.tabs[2])
-			await _driver._tap(_shell._shop._tabs.buttons[2])
-			_check_locked(_shell._shop._tabs, 2)
-			_driver._check(not _shell._shop._formation.is_visible_in_tree() and not _dialog.visible,
+			await _driver._tap(_shell._navigation.tabs[1])
+
+			_driver._check(_shell._shop._formation.find_child("Buy_luan_chuyen", true, false).disabled, "A locked formation purchase stays disabled in the unified shop.")
+			_driver._check(_shell._shop._formation.is_visible_in_tree() and not _dialog.visible,
 				"The locked Soul Hall Formation tab exposes no quotes or popup.")
 			if size.x == 360 and locale == "vi":
 				await _driver._capture("soul-shop-formation-locked")
@@ -51,6 +52,7 @@ func check_locked_tabs() -> void:
 	_game._state.rebirth_count = 1
 	_game.state_changed.emit()
 	await _driver._tap(_shell._navigation.tabs[1])
+	await _driver._tap(_shell._awakening._tabs[0])
 	await _driver._tap(_screen._tabs[0])
 
 
@@ -103,6 +105,7 @@ func check_refinement_layout(page: RefinementScreen) -> void:
 
 func check_relock_after_refresh() -> void:
 	await _driver._tap(_shell._navigation.tabs[1])
+	await _driver._tap(_shell._awakening._tabs[0])
 	await _driver._tap(_screen._tabs[1])
 	await _driver._tap(_screen._formation._selector)
 	_driver._check(_dialog.visible, "An open Formation tab can launch its chooser.")
@@ -110,23 +113,27 @@ func check_relock_after_refresh() -> void:
 	_game._state.awakening.ts = 1
 	_game.state_changed.emit()
 	await _tree.process_frame
-	_check_locked(_screen._subtabs, 1)
+	_check_locked(_screen._subtabs, 2)
 	_driver._check(not _dialog.visible, "Lowering the authoritative cycle below the gate dismisses the stale chooser.")
-	await _driver._tap(_shell._navigation.tabs[2])
-	_check_locked(_shell._shop._tabs, 2)
+	await _driver._tap(_shell._navigation.tabs[1])
+	_driver._check(_shell._shop._formation.find_child("Buy_luan_chuyen", true, false).disabled, "A locked formation purchase stays disabled in the unified shop.")
 
 
 func check_formation_prices() -> void:
-	await _driver._tap(_shell._navigation.tabs[2])
-	await _driver._tap(_shell._shop._tabs.buttons[2])
+	await _driver._tap(_shell._navigation.tabs[1])
+
 	var price := _shell._shop.find_child("Buy_luan_chuyen", true, false) as Button
 	var later := _shell._shop.find_child("Buy_ngung_hon", true, false) as Button
 	var ts3 := _game.snapshot()
+	_shell._shop._scroll.ensure_control_visible(price)
+	await _tree.process_frame
 	await _driver._tap(price)
 	_driver._check(price.disabled and price.text == "3" and later.disabled and later.text == "6"
 		and _game.snapshot() == ts3 and not _dialog.visible,
 		"Opening the TS3 shop tab keeps each paid form gated with its own price.")
 	_driver._checkpoint(5)
+	_shell._shop._scroll.ensure_control_visible(price)
+	await _tree.process_frame
 	await _driver._capture("soul-shop-formation")
 	var balance := _game._state.economy.soul_shards
 	await _driver._tap(price)

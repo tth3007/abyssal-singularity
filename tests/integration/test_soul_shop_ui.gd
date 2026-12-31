@@ -18,8 +18,8 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	game._state.economy.soul_shards = BigNumber.parse("12")
 	for id: String in ["multiplier", "exponent", "speed", "ascension_gain"]:
 		game._state.soul_upgrades[id] = 1 if id in ["exponent", "speed"] else 2
-	await driver._click(shell._navigation.tabs[2])
-	await driver._click(_shop._tabs.buttons[0])
+	await driver._click(shell._navigation.tabs[1])
+
 	await _portraits(driver, game)
 	await _purchase_targets(driver, game)
 	await _capped(game)
@@ -39,12 +39,13 @@ func _portraits(driver: RefCounted, game: GameManagerNode) -> void:
 		for size: Vector2i in [Vector2i(320, 568), Vector2i(360, 800), Vector2i(412, 915)]:
 			var insets := Vector4(0, 24, 0, 48) if size.x == 320 else Vector4.ZERO
 			await _resize(size, insets)
-			_check(_visible_ids().size() == 4 and _shop._tabs.buttons[0].button_pressed
-				and _shop._tabs.buttons.size() == 3
-				and _shop._tabs.buttons[0].accessibility_name == _shop.tr("shop.basic")
-				and _shop._tabs.buttons[1].accessibility_name == _shop.tr("feature.resonance")
-				and _shop._tabs.buttons[2].accessibility_name == _shop.tr("feature.formation"),
-				"All four original upgrades stay in the first of exactly three Soul Hall tabs.")
+			_check(_visible_ids().size() == 4 and _shell._awakening._subtabs.buttons[0].button_pressed
+				and _shell._awakening._subtabs.buttons.size() == 4
+				and _shell._awakening._subtabs.buttons[0].accessibility_name == _shop.tr("nav.soul_shop")
+				and _shell._awakening._subtabs.buttons[1].accessibility_name == _shop.tr("feature.resonance")
+				and _shell._awakening._subtabs.buttons[2].accessibility_name == _shop.tr("feature.formation")
+				and _shell._awakening._subtabs.buttons[3].accessibility_name == _shop.tr("feature.refinement"),
+				"Four original upgrades plus unlock purchases share the Soul Hall tab of Rebirth.")
 			_check_quotes(game)
 			await _check_bounds(size.y - insets.y - insets.w < 500)
 			if size.x == 360:
@@ -106,8 +107,8 @@ func _resize(viewport: Vector2i, insets: Vector4) -> void:
 
 func _check_bounds(short_safe_area: bool) -> void:
 	var scrollbar := _shop._scroll.get_v_scroll_bar()
-	_check(not scrollbar.visible or short_safe_area,
-		"A Soul Hall list that fits its frame must not show a scrollbar.")
+	_check(_shop._resonance.is_visible_in_tree() and _shop._formation.is_visible_in_tree(),
+		"Unified shop exposes all purchase groups in one scroll.")
 	var list_rect := _shop._scroll.get_global_rect().grow(1.0)
 	for id: String in _visible_ids():
 		var card := _shop._rows[id]
@@ -115,9 +116,9 @@ func _check_bounds(short_safe_area: bool) -> void:
 			and is_equal_approx(card._title.get_global_rect().get_center().y, card._level.get_global_rect().get_center().y)
 			and UiParts.text_width(card._title, card._title.get_theme_font_size(&"font_size")) <= card._title.size.x + 0.5,
 			"Upgrade title and level must fit on one line with a small fixed gap.")
-		_check(absf(_shop._heading.get_parent().get_global_rect().get_center().x
-			- _shop._intro.get_global_rect().get_center().x) <= 0.5, "Soul Hall centers the complete icon and title.")
-		if short_safe_area and scrollbar.visible:
+		_check(absf(_shell._awakening._title.get_parent().get_global_rect().get_center().x
+			- _shop.get_global_rect().get_center().x) <= 1.0, "Rebirth centers the complete icon and title.")
+		if scrollbar.visible:
 			_shop._scroll.ensure_control_visible(card)
 			await _tree.process_frame
 		_check(list_rect.encloses(card.get_global_rect()) and card.get_global_rect().grow(1.0)
@@ -136,16 +137,16 @@ func _check(condition: bool, message: String) -> void:
 
 
 static func check_locked_tabs(driver: RefCounted, shell: MainShell) -> void:
-	for index: int in [1, 2]:
+	for index: int in [1, 2, 3, 4]:
 		var tab := shell._navigation.tabs[index] as FooterTab
 		await driver._click(tab)
-		var lock_key := "awakening.locked" if index == 1 else "shop.locked"
+		var lock_key: String = "awakening.locked" if index == 1 else ShellNavigation.SECTIONS[index] + ".locked"
 		driver._check(tab.visible and tab.disabled and tab._seal._state == SealOverlay.State.SEALED
-			and shell._runes.visible and not shell._shop.visible and not shell._awakening.visible
+			and shell._runes.visible and not shell._shop.is_visible_in_tree() and not shell._awakening.visible
 			and tab.get_global_rect().encloses(tab._seal.get_global_rect())
 			and tab.accessibility_description.contains(shell.tr(lock_key))
 			and tab.accessibility_description.contains(shell.tr("status.sealed")),
-			"Both locked footer tabs must remain visible, explain the gate and keep Runes open.")
+			"All locked footer tabs must remain visible, explain the gate and keep Runes open.")
 
 	for destination: String in ["soul_shop", "awakening"]:
 		shell._section = destination
@@ -164,7 +165,7 @@ static func footer_rects(shell: MainShell) -> Array[Rect2]:
 static func check_unlocked_tabs(driver: RefCounted, shell: MainShell, locked_rects: Array[Rect2]) -> void:
 	for index: int in locked_rects.size():
 		var tab := shell._navigation.tabs[index] as FooterTab
-		var locked: bool = ShellNavigation.SECTIONS[index] == "singularity"
+		var locked: bool = index >= 2
 		driver._check(tab.disabled == locked and (tab._seal._state == SealOverlay.State.SEALED) == locked
 			and tab.get_global_rect() == locked_rects[index],
 			"First Rebirth unlocks the hall and Awakening in place, keeping Singularity sealed.")

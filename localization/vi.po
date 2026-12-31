@@ -1124,3 +1124,24 @@ msgstr "Thăng Hoa Huyết Ấn"
 
 msgid "offline.energy"
 msgstr "Nguyên Năng +%s"
+
+msgid "nav.rebirth"
+msgstr "Tái Sinh"
+
+msgid "nav.devour"
+msgstr "Thiên Thực"
+
+msgid "nav.eternity"
+msgstr "Vĩnh Hằng"
+
+msgid "devour.locked"
+msgstr "Chưa mở Thiên Thực."
+
+msgid "eternity.locked"
+msgstr "Chưa mở Vĩnh Hằng."
+
+msgid "shop.unlock_pairs"
+msgstr "Mở Cộng Hưởng"
+
+msgid "shop.unlock_forms"
+msgstr "Mở Linh Trận"
