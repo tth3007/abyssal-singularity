@@ -7,6 +7,7 @@ var rail_edge := 0
 var _image: TextureRect
 var _seal: SealOverlay
 var _rail_style: StyleBoxTexture
+var _ready_dot: ReadinessDot
 
 
 func _ready() -> void:
@@ -16,6 +17,8 @@ func _ready() -> void:
 	add_child(_image)
 	_seal = SealOverlay.new()
 	add_child(_seal)
+	_ready_dot = ReadinessDot.new()
+	add_child(_ready_dot)
 	set_compact(false)
 
 
@@ -35,6 +38,10 @@ func set_locked(locked: bool, reduced_motion: bool) -> void:
 	disabled = locked
 	_image.modulate = Color(0.90, 0.87, 0.95) if locked else Color.WHITE
 	_seal.display(SealOverlay.State.SEALED if locked else SealOverlay.State.OPEN, reduced_motion)
+
+
+func set_readiness(ready: bool) -> void:
+	_ready_dot.visible = ready and not disabled
 
 
 func _center(node: Control, diameter: Vector2) -> void:

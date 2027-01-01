@@ -25,6 +25,7 @@ var _settings: Button
 var _talent: Button
 var _talent_seal: SealOverlay
 var _talent_icon: TextureRect
+var _talent_dot: ReadinessDot
 
 
 func _ready() -> void:
@@ -67,6 +68,12 @@ func _build_talent_entry() -> void:
 	_talent_seal = SealOverlay.new()
 	_talent_icon.add_child(_talent_seal)
 	_talent_seal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_talent_dot = ReadinessDot.new()
+	_talent.add_child(_talent_dot)
+
+
+func set_talent_ready(ready: bool) -> void:
+	_talent_dot.visible = ready and not _talent.disabled
 
 
 func corner_action(node_name: String, texture: Texture2D, callback: Callable) -> Button:

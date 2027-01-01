@@ -20,6 +20,7 @@ var _amounts: Array[Label] = []
 var _secondary: Array[Label] = []
 var _stats: Array[Button] = []
 var _compact := false
+var _touch_targets: HeaderTouchTargets
 var _converged := false
 var _reserved: Control
 var _gold_reserved: Control
@@ -54,6 +55,13 @@ func _ready() -> void:
 	_gold_reserved.mouse_filter = MOUSE_FILTER_IGNORE
 	_gold_reserved.size_flags_horizontal = SIZE_EXPAND_FILL
 	stone_row.add_child(_gold_reserved)
+	_touch_targets = HeaderTouchTargets.new()
+	add_child(_touch_targets)
+	_touch_targets.configure(self, wallets + _stats)
+
+
+func set_touch_guard(guard: Callable) -> void:
+	_touch_targets.guard = guard
 
 
 func _build_wallet(parent: Container, index: int) -> void:

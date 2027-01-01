@@ -6,6 +6,8 @@ var _catalog: Dictionary
 var _section := "runes"
 var _mode := "x1"
 var _navigation_dirty := true
+var _readiness := ShellReadiness.new()
+var _back := ShellBack.new()
 var _chapter_sync := false
 var _singularity: SingularityScreen
 var _notice_popup: ShellNotice
@@ -71,7 +73,8 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	_dialog.bind(game, _catalog)
 	_runes._card.reparent(_dialog._dialog._extra, false)
 	_runes.detail_requested.connect(func(entry: Dictionary) -> void: _dialog.show_rune_detail(entry, _runes._card))
-	_dialog.close_page = _close_talent
+	_dialog.close_page = _back.close.bind(self)
+	_header.set_touch_guard(func() -> bool: return not _dialog.is_open())
 	_dialog.modal_changed.connect(_modal_changed)
 	var swipe := ScrollSwipeRouter.new()
 	add_child(swipe)
@@ -173,6 +176,7 @@ func _refresh() -> void:
 		_navigation_dirty = true
 		view = _game.ui_snapshot(_mode, _section)
 	var rebirth_quote := ResetPreview.rebirth_snapshot(_game)
+	var breakthrough_quote := _game.preview_breakthrough() if view.access.singularity else null
 	_header.refresh(view, rebirth_quote)
 	_stat_popover.refresh(_header.full_stat_values)
 	_stat_popover.refresh_wallet(_header._full_wallet_values, _header._full_wallet_details)
@@ -182,7 +186,7 @@ func _refresh() -> void:
 	_singularity.visible = _section == "singularity"
 	_header.show()
 	if _singularity.visible:
-		_singularity.refresh(view, _game.preview_breakthrough())
+		_singularity.refresh(view, breakthrough_quote)
 	_awakening.visible = _section in ["awakening", "soul_shop"]
 	_settings.visible = _section == "settings"
 	if _runes.visible:
@@ -198,6 +202,8 @@ func _refresh() -> void:
 	if _navigation_dirty:
 		_navigation.refresh(_section, view.reduced_motion)
 		_navigation_dirty = false
+	_readiness.refresh(self, view, rebirth_quote.ok, breakthrough_quote != null and breakthrough_quote.ok)
+	_back.sync(self)
 	_dialog.refresh()
 
 func _modal_changed(open: bool) -> void:
@@ -207,6 +213,8 @@ func _modal_changed(open: bool) -> void:
 	var focus_mode := FOCUS_BEHAVIOR_DISABLED if open else FOCUS_BEHAVIOR_INHERITED
 	_stack.focus_behavior_recursive = focus_mode
 	_talent.focus_behavior_recursive = focus_mode
+	if not open:
+		_back.sync(self)
 	if not open and is_instance_valid(_prior_focus) and _prior_focus.is_visible_in_tree():
 		UiParts.grab_navigation_focus(_prior_focus)
 
