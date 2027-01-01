@@ -13,6 +13,7 @@ var _matter_base: int
 var _matter_per_stage: int
 var _nodes: Dictionary
 var _income_growth: float
+var _gate_growth: BigNumber
 var _passive_factor: float
 var _gift: int
 
@@ -20,6 +21,7 @@ var _gift: int
 func _init(settings: Dictionary, nodes: Dictionary, transcendence_ts: int) -> void:
 	_nodes = nodes
 	_income_growth = settings.income_growth
+	_gate_growth = settings.threshold_growth
 	_passive_factor = settings.passive_factor
 	_gift = settings.seal_gift
 	required_ts = transcendence_ts
@@ -54,6 +56,13 @@ func factor(count: int, id: String) -> float:
 
 func income_factor(count: int) -> float:
 	return factor(count, "income") * pow(_income_growth, clampi(count, 0, convergence_count))
+
+
+# Values that depend only on the count. The last stage has no further gate or Matter.
+func stage_values(count: int) -> Dictionary:
+	var open := count < convergence_count
+	return {"income_factor": income_factor(count), "matter_factor": matter_factor(count) if open else 0,
+		"threshold": threshold(count).serialize() if open else {}}
 
 
 func milestones(count: int) -> Array[Dictionary]:
@@ -119,6 +128,11 @@ func preview(ts: int, essence: BigNumber, count: int, balance: int, revision: in
 	quote.converged = count >= convergence_count
 	quote.is_final = count == convergence_count - 1
 	quote.seals = seals
+	quote.gate_growth = _gate_growth.serialize()
+	quote.income_growth = _income_growth
+	quote.now = stage_values(count)
+	if not quote.converged:
+		quote.after = stage_values(count + 1)
 	var enough := essence.compare(gate) >= 0
 	if enough:
 		quote.fraction = 1.0

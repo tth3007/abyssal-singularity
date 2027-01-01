@@ -14,6 +14,7 @@ func run() -> PackedStringArray:
 	_gates_fit_rank_cap()
 	_reward_rounding()
 	_reward_bands()
+	_breakthrough_growth()
 	_talent_points_after_reset()
 	_older_saves()
 	return _failures
@@ -93,6 +94,44 @@ func _reward_bands() -> void:
 				func(text: String) -> Dictionary: return BigNumber.parse(text).serialize()),
 			"Reward bands at %s Essence, gate still locked" % step[0])
 	game.free()
+
+
+func _breakthrough_growth() -> void:
+	var caps := [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7]
+	for count: int in 11:
+		var state := GameBootstrap.create_state(_catalog)
+		state.breakthroughs = count
+		var game := _start(state)
+		var quote := game.preview_breakthrough()
+		_check(not quote.ok and quote.gate_growth == BigNumber.parse("100").serialize()
+			and quote.income_growth == 1.5, "Growth is readable while the gate is closed")
+		_check_stage(quote.now, count, caps[count])
+		if count == 10:
+			_check(quote.after.is_empty(), "Nothing follows Convergence")
+		else:
+			_check_stage(quote.after, count + 1, caps[count + 1])
+		game.free()
+	var ready := FIXTURES.scenario(_catalog, "ts10-transcendence")
+	ready.economy.essence = BigNumber.parse("1e38")
+	var played := _start(ready)
+	var before := BigNumber.deserialize(played.ui_snapshot("x1", "runes").stats.income)
+	var shown := played.preview_breakthrough()
+	# Keep the same build so only the permanent Breakthrough factor changes.
+	ready.breakthroughs = 1
+	var income := BigNumber.deserialize(played.ui_snapshot("x1", "runes").stats.income)
+	_check(absf(income.log10() - before.log10() - log(shown.after.income_factor / shown.now.income_factor) / log(10.0)) < 1e-9,
+		"The previewed factor is the income change that the player gets")
+	played.free()
+
+
+func _check_stage(values: Dictionary, count: int, rank_cap: int) -> void:
+	var label := "Stage %d: " % count
+	_check(is_equal_approx(values.income_factor, pow(1.5, count) * (1.25 if count > 0 else 1.0)), label + "income")
+	_check(values.rank_cap == rank_cap, label + "rank cap")
+	_check(values.rebirth_threshold == BigNumber.parse("1e%d" % (12 + count * 2)).serialize(), label + "Rebirth gate")
+	_check(values.matter_factor == (count + 2 if count < 10 else 0), label + "Matter factor")
+	_check(values.threshold == (BigNumber.parse("1e%d" % (38 + count * 2)).serialize() if count < 10 else {}),
+		label + "Breakthrough gate")
 
 
 func _talent_points_after_reset() -> void:

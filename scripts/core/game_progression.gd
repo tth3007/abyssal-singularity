@@ -98,7 +98,14 @@ func preview_breakthrough(state: GameState) -> BreakthroughQuote:
 		var kept := _catalog.talents.retained(state.awakening.ts if quote.is_final else 0,
 			state.breakthroughs + 1, state.talents)
 		quote.talents_lost = state.talents.slice(kept.size())
+		_add_stage_gates(quote.after, state.breakthroughs + 1)
+	_add_stage_gates(quote.now, state.breakthroughs)
 	return quote
+
+
+func _add_stage_gates(values: Dictionary, count: int) -> void:
+	values["rank_cap"] = _catalog.ascension.rank_cap(count)
+	values["rebirth_threshold"] = _catalog.cycle_gates.next(0, count).threshold.serialize()
 
 
 func stage_breakthrough(state: GameState, quote: BreakthroughQuote) -> GameState:
