@@ -1,0 +1,38 @@
+# Monitor — lịch sử làm việc của Claude và ChatGPT
+
+**Cách ghi (Huy, 01-01-2027):** làm xong một task, hoặc trạng thái đổi, thì bên làm cập nhật file này trong cùng lượt. Mỗi task một dòng ngắn: làm gì, chỉnh gì, PR nào. Việc chưa chỉnh hoặc đang chờ nằm ở mục "Đang mở", xong thì chuyển xuống "Lịch sử", dòng mới nhất ở trên. Chi tiết để trong request hoặc PR. Quyết định của Huy ghi ở [decision.md](decision.md), không chép lại ở đây.
+
+## Đang mở
+
+| Việc | Bên làm | Chưa xong phần nào | Đang chờ |
+|---|---|---|---|
+| PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83): N9g, P6, P7, P8, U5 ([request](requests/claude_ui-improvements_20270101_v1.md)) | ChatGPT | Code xong, CI đạt ở `f7fdf55`. Nút Back (P7) chưa thử trên máy Android thật | Huy duyệt merge |
+| [Tín hiệu lưu game thành công](requests/claude_save-success-signal_20270101_v1.md) | ChatGPT code, Claude review | Chưa làm | Huy giao việc |
+| P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
+| Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú | UI xong |
+
+## Lịch sử
+
+### 01-01-2027
+
+| PR | Bên làm | Đã làm, đã chỉnh |
+|---|---|---|
+| [#82](https://github.com/tth3007/abyssal-singularity/pull/82) | Claude | Quy tắc hỏi Huy trước khi tạo request (đã được thay bằng cách phân loại, xem decision.md) |
+| [#81](https://github.com/tth3007/abyssal-singularity/pull/81) | Claude | Ghi vai trò mới của hai bên |
+| [#80](https://github.com/tth3007/abyssal-singularity/pull/80) | Claude | Chọn model theo bảng routing khi nhận task |
+| [#79](https://github.com/tth3007/abyssal-singularity/pull/79) | Claude | Chuyển cộng tác sang nhánh `dual` với `requests/`, `completed/`, `resources/` |
+| [#78](https://github.com/tth3007/abyssal-singularity/pull/78) | ChatGPT | UI ưu tiên B (U3, P2, P3, N8–N12, L3): bảng so sánh Đột Phá, thông báo dạng toast, nút thiếu Tinh Hoa bị vô hiệu |
+| [#77](https://github.com/tth3007/abyssal-singularity/pull/77) | ChatGPT | UI ưu tiên A (K1, L1, U1, N1–N7): test đúng khung 320, báo giá tự cập nhật, số không bị cắt |
+| [#76](https://github.com/tth3007/abyssal-singularity/pull/76) | Claude | Số liệu Đột Phá cho UI, tạo thư mục `dual/` |
+| [#75](https://github.com/tth3007/abyssal-singularity/pull/75) | ChatGPT | UI cho cân bằng 1.0: giới hạn bậc, thưởng Tái Sinh, Đột Phá, Thiên Phú |
+| không có PR | Claude | [Rà soát UI](completed/claude_ui-audit_20270101_v1.md), 44 màn hình mỗi lượt chụp |
+| [#74](https://github.com/tth3007/abyssal-singularity/pull/74) | Claude | Dữ liệu chỉ đọc cho UI cân bằng 1.0 |
+| [#73](https://github.com/tth3007/abyssal-singularity/pull/73) | ChatGPT | APK QA 1.2.1 (versionCode 15) |
+| [#72](https://github.com/tth3007/abyssal-singularity/pull/72) | Claude | Áp dụng bộ cân bằng Core V2 1.0 đã được Huy duyệt |
+| [#71](https://github.com/tth3007/abyssal-singularity/pull/71) | Claude | Ghi cách chia việc cũ (đã được #81 thay) |
+| [#70](https://github.com/tth3007/abyssal-singularity/pull/70) | ChatGPT | AS-016 Phân Thân tự động |
+| [#69](https://github.com/tth3007/abyssal-singularity/pull/69) | ChatGPT | AS-015A Ám Điện |
+| [#68](https://github.com/tth3007/abyssal-singularity/pull/68) | ChatGPT | UI Đột Phá và Dị Điểm Đồ gọn lại |
+| [#67](https://github.com/tth3007/abyssal-singularity/pull/67) | Claude | Sửa lỗi game mới tính nhầm 1 giây offline lúc khởi động (CI lúc đỏ lúc xanh) |
+
+Lịch sử bắt đầu từ PR #67. Bên làm của các PR trước #75 suy theo tên nhánh, sai thì sửa lại.

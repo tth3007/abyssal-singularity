@@ -2,7 +2,7 @@
 
 Quy trình: [WORKFLOW.md trên release2](https://github.com/tth3007/abyssal-singularity/blob/release2/dual/WORKFLOW.md).
 
-**Bắt buộc ChatGPT và Claude:** trước khi đề xuất/request mới, đọc [decision.md](decision.md) để không gửi lại việc Huy đã chốt. Khi Huy chốt quyết định, bên nhận cập nhật decision.md kèm tên request, mã việc và ngày. Mọi request mới vẫn phải được Huy duyệt nội dung trước khi tạo file.
+**Bắt buộc ChatGPT và Claude:** trước khi đề xuất/request mới, đọc [decision.md](decision.md) để không gửi lại việc Huy đã chốt. Khi Huy chốt quyết định, bên nhận cập nhật decision.md kèm tên request, mã việc và ngày. Tính năng mới hoặc việc cần ý kiến Huy thì trình nội dung và đợi duyệt; sửa lỗi, cần dữ liệu hoặc việc tự đề xuất được thì tự tạo request. Xong task thì ghi [monitor.md](monitor.md).
 
 Tên file: `<prefix>_<tên-request>_<yyyyMMdd>_<version>.md`. Ví dụ `claude_ui-audit_20270101_v1.md`, `gpt_review-save-notice_20270101_v1.md`.
 
