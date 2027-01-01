@@ -237,7 +237,7 @@ static func number(value: Dictionary, decimals := 1, large_decimals := 1, keep_t
 	var mantissa: String = normalized.m
 	var exponent := int(normalized.e)
 	if mantissa == "0" or (exponent >= -decimals and exponent < 3):
-		var small := String.num(mantissa.to_float() * pow(10.0, exponent), decimals).trim_suffix(".0")
+		var small := _print_fixed(_rounded_units(mantissa, exponent + 1, decimals), decimals)
 		return "1K" if small == "1000" else small
 	if exponent >= 3 and exponent < 66:
 		var group := floori(exponent / 3.0) - 1
@@ -256,16 +256,27 @@ static func number(value: Dictionary, decimals := 1, large_decimals := 1, keep_t
 	return "%se%d" % [_print_thousandths(scientific), exponent]
 
 
+static func _rounded_units(mantissa: String, whole_digits: int, decimals: int) -> int:
+	# Decimal half-up using normalized digits: no binary tie-rounding or epsilon.
+	var count := whole_digits + decimals
+	var digits := mantissa.replace(".", "").rpad(count + 1, "0")
+	return digits.left(count).to_int() + int(digits.substr(count, 1).to_int() >= 5)
+
+
 static func _rounded_thousandths(mantissa: String, whole_digits: int, decimals := 3) -> int:
-	# Move the decimal point within the normalized digits.
-	var digits := mantissa.replace(".", "").rpad(whole_digits + 4, "0")
-	var count := whole_digits + clampi(decimals, 0, 3)
-	return (digits.left(count).to_int() + int(digits.substr(count, 1).to_int() >= 5)) * int(pow(10, 3 - decimals))
+	return _rounded_units(mantissa, whole_digits, decimals) * int(pow(10, 3 - decimals))
 
 
 @warning_ignore("integer_division")
+static func _print_fixed(value: int, decimals: int) -> String:
+	if decimals == 0:
+		return str(value)
+	var scale := int(pow(10, decimals))
+	return ("%d.%s" % [value / scale, str(value % scale).lpad(decimals, "0")]).rstrip("0").trim_suffix(".")
+
+
 static func _print_thousandths(value: int) -> String:
-	return ("%d.%03d" % [value / 1000, value % 1000]).rstrip("0").trim_suffix(".")
+	return _print_fixed(value, 3)
 
 
 static func localized_decimal(value: String) -> String:
@@ -295,7 +306,12 @@ static func rate_number(value: float) -> String:
 	return wallet_number(amount.serialize()) if amount != null else "—"
 
 
-static func coefficient_number(value: float, precise := false) -> String:
+static func speed_number(value: float) -> String:
+	var amount := BigNumber.from_factor(value)
+	return localized_decimal(number(amount.serialize(), 2 if value < 1.0 else 1, 1)) if amount != null else "—"
+
+
+static func coefficient_number(value: float, precise := false, decimals := 1) -> String:
 	if not is_finite(value):
 		return "—"
 	var magnitude := absf(value)
@@ -304,7 +320,7 @@ static func coefficient_number(value: float, precise := false) -> String:
 	var amount := BigNumber.from_factor(magnitude)
 	if amount == null:
 		return "—"
-	var formatted := localized_decimal(number(amount.serialize(), 4 if precise else 1, 1))
+	var formatted := localized_decimal(number(amount.serialize(), 4 if precise else decimals, decimals))
 	return ("-" if value < 0.0 else "") + formatted
 
 

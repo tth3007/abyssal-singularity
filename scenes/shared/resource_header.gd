@@ -157,7 +157,7 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 		_secondary[2].hide()
 	_fit_wallets.call_deferred()
 	var exponent := UiParts.coefficient_number(view.stats.exponent, true)
-	var speed := tr("header.speed_format") % UiParts.rate_number(view.stats.speed)
+	var speed := tr("header.speed_format") % UiParts.speed_number(view.stats.speed)
 	stat_values = ["×" + UiParts.compact_number(view.stats.multiplier), exponent, speed]
 	full_stat_values = [UiParts.wallet_number(view.stats.multiplier), exponent, speed]
 	for index: int in _stats.size():

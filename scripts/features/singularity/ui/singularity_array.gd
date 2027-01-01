@@ -63,7 +63,7 @@ func refresh(nodes: Array[Dictionary], quote: BreakthroughQuote) -> void:
 		row.stage.text = str(node.stage)
 		var title := tr("singularity.array." + node.id)
 		if node.factor != 1.0:
-			title = title % UiParts.coefficient_number(node.factor)
+			title = title % UiParts.coefficient_number(node.factor, false, 2)
 		row.caption.text = title
 		row.status.text = tr("mastery.state.next") if node.status == "next" else "✓"
 		row.status.visible = node.status != "locked"

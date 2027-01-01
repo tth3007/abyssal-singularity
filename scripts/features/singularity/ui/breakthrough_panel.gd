@@ -96,7 +96,7 @@ func _refresh_unlock_preview(quote: BreakthroughQuote, view: Dictionary, read_on
 			_unlock_title.text = tr("rebirth.milestones")
 			var title := tr("singularity.array." + node.id)
 			if node.factor != 1.0:
-				title = title % UiParts.coefficient_number(node.factor)
+				title = title % UiParts.coefficient_number(node.factor, false, 2)
 			if quote.count == 0 and not view.purification.unlocked:
 				title += "\n" + tr("nav.purification")
 			if quote.count + 1 == view.dark_hall.gate and not view.dark_hall.unlocked:

@@ -64,6 +64,7 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 					page.refresh(purification, game, true)
 					await suite._settle()
 					suite._check(page._amplification.text == ("×5,9" if locale == "vi" else "×5.9")
+						and page._rows["nebula"].rate.text == (page.tr("singularity.rate") % ("8,3" if locale == "vi" else "8.3"))
 						and page._rows["star_orb"].rate.text == (page.tr("singularity.rate") % ("5,9K" if locale == "vi" else "5.9K"))
 						and page._rows["star_realm"].rate.text == page.tr("singularity.rate") % "3e-3",
 						"QA122: Tinh Cầu rate and tiny nonzero rate match one-decimal notation.")
