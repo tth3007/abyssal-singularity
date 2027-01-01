@@ -79,3 +79,10 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | WF7 | Duyệt | Bên làm vẫn dời request sang `completed/` khi việc xong và CI đạt, không đợi merge. Mỗi lần review xong, bên review kiểm tra request gốc đã ở `completed/` chưa, chưa thì dời luôn. Ghi vào `release2` qua PR [#87](https://github.com/tth3007/abyssal-singularity/pull/87), Huy duyệt merge, đã merge `c4b33e0`. |
+
+## 2027-01-02 05:36–05:38 — QA 1.2.2 (task trực tiếp từ Huy), [gpt_phantom-balanced-targets_20270102_v1.md](requests/gpt_phantom-balanced-targets_20270102_v1.md)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| QA122-UI | Duyệt sửa | Cài đặt: cảnh báo mua Phân Thân cùng kiểu nút Bật/Tắt như Hiệu ứng Ấn Đồ. Tịnh Hóa: bỏ chữ Nguyên Năng trên khung tổng, giảm cỡ số trắng/xanh lá, đổi chữ Khuếch Đại toàn cục thành icon Khuếch Đại, chỉnh dòng xanh dưới Tinh Cầu/kiểm cả các tier. Rà toàn bộ UI số liệu tối đa một chữ số thập phân, giữ suffix, dữ liệu và tính toán gốc; số dương rất nhỏ dùng ký hiệu gọn để không hiển thị nhầm 0. Không chỉnh giá/công thức. |
+| P-AUTO1/P-AUTO2 | Duyệt hướng A | Ưu tiên mở Ấn mới, sau đó nâng Ấn có tiến độ thấp nhất trong số mua được; Thăng Hoa ưu tiên Ấn ít lần Thăng Hoa nhất đủ điều kiện. Giữ tốc độ Auto/giá/save, nhờ Claude kiểm tra tiêu chí tiến độ và tác động pacing trước code. |
