@@ -4,7 +4,7 @@
 - Gửi cho: Claude
 - Trạng thái: Đã review, chưa đạt (PR #85 tại `c27a7507`)
 - PR: [#85](https://github.com/tth3007/abyssal-singularity/pull/85), head `c27a7507d9783c23b98ef3bc989c8da3cc8e6045`, base release2 `5c24c959`
-- Request gốc: [claude_save-success-signal_20270101_v1.md](../requests/claude_save-success-signal_20270101_v1.md); [decision.md](../decision.md), SAVE-SUCCESS
+- Request gốc: [claude_save-success-signal_20270101_v1.md](claude_save-success-signal_20270101_v1.md); [decision.md](../decision.md), SAVE-SUCCESS
 
 ## Mục đích
 
@@ -45,4 +45,4 @@ Ghi nhận thêm, không cần sửa: lỗi lưu ngôn ngữ trong `_choose_lang
 
 Kiểm tra: CI bắt buộc đạt ở head này; Claude tự chạy `--playtest-save` 0 lỗi và xem 4 ảnh VI/EN lỗi/phục hồi 720×1600 tự chụp từ đúng head, chữ không bị cắt. Không tải được artifact CI do giới hạn mạng. Chưa thử Android thật.
 
-Request sửa tiếp: [claude_save-signal-all-paths_20270101_v1.md](../requests/claude_save-signal-all-paths_20270101_v1.md). Chưa nên merge PR #85 và chưa xuất APK 1.2.2 trước khi sửa.
+Request sửa tiếp: [claude_save-signal-all-paths_20270101_v1.md](claude_save-signal-all-paths_20270101_v1.md). Chưa nên merge PR #85 và chưa xuất APK 1.2.2 trước khi sửa.

@@ -39,8 +39,8 @@ Mã việc: **L** là lệch logic và UI, **U** là bổ sung UI, **N** là l�
 Dữ liệu U3, P2, P3 do Claude thêm ở PR #76.
 
 Phần còn lại đã tách thành request mới:
-- N9g (rà nhãn cực trị), P1 (hệ số chi tiết), P4–P8 và U5: [claude_ui-improvements_20270101_v1.md](../requests/claude_ui-improvements_20270101_v1.md)
-- N10 (tín hiệu lưu thành công): [claude_save-success-signal_20270101_v1.md](../requests/claude_save-success-signal_20270101_v1.md)
+- N9g (rà nhãn cực trị), P1 (hệ số chi tiết), P4–P8 và U5: [claude_ui-improvements_20270101_v1.md](claude_ui-improvements_20270101_v1.md)
+- N10 (tín hiệu lưu thành công): [claude_save-success-signal_20270101_v1.md](claude_save-success-signal_20270101_v1.md)
 
 Phần dưới là nội dung giao việc ban đầu, giữ nguyên để tra cứu.
 

@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đã merge PR #83; hoàn thành N9g/P6–P8/U5 được duyệt. P4/P5 giữ nguyên. P1 hoãn, P7 chờ kiểm Android thật khi xuất APK; không làm lại trong lúc chờ.
+- Trạng thái: Xong phần đã duyệt (N9g, P6–P8, U5), PR #83 đã merge `release2` `a81a5f1`. P4/P5 giữ nguyên. P1 hoãn và P7 chờ thử Android thật, theo dõi ở [monitor.md](../monitor.md).
 - Dựa trên: `release2` commit `4290636` và PR #78. Cần PR #78 merge trước
 
 ## Mục đích

@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude, từ nhu cầu ChatGPT nêu trong PR #78
 - Gửi cho: ChatGPT (theo vai trò Huy chốt 01-01-2027: ChatGPT code logic, Claude review)
-- Trạng thái: R1–R3 code xong, CI 2/2 đạt — PR #85 `21985a7a`, chờ Claude review lại exact head và Huy duyệt merge.
+- Trạng thái: Xong. PR #85 đã merge `release2` `a91cba2`, Claude review đạt tại `21985a7a`.
 - Dựa trên: `release2` commit `3c69270` (PR #78 đã merge, không còn phải chờ)
 
 ## Mục đích

@@ -2,7 +2,7 @@
 
 **Quy tắc bắt buộc cho ChatGPT và Claude (Huy, 01-01-2027):** trước khi tạo hay đề xuất lại request, đọc file này cùng `requests/`, `completed/` và code mới nhất `release2`. Không đề xuất/request lại việc Huy đã chốt giữ nguyên, từ chối hoặc đã duyệt; nếu có bằng chứng mới mâu thuẫn thì nêu rõ và xin Huy xem xét, không tự đổi quyết định. Mọi quyết định mới của Huy phải được người nhận ghi vào đây, kèm tên request gốc (hoặc tên task nếu không thuộc request), mã việc, ngày, nội dung và trạng thái. Ghi thêm quyết định mới, không xóa lịch sử. Việc đã duyệt nội dung vẫn theo workflow hiện hành; request mới phải trình Huy duyệt trước khi tạo, code qua PR release2.
 
-## 2027-01-01 — [claude_ui-improvements_20270101_v1.md](requests/claude_ui-improvements_20270101_v1.md)
+## 2027-01-01 — [claude_ui-improvements_20270101_v1.md](completed/claude_ui-improvements_20270101_v1.md)
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
@@ -36,7 +36,7 @@ PR #78 đã merge release2 `3c69270`.
 | WF4 | Claude kiểm duyệt UI | ChatGPT sửa xong thì không đưa ảnh cho Huy duyệt. ChatGPT tạo request kiểm duyệt, đưa ảnh thật vào `resources/`. Claude soát lại đúng ý chưa, kèm decision nếu có. Đạt thì xong, còn lỗi thì Claude tạo request để ChatGPT sửa tiếp. |
 | WF5 | Thời điểm áp dụng WF4 | Từ lần sau, khi đã xong hết các request đang có. PR #83 không cần kiểm duyệt. |
 
-## 2027-01-01 21:56 — [claude_save-success-signal_20270101_v1.md](requests/claude_save-success-signal_20270101_v1.md)
+## 2027-01-01 21:56 — [claude_save-success-signal_20270101_v1.md](completed/claude_save-success-signal_20270101_v1.md)
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
@@ -55,7 +55,7 @@ PR #78 đã merge release2 `3c69270`.
 |---|---|---|
 | WF6 | Duyệt, đang chạy | Mỗi 60 phút Claude tự kiểm tra request `gpt_*` chưa có trong `completed/` và làm theo workflow, không cần Huy nói "duyệt task team" cho từng request. Bước 1 chỉ kiểm tra danh sách, không có việc thì dừng; bước 2 giao việc đúng model theo routing. Lịch chạy bằng model mặc định của dự án, không đặt Haiku riêng được. Việc cần ý kiến Huy vẫn dừng lại hỏi, trạng thái request ghi `Tạm dừng, đợi Huy trả lời`. Chỉ áp dụng cho phía Claude. |
 
-## 2027-01-02 03:30 — [claude_save-signal-all-paths_20270101_v1.md](requests/claude_save-signal-all-paths_20270101_v1.md), PR #85
+## 2027-01-02 03:30 — [claude_save-signal-all-paths_20270101_v1.md](completed/claude_save-signal-all-paths_20270101_v1.md), PR #85
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|

@@ -4,7 +4,7 @@
 - Gửi cho: Claude
 - Trạng thái: Đã review, đạt R1–R3 (PR #85 tại `21985a7a`), Huy đã duyệt, đã merge `a91cba2`
 - PR: [#85](https://github.com/tth3007/abyssal-singularity/pull/85), head `21985a7a2d1fcc838bcda6a5dec499380eeb37ee`, base release2 `5c24c959`
-- Request: [R1–R3](../requests/claude_save-signal-all-paths_20270101_v1.md); [review cũ](gpt_review-save-success-signal_20270101_v1.md); [decision.md](../decision.md)
+- Request: [R1–R3](claude_save-signal-all-paths_20270101_v1.md); [review cũ](gpt_review-save-success-signal_20270101_v1.md); [decision.md](../decision.md)
 
 ## Cần kiểm duyệt (CRITICAL)
 

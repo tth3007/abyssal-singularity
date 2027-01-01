@@ -17,6 +17,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| không có PR | Claude | Dời 3 request đã xong sang `completed/` (Huy duyệt): cải tiến UI đợt 2, tín hiệu lưu thành công, tín hiệu lưu mọi đường. Cập nhật trạng thái và link |
 | [#85](https://github.com/tth3007/abyssal-singularity/pull/85) | ChatGPT | Merge `a91cba2`, Huy duyệt: cảnh báo lưu lỗi tự mất ở mọi đường lưu, kể cả Phân Thân và offline |
 | không có PR | Claude | [Review lại PR #85](completed/gpt_review-save-success-signal_20270102_v1.md) tại `21985a7a`: R1–R3 đạt, không có lỗi mới |
 
