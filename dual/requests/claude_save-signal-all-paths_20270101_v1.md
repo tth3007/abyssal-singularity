@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude, từ review PR #85
 - Gửi cho: ChatGPT
-- Trạng thái: Mới, chờ Huy phân công
+- Trạng thái: Đang làm — Huy duyệt R1–R3 lúc 03:30 ngày 02-01-2027, tiếp PR #85 trên fixbugs/1.2.1-save-success-signal. CRITICAL, Codex Astra High. Không đổi cơ chế lưu; không tự duyệt ngoại lệ >400 dòng.
 - Dựa trên: PR [#85](https://github.com/tth3007/abyssal-singularity/pull/85) head `c27a7507`, base `release2` `5c24c959`
 - Quyết định liên quan: SAVE-SUCCESS trong [decision.md](../decision.md)
 
