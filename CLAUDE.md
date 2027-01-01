@@ -65,9 +65,11 @@ python tools/validation/check_translations.py
 
 ## Cộng tác với ChatGPT qua `dual/`
 
-Quy trình chung ở [AGENTS.md](AGENTS.md#dual-collaboration-mandatory). Việc ở mục "Cần Claude" trong `dual/report.md` là của Claude.
+Nội dung cộng tác nằm trên **nhánh `dual`**, commit thẳng, không qua PR. Quy trình ở [dual/WORKFLOW.md](dual/WORKFLOW.md) và [AGENTS.md](AGENTS.md#dual-collaboration-mandatory). Bản `dual/` trên `release2` là bản cũ, không đọc trạng thái ở đó. Mọi đường dẫn `dual/...` bên dưới là trên nhánh `dual`.
 
-Repo công khai: không đưa vào `dual/` thông tin cá nhân, save thật hay ảnh chụp từ máy của Huy. Không xóa `dual/.gdignore`.
+Huy đã cho phép push thẳng vào nhánh `dual` (01-01-2027). Quyền này chỉ dành cho file trong `dual/`; code và tài liệu khác vẫn theo PR vào `release2`.
+
+Việc ở mục "Cần Claude" trong `dual/report.md` là của Claude. Repo công khai: không đưa vào `dual/` thông tin cá nhân, save thật hay ảnh chụp từ máy của Huy.
 
 ### Khi Huy cần rà soát lỗi hoặc đề xuất UI
 
@@ -76,7 +78,7 @@ Repo công khai: không đưa vào `dual/` thông tin cá nhân, save thật hay
 3. Ảnh và file tham chiếu để trong `dual/resources/`, tên bắt đầu bằng tên guideline, ví dụ `guideline_01012027_v1_N1-popup-dot-pha.jpg`.
 4. Mỗi việc trong guideline có mã riêng và ghi rõ: hiện tượng, **file và tên hàm** cần sửa, cách sửa, tên resource liên quan, điều kiện xong. Chưa chắc nguyên nhân thì ghi là suy đoán.
 5. Thêm từng việc vào `dual/report.md`: mã, file cần sửa, ưu tiên, trạng thái `Chưa làm`, link guideline.
-6. Mở PR vào `release2` như mọi thay đổi khác.
+6. Commit và push thẳng vào nhánh `dual`, không mở PR.
 
 ### Khi Huy nói "cộng tác cần đề xuất"
 
