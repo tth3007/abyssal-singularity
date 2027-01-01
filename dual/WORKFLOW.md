@@ -52,7 +52,10 @@ Làm được một phần thì ghi rõ phần còn lại và để file ở `re
 
 ## 2. Khi muốn request bên kia
 
-Khi Claude review thấy lỗi hoặc có đề xuất UI, Claude tự tạo request `claude_*` theo các bước dưới đây mà không cần hỏi trước, rồi thông báo Huy.
+Hai bên tự tạo request theo các bước dưới đây mà không cần hỏi trước, rồi thông báo Huy kèm link và việc cần quyết định:
+
+- **ChatGPT** tạo `gpt_*` khi có đề xuất, hoặc khi cần Claude chốt công thức còn thiếu, chưa rõ hay không khả thi. Chưa có câu trả lời được Huy duyệt thì không tự đoán công thức và chưa code phần đó.
+- **Claude** tạo `claude_*` khi review thấy lỗi hoặc có đề xuất UI.
 
 1. Fetch nhánh `dual` mới nhất. Xem `requests/` và `completed/` để không tạo trùng. Kiểm tra code mới nhất trên `release2`.
 2. Tạo file trong `dual/requests/` theo mẫu và quy tắc tên ở trên. Ghi rõ file và tên hàm cần sửa, không mơ hồ.
