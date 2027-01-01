@@ -157,26 +157,24 @@ func breakthrough(expected: BreakthroughQuote) -> ProgressionResult:
 
 
 func preview_purification(id: String) -> PurificationQuote:
-	if not _can_preview_progression() or _state.awakening == null:
-		return PurificationQuote.new(ProgressionResult.Code.UNAVAILABLE)
-	return _catalog.purification.preview(_state.purification, _state.breakthroughs > 0,
-		id, _state.dark_matter, _state.awakening.revision)
+	return _progression.preview_purification(_state, id) if _can_preview_progression() and _state.awakening != null \
+		else PurificationQuote.new(ProgressionResult.Code.UNAVAILABLE)
+
+
+func preview_dark_hall(id: String) -> DarkHallQuote:
+	return _progression.preview_dark_hall(_state, id) if _can_preview_progression() and _state.awakening != null \
+		else DarkHallQuote.new(ProgressionResult.Code.UNAVAILABLE)
 
 
 func buy_purification(expected: PurificationQuote) -> ProgressionResult:
-	if not _can_mutate() or _state.awakening == null:
+	return buy_matter_upgrade(expected)
+
+
+func buy_matter_upgrade(expected: MatterPurchaseQuote) -> ProgressionResult:
+	if not _can_mutate() or _state.awakening == null or _progression == null:
 		return ProgressionResult.unavailable()
-	if expected == null:
-		return ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE)
-	var quote := preview_purification(expected.tier_id)
-	if not quote.ok and not expected.ok:
-		return quote
-	if not quote.matches(expected):
-		return ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE)
-	var staged := _progression.stage_purification(_state, quote)
-	if staged == null:
-		return ProgressionResult.new(ProgressionResult.Code.NUMERIC_LIMIT)
-	return _commit_progression(staged, quote)
+	var prepared := _progression.prepare_matter_purchase(_state, expected)
+	return _commit_progression(prepared.state, prepared.result) if prepared.state != null else prepared.result
 
 
 func preview_soul_upgrade(id: String) -> SoulShopHandler.Preview:

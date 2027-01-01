@@ -1196,3 +1196,36 @@ msgstr "Reset: None"
 
 msgid "singularity.keep_all"
 msgstr "Keep: Entire build; unlock Eclipse."
+
+msgid "dark_hall.matter_reward"
+msgstr "Matter Empowerment"
+
+msgid "dark_hall.purification_discount"
+msgstr "Refining"
+
+msgid "dark_hall.energy_yield"
+msgstr "Energy Channeling"
+
+msgid "dark_hall.convergence_yield"
+msgstr "Convergence"
+
+msgid "dark_hall.level"
+msgstr "Level %d/%d"
+
+msgid "dark_hall.effect.matter_reward"
+msgstr "%s Matter/run"
+
+msgid "dark_hall.effect.purification_discount"
+msgstr "%s%% cost"
+
+msgid "dark_hall.effect.energy_yield"
+msgstr "%s%% Energy"
+
+msgid "dark_hall.effect.convergence_yield"
+msgstr "%s%% Matter/sec"
+
+msgid "gm.dark_hall"
+msgstr "Dark Hall · Breakthrough 2"
+
+msgid "gm.dark_hall_converged"
+msgstr "Dark Hall · Convergence"

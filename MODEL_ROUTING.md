@@ -76,3 +76,7 @@ Classify localized script extraction/rename as routine or standard by risk; simp
 
 ## Thức Tỉnh documentation and visual references
 The docs-only contract, templates, reset matrix, shared UI implementation guidance and approved reference images are routine documentation/data artifacts: route to Luna Low where available. Do not claim actual model selection unless the runtime exposes it. Domain implementation remains gated on MVP1 acceptance and AS-012; escalate only for unresolved save/reset/currency invariants per the existing routing table. Broad balance simulation belongs to AS-021/024, not this documentation update.
+
+
+### AS-015A — Ám Điện (owner-approved addendum)
+CRITICAL when changing integer wallet, save, rounding or offline snapshot; use Astra High / Opus high if delegated. UI_BUILD/FEATURE with approved contract uses Sol Medium / Sonnet medium. Dot implements this approved task directly; no Codex quota consumed. Exact-head CI, owner review and V2 save compatibility are mandatory.

@@ -92,7 +92,8 @@ func preview_rebirth(state: GameState, runtime: GameRuntime) -> RebirthQuote:
 
 func preview_breakthrough(state: GameState) -> BreakthroughQuote:
 	return _catalog.breakthrough.preview(state.awakening.ts, state.economy.essence,
-		state.breakthroughs, state.dark_matter, state.awakening.revision, state.secret_seals)
+		state.breakthroughs, state.dark_matter, state.awakening.revision, state.secret_seals,
+		_catalog.dark_hall.reward_bonus(state.dark_hall_levels))
 
 
 func stage_breakthrough(state: GameState, quote: BreakthroughQuote) -> GameState:
@@ -106,6 +107,37 @@ func stage_breakthrough(state: GameState, quote: BreakthroughQuote) -> GameState
 		staged.talents.clear()
 	staged.breakthroughs += 1
 	staged.dark_matter += quote.reward
+	return staged
+
+
+func preview_purification(state: GameState, id: String) -> PurificationQuote:
+	return _catalog.purification.preview(state.purification, state.breakthroughs > 0, id,
+		state.dark_matter, state.awakening.revision, _catalog.dark_hall.discount_tenths(state.dark_hall_levels))
+
+
+func preview_dark_hall(state: GameState, id: String) -> DarkHallQuote:
+	return _catalog.dark_hall.preview(state.dark_hall_levels, state.breakthroughs, id,
+		state.dark_matter, state.awakening.revision)
+
+
+func prepare_matter_purchase(state: GameState, expected: MatterPurchaseQuote) -> Dictionary:
+	if expected == null or not (expected is PurificationQuote or expected is DarkHallQuote):
+		return {"result": ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE), "state": null}
+	var live: MatterPurchaseQuote = preview_dark_hall(state, expected.item_id) if expected is DarkHallQuote \
+		else preview_purification(state, expected.item_id)
+	if not live.ok and not expected.ok:
+		return {"result": live, "state": null}
+	if not live.matches(expected):
+		return {"result": ProgressionResult.new(ProgressionResult.Code.STALE_QUOTE), "state": null}
+	var staged := _stage_dark_hall(state, live) if live is DarkHallQuote else stage_purification(state, live)
+	return {"result": live if staged != null else ProgressionResult.new(ProgressionResult.Code.NUMERIC_LIMIT),
+		"state": staged}
+
+
+func _stage_dark_hall(state: GameState, quote: DarkHallQuote) -> GameState:
+	var staged := state.progression_copy()
+	staged.dark_matter -= quote.cost
+	staged.dark_hall_levels[quote.item_id] = quote.level + 1
 	return staged
 
 

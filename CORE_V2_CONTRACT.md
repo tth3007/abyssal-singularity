@@ -172,3 +172,19 @@ DPS giữ khung cũ (speed_i × (1+max(0,log10(Power_i))) của 3 Ấn, bounded 
 
 Acceptance logic tối thiểu: n tại cap và sau TH bất biến; Power×2, Speed bất biến, giá ×1,5 trước modifier; Ấn khóa contribution=0; sum và UI attribution cùng K/exponent; mỗi modifier đúng một lần; MAX/bulk vs lẻ, compare sát giá và cap; TS1–10 & gates không unlock vòng; reward edge T/10T/100T; Đột Phá B, B×1e3, lần 9→10, no replay; save V2/legacy isolation, hash V1 bất biến + future/corrupt; offline 0/âm/1s/8h/9h, no cascade, fixed snapshot no retroactive mastery, no duplicate credit, 10-Ấn budget, 8h không chạy tick loop; BigNumber >1e308; UI timer cap; save QA/real độc lập; model + Android pacing before acceptance.
 **Đặt hàng rào:** mọi tham số thử (bao gồm save isolation/economy, TS1 mới, reward threshold, offline mastery credit, multiplier Đột Phá, ứng viên H) cần chỉnh khi Huy duyệt; mọi PR và APK vẫn qua gate. Không tự bắt đầu AS-CORE2-A hay gọi Codex chỉ vì đã phê duyệt định hướng.
+
+
+## 9. AS-015A — Ám Điện (Huy duyệt 01-01-2027)
+
+Ám Điện mở vĩnh viễn từ Đột Phá 2, mua bằng Dị Chất nguyên. Data `data/progression/dark_hall.json` có ID ổn định, gate, step và bảng giá từng cấp. Phân Thân chưa triển khai, giữ khóa.
+
+| ID | Tên | Mỗi cấp | Giá cấp 1 / 2 / 3 (Dị Chất) | Mở |
+|---|---|---|---|---|
+| matter_reward | Cường Hóa Dị Chất | +1 Dị Chất cho quote Đột Phá, kể cả lần 10 | 2 / 5 / 12 | ĐP2 |
+| purification_discount | Tinh Lọc | -10% giá Tịnh Hóa | 3 / 7 / 15 | ĐP2 |
+| energy_yield | Dẫn Năng | +10% Nguyên Năng/giây | 5 / 12 / 30 | ĐP2 |
+| convergence_yield | Hợp Nhất | +10% Dị Chất/giây sau Hợp Nhất | 5 / 12 / 30 | ĐP10 |
+
+Mỗi item tối đa 3 cấp. Bonus cộng theo cấp, không lũy thừa. Thưởng Đột Phá = thưởng cơ sở đã làm tròn nguyên + cấp Cường Hóa, áp dụng trước guard ví, không hồi tố, không ảnh hưởng passive. Giá Tịnh Hóa = max(1, ceil(c × 1.6^n × (10-L)/10)); tính thập phân chính xác, làm tròn một lần cuối, không giảm giá các lần mua đã commit. Dẫn Năng chỉ nhân output cuối từ Tinh Thể sang Nguyên Năng, không tăng các tầng trung gian. Hợp Nhất nhân passive rate cũ với (1 + 0.1L), không thay gate hoặc tiêu Tinh Hoa. Online và offline đều đọc cấp ở snapshot đầu, không tự mua item offline và không sinh cascade. Giá/level/balance/revision từ quote live, revalidate, stage, ghi save rồi mới publish; stale, vượt trần, thiếu ví/mốc hoặc lỗi save không debit/cấp rank.
+
+Schema 8 của Core V2 thêm dictionary `dark_hall` theo ID/rank nguyên 1..3; giá trị 0 không lưu. Load schema 7 hợp lệ (chỉ `economy_rules=core_v2`) mặc định cấp 0, không thay số dư hoặc progression, ghi v8 ở lần save tiếp theo và giữ cơ chế backup/rollback. Không chuyển đổi V1, không thay namespace. Unknown ID, rank không nguyên, vượt cap hay rank chưa đạt gate bị từ chối. Giữ cấp qua Thăng Hoa, Tái Sinh, Đột Phá 1–9 và Hợp Nhất; GM Reset QA mới xóa. GM có fixture ĐP2 và Hợp Nhất, không chạy pacing bằng fixture. Mọi sửa giá/mốc/hiệu ứng sau đây cần Huy duyệt; chưa nghiệm thu pacing thật.

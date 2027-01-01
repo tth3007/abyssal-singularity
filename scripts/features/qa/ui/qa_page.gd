@@ -4,11 +4,12 @@ const SESSION := preload("res://scripts/core/qa/qa_session.gd")
 const RUNES := preload("res://scripts/features/qa/ui/qa_runes.gd")
 const ICON := preload("res://assets/ui/qa/gm_tool_crystal.png")
 const SCENARIO_KEYS := ["feature.resonance", "feature.formation", "feature.refinement",
-	"gm.boundary", "layer.transcendence", "gm.ten", "feature.convergence"]
+	"gm.boundary", "layer.transcendence", "gm.ten", "feature.convergence", "gm.dark_hall", "gm.dark_hall_converged"]
 const SCENARIO_ICONS := [preload("res://assets/ui/icons/nav_resonance.png"), FormationScreen.FORMATION_ICON,
 	preload("res://assets/ui/icons/stat_speed.png"), ResetPreview.REBIRTH_ICON,
 	TalentTree.ENTRY_ICON, preload("res://assets/ui/concept/compass.png"),
-	preload("res://assets/ui/icons/mvp2/singularity.png")]
+	preload("res://assets/ui/icons/mvp2/singularity.png"), preload("res://assets/ui/icons/nav_soul_hall.png"),
+	preload("res://assets/ui/icons/mvp2/dark_matter.png")]
 const RESOURCES := ["essence", "soul_shards", "cycle"]
 const RESOURCE_KEYS := ["currency.essence", "currency.soul_shards", "layer.rebirth"]
 const RESOURCE_ICONS := [preload("res://assets/ui/concept/essence.png"),

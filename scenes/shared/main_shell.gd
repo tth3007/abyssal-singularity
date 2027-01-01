@@ -131,9 +131,9 @@ func _build_pages(visuals: Dictionary) -> void:
 	_shop.awakening_requested.connect(_confirm_awakening)
 	_singularity = SingularityScreen.new()
 	_singularity._game = _game
-	_singularity.purification_requested.connect(func(quote: PurificationQuote) -> void:
+	_singularity.matter_purchase_requested.connect(func(quote: MatterPurchaseQuote) -> void:
 		if not _dialog.is_open():
-			_show_action_failure(_game.buy_purification(quote))
+			_show_action_failure(_game.buy_matter_upgrade(quote))
 			_refresh())
 	_singularity.requested.connect(func() -> void: _dialog.preview_breakthrough())
 	_singularity.milestones_requested.connect(func() -> void: _dialog.preview_breakthrough(true))

@@ -84,6 +84,11 @@ func _check_invalid_catalogs(service: ConfigService) -> void:
 	_reject(service, root, purification_path, purification.replace("star_orb", "unknown"), "invalid tier")
 	_reject(service, root, purification_path, purification.replace(": 16", ": 10"), "invalid tier")
 	_write(purification_path, purification)
+	var hall_path := root.path_join("progression/dark_hall.json")
+	var hall := FileAccess.get_file_as_string(hall_path)
+	_reject(service, root, hall_path, hall.replace("[2, 5, 12]", "[2, 2, 12]"), "dark_hall")
+	_reject(service, root, hall_path, hall.replace("\"gate\": 10", "\"gate\": 9"), "dark_hall")
+	_write(hall_path, hall)
 	_expect(service.load_catalog(root) != null and service.errors().is_empty(), "Recover after invalid config")
 	for key: String in paths:
 		var fixture := root.path_join(key + ".json")

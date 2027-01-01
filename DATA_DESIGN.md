@@ -1,6 +1,6 @@
 # Abyssal Singularity — Data Design
 
-> **Core V2 (target, chưa áp dụng runtime vc13):** Xem [CORE_V2_CONTRACT.md](CORE_V2_CONTRACT.md). Khi AS-CORE2-A/B triển khai, contract mới có ưu tiên đối với các công thức, mốc economy, offline và save đã thay đổi; nội dung cũ dưới đây là baseline Core V1/vc13. Core V2 dùng save mới tách biệt real/QA, không migrate hoặc ghi vào save V1. Core V2 có tham số data mới và schema/namespace save riêng; không chạy migration từ schema cũ. Các chi tiết format numeric/ID/validator hiện hành giữ nguyên.
+> **Core V2 (target, chưa áp dụng runtime vc13):** Xem [CORE_V2_CONTRACT.md](CORE_V2_CONTRACT.md). Khi AS-CORE2-A/B triển khai, contract mới có ưu tiên đối với các công thức, mốc economy, offline và save đã thay đổi; nội dung cũ dưới đây là baseline Core V1/vc13. Core V2 dùng save mới tách biệt real/QA, không migrate hoặc ghi vào save V1. Core V2 có tham số data mới và schema/namespace save riêng; không chạy migration V1; AS-015A chỉ nhận schema 7 Core V2 hợp lệ và mặc định cấp Ám Điện bằng 0 khi ghi schema 8. Các chi tiết format numeric/ID/validator hiện hành giữ nguyên.
 
 
 Godot 4.x | Contract triển khai; thông số gameplay theo GDD, chưa playtest.
@@ -133,3 +133,8 @@ Use the exact post-MVP1 TS1–TS10 threshold and ascension requirements from `MV
 
 ### Rare Cổ Vật transaction and UI data (owner-approved MVP2 update)
 Validate unlocked pool membership, unique stable relic IDs, nonnegative integer Cổ Phù/fragment costs and grant count, level/cap limits and configured pity threshold. Save RNG and pity together with charge/grant; a duplicate grants fragments of the same ID, never a duplicate owned instance. A guaranteed new item must come only from the unlocked unowned pool. Quote and validate fragment-based upgrade atomically; preserve remaining fragments through Hiến Tế and save/load. No reroll, double grant or negative balances. Data/fixtures are AS-012/017/018A/019; no runtime schema change in this documentation update.
+
+
+### AS-015A — Ám Điện
+
+Data progression/dark_hall.json: shop gate và bốn ID với gate, step và ba giá nguyên tăng dần. Save schema 8 chứa dark_hall dictionary chỉ có rank dương hợp lệ. Giữ các state Core V2 trước đó, backup/rollback tiêu chuẩn; không ghi vào V1. Xem CORE_V2_CONTRACT.md §9.

@@ -94,6 +94,8 @@ func _refresh_unlock_preview(quote: BreakthroughQuote, view: Dictionary, read_on
 				title = title % UiParts.coefficient_number(node.factor)
 			if quote.count == 0 and not view.purification.unlocked:
 				title += "\n" + tr("nav.purification")
+			if quote.count + 1 == view.dark_hall.gate and not view.dark_hall.unlocked:
+				title += "\n" + tr("nav.dark_hall")
 			UiParts.set_icon_art(_unlock_icon, SingularityArray.ICONS[node.id])
 			_unlock_text.text = title
 			_gift.visible = quote.is_final and quote.seal_gift > 0

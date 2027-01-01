@@ -12,6 +12,7 @@ var _soul_effects: SoulUpgradeEffects
 var _talents: TalentSystem
 var _array: BreakthroughHandler
 var _purification: PurificationSystem
+var _dark_hall: DarkHallSystem
 var _milestones: Array[MasteryMilestoneConfig]
 var resonance: ResonanceHandler
 var _rate_key: Array = []
@@ -25,7 +26,7 @@ func _init(
 		production: Dictionary[String, RuneProductionSystem], soul_effects: SoulUpgradeEffects,
 		resonance_handler: ResonanceHandler = null, talents: TalentSystem = null,
 		milestones: Array[MasteryMilestoneConfig] = [], array_rules: BreakthroughHandler = null,
-		purification_system: PurificationSystem = null
+		purification_system: PurificationSystem = null, dark_hall: DarkHallSystem = null
 ) -> void:
 	_state = state
 	_clock = clock
@@ -37,6 +38,7 @@ func _init(
 	_milestones = milestones
 	_array = array_rules
 	_purification = purification_system
+	_dark_hall = dark_hall
 
 
 # A negative max_steps runs every pending step. Zero elapsed only drains pending steps.
@@ -58,7 +60,7 @@ func advance(elapsed: float, max_steps := -1) -> int:
 func fork_for_elapsed(staged: GameState, seconds: int) -> GameRuntime:
 	var clock := GameClock.new(_clock.step_seconds, simulation_remainder())
 	var fork := GameRuntime.new(staged, clock, _income, _production, _soul_effects,
-		resonance, _talents, _milestones, _array, _purification)
+		resonance, _talents, _milestones, _array, _purification, _dark_hall)
 	fork._failed = seconds < 0 or (seconds > 0 and not fork._step(seconds))
 	return fork
 
@@ -229,7 +231,8 @@ func _step(step_seconds: float) -> bool:
 
 	var next_purification := _state.purification
 	if _purification != null and _state.breakthroughs > 0:
-		next_purification = _purification.after_tick(_state.purification, step_seconds)
+		next_purification = _purification.after_tick(_state.purification, step_seconds,
+			_dark_hall.energy_factor(_state.dark_hall_levels) if _dark_hall != null else 1.0)
 		if next_purification == null:
 			return false
 
@@ -237,7 +240,8 @@ func _step(step_seconds: float) -> bool:
 	# before publishing the new Essence and the other outputs of this tick.
 	if _array != null and _state.breakthroughs == _array.convergence_count:
 		var credit := _array.passive_credit(_state.breakthroughs, _state.economy.essence, step_seconds,
-			_state.dark_matter, _state.matter_remainder)
+			_state.dark_matter, _state.matter_remainder,
+			_dark_hall.passive_factor(_state.dark_hall_levels) if _dark_hall != null else 1.0)
 		if credit == null:
 			return false
 		_state.dark_matter = credit.amount
