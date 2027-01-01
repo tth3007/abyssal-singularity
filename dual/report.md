@@ -12,13 +12,14 @@ Viết tắt thư mục: `shared/` là `scenes/shared/`, `features/` là `script
 
 | Mã | Việc | File cần sửa | Ưu tiên | Trạng thái | Nhánh / PR |
 |---|---|---|---|---|---|
-| L1, U1 | Ấn tối đa không mời Thăng Hoa, hiện bậc/giới hạn | `features/rune/ui/rune_card.gd`, `rune_overview_row.gd` | A | Đang làm, còn thiếu chữ lý do ngoài tooltip | PR #75 |
-| L2 | Thiên Phú, Tinh Thông không báo khóa sau Đột Phá | `features/rebirth/ui/rebirth_requirements.gd`, `shared/session_dialogs.gd` | A | Đang làm, chờ merge | PR #75 |
-| L3 | Nguồn Lũy Thừa có Linh Trận | `localization/*.po` | B | Đang làm, chờ merge | PR #75 |
-| L4 | Sửa luật cũ trong tài liệu UI | `UI_DESIGN.md`, `UI_IMPLEMENTATION_SPEC.md` | B | Đang làm, chờ merge | PR #75 |
-| U2 | Giải thích thưởng Tái Sinh | `features/rebirth/ui/rebirth_requirements.gd` | A | Đang làm, chờ merge | PR #75 |
-| U4 | Giải thích điểm Thiên Phú, cảnh báo mất nút | `features/talent/ui/talent_screen.gd`, `features/singularity/ui/breakthrough_panel.gd` | B | Đang làm, chờ merge | PR #75 |
-| U3, P2, P3 | Bảng "Hiện tại → Sau Đột Phá" | `features/singularity/ui/breakthrough_panel.gd` | B | Chưa làm, dữ liệu đã có từ PR #76 | |
+| L1, U1 | Ấn tối đa không mời Thăng Hoa, hiện bậc/giới hạn | `features/rune/ui/rune_card.gd`, `rune_overview_row.gd` | A | Đã triển khai cap/nút, còn thiếu chữ lý do ngoài tooltip | PR #75 |
+| L2 | Thiên Phú, Tinh Thông không báo khóa sau Đột Phá | `features/rebirth/ui/rebirth_requirements.gd`, `shared/session_dialogs.gd` | A | Đã triển khai UI, chờ CI/duyệt merge | PR #75 |
+| L3 | Nguồn Lũy Thừa có Linh Trận | `localization/*.po` | B | Đã triển khai UI, chờ CI/duyệt merge | PR #75 |
+| L4 | Sửa luật cũ trong tài liệu UI | `UI_DESIGN.md`, `UI_IMPLEMENTATION_SPEC.md` | B | Đã triển khai UI, chờ CI/duyệt merge | PR #75 |
+| U2 | Giải thích thưởng Tái Sinh | `features/rebirth/ui/rebirth_requirements.gd` | A | Đã triển khai UI, chờ CI/duyệt merge | PR #75 |
+| U4 | Giải thích điểm Thiên Phú, cảnh báo mất nút | `features/talent/ui/talent_screen.gd`, `features/singularity/ui/breakthrough_panel.gd` | B | Đã triển khai UI, chờ CI/duyệt merge | PR #75 |
+| U3, P2, P3 | Bảng "Hiện tại → Sau Đột Phá" | `features/singularity/ui/breakthrough_panel.gd` | B | Đã hiện hệ số mốc từ quote; bảng so sánh chi tiết chưa làm | PR #75 (chú thích) |
+| UI-RESET-2COL | Bố cục Đặt lại/Giữ lại 2 cột bằng nhau, line dọc/ngang, icon mới, từng node mất trong Đặt lại theo quote | `shared/reset_summary.gd`, `features/singularity/ui/breakthrough_panel.gd`, `UI_IMPLEMENTATION_SPEC.md` | A | Đã triển khai, chờ CI/duyệt | PR #75 |
 | K1 | Test UI dùng đúng khung rộng 320 | `tests/integration/*.gd` | A | Chưa làm | |
 | N1 | Popup Đột Phá và đặt lại Thiên Phú tự cập nhật báo giá | `shared/session_dialogs.gd` | A | Chưa làm | |
 | N2 | Ví Dị Chất không cắt số | `shared/resource_header.gd` | A | Chưa làm | |

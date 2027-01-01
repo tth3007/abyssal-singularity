@@ -205,7 +205,7 @@ func _reset_and_shop() -> void:
 	_check(requirements._rows[0].amounts.text.begins_with("1e1000 / ")
 		and requirements._rows[0].status.text == "✓", "Display live Essence against the threshold.")
 	_check_dialog()
-	_check(requirements._reset.visible and requirements._keep.visible, "Rebirth has a shared two-line summary.")
+	_check(requirements._reset_summary.reset_title.visible and requirements._reset_summary.keep_title.visible, "Rebirth has a shared two-line summary.")
 	await _check_reset_portraits("rebirth", ResetPreview.REBIRTH_ICON, "layer.rebirth")
 	await _capture("rebirth")
 	_fund("1e12")

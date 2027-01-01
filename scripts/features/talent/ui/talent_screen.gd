@@ -21,6 +21,7 @@ var _columns: HBoxContainer
 var _scroll: ScrollContainer
 var _close: Button
 var _error: Label
+var _points_hint: Label
 var _icon: TextureRect
 var _title: Label
 var _effect: Label
@@ -104,6 +105,10 @@ func _build_detail(body: VBoxContainer) -> void:
 	_purchase.custom_minimum_size.y = 44
 	_purchase.pressed.connect(func() -> void: purchase_requested.emit(_purchase_quote))
 	detail.add_child(_purchase)
+	_points_hint = UiParts.wrapped("", 12)
+	_points_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_points_hint.modulate = Color("#ffd273")
+	detail.add_child(_points_hint)
 	_error = UiParts.wrapped("", 13)
 	_error.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_error.add_theme_color_override(&"font_color", get_theme_color(&"danger", &"ShellTokens"))
@@ -123,6 +128,8 @@ func refresh(view: Dictionary, active: bool) -> void:
 	_heading.text = tr("nav.talent")
 	_close.accessibility_name = tr("action.close")
 	_points.text = tr("talent.points") % [view.available, view.budget]
+	_points_hint.visible = view.available <= 0
+	_points_hint.text = tr("talent.points_hint") % _game.ui_catalog().talents.unlock_ts
 	_respec_quote = _game.preview_talent("respec")
 	_respec.text = tr("talent.respec")
 	_respec.disabled = not active or not _respec_quote.ok

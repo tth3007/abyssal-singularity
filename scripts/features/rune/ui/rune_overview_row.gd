@@ -144,15 +144,17 @@ func refresh(view: Dictionary) -> void:
 	_seal.display(SealOverlay.State.OPEN if state.unlocked else SealOverlay.State.SEALED, view.reduced_motion)
 	_portrait.modulate = Color.WHITE if state.unlocked else Color("#a79ab7")
 	UiParts.fit_text(_labels[0], "%d/%d" % [state.level, quote.cap] if state.unlocked else "—", 11)
-	UiParts.fit_text(_labels[1], str(state.ascension) if state.unlocked else "—", 11)
+	var rank_text := "%d/%d" % [state.ascension, quote.rank_cap] if quote.has("rank_cap") else str(state.ascension)
+	UiParts.fit_text(_labels[1], rank_text if state.unlocked else "—", 11)
 	var rate: Dictionary = view.get("rune_income", {}).get(entry.id, {})
 	UiParts.fit_text(_labels[2], UiParts.wallet_number(rate) if state.unlocked and not rate.is_empty() else "—", 11)
 	_kind = "ascend" if quote.maxed else ("buy" if state.unlocked else "unlock")
 	var ascension := _kind == "ascend"
-	action.disabled = not view.active or (not quote.ascend_allowed if ascension else not quote.allowed)
+	var rank_maxed: bool = quote.get("rank_maxed", false)
+	action.disabled = not view.active or rank_maxed or (not quote.ascend_allowed if ascension else not quote.allowed)
 	action.icon = null if ascension else ESSENCE
-	action.text = tr("action.ascend") if ascension else UiParts.wallet_number(quote.cost)
-	action.tooltip_text = tr("action.ascend") if ascension else (tr("rune.buy_format") % [quote.count, action.text] if state.unlocked else tr("rune.unlock_format") % action.text)
+	action.text = tr("rune.rank_maxed" if rank_maxed else "action.ascend") if ascension else UiParts.wallet_number(quote.cost)
+	action.tooltip_text = RuneCard.rank_tooltip(quote) if rank_maxed else (tr("action.ascend") if ascension else (tr("rune.buy_format") % [quote.count, action.text] if state.unlocked else tr("rune.unlock_format") % action.text))
 	action.accessibility_name = UiParts.rune_name(entry) + " · " + action.tooltip_text
 	for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		if ascension:

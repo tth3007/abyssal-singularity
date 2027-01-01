@@ -16,14 +16,15 @@ var _requirements: PanelContainer
 var _conditions_title: Label
 var _condition_rows: Array[Dictionary] = []
 var _summary: PanelContainer
-var _reset: Label
-var _keep: Label
+var _reset_summary: ResetSummary
+var _preserve_note: Label
 var _array: SingularityArray
 var _unlock_box: PanelContainer
 var _unlock_title: Label
 var _unlock_icon: TextureRect
 var _unlock_text: Label
 var _gift: Label
+var _growth: Label
 
 
 func _ready() -> void:
@@ -60,11 +61,12 @@ func _ready() -> void:
 		_build_unlock_preview()
 	_summary = UiParts.page_frame(self)
 	var summary := UiParts.stack(UiParts.compact_inset(_summary, Vector2(10, 8)), 4)
-	_reset = _line(summary, 12, false)
-	_reset.modulate = UNMET
-	summary.add_child(UiParts.thin_rule())
-	_keep = _line(summary, 12, false)
-	_keep.modulate = NEXT
+	_reset_summary = ResetSummary.new()
+	summary.add_child(_reset_summary)
+	_preserve_note = _line(summary, 12, false)
+	_preserve_note.modulate = NEXT
+	_growth = _line(summary, 12, false)
+	_growth.modulate = NEXT
 
 
 func _build_unlock_preview() -> void:
@@ -151,7 +153,7 @@ func refresh(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> voi
 		_count_rule.label.text = "%d/%d" % [quote.count, quote.final_stage]
 	_reward_box.visible = not read_only and (quote.ok or quote.converged)
 	_requirements.visible = page_mode and not quote.converged
-	_summary.visible = page_mode
+	_summary.visible = not read_only
 	_cycle.text = tr("singularity.transition") % [quote.count, quote.count + 1]
 	var reward := "+%s %s" % [UiParts.wallet_number(BigNumber.parse(str(quote.reward)).serialize()),
 		tr("currency.dark_matter")]
@@ -163,12 +165,13 @@ func refresh(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> voi
 	_condition(1, "%s / %s" % [UiParts.wallet_number(view.economy.essence),
 		UiParts.wallet_number(quote.threshold)], quote.fraction >= 1.0)
 	var preserves := quote.is_final or quote.converged
-	_reset.text = tr("singularity.reset_none" if preserves else "singularity.reset")
-	_keep.text = tr("singularity.keep_all" if preserves else "singularity.keep")
-	if preserves:
-		_keep.text += "\n" + tr("singularity.passive")
-	if quote.is_final and quote.ok:
-		_keep.text += "\n+%d %s" % [quote.seal_gift, tr("currency.seal")]
+	_growth.visible = not preserves
+	_growth.text = tr("singularity.growth_exact") % UiParts.localized_number(quote.gate_growth) if not quote.gate_growth.is_empty() else tr("singularity.growth_hint")
+	_reset_summary.refresh("convergence" if preserves else "breakthrough", quote.talents_lost)
+	_preserve_note.visible = preserves
+	_preserve_note.text = tr("singularity.passive") if quote.converged else tr("singularity.final") + "\n" + tr("singularity.passive")
+	if page_mode and quote.is_final and quote.ok:
+		_preserve_note.text += "\n+%d %s" % [quote.seal_gift, tr("currency.seal")]
 	if not page_mode:
 		_array.visible = read_only
 		if read_only:

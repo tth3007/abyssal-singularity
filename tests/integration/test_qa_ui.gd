@@ -188,7 +188,7 @@ func _breakthrough() -> void:
 		and page._panel._reward.text.contains("+10") and page._panel._reward.get_theme_font_size("font_size") == 14 and not page._action.disabled, "Ready quote and compact rows")
 	_check(page._panel._condition_rows.size() == 2
 		and page._panel._condition_rows[0].status.text == "✓" and page._panel._condition_rows[1].status.text == "✓"
-		and page._panel._summary.visible and page._panel._keep.text.begins_with("Giữ:")
+		and page._panel._summary.visible and page._panel._reset_summary.keep_title.text == "Giữ lại"
 		and page._milestones_button.text == "Dị Điểm Đồ" and page._action.size.is_equal_approx(page._milestones_button.size), "Rebirth-style conditions, summary and equal actions")
 	for row: Dictionary in page._panel._condition_rows:
 		_check_card_inset(row.amount, 10, 8, "Breakthrough requirements")
@@ -197,9 +197,9 @@ func _breakthrough() -> void:
 	await _capture("as014-ready-vi")
 	await _tap(page._action)
 	var modal := shell._dialog._dialog
-	_check(modal.visible and not shell._dialog._breakthrough_panel._summary.visible
+	_check(modal.visible and shell._dialog._breakthrough_panel._summary.visible
 		and not shell._dialog._breakthrough_panel._requirements.visible and modal._confirm.visible
-		and shell._dialog._breakthrough_panel._unlock_box.visible and not shell._dialog._breakthrough_panel._array.visible and modal._panel.size.y < 360, "Compact confirmation with only the matching unlock")
+		and shell._dialog._breakthrough_panel._unlock_box.visible and not shell._dialog._breakthrough_panel._array.visible and shell.get_global_rect().encloses(modal._panel.get_global_rect()), "Confirmation with matching unlock and reset summary")
 	await _capture("as014-confirm-vi")
 	await _tap(modal._cancel)
 	_check(_gm._game.snapshot().singularity.count == 0, "Cancel leaves wallet intact")
@@ -213,7 +213,7 @@ func _breakthrough() -> void:
 	_check(not modal.visible and page.is_visible_in_tree() and shell._header._amounts[2].text == "10" and shell._header.wallets[2].visible
 		and page._action.disabled and tabs[1].disabled and not tabs[2].disabled and tabs[3].disabled and tabs[4].disabled
 		and not shell._badge.is_visible_in_tree(), "Reset relocks cycle features and keeps header clear")
-	await _capture("as014-reset-en")
+	await preload("res://tests/integration/test_balance_ui.gd").after_breakthrough(self, shell)
 	await preload("res://tests/integration/test_purification_ui.gd").run(self, page, shell, active)
 	await _tap(shell._header.wallets[2])
 	_check(shell._stat_popover._wallet_index == 2 and shell._stat_popover._wallet_rows.values[0].text == "9",
@@ -273,7 +273,7 @@ func _convergence() -> void:
 	await _tap(page._action)
 	var panel := shell._dialog._breakthrough_panel
 	_check(panel._gift.text.contains("+10") and panel._gift.visible and panel._unlock_box.visible
-		and not panel._array.visible and not panel._summary.visible and modal._confirm.visible and modal._panel.size.y < 360,
+		and not panel._array.visible and panel._summary.visible and modal._confirm.visible and shell.get_global_rect().encloses(modal._panel.get_global_rect()),
 		"Final compact confirmation includes the actual gift and unlock")
 	await _capture("as014a-confirm-vi")
 	await _tap(modal._cancel)
@@ -286,7 +286,7 @@ func _convergence() -> void:
 	_check(shell._scroll.get_global_rect().encloses(page._eclipse.get_global_rect())
 		and page._action.size.y >= 44, "Converged status and Eclipse fit portrait")
 	_check(not page._panel._requirements.visible and page._panel._count_rule.label.text == "10/10"
-		and page._panel._reset.text == tr("singularity.reset_none"), "Convergence no reset")
+		and page._panel._reset_summary.reset_labels.has("none") and page._panel._reset_summary._mode == "convergence", "Convergence no reset")
 	_check_card_inset(page._panel._reward, 10, 8, "Convergence income")
 	_check_card_inset(page._eclipse, 10, 8, "Convergence unlock")
 	await _capture("as014a-converged-vi")

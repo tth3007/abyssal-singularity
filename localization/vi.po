@@ -442,7 +442,7 @@ msgid "stat.exponent_example"
 msgstr "100^1,10 ≈ 158,49"
 
 msgid "stat.exponent_source"
-msgstr "Hồn Điện, Tổ Hợp và Thiên Phú"
+msgstr "Hồn Điện, Tổ Hợp, Linh Trận và Thiên Phú"
 
 msgid "stat.speed_help"
 msgstr "Tổng chu kỳ/giây. Mỗi Ấn dùng Tốc Độ riêng."
@@ -1057,7 +1057,7 @@ msgid "singularity.reset"
 msgstr "Đặt lại: Tinh Hoa, Ấn, Thăng Hoa, Tái Sinh vòng, Hồn Thạch, Hồn Điện, Tổ Hợp, Linh Trận, Tinh Luyện."
 
 msgid "singularity.keep"
-msgstr "Giữ: Dị Điểm, Dị Chất, Thiên Phú, Tinh Thông, Tịnh Hóa, Nguyên Năng, lịch sử, quyền kế thừa, bố trí Linh Trận và cài đặt."
+msgstr "Giữ: Dị Điểm, Dị Chất, Thiên Phú theo điểm còn lại, Tinh Thông, Tịnh Hóa, Nguyên Năng, lịch sử, quyền kế thừa, bố trí Linh Trận, cài đặt."
 
 msgid "nav.singularity_tree"
 msgstr "Dị Điểm Đồ"
@@ -1310,3 +1310,123 @@ msgstr "Phân Thân · Đột Phá 7"
 
 msgid "phantom.energy_amplification"
 msgstr "Khuếch Đại"
+
+msgid "rune.rank_maxed"
+msgstr "Tối đa"
+
+msgid "rune.rank_stage"
+msgstr "Đột Phá lần %d để tăng giới hạn Thăng Hoa"
+
+msgid "rebirth.reward_breakdown"
+msgstr "Gốc: %d · Hệ số chờ: ×%s"
+
+msgid "rebirth.reward_base"
+msgstr "Thưởng gốc: %d"
+
+msgid "rebirth.reward_next"
+msgstr "Mốc kế tiếp: ×%s tại %s Tinh Hoa"
+
+msgid "singularity.growth_hint"
+msgstr "Đột Phá tăng mốc Tái Sinh, mốc Đột Phá và thưởng Dị Chất."
+
+msgid "singularity.talents_lost"
+msgstr "Mất nút Thiên Phú: %s"
+
+msgid "talent.points_hint"
+msgstr "Thêm điểm khi Đột Phá hoặc đạt mốc Tái Sinh sau lần %d."
+
+msgid "rebirth.reward_bonus_hint"
+msgstr "Tổng nhận đã gồm thưởng Thiên Phú và Dị Điểm, làm tròn xuống."
+
+msgid "singularity.reset_short"
+msgstr "Đặt lại: Tinh Hoa, Ấn/Thăng Hoa, Tái Sinh vòng, Hồn Thạch, Hồn Điện, Tổ Hợp, Linh Trận, Tinh Luyện."
+
+msgid "singularity.keep_short"
+msgstr "Giữ: Dị Điểm/Dị Chất, Tịnh Hóa/Nguyên Năng, Thiên Phú theo điểm còn lại, Tinh Thông, quyền/lịch sử/bố trí/cài đặt."
+
+msgid "reset.summary.reset"
+msgstr "Đặt lại:"
+
+msgid "reset.summary.keep"
+msgstr "Giữ:"
+
+msgid "reset.summary.none"
+msgstr "Không"
+
+msgid "reset.summary.all"
+msgstr "Toàn bộ tiến trình"
+
+msgid "reset.summary.essence"
+msgstr "Tinh Hoa"
+
+msgid "reset.summary.runes"
+msgstr "Ấn, cấp Ấn và Thăng Hoa"
+
+msgid "reset.summary.cycle_hall"
+msgstr "Tái Sinh vòng và Hồn Thạch"
+
+msgid "reset.summary.awakening_reset"
+msgstr "Hồn Điện, Tổ Hợp, Linh Trận, Tinh Luyện"
+
+msgid "reset.summary.singularity"
+msgstr "Dị Điểm và Dị Chất"
+
+msgid "reset.summary.purification"
+msgstr "Tịnh Hóa và Nguyên Năng"
+
+msgid "reset.summary.talent_mastery"
+msgstr "Thiên Phú theo điểm còn lại; Tinh Thông"
+
+msgid "reset.summary.rights"
+msgstr "Lịch sử, quyền kế thừa, bố trí Linh Trận và cài đặt"
+
+msgid "reset.summary.shards"
+msgstr "Hồn Thạch"
+
+msgid "reset.summary.upgrades"
+msgstr "Hồn Điện, nâng cấp và thiết lập"
+
+msgid "reset.summary.mastery"
+msgstr "Tinh Thông"
+
+msgid "reset.summary.talents"
+msgstr "Thiên Phú"
+
+msgid "reset.summary.reset_title"
+msgstr "Đặt lại"
+
+msgid "reset.summary.keep_title"
+msgstr "Giữ lại"
+
+msgid "reset.summary.runes_short"
+msgstr "Ấn, Thăng Hoa"
+
+msgid "reset.summary.cycle_short"
+msgstr "Tái Sinh…"
+
+msgid "reset.summary.hall_short"
+msgstr "Hồn Điện…"
+
+msgid "reset.summary.singularity_short"
+msgstr "Dị Điểm…"
+
+msgid "reset.summary.purification_short"
+msgstr "Tịnh Hóa…"
+
+msgid "reset.summary.rights_short"
+msgstr "Cài đặt…"
+
+msgid "reset.summary.upgrades_short"
+msgstr "Nâng cấp…"
+
+msgid "reset.summary.talent_remaining"
+msgstr "Thiên Phú còn lại"
+
+msgid "reset.summary.talent_lost"
+msgstr "Mất nút Thiên Phú: %s"
+
+msgid "reset.summary.remaining"
+msgstr "Tiến trình còn lại"
+
+msgid "singularity.growth_exact"
+msgstr "Mọi mốc Đột Phá và Tái Sinh ×%s"
