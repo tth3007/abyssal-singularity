@@ -40,7 +40,7 @@ Vùng chạm cao 26–30, dưới chuẩn 44 của dự án. Nếu là ngoại l
 ## Cần Huy quyết định
 
 - Duyệt làm nhóm nào: P4–P8 là đề xuất, chưa phải việc đã chốt.
-- **P1, hệ số chi tiết:** PR #78 đã hiện nguồn cơ bản của Khuếch Đại, Lũy Thừa và Tốc Độ. Muốn hiện từng hệ số thì Claude phải thêm dữ liệu trước. Huy có muốn làm không?
+- **P1, hệ số chi tiết:** PR #78 đã hiện nguồn cơ bản của Khuếch Đại, Lũy Thừa và Tốc Độ. Muốn hiện từng hệ số thì Claude viết đặc tả dữ liệu trước, ChatGPT code sau. Huy có muốn làm không?
 - **P8:** vùng chạm ví cao 26–30 có phải ngoại lệ đã duyệt không?
 
 ## Resource
