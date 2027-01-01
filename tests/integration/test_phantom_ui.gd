@@ -25,6 +25,9 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 		suite._check(caption.get_child_count() == 1 and caption.get_child(0) is TextureRect
 			and caption.self_modulate.a == 0.0 and not caption.accessibility_name.is_empty()
 			and caption.get_child(0).texture == table.caption_icons[i - 1], "Icon-only accessible warning caption")
+		var indicator := caption.get_child(0) as TextureRect
+		suite._check(caption.get_global_rect().encloses(indicator.get_global_rect())
+			and indicator.get_global_rect().get_center().distance_to(caption.get_global_rect().get_center()) <= 1.0, "Caption icon fully visible and centered")
 	await suite._capture("phantom-warning-vi")
 	await suite._tap(shell._dialog._phantom_panel.warning)
 	await suite._tap(modal._cancel)

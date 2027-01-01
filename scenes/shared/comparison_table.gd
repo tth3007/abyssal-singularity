@@ -65,7 +65,11 @@ func _build_rows(count: int, divider_after: int) -> void:
 			if column == 0 and row_index >= 0 and row_index < caption_icons.size() and caption_icons[row_index] != null:
 				var art := UiParts.icon(caption_icons[row_index], 20)
 				label.add_child(art)
-				art.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+				art.set_anchors_preset(Control.PRESET_CENTER)
+				art.offset_left = -10.0
+				art.offset_top = -10.0
+				art.offset_right = 10.0
+				art.offset_bottom = 10.0
 				label.self_modulate.a = 0.0
 			label.resized.connect(func() -> void: _fit_cell(label, row_index if column == 0 else -1))
 			row_cells.append(label)
