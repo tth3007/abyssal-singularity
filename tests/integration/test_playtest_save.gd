@@ -34,7 +34,65 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	await _startup_report()
 	await _resume_and_ascend()
 	await _capture("playtest-ascended-360x800-vi")
+	await _autosave_recovery(directory)
 	return _failures
+
+
+func _autosave_recovery(directory: String) -> void:
+	var notice := _shell._notice_popup
+	var locks_at_success: Array[bool] = []
+	var failures: Array[int] = []
+	_manager.save_succeeded.connect(func() -> void: locks_at_success.append(_manager._mutating))
+	_manager.save_failed.connect(func(code: SaveResult.Code) -> void: failures.append(code))
+	# Block the temporary slot in the isolated fixture without changing committed bytes.
+	var temp := directory.path_join(SaveService.TEMP)
+	if DirAccess.make_dir_absolute(temp) != OK:
+		_failures.append("Could not block the temporary save slot.")
+		return
+	_manager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	_check(DirAccess.remove_absolute(temp) == OK, "Could not restore the temporary save slot.")
+	_check(failures == [SaveResult.Code.STORAGE_CHANGED] and locks_at_success.is_empty(),
+		"A failed pause save must report failure only.")
+	_check(_manager.save_game() == SaveResult.Code.UNAVAILABLE and locks_at_success.is_empty(),
+		"A save while paused must not report success.")
+	_manager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	notice.dismiss_transient()
+	_check(notice.is_visible_in_tree() and notice.key == "status.save_failed",
+		"The save warning must persist until a verified save.")
+	await _capture_notice("failed")
+	_manager._process(_manager._catalog.game.autosave_seconds)
+	_check(locks_at_success == [false] and notice.key.is_empty() and not notice.visible,
+		"Autosave must signal once after unlocking and clear the save warning.")
+	await _capture_notice("recovered")
+	_check_restart(_manager.snapshot(), "Restart must restore the progress committed by autosave.")
+	_check_other_notices(notice, locks_at_success)
+
+
+func _check_restart(expected: Dictionary, message: String) -> void:
+	var restored := GameManagerNode.new()
+	var code := GameBootstrap.start_from_storage(restored, _manager._catalog,
+		GameBootstrap.save_directory, func() -> int: return _now)
+	_check(code == SaveResult.Code.LOADED and restored.snapshot() == expected and not restored.is_catching_up(), message)
+	restored.free()
+
+
+func _check_other_notices(notice: ShellNotice, locks_at_success: Array[bool]) -> void:
+	notice.show_key("status.locked")
+	_check(_manager.save_game() == SaveResult.Code.SAVED and locks_at_success == [false, false]
+		and notice.visible and notice.key == "status.locked" and not notice._timer.is_stopped(),
+		"Direct save must signal once without dismissing a timed notice.")
+	notice.show_key("status.start_failed", true)
+	_manager._process(_manager._catalog.game.autosave_seconds)
+	_check(locks_at_success == [false, false, false] and notice.visible and notice.key == "status.start_failed",
+		"Autosave must preserve unrelated persistent notices.")
+
+
+func _capture_notice(state: String) -> void:
+	_tree.root.size = Vector2i(720, 1600)
+	for locale: String in ["vi", "en"]:
+		_shell._set_language(locale)
+		await _settle()
+		await _capture("playtest-save-%s-720x1600-%s" % [state, locale])
 
 
 func _seed_fixture(catalog: ConfigCatalog, path: String) -> bool:
@@ -89,12 +147,7 @@ func _startup_report() -> void:
 		"Touch dismissal clears the startup overlay and preserves credited progress.")
 	await _capture("playtest-offline-dismissed-360x800-vi")
 	_now = checkpoint
-	var restored := GameManagerNode.new()
-	var code := GameBootstrap.start_from_storage(restored, _manager._catalog,
-		GameBootstrap.save_directory, func() -> int: return _now)
-	_check(code == SaveResult.Code.LOADED and restored.snapshot() == after and not restored.is_catching_up(),
-		"Restart at the committed timestamp must reload the same progress without a duplicate offline grant.")
-	restored.free()
+	_check_restart(after, "Restart at the committed timestamp must reload the same progress without a duplicate offline grant.")
 
 
 func _resume_and_ascend() -> void:

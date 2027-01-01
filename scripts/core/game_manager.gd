@@ -7,6 +7,7 @@ signal rebirth_completed(reward: Dictionary)
 signal offline_progress(fraction: float)
 signal offline_completed(seconds: int, essence_gained: Dictionary)
 signal save_failed(code: SaveResult.Code)
+signal save_succeeded
 
 var _saves: SaveService
 var _clock: OfflineClock
@@ -303,17 +304,16 @@ func save_game() -> SaveResult.Code:
 		_report_failure(status)
 	_since_save = 0.0
 	_mutating = false
+	if status == SaveResult.Code.SAVED:
+		save_succeeded.emit()
 	return status
-
 
 func _report_failure(status: SaveResult.Code) -> void:
 	push_warning("Save failed: " + SaveResult.Code.keys()[status])
 	save_failed.emit(status)
 
-
 func is_catching_up() -> bool:
 	return _job != null
-
 
 func retry_offline() -> void:
 	if _blocked and not _paused and not _mutating:

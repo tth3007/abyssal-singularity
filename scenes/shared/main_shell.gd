@@ -84,6 +84,7 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	_game.state_changed.connect(_refresh)
 	_game.offline_progress.connect(_offline_progress)
 	_game.save_failed.connect(_save_failed)
+	_game.save_succeeded.connect(_notice_popup.saved)
 	if _game.is_catching_up():
 		_offline_progress(0.0)
 	_refresh()
