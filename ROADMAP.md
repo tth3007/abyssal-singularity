@@ -37,7 +37,22 @@ Draft v0.1. Solo developer + AI. Thời gian là ước lượng, không phải 
 - [ ] AS-011 Android export, device QA, balance playtest. Hotfix UX V2 đã được duyệt phạm vi sau lượt chơi thử Xiaomi 14T. Cần kiểm tra APK mới trên thiết bị sau khi duyệt và merge PR, gồm Rune không cuộn và vùng an toàn cho cả hai chế độ điều hướng Android. PR #18 đã bổ sung export CI; PR #19 đã merge cấu hình cân bằng A. Xem [kết quả đo và checklist QA](MVP1_QA.md). Kiểm thử trên Android thật vẫn chờ.
 
 
-## MVP2 — backlog V4 (chưa triển khai)
+## MVP2 — backlog V4 (AS-012 đến AS-015 đã merge vào `release2`; AS-016 trở đi chưa triển khai)
+**Trạng thái merge trên `release2` (đối chiếu lịch sử git, chỉ ghi nhận PR đã merge):**
+
+| Task | PR đã merge | Ghi chú |
+|---|---|---|
+| AS-012 | #43 | Contract MVP2 V4 (docs) |
+| AS-012A / AS-012B | #44 / #45 | Thức Tỉnh domain, save v2 và UI; polish #46 |
+| AS-013 | #47 | Siêu Việt, Thiên Phú, Tinh Thông; polish #49, #50 |
+| AS-GM | #48 | Game Master QA và kịch bản xác định |
+| AS-014 / AS-014A | #51 / #53 | Đột Phá, Dị Chất, Dị Điểm Đồ, Hợp Nhất; polish #52 |
+| AS-015 | #57 | Tịnh Hóa và Nguyên Năng; UI consistency #54–#56 |
+| AS-CORE2-C / A | #58 / #59 | Contract Core V2 (docs); logic cộng sản lượng và save V2 |
+| AS-CORE2-B (UI) | #60, #61, #62, #63 | Chương/điều hướng, Tái Sinh và Singularity, preview Đột Phá, định dạng số; chưa có APK QA và đo trên thiết bị ghi nhận ở đây |
+
+"Đã merge" không đồng nghĩa nghiệm thu: AS-011 và UI-003 (QA Android thật) vẫn mở, và nghiệm thu pacing/QA tích hợp thuộc AS-021/024. Bảng dưới đây giữ nguyên acceptance; chưa tick hạng mục nào.
+
 Chỉ bắt đầu AS-012 sau MVP1 hoàn tất AS-011 + UI-003 và nghiệm thu baseline V16. V4 thay V3: 19 task/nhánh/PR, bổ sung AS-012A/012B cho Thức Tỉnh, AS-014A, AS-017A, AS-017B, AS-018A để không gom core/rương/triệu hồi vào task quá lớn; giữ ID task đã lập. AS-012 chốt contract/provisional data và feasibility hẹp, không production code/mô phỏng rộng. Tham khảo [MVP2_RESOURCE_PROPOSAL.md](MVP2_RESOURCE_PROPOSAL.md) (ứng viên chưa duyệt); MVP2_DESIGN/Thức Tỉnh/PR #39 có ưu tiên. Chốt bảng thiếu gồm Cổ Phù drop/pool weights, DPS cap, online/offline, rounding và modifier order. Tái sử dụng nguyên công thức/giá trị hợp lý từ proposal sau kiểm tra hẹp; chỉ thay đổi khi có mâu thuẫn/thiếu dữ liệu/lỗi có bằng chứng, báo bảng giữ nguyên/sửa/TBD cho Huy duyệt, không tính lại từ đầu. AS-012A/012B depend on MVP1 acceptance plus AS-012 review and implement approved Thức Tỉnh mechanics/UI in sequence. Các phụ thuộc là PR đã duyệt và merge. Mỗi UI task đọc concept đã duyệt và gửi một lượt đối chiếu screenshot đại diện (~80% tương đồng tổng thể; giữ chuẩn khung/viền/nền/icon, gameplay trước); import/start + đường chạy vừa sửa + invariant critical bị ảnh hưởng, CI giữ nguyên. Full QA và balance tích hợp AS-024, vertical slice AS-021.
 | AS | Ưu tiên và hạng mục | Phụ thuộc | Acceptance scoped | Model routing |
 |---|---|---|---|---|
