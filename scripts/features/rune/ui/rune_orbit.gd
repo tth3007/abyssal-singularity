@@ -98,12 +98,10 @@ func corner_action(node_name: String, texture: Texture2D, callback: Callable) ->
 
 func refresh(view: Dictionary, current: int, rebirth_ready: bool, pairs: Array[Vector2i]) -> void:
 	var producing := PackedByteArray()
-	var mastery: Dictionary = view.get("mastery_details", {})
 	for index: int in _buttons.size():
 		var id: String = entries[index].id
 		var state: Dictionary = view.runes[id]
 		_buttons[index].refresh(state, view.rune_actions[id], index == current, view.active, view.reduced_motion)
-		_buttons[index].display_mastery(mastery.get(id, {}))
 		producing.append(int(state.unlocked))
 	_core.accessibility_name = tr("layer.rebirth")
 	_core.tooltip_text = _core.accessibility_name
@@ -141,7 +139,6 @@ func _position_runes() -> void:
 		var target := _buttons[index]
 		target.set_medallion_size(portrait_radius)
 		target.position = point - target.size * 0.5
-		target.fit_badge_in_orbit(size.y)
 	_position_talent_entry()
 	_settings.size = Vector2.ONE * CORNER_TARGET
 	_settings.position = Vector2(size.x - CORNER_TARGET - CORNER_INSET, size.y - CORNER_TARGET - CORNER_INSET)

@@ -26,6 +26,9 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		"Compact row preserves two 44 px touch targets.")
 	_driver._check(runes._orbit_title.get_global_rect().position.x >= runes._overview.get_global_rect().position.x + 8,
 		"Title stays inset from the frame.")
+	_driver._check(RuneOverviewRow.HEADER_ICONS[0] == null and RuneOverviewRow.HEADER_ICONS[4] == null
+		and RuneOverviewRow.HEADER_ICONS[3] == RuneOverviewRow.RATE,
+		"Only the level, Ascension and production columns have header icons.")
 	var old_viewport := _tree.root.size
 	_tree.root.size = Vector2i(360, 800)
 	_tree.root.content_scale_size = Vector2i(360, 800)

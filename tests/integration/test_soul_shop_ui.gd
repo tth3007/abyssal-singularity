@@ -21,6 +21,14 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	await driver._click(shell._navigation.tabs[1])
 
 	await _portraits(driver, game)
+	await _resize(Vector2i(320, 568), Vector4.ZERO)
+	_shop._scroll.scroll_vertical = 0
+	await _tree.process_frame
+	var before_drag := game.snapshot()
+	await driver._swipe_from(_shell._awakening._title.get_global_rect().get_center())
+	_check(_shop._scroll.scroll_vertical > 0 and game.snapshot() == before_drag,
+		"Swiping the Soul Hall heading outside its list pans the list without purchasing.")
+	_shop._scroll.scroll_vertical = 0
 	await _purchase_targets(driver, game)
 	await _capped(game)
 	game._state.economy.soul_shards = wallet

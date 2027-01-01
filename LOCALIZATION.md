@@ -179,3 +179,7 @@ Cũ → mới chỉ là display names; stable IDs reward/save/schema không đ�
 ### Suggested implementation prompt (at AS-009)
 
 Read AGENTS.md, ROADMAP.md, UI_DESIGN.md, LOCALIZATION.md, DATA_DESIGN.md, CODE_QUALITY.md and MODEL_ROUTING.md. Add the en/vi localization foundation and apply approved glossary to the existing AS-009 UI. Keep stable English IDs, save schema, numeric notation and core gameplay untouched. Test both languages, translation-key and placeholder coverage, fallback, portrait viewports, and existing regression suites. Follow GIT_WORKFLOW.md and stop at AWAITING_APPROVAL.
+
+## Core V2 terminology (owner 2027-01-01)
+
+Cộng Hưởng → **Tổ Hợp** (EN: Combination) for all player-facing titles, descriptions, Hồn Điện items, reset notes, and GM. Preserve all existing resonance keys, IDs, config and save contracts.

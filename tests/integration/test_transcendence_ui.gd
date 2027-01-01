@@ -34,7 +34,7 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	_check(_game.snapshot().awakening.ts == 10 and _shell._runes._card._mastery.visible
 		and _shell._runes._orbit._talent_seal._state == SealOverlay.State.OPEN,
 		"Rebirth immediately exposes the Talent page and Mastery indicator")
-	await _check_orbit_badges(catalog)
+	await _check_overview_badges(catalog)
 	await _capture("as013-talent-entry-vi")
 	await _check_mastery(true)
 	await _check_talent_transactions()
@@ -61,7 +61,7 @@ func _check_locked() -> void:
 	await _capture("as013-talent-locked-vi")
 
 
-func _check_orbit_badges(catalog: ConfigCatalog) -> void:
+func _check_overview_badges(catalog: ConfigCatalog) -> void:
 	var fixture := FIXTURES.scenario(catalog, "ts10-transcendence")
 	var ids := {"blood": "1280", "flame": "10000", "nature": "1000000", "light": "0", "void": "1000000"}
 	for id: String in ids:
@@ -77,13 +77,16 @@ func _check_orbit_badges(catalog: ConfigCatalog) -> void:
 		var id: String = orbit.entries[index].id
 		if id not in ids:
 			continue
-		var badge := orbit._buttons[index]._laurel
+		var badge := _shell._runes._rows[index]._laurel
 		var texture: Texture2D = MasteryBadges.TEXTURES.get(tiers.get(id, ""))
-		_check(badge.texture == texture and badge.visible == (texture != null), "Exact orbit badge for " + id)
+		_check(badge.texture == texture and badge.visible == (texture != null), "Exact overview badge for " + id)
 	var first := orbit._buttons[0]
-	_check(first._selected and first._laurel.visible and first._laurel.size.x < first._portrait.size.x * 0.5
-		and first._laurel.get_global_rect().get_center().y < first._portrait.get_global_rect().position.y,
-		"Selected ring remains visible with a small badge above the Rune.")
+	var first_row := _shell._runes._rows[0]
+	_check(first._selected and first.find_children("*", "TextureRect", true, false).all(
+		func(icon: TextureRect) -> bool: return icon.texture not in MasteryBadges.TEXTURES.values())
+		and first_row._laurel.visible and first_row._laurel.size.y <= first_row._portrait.size.y * 0.6
+		and first_row._laurel.get_global_rect().get_center().y > first_row._portrait.get_global_rect().get_center().y,
+		"Orbit selection stays clean and the list laurel wraps the lower half of the portrait.")
 	await _tap(orbit._buttons[orbit.entries.find_custom(func(entry: Dictionary) -> bool: return entry.id == "light")])
 	_check(_shell._runes._card._mastery.visible and _shell._runes._card._mastery_icon.texture == MasteryBadges.NEUTRAL,
 		"Zero cycle mastery at TS10 keeps the neutral target even with high lifetime mastery.")
@@ -91,8 +94,8 @@ func _check_orbit_badges(catalog: ConfigCatalog) -> void:
 	_check(_shell._dialog._mastery._bonus.text.contains("+0%"), "Neutral target opens the genuine zero-tier popup.")
 	await _tap(_shell._dialog._dialog._close)
 	await _tap(first)
-	_check(_shell._runes._card._mastery_icon.texture == first._laurel.texture,
-		"Rune title and orbit expose the same earned tier.")
+	_check(_shell._runes._card._mastery_icon.texture == first_row._laurel.texture,
+		"Rune title and list expose the same earned tier.")
 
 
 func _check_corner() -> void:

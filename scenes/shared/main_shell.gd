@@ -70,6 +70,9 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	_runes.detail_requested.connect(func(entry: Dictionary) -> void: _dialog.show_rune_detail(entry, _runes._card))
 	_dialog.close_page = _close_talent
 	_dialog.modal_changed.connect(_modal_changed)
+	var swipe := ScrollSwipeRouter.new()
+	add_child(swipe)
+	swipe.configure(_stack, [_header, _navigation, _banner], [_dialog._dialog._panel, _stat_popover._panel, _talent])
 	_insets = Vector4.INF
 	_refresh_safe_area()
 	_game.state_changed.connect(_refresh)

@@ -13,7 +13,6 @@ var _visual_radius := 18.0
 var _portrait: RunePortrait
 var _seal: SealOverlay
 var _lotus: TextureRect
-var _laurel: TextureRect
 var _highlight: Control
 var _art_scale: float
 var _unlocked := false
@@ -31,9 +30,6 @@ func _ready() -> void:
 	_portrait.texture = entry.icon
 	add_child(_portrait)
 	_portrait.set_anchors_and_offsets_preset(PRESET_CENTER)
-	_laurel = UiParts.icon(null, 0)
-	add_child(_laurel)
-	_laurel.set_anchors_and_offsets_preset(PRESET_CENTER)
 	_seal = SealOverlay.new()
 	_seal.medallion = true
 	add_child(_seal)
@@ -60,12 +56,6 @@ func set_medallion_size(radius: float) -> void:
 	var hit_side := maxf(HIT_SIZE.x, 2.0 * (radius + 3.0))
 	size = Vector2.ONE * hit_side
 	_set_insets(_portrait, (radius - 2.0) * _art_scale)
-	# A small separate badge above the medallion, never a wreath over the artwork.
-	var laurel_radius := radius * 0.34 * _art_scale
-	_set_insets(_laurel, laurel_radius)
-	var drop := radius * _art_scale + laurel_radius * 0.65
-	_laurel.offset_top -= drop
-	_laurel.offset_bottom -= drop
 	_set_insets(_seal, (hit_side * 0.5 - 0.5) * _art_scale)
 	var lotus_center := Vector2(1, -1) * radius * _art_scale * 0.72
 	var half_badge := _lotus.custom_minimum_size.x * 0.5
@@ -75,14 +65,6 @@ func set_medallion_size(radius: float) -> void:
 	_lotus.offset_bottom = lotus_center.y + half_badge
 	_highlight.queue_redraw()
 	queue_redraw()
-
-
-func fit_badge_in_orbit(_bottom: float) -> void:
-	# Keep the topmost badge within the orbit.
-	var upper := position.y + size.y * 0.5 + _laurel.offset_top
-	var excess := maxf(0.0, 1.0 - upper)
-	_laurel.offset_top += excess
-	_laurel.offset_bottom += excess
 
 
 func _set_insets(control: Control, radius: float) -> void:
@@ -117,14 +99,6 @@ func refresh(state: Dictionary, action: Dictionary, selected: bool, active: bool
 		label += " · " + tr("orbit.selected")
 	accessibility_name = label
 	tooltip_text = label
-
-
-func display_mastery(view: Dictionary) -> void:
-	_laurel.texture = MasteryBadges.TEXTURES.get(view.get("tier", ""))
-	_laurel.visible = _laurel.texture != null
-	if _laurel.visible:
-		accessibility_name += " · " + tr("mastery.action") % [tr("stat.mastery"), roundi(view.bonus * 100)]
-		tooltip_text = accessibility_name
 
 
 func _has_point(point: Vector2) -> bool:

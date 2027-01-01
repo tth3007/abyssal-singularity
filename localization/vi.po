@@ -52,7 +52,7 @@ msgid "currency.soul_shards"
 msgstr "Hồn Thạch"
 
 msgid "feature.resonance"
-msgstr "Cộng Hưởng"
+msgstr "Tổ Hợp"
 
 msgid "game.title"
 msgstr "Vực Thẳm Vô Tận"
@@ -109,7 +109,7 @@ msgid "nav.relics"
 msgstr "Di Vật"
 
 msgid "nav.resonance"
-msgstr "Cộng Hưởng"
+msgstr "Tổ Hợp"
 
 msgid "nav.runes"
 msgstr "Ấn"
@@ -166,7 +166,7 @@ msgid "reset.committed_reward"
 msgstr "Đã nhận +%s Hồn Thạch."
 
 msgid "reset.rebirth_info"
-msgstr "Tinh Hoa và tiến trình Ấn sẽ đặt lại, gồm mở khóa và Thăng Hoa. Bạn giữ Hồn Thạch, nâng cấp vĩnh viễn và thiết lập Cộng Hưởng."
+msgstr "Tinh Hoa và tiến trình Ấn sẽ đặt lại, gồm mở khóa và Thăng Hoa. Bạn giữ Hồn Thạch, nâng cấp vĩnh viễn và thiết lập Tổ Hợp."
 
 msgid "reset.rebirth_preview"
 msgstr "Xác nhận Tái Sinh"
@@ -370,7 +370,7 @@ msgid "resonance.available"
 msgstr "Sẵn sàng"
 
 msgid "resonance.active"
-msgstr "Đang cộng hưởng"
+msgstr "Đang tổ hợp"
 
 msgid "resonance.waiting"
 msgstr "Cần mở khóa cả hai Ấn"
@@ -442,7 +442,7 @@ msgid "stat.exponent_example"
 msgstr "100^1,10 ≈ 158,49"
 
 msgid "stat.exponent_source"
-msgstr "Hồn Điện, Cộng Hưởng và Thiên Phú"
+msgstr "Hồn Điện, Tổ Hợp và Thiên Phú"
 
 msgid "stat.speed_help"
 msgstr "Tổng chu kỳ/giây. Mỗi Ấn dùng Tốc Độ riêng."
@@ -451,7 +451,7 @@ msgid "stat.speed_example"
 msgstr "Tốc Độ một Ấn gấp đôi thì sản lượng gốc của Ấn đó gấp đôi."
 
 msgid "stat.speed_source"
-msgstr "Cấp, Hồn Điện, Cộng Hưởng, Linh Trận và Thiên Phú"
+msgstr "Cấp, Hồn Điện, Tổ Hợp, Linh Trận và Thiên Phú"
 
 msgid "stat.income_formula"
 msgstr "Thu nhập = (Σ(Sức Mạnh × Tốc Độ) × Khuếch Đại)^Lũy Thừa × thưởng"
@@ -478,7 +478,7 @@ msgid "shop.next_page"
 msgstr "Trang nâng cấp sau"
 
 msgid "resonance.locked"
-msgstr "Tái Sinh lần đầu để mở Cộng Hưởng."
+msgstr "Tái Sinh lần đầu để mở Tổ Hợp."
 
 msgid "resonance.choose_pairs"
 msgstr "Chọn tối đa %d cặp Ấn"
@@ -979,7 +979,7 @@ msgid "rebirth.milestones"
 msgstr "Mốc mở khóa"
 
 msgid "rebirth.milestone.hall"
-msgstr "Hồn Điện · Cộng Hưởng"
+msgstr "Hồn Điện · Tổ Hợp"
 
 msgid "rebirth.milestone.frost"
 msgstr "Băng · Lôi"
@@ -1141,7 +1141,7 @@ msgid "eternity.locked"
 msgstr "Chưa mở Vĩnh Hằng."
 
 msgid "shop.unlock_pairs"
-msgstr "Mở Cộng Hưởng"
+msgstr "Mở Tổ Hợp"
 
 msgid "shop.unlock_forms"
 msgstr "Mở Linh Trận"

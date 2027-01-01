@@ -205,7 +205,7 @@ func _reset_and_shop() -> void:
 	await _check_reset_portraits("rebirth", ResetPreview.REBIRTH_ICON, "layer.rebirth")
 	await _capture("rebirth")
 	_fund("1e11")
-	_check(not dialog._reward_chip.visible, "The live preview has no duplicate reward chip.")
+	_check(not dialog._offline_rewards.visible, "The live preview has no duplicate reward chip.")
 	var before := _game.snapshot()
 	await _click(dialog._cancel)
 	_check(_game.snapshot() == before and not _shell._dialog.is_open(), "Rebirth Cancel must preserve all progress.")
@@ -276,7 +276,22 @@ func _drag_content() -> void:
 	var runes := _shell._runes
 	scroll.scroll_vertical = 0
 	await _tree.process_frame
-	var point := runes._orbit._buttons[1].get_global_rect().get_center()
+	await _swipe_from(runes._orbit._buttons[1].get_global_rect().get_center())
+	_check(not scroll.visible and scroll.scroll_vertical == 0, "Dragging must not scroll the fixed outer Rune page.")
+	_check(runes._list_scroll.scroll_vertical > 0, "Dragging outside the list scrolls the Rune overview.")
+	_check(runes._card.entry.id == "blood" and not _shell._dialog.is_open(), "A drag must not select the Rune where it started.")
+	runes._list_scroll.scroll_vertical = 0
+	await _tree.process_frame
+	await _tree.process_frame
+	var level: int = _game.snapshot().runes.blood.level
+	await _swipe_from(runes._rows[0].action.get_global_rect().get_center())
+	_check(runes._list_scroll.scroll_vertical > 0 and _game.snapshot().runes.blood.level == level
+		and not _shell._dialog.is_open(), "Dragging across the purchase target scrolls without buying.")
+	runes._list_scroll.scroll_vertical = 0
+	scroll.scroll_vertical = 0
+
+
+func _swipe_from(point: Vector2) -> void:
 	var emulated_touch := Input.emulate_touch_from_mouse
 	var emulated_mouse := Input.emulate_mouse_from_touch
 	# Supply a touchscreen hint on desktop. Input then forwards both the
@@ -301,9 +316,6 @@ func _drag_content() -> void:
 	await _tree.process_frame
 	Input.emulate_touch_from_mouse = emulated_touch
 	Input.emulate_mouse_from_touch = emulated_mouse
-	_check(not scroll.visible and scroll.scroll_vertical == 0, "Dragging must not scroll the Rune page.")
-	_check(runes._card.entry.id == "blood", "A drag must not select the Rune where it started.")
-	scroll.scroll_vertical = 0
 
 
 func _input_touch(event: InputEvent) -> void:

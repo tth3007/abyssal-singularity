@@ -323,6 +323,8 @@ static func coefficient_number(value: float) -> String:
 	if not is_finite(value):
 		return "—"
 	var magnitude := absf(value)
+	if magnitude >= 0.0001 and magnitude < 1000.0:
+		return localized_decimal(String.num(value, 4).trim_suffix(".0"))
 	var amount := BigNumber.from_factor(magnitude)
 	if amount == null:
 		return "—"

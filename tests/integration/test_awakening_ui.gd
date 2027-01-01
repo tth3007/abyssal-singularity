@@ -153,7 +153,7 @@ func _rebirth(directory: String, visual_checks: RefCounted) -> void:
 	await visual_checks.check_rebirth_core()
 	await _tap(core)
 	var quote := _game.preview_rebirth()
-	_check(_shell._dialog._mode == "rebirth" and quote.ok and not _dialog._reward_chip.visible,
+	_check(_shell._dialog._mode == "rebirth" and quote.ok and not _dialog._offline_rewards.visible,
 		"At the exact threshold the core opens the same milestone modal with a single reward.")
 	_game._state.economy.essence = BigNumber.parse("1e12")
 	await _tap(_dialog._confirm)
