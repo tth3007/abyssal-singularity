@@ -52,7 +52,10 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 	await suite._tap(shell._navigation.tabs[1])
 	await suite._tap(shell._awakening._subtabs.buttons[3])
 	var refinement := shell._awakening._refinement
-	suite._check(shell._refine_dock.visible and shell.get_global_rect().encloses(refinement._buy.get_global_rect())
+	suite._check(shell._refine_dock.visible and refinement.is_ancestor_of(shell._refine_dock)
+		and refinement.get_global_rect().encloses(refinement._buy.get_global_rect())
+		and shell._awakening.get_global_rect().encloses(refinement._buy.get_global_rect())
+		and refinement._scroll.visible
 		and refinement._buy.size.y >= 44 and shell._awakening._subtabs._compact_title.visible, "N12 pinned refinement and compact header")
 	var tabs := shell._awakening._subtabs
 	suite._check(tabs._compact_icon.is_visible_in_tree() and tabs._compact_icon.texture != null
@@ -71,10 +74,16 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 	shell._session.command("essence", "0")
 	await suite._settle()
 	var placement := shell._runes.get_global_rect()
-	shell._rune_action("flame", "unlock")
+	var before := game.snapshot()
+	suite._check(shell._runes._rows[0].action.disabled and shell._runes._rows[1].action.disabled, "Owner: insufficient Essence disables buy/unlock")
+	await suite._tap(shell._runes._rows[0].action)
+	shell._rune_action("flame", "unlock") # stale UI command still cannot purchase.
 	await suite._settle()
-	suite._check(shell._banner.visible and shell._notice_popup.key == "status.insufficient_essence" and shell._runes.get_global_rect() == placement and shell._notice_popup._timer.wait_time == 3.0,
-		"N10 floating 3s notice")
+	suite._check(not shell._banner.visible and game.snapshot() == before and shell._runes.get_global_rect() == placement, "Owner: no insufficient Essence toast or transaction")
+	await suite._capture("dual-b-insufficient-vi")
+	shell._show_notice("status.locked")
+	await suite._settle()
+	suite._check(shell._banner.visible and shell._notice_popup.key == "status.locked" and shell._notice_popup._timer.wait_time == 3.0, "N10 other errors still use compact 3s notice")
 	suite._check(shell._notice_popup.get_global_rect().position.y >= shell._header.get_global_rect().end.y + 3.0
 		and not shell._notice_popup.get_global_rect().intersects(shell._header.get_global_rect())
 		and shell._notice_popup.size.y <= 36.0, "N10 compact toast never covers resource header")

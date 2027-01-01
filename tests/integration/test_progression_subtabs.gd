@@ -91,7 +91,18 @@ func check_refinement_layout(page: RefinementScreen) -> void:
 			var hint := page._note.get_parent() as OrnamentalTextSeparator
 			if _shell.size.y < 590:
 				_driver._check(_shell._refine_dock.visible and _shell._refine_dock.get_global_rect().encloses(bounds)
-					and _shell.get_global_rect().encloses(bounds), "N12 short refinement purchase is pinned")
+					and page.get_global_rect().encloses(bounds) and _screen.get_global_rect().encloses(bounds)
+					and page._scroll.visible, "N12 short refinement purchase pinned inside body")
+				if locale == "vi" and page._scroll.get_v_scroll_bar().visible:
+					page._scroll.scroll_vertical = 0
+					await _tree.process_frame
+					var pinned_bounds := page._buy.get_global_rect()
+					var before := _game.snapshot()
+					await _drag_from(_screen.get_global_rect().position + Vector2(3, _screen.size.y * 0.6))
+					_driver._check(page._scroll.scroll_vertical > 0 and page._buy.get_global_rect() == pinned_bounds
+						and _game.snapshot() == before, "Swipe outer Tinh Luyện frame scrolls content with fixed purchase")
+					page._scroll.scroll_vertical = 0
+					await _tree.process_frame
 			else:
 				_shell._scroll.ensure_control_visible(page._buy)
 				await _tree.process_frame
@@ -241,33 +252,37 @@ func _drag_formation_margin() -> void:
 	_driver._check(scroll.get_v_scroll_bar().visible, "Short Linh Trận viewport requires scrolling.")
 	if scroll.get_v_scroll_bar().visible:
 		var point := scroll.get_global_rect().position + Vector2(3, scroll.size.y * 0.72)
-		var original_touch := Input.emulate_touch_from_mouse
-		var original_mouse := Input.emulate_mouse_from_touch
-		Input.emulate_touch_from_mouse = true
-		Input.emulate_mouse_from_touch = true
-		var touch := InputEventScreenTouch.new()
-		touch.pressed = true
-		touch.position = point
-		Input.parse_input_event(touch.xformed_by(_tree.root.get_stretch_transform()))
-		Input.flush_buffered_events()
-		var last := point
-		for delta: float in [12.0, 32.0, 60.0, 90.0]:
-			var drag := InputEventScreenDrag.new()
-			drag.position = point - Vector2(0, delta)
-			drag.relative = drag.position - last
-			last = drag.position
-			Input.parse_input_event(drag.xformed_by(_tree.root.get_stretch_transform()))
-			Input.flush_buffered_events()
-			await _tree.process_frame
-		var release := InputEventScreenTouch.new()
-		release.position = last
-		Input.parse_input_event(release.xformed_by(_tree.root.get_stretch_transform()))
-		Input.flush_buffered_events()
-		await _tree.process_frame
+		await _drag_from(point)
 		_driver._check(scroll.scroll_vertical > 0, "Touch-drag of the outer content margin scrolls Linh Trận.")
-		Input.emulate_touch_from_mouse = original_touch
-		Input.emulate_mouse_from_touch = original_mouse
 	_tree.root.size = original_size
 	_tree.root.content_scale_size = Vector2i(320, 568)
 	scroll.scroll_vertical = 0
 	await _tree.process_frame
+
+
+func _drag_from(point: Vector2) -> void:
+	var original_touch := Input.emulate_touch_from_mouse
+	var original_mouse := Input.emulate_mouse_from_touch
+	Input.emulate_touch_from_mouse = true
+	Input.emulate_mouse_from_touch = true
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	touch.position = point
+	Input.parse_input_event(touch.xformed_by(_tree.root.get_stretch_transform()))
+	Input.flush_buffered_events()
+	var last := point
+	for delta: float in [12.0, 32.0, 60.0, 90.0]:
+		var drag := InputEventScreenDrag.new()
+		drag.position = point - Vector2(0, delta)
+		drag.relative = drag.position - last
+		last = drag.position
+		Input.parse_input_event(drag.xformed_by(_tree.root.get_stretch_transform()))
+		Input.flush_buffered_events()
+		await _tree.process_frame
+	var release := InputEventScreenTouch.new()
+	release.position = last
+	Input.parse_input_event(release.xformed_by(_tree.root.get_stretch_transform()))
+	Input.flush_buffered_events()
+	await _tree.process_frame
+	Input.emulate_touch_from_mouse = original_touch
+	Input.emulate_mouse_from_touch = original_mouse

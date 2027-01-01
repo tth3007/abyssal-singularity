@@ -149,9 +149,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	_settings.warning_selected.connect(func(enabled: bool) -> void: _show_action_failure(_game.phantoms.set_warning(enabled)))
 	_settings.closed.connect(_open.bind("runes"))
 	pages.add_child(_settings)
-	_refine_dock = CompactRefinementDock.new()
-	_stack.add_child(_refine_dock)
-	_refine_dock.configure(_awakening._refinement._buy)
+	_refine_dock = _awakening._refinement._dock
 	_navigation = ShellNavigation.new()
 	_stack.add_child(_navigation)
 	_navigation.section_requested.connect(_open)
@@ -181,7 +179,6 @@ func _refresh() -> void:
 	_notice_popup.refresh(view.active, _game.is_catching_up())
 	_runes.visible = _section == "runes"
 	_scroll.visible = _section in ["awakening", "soul_shop", "settings", "singularity"]
-	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _section == "soul_shop" else ScrollContainer.SCROLL_MODE_AUTO
 	_singularity.visible = _section == "singularity"
 	_header.show()
 	if _singularity.visible:
@@ -194,7 +191,6 @@ func _refresh() -> void:
 		_chapter_sync = true
 		_awakening.refresh(view)
 		_section = "soul_shop" if _awakening._subtabs.selected == 0 else "awakening"
-		_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _section == "soul_shop" else ScrollContainer.SCROLL_MODE_AUTO
 		_chapter_sync = false
 	if _settings.visible:
 		_settings.refresh(view.reduced_motion, view.active, _game.phantoms.warning_enabled(), _game.phantoms.available())
@@ -248,7 +244,11 @@ func _buy_soul(id: String) -> void:
 
 func _show_purchase_failure(result: Variant) -> void:
 	if not result.ok:
-		_show_notice(ResetPreview.purchase_error_key(result))
+		var key := ResetPreview.purchase_error_key(result)
+		if key == "status.insufficient_essence":
+			_refresh()
+			return
+		_show_notice(key)
 
 func _set_mode(mode: String) -> void:
 	_mode = _game.phantoms.choose_mode(mode)

@@ -32,4 +32,6 @@ static func pages(shell: Variant, short: bool) -> void:
 		return
 	shell._awakening.set_short(short)
 	shell._singularity.set_short(short)
-	shell._refine_dock.update(short and shell._awakening.visible and shell._awakening._subtabs.selected == 3)
+	var pin: bool = short and shell._awakening.visible and shell._awakening._subtabs.selected == 3
+	shell._awakening._refinement.set_compact(pin)
+	shell._scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if pin or shell._section == "soul_shop" else ScrollContainer.SCROLL_MODE_AUTO

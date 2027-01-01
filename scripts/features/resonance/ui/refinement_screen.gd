@@ -18,6 +18,10 @@ var _buy_label: Label
 var _buy_price: Label
 var _buy_icon: TextureRect
 var _quote: AwakeningQuote
+var _content: VBoxContainer
+var _scroll: ScrollContainer
+var _dock: CompactRefinementDock
+var _compact := false
 
 
 func configure(game: GameManagerNode, config: Dictionary, runes: Array[Dictionary]) -> void:
@@ -28,8 +32,11 @@ func configure(game: GameManagerNode, config: Dictionary, runes: Array[Dictionar
 
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 4)
+	size_flags_vertical = SIZE_EXPAND_FILL
+	_content = UiParts.stack(self, 4)
+	_content.size_flags_horizontal = SIZE_EXPAND_FILL
 	for start: int in [0, 5]:
-		var row := UiParts.row(self, 3)
+		var row := UiParts.row(_content, 3)
 		for column: int in 5:
 			var slot := AwakeningRuneSlot.new()
 			slot.pressed.connect(_select.bind(start + column))
@@ -37,7 +44,7 @@ func _ready() -> void:
 			_slots.append(slot)
 	var inset := MarginContainer.new()
 	inset.add_theme_constant_override(&"margin_top", 8)
-	add_child(inset)
+	_content.add_child(inset)
 	var detail := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(inset)), 4)
 	var title_row := UiParts.row(detail)
 	_portrait = UiParts.icon(null, 30)
@@ -59,8 +66,30 @@ func _ready() -> void:
 	_build_purchase_button(detail)
 	var hint := OrnamentalTextSeparator.new()
 	hint.font_size = 12
-	add_child(hint)
+	_content.add_child(hint)
 	_note = hint.label
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	_scroll.scroll_deadzone = 8
+	_scroll.follow_focus = true
+	add_child(_scroll)
+	_scroll.hide()
+	_dock = CompactRefinementDock.new()
+	add_child(_dock)
+	_dock.configure(_buy)
+
+
+func set_compact(compact: bool) -> void:
+	if _compact == compact:
+		return
+	_compact = compact
+	_dock.update(compact)
+	_content.reparent(_scroll if compact else self, false)
+	if not compact:
+		move_child(_content, 0)
+	_scroll.visible = compact
+	_scroll.scroll_vertical = 0
 
 
 func _build_purchase_button(detail: VBoxContainer) -> void:
