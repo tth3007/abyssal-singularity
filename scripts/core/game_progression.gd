@@ -91,9 +91,14 @@ func preview_rebirth(state: GameState, runtime: GameRuntime) -> RebirthQuote:
 
 
 func preview_breakthrough(state: GameState) -> BreakthroughQuote:
-	return _catalog.breakthrough.preview(state.awakening.ts, state.economy.essence,
+	var quote := _catalog.breakthrough.preview(state.awakening.ts, state.economy.essence,
 		state.breakthroughs, state.dark_matter, state.awakening.revision, state.secret_seals,
 		_catalog.dark_hall.reward_bonus(state.dark_hall_levels))
+	if not quote.converged:
+		var kept := _catalog.talents.retained(state.awakening.ts if quote.is_final else 0,
+			state.breakthroughs + 1, state.talents)
+		quote.talents_lost = state.talents.slice(kept.size())
+	return quote
 
 
 func stage_breakthrough(state: GameState, quote: BreakthroughQuote) -> GameState:

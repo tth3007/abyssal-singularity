@@ -14,6 +14,8 @@ var final_stage: int
 var seals: int
 var seal_gift: int
 var fraction := 0.0
+# Talents that this Breakthrough would return because extra-cycle points expire.
+var talents_lost: Array[String] = []
 
 
 func matches(other: BreakthroughQuote) -> bool:

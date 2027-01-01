@@ -91,6 +91,8 @@ static func rune_actions(
 		var cap := purchases.level_cap(rune.ascension)
 		var rank_cap := catalog_data.ascension.rank_cap(state.breakthroughs)
 		var row := {"cap": cap, "count": 0, "rank_cap": rank_cap,
+			"rank_limit": catalog_data.ascension.rank_limit,
+			"next_rank_stage": catalog_data.ascension.next_rank_stage(state.breakthroughs),
 			"rank_maxed": rune.ascension >= rank_cap and rune.level == cap}
 		if rune.unlocked:
 			var quote := purchases.quote_levels(

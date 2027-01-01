@@ -13,6 +13,7 @@ func run() -> PackedStringArray:
 	_rank_cap()
 	_gates_fit_rank_cap()
 	_reward_rounding()
+	_reward_bands()
 	_talent_points_after_reset()
 	_older_saves()
 	return _failures
@@ -20,6 +21,7 @@ func run() -> PackedStringArray:
 
 func _rank_cap() -> void:
 	var caps := [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7]
+	var next_stages := [3, 3, 3, 6, 6, 6, 9, 9, 9, 0, 0]
 	var pricing := GameBootstrap.create_pricing(_catalog)
 	for count: int in caps.size():
 		var cap: int = caps[count]
@@ -36,6 +38,7 @@ func _rank_cap() -> void:
 		state.economy.essence = BigNumber.parse("1e200")
 		var before := game.snapshot()
 		var row: Dictionary = game.ui_snapshot("max", "runes").rune_actions.blood
+		_check(row.rank_limit == 7 and row.next_rank_stage == next_stages[count], "Next cap after %d" % count)
 		_check(row.maxed and row.rank_maxed and row.rank_cap == cap and not row.ascend_allowed
 			and game.ascend("blood").error_code == CODE.ASCENSION_CAP
 			and game.buy_levels("blood", "max").error_code == PurchaseResult.Code.LEVEL_CAP
@@ -75,6 +78,23 @@ func _reward_rounding() -> void:
 	_check(quote.ok and quote.reward.compare(BigNumber.parse("7")) == 0, "5 × 1.5 floors to 7")
 
 
+func _reward_bands() -> void:
+	var state := GameBootstrap.create_state(_catalog)
+	state.breakthroughs = 1
+	var game := _start(state)
+	for step: Array in [["1e13", [false, false, false]], ["1e14", [true, false, false]],
+			["9.99e14", [true, false, false]], ["1e15", [true, true, false]], ["1e16", [true, true, true]]]:
+		state.economy.essence = BigNumber.parse(step[0])
+		var quote := game.preview_rebirth()
+		_check(quote.base_reward == 3
+			and quote.bands.map(func(band: Dictionary) -> float: return band.factor) == [1.0, 1.5, 2.0]
+			and quote.bands.map(func(band: Dictionary) -> bool: return band.reached) == step[1]
+			and quote.bands.map(func(band: Dictionary) -> Dictionary: return band.essence) == ["1e14", "1e15", "1e16"].map(
+				func(text: String) -> Dictionary: return BigNumber.parse(text).serialize()),
+			"Reward bands at %s Essence, gate still locked" % step[0])
+	game.free()
+
+
 func _talent_points_after_reset() -> void:
 	var state := FIXTURES.scenario(_catalog, "ts10-transcendence")
 	state.awakening.ts = 20
@@ -82,10 +102,13 @@ func _talent_points_after_reset() -> void:
 	state.economy.essence = BigNumber.parse("1e40")
 	state.talents = ["huyet_no", "cuong_nang", "thoi_luu", "thien_pha", "gia_toc"]
 	var game := _start(state)
-	_check(game.breakthrough(game.preview_breakthrough()).ok, "Breakthrough with five points at cycle 20")
+	var quote := game.preview_breakthrough()
+	_check(quote.talents_lost == ["gia_toc"], "The quote names each Talent that will be returned")
+	_check(game.breakthrough(quote).ok, "Breakthrough with five points at cycle 20")
 	_check(state.talents == ["huyet_no", "cuong_nang", "thoi_luu", "thien_pha"]
 		and _catalog.talents.valid_allocations(0, 1, state.talents),
 		"Points from extra cycles return, newest node first")
+	_check(game.preview_breakthrough().talents_lost.is_empty(), "No warning when every Talent is kept")
 	_check(_codec.decode(_codec.encode(state, 1, 0.0)).state != null, "Kept Talents load at cycle 0")
 	_check(game.ui_snapshot("x1", "runes").access.talent and game.confirm_talent(game.preview_talent("respec")).ok
 		and game.ui_snapshot("x1", "talent").talent.available == 4, "Talents stay usable below cycle 10")
