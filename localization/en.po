@@ -1054,10 +1054,10 @@ msgid "singularity.help"
 msgstr "Earned on Breakthrough and kept across cycles."
 
 msgid "singularity.reset"
-msgstr "Reset Essence, Runes, Ascensions, cycle Mastery, Soul Stones, Soul Hall, Awakening and Talents."
+msgstr "Reset: Essence, Runes, Ascensions, cycle Rebirth, Soul Stones, Soul Hall, Combination, Formation, Refinement, Talents and cycle Mastery."
 
 msgid "singularity.keep"
-msgstr "Keep Singularity, Singular Matter, lifetime progress, legacy rights, formation layout and settings."
+msgstr "Keep: Singularity, Singular Matter, Purification, Primordial Energy, lifetime progress, legacy rights, formation layout and settings."
 
 msgid "nav.singularity_tree"
 msgstr "Singularity Array"
@@ -1183,10 +1183,16 @@ msgid "nav.dark_hall"
 msgstr "Dark Hall"
 
 msgid "singularity.milestones"
-msgstr "Breakthrough Milestones"
+msgstr "Singularity Array"
 
 msgid "singularity.transition"
 msgstr "Breakthrough %d → %d"
 
 msgid "singularity.milestones_button"
-msgstr "Milestones"
+msgstr "Singularity Array"
+
+msgid "singularity.reset_none"
+msgstr "Reset: None"
+
+msgid "singularity.keep_all"
+msgstr "Keep: Entire build; unlock Eclipse."

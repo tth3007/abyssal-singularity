@@ -1054,10 +1054,10 @@ msgid "singularity.help"
 msgstr "Nhận khi Đột Phá và giữ qua các vòng."
 
 msgid "singularity.reset"
-msgstr "Đặt lại Tinh Hoa, Ấn, Thăng Hoa, Tinh Thông vòng, Hồn Thạch, Hồn Điện, Thức Tỉnh và Thiên Phú."
+msgstr "Đặt lại: Tinh Hoa, Ấn, Thăng Hoa, Tái Sinh vòng, Hồn Thạch, Hồn Điện, Tổ Hợp, Linh Trận, Tinh Luyện, Thiên Phú, Tinh Thông vòng."
 
 msgid "singularity.keep"
-msgstr "Giữ Dị Điểm, Dị Chất, lịch sử, quyền kế thừa, bố trí Linh Trận và cài đặt."
+msgstr "Giữ: Dị Điểm, Dị Chất, Tịnh Hóa, Nguyên Năng, lịch sử, quyền kế thừa, bố trí Linh Trận và cài đặt."
 
 msgid "nav.singularity_tree"
 msgstr "Dị Điểm Đồ"
@@ -1183,10 +1183,16 @@ msgid "nav.dark_hall"
 msgstr "Ám Điện"
 
 msgid "singularity.milestones"
-msgstr "Mốc Đột Phá"
+msgstr "Dị Điểm Đồ"
 
 msgid "singularity.transition"
 msgstr "Lần %d → %d"
 
 msgid "singularity.milestones_button"
-msgstr "Mốc Đột Phá"
+msgstr "Dị Điểm Đồ"
+
+msgid "singularity.reset_none"
+msgstr "Đặt lại: Không"
+
+msgid "singularity.keep_all"
+msgstr "Giữ: Toàn bộ tiến trình, mở Thiên Thực."

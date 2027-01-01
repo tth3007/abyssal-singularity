@@ -33,6 +33,7 @@ func bind(game: GameManagerNode, config: Dictionary) -> void:
 	add_child(_dialog)
 	_breakthrough_panel = BreakthroughPanel.new()
 	_dialog._extra.add_child(_breakthrough_panel)
+	_breakthrough_panel.minimum_size_changed.connect(_layout_breakthrough.call_deferred)
 	_requirements = RebirthRequirements.new()
 	_dialog._extra.add_child(_requirements)
 	_requirements.configure(config.awakening, config.talents.unlock_ts)
@@ -105,6 +106,12 @@ func _render_breakthrough() -> void:
 		("feature.convergence" if _breakthrough_quote.is_final else "singularity.action"))
 	_dialog.show_panel(title, icon, _error, _breakthrough_panel,
 		"" if read_only else tr("singularity.action"), not read_only and _breakthrough_quote.ok)
+	_layout_breakthrough.call_deferred()
+
+
+func _layout_breakthrough() -> void:
+	if _mode in ["breakthrough", "breakthrough_milestones"] and _dialog.visible:
+		_dialog._layout()
 
 
 func preview_rebirth() -> void:
