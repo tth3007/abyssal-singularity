@@ -10,6 +10,7 @@ signal save_failed(code: SaveResult.Code)
 signal save_succeeded
 
 var _saves: SaveService
+var _save_events := GameSaveNotifications.new(save_succeeded, save_failed)
 var _clock: OfflineClock
 var _job: GameCatchUp
 var _blocked := false
@@ -262,8 +263,8 @@ func _commit_progression(staged: GameState, result: ProgressionResult, notify: C
 	if _saves != null:
 		var timestamp := _clock.now()
 		var status := _saves.save_game(staged, timestamp, _runtime.simulation_remainder())
+		_save_events.record(status)
 		if status != SaveResult.Code.SAVED:
-			_report_failure(status)
 			_mutating = inside_frame
 			return ProgressionResult.new(ProgressionResult.Code.SAVE_FAILED, "Could not save progression.")
 		_clock.checkpoint = timestamp
@@ -274,6 +275,8 @@ func _commit_progression(staged: GameState, result: ProgressionResult, notify: C
 	if notify.is_valid():
 		notify.call()
 	_mutating = inside_frame
+	if not inside_frame:
+		_save_events.publish()
 	return result
 
 
@@ -300,20 +303,16 @@ func save_game() -> SaveResult.Code:
 	# progress up to pause. A cold restart will use the older disk checkpoint.
 	_clock.checkpoint = timestamp
 	var status := _saves.save_game(_state, timestamp, _runtime.simulation_remainder())
-	if status != SaveResult.Code.SAVED:
-		_report_failure(status)
+	_save_events.record(status)
 	_since_save = 0.0
 	_mutating = false
-	if status == SaveResult.Code.SAVED:
-		save_succeeded.emit()
+	_save_events.publish()
 	return status
 
-func _report_failure(status: SaveResult.Code) -> void:
-	push_warning("Save failed: " + SaveResult.Code.keys()[status])
-	save_failed.emit(status)
 
 func is_catching_up() -> bool:
 	return _job != null
+
 
 func retry_offline() -> void:
 	if _blocked and not _paused and not _mutating:
@@ -336,6 +335,7 @@ func _process_offline() -> void:
 	if status != SaveResult.Code.SAVED:
 		_abort_offline(status)
 		return
+	_save_events.record(status)
 	var seconds := _job.seconds
 	offline_energy = _job.state.purification.energy.sub(_state.purification.energy)
 	offline_matter = _job.state.dark_matter - _state.dark_matter
@@ -352,7 +352,7 @@ func _process_offline() -> void:
 func _abort_offline(status: SaveResult.Code) -> void:
 	_blocked = not _job.synthetic
 	_job = null
-	_report_failure(status)
+	_save_events.record(status)
 
 
 func _notification(what: int) -> void:
@@ -380,21 +380,21 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _job != null and not _mutating and not _paused:
-		_mutating = true
-		_process_offline()
-		_mutating = false
-		return
-	if not _can_mutate():
+	var offline := _job != null and not _mutating and not _paused
+	if not offline and not _can_mutate():
 		return
 	_mutating = true
-	if _pacer.advance(_runtime, delta, _speed, _catalog.game.tick_seconds, phantoms.tick):
-		state_changed.emit()
-	if _runtime.has_failed():
-		set_process(false)
-		push_error("Game simulation stopped after a tick could not be committed.")
+	if offline:
+		_process_offline()
+	else:
+		if _pacer.advance(_runtime, delta, _speed, _catalog.game.tick_seconds, phantoms.tick):
+			state_changed.emit()
+		if _runtime.has_failed():
+			set_process(false)
+			push_error("Game simulation stopped after a tick could not be committed.")
 	_mutating = false
-	if _saves != null and is_finite(delta) and delta > 0.0:
+	_save_events.publish()
+	if not offline and _saves != null and is_finite(delta) and delta > 0.0:
 		_since_save += delta
 		if _since_save >= _catalog.game.autosave_seconds:
 			save_game()

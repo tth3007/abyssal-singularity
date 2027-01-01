@@ -50,6 +50,8 @@ func _run() -> void:
 	else:
 		failures.append_array(SAVES.new().run(directory))
 		failures.append_array(ISOLATION.new().run(directory))
+		var recovery := preload("res://tests/integration/test_save_notifications.gd").new()
+		failures.append_array(await recovery.run(self, directory))
 	for failure: String in failures:
 		push_error(failure)
 	print("GM checks: %d failure(s)." % failures.size())
