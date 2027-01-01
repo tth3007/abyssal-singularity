@@ -1,12 +1,52 @@
-# Guideline UI 01-01-2027, v1
+# Rà soát UI 01-01-2027
 
-Claude rà soát trên `release2` commit `ad9322b`, chạy game thật bằng Godot 4.7.2 và chụp 44 màn hình mỗi lượt (VI và EN ở 9:20, VI ở 9:16 và máy tính bảng 3:4). Chưa thử trên điện thoại thật. Tình trạng từng việc nằm ở [report.md](../report.md), file này chỉ mô tả cách làm.
+- Người đề xuất: Claude
+- Người làm: ChatGPT
+- Trạng thái: Xong phần đã giao. PR #78 đang chờ Huy merge
+- Dựa trên: `release2` commit `ad9322b`
 
-File này gộp và thay hai file cũ `guidelineChatgpt.md` và `ui-audit.md`. Mã việc giữ nguyên: **L** là lệch logic và UI, **U** là bổ sung UI, **N** là lỗi mới, **P** là đề xuất.
+Claude chạy game thật bằng Godot 4.7.2 và chụp 44 màn hình mỗi lượt (VI và EN ở 9:20, VI ở 9:16 và máy tính bảng 3:4). Chưa thử trên điện thoại thật.
+
+Mã việc: **L** là lệch logic và UI, **U** là bổ sung UI, **N** là lỗi mới, **P** là đề xuất, **K** là kích thước.
+
+## Kết quả
+
+| Mã | Việc | Trạng thái | PR |
+|---|---|---|---|
+| L1, U1 | Ấn tối đa không mời Thăng Hoa, hiện bậc/giới hạn | Xong | PR #77 |
+| L2 | Thiên Phú, Tinh Thông không báo khóa sau Đột Phá | Xong | PR #75 |
+| L3 | Nguồn Lũy Thừa có Linh Trận | Chờ merge. popup nguồn chỉ số cơ bản | PR #78 |
+| L4 | Sửa luật cũ trong tài liệu UI | Xong | PR #75 |
+| U2 | Giải thích thưởng Tái Sinh | Xong | PR #75 |
+| U4 | Giải thích điểm Thiên Phú, cảnh báo mất nút | Xong | PR #75 |
+| U3, P2, P3 | Bảng "Hiện tại → Sau Đột Phá" | Chờ merge. bảng từ quote, không tính lại ở UI | PR #78 |
+| UI-RESET-2COL | Bố cục Đặt lại/Giữ lại 2 cột bằng nhau, line dọc/ngang, icon mới, từng node mất trong Đặt lại theo quote | Xong | PR #75 |
+| K1 | Test UI dùng đúng khung rộng 320 | Xong | PR #77 |
+| N1 | Popup Đột Phá và đặt lại Thiên Phú tự cập nhật báo giá | Xong | PR #77 |
+| N2 | Ví Dị Chất không cắt số | Xong | PR #77 |
+| N3 | Giá nâng Ấn giữ đủ đơn vị | Xong | PR #77 |
+| N4 | Popup Ấn khóa ôm vừa nội dung | Xong | PR #77 |
+| N5 | Ấn khóa báo đúng lý do | Xong | PR #77 |
+| N6 | Lỗi Phân Thân hiện trong thẻ | Xong | PR #77 |
+| N7 | Thiên Thực ghi "Sắp ra mắt" | Xong | PR #77 |
+| N8 | Chữ khớp logic (N8a–N8f) | Chờ merge. giữ tên Hợp Nhất theo Huy | PR #78 |
+| N9 | Chữ bị cắt ở bề rộng 320 (N9a–N9g) | Chờ merge. N9a–f Xong; N9g cỡ tối thiểu 10, ellipsis rõ + tooltip ở trường hợp ngoại lệ; chưa kiểm toàn bộ nhãn cực trị | PR #78 |
+| N10 | Thông báo lỗi tự ẩn, nói rõ lý do | Chờ merge. Lỗi thường Xong; lỗi lưu giữ qua tab, xóa sau hành động lưu thành công đã biết; chờ tín hiệu autosave thành công | PR #78 |
+| N11 | Thống nhất tên gọi | Chờ merge | PR #78 |
+| N12 | Bố cục màn hình thấp | Chờ merge. tiêu đề gọn, ghim nút | PR #78 |
+| P1 | Hiện nguồn chỉ số | Chờ merge. Nguồn cơ bản Xong; hệ số chi tiết chờ duyệt | PR #78 |
+
+Dữ liệu U3, P2, P3 do Claude thêm ở PR #76.
+
+Phần còn lại đã tách thành request mới:
+- N9g (rà nhãn cực trị), P1 (hệ số chi tiết), P4–P8 và U5: [claude_ui-improvements_20270101_v1.md](../requests/claude_ui-improvements_20270101_v1.md)
+- N10 (tín hiệu lưu thành công): [gpt_save-success-signal_20270101_v1.md](../requests/gpt_save-success-signal_20270101_v1.md)
+
+Phần dưới là nội dung giao việc ban đầu, giữ nguyên để tra cứu.
 
 ## 1. Quy định chung
 
-- ChatGPT sửa UI, chữ hiển thị và tài liệu UI. **Không sửa** `data/`, `scripts/core/`, công thức, save hay reset. Thiếu dữ liệu thì thêm dòng vào mục "Cần Claude" của `report.md`.
+- ChatGPT sửa UI, chữ hiển thị và tài liệu UI. **Không sửa** `data/`, `scripts/core/`, công thức, save hay reset. Thiếu dữ liệu thì tạo request `gpt_*` cho Claude.
 - Công thức đúng nằm ở `CORE_V2_CONTRACT.md` §11. Tài liệu cũ hơn mà khác thì theo §11.
 - Không viết cứng số cân bằng trong UI hay trong chữ. Lấy từ quote, snapshot hoặc catalog.
 - Chữ mới phải có ở cả `localization/vi.po` và `localization/en.po`, placeholder khớp nhau.
@@ -25,7 +65,7 @@ File này gộp và thay hai file cũ `guidelineChatgpt.md` và `ui-audit.md`. M
 - **Lỗi:** nhiều test UI gán `content_scale_size = root.size`, nên "360×800" trong test rộng hơn máy thật 40 đơn vị và bỏ lọt lỗi cắt chữ.
 - **Code:** tìm `content_scale_size` trong `tests/integration/`, gồm `test_main_ui.gd`, `test_awakening_ui.gd`, `test_transcendence_ui.gd`, `test_header_ui.gd`, `test_qa_ui.gd`, `test_progression_subtabs.gd`, `test_resonance_ui.gd`, `test_rune_overview_ui.gd`, `test_offline_ui.gd`, `test_startup.gd`, `test_v16_presentation.gd`, `test_soul_shop_ui.gd`, `test_rune_hotfix_layout.gd`, `test_playtest_save.gd`.
 - **Sửa:** giữ `content_scale_size` là 320×568, chỉ đổi `root.size`.
-- **Resource:** script chụp mẫu [guideline_01012027_v1_chup-man-hinh.gd.txt](../resources/guideline_01012027_v1_chup-man-hinh.gd.txt), cách chạy ghi ở đầu file.
+- **Resource:** script chụp mẫu [claude_ui-audit_20270101_v1_chup-man-hinh.gd.txt](../resources/claude_ui-audit_20270101_v1_chup-man-hinh.gd.txt), cách chạy ghi ở đầu file.
 - **Xong khi:** test chạy đúng khung 320 ở 720×1600 và 720×1280, cả VI và EN.
 
 ## 3. Lệch logic và UI
@@ -35,7 +75,7 @@ PR #75 đã làm phần lớn L1–L4, U1, U2 và U4. Dưới đây là yêu c�
 ### L1, U1. Ấn đã tối đa vẫn mời Thăng Hoa, và hiện giới hạn bậc
 - **Luật:** bậc tối đa = min(7, 4 + 1 mỗi 3 lần Đột Phá), đọc từ `view.rune_actions[id].rank_cap`, `.rank_maxed`, `.next_rank_stage`.
 - **Code:** `scripts/features/rune/ui/rune_card.gd` hàm `refresh`; `scripts/features/rune/ui/rune_overview_row.gd` hàm `refresh`.
-- **Resource:** [L1-L2-thang-hoa-va-tai-sinh.jpg](../resources/guideline_01012027_v1_L1-L2-thang-hoa-va-tai-sinh.jpg) (trước khi sửa).
+- **Resource:** [L1-L2-thang-hoa-va-tai-sinh.jpg](../resources/claude_ui-audit_20270101_v1_L1-L2-thang-hoa-va-tai-sinh.jpg) (trước khi sửa).
 - **Còn thiếu sau PR #75:** lý do "Đột Phá lần %d để tăng giới hạn Thăng Hoa" chỉ nằm trong tooltip. Tooltip dựa vào di chuột nên không đáng tin trên màn hình cảm ứng. Cần hiện thành chữ trong thẻ Ấn.
 - **Xong khi:** ba trạng thái chưa đủ cấp, có thể Thăng Hoa và đã tối đa khác nhau, lý do đọc được mà không cần tooltip.
 
@@ -95,28 +135,28 @@ Dữ liệu có sẵn trong `scripts/shared/contracts/breakthrough_quote.gd` (PR
 
 ### N1. Không xác nhận được Đột Phá khi Phân Thân đang chạy
 - **Hiện tượng:** mở popup Đột Phá khi Phân Thân Luyện Ấn đang bật, chờ 3 giây rồi bấm Đột Phá. Game báo "Báo giá đã thay đổi" và không Đột Phá. Popup đặt lại Thiên Phú bị y hệt. Đã tái hiện cả hai.
-- **Resource:** [N1-popup-dot-pha-bao-gia-cu.jpg](../resources/guideline_01012027_v1_N1-popup-dot-pha-bao-gia-cu.jpg)
+- **Resource:** [N1-popup-dot-pha-bao-gia-cu.jpg](../resources/claude_ui-audit_20270101_v1_N1-popup-dot-pha-bao-gia-cu.jpg)
 - **Code:** `scenes/shared/session_dialogs.gd` hàm `refresh`. Khối `match _mode` có `phantom`, `ascension`, `rebirth` nhưng thiếu `breakthrough`, `breakthrough_milestones` và `respec`.
 - **Sửa:** với hai chế độ Đột Phá, lấy lại `_game.preview_breakthrough()` rồi vẽ lại. Với `respec`, lấy lại `_game.preview_talent("respec")`. Không nới điều kiện `matches()` trong logic.
 - **Xong khi:** bật Phân Thân, chờ 3 giây, bấm một lần là thành công ở cả hai popup. Số thưởng trong popup cũng tự cập nhật.
 
 ### N2. Ví Dị Chất sau Hợp Nhất hiện sai số
 - **Hiện tượng:** tốc độ thật "+0,52 / giây" chỉ còn thấy "2 / giây". Số dư 987,65M còn "987,65". Chữ Tinh Hoa và Hồn Thạch bị kéo nhỏ xuống cỡ 9.
-- **Resource:** [N2-vi-di-chat-cat-so.jpg](../resources/guideline_01012027_v1_N2-vi-di-chat-cat-so.jpg)
+- **Resource:** [N2-vi-di-chat-cat-so.jpg](../resources/claude_ui-audit_20270101_v1_N2-vi-di-chat-cat-so.jpg)
 - **Code:** `scenes/shared/resource_header.gd`: cột trống `_gold_reserved`, hàm `_fit_amounts` dùng chung cỡ chữ nhỏ nhất cho cả ba ví, hàm `_value` đặt `clip_text`. Nhãn tốc độ chỉ rộng 31 nhưng cần 48 ở cỡ chữ 9.
 - **Sửa:** sau Hợp Nhất, cho ví Dị Chất dùng luôn cột trống. Mỗi ví tự tính cỡ chữ. Nếu vẫn thiếu chỗ thì ẩn tốc độ khỏi ví, vì bấm vào ví đã có. Không bao giờ cắt số.
 - **Xong khi:** đủ chữ với số dư 42, 12,35K và 987,65M, cả VI và EN.
 
 ### N3. Giá nâng Ấn bị mất chữ cuối của đơn vị
 - **Hiện tượng:** "705,76Qa" hiện thành "705,76Q", không phân biệt được Qa (1e15) với Qu (1e18). "505,08No" hiện thành "505,08N".
-- **Resource:** [N3-gia-nang-an-mat-don-vi.jpg](../resources/guideline_01012027_v1_N3-gia-nang-an-mat-don-vi.jpg)
+- **Resource:** [N3-gia-nang-an-mat-don-vi.jpg](../resources/claude_ui-audit_20270101_v1_N3-gia-nang-an-mat-don-vi.jpg)
 - **Code:** `scripts/features/rune/ui/rune_overview_row.gd` hàm `_fit_action` chỉ trừ 10 + 15, ít hơn phần viền và biểu tượng thật, và dừng ở cỡ chữ 9.
 - **Sửa:** tính chỗ trống từ stylebox và biểu tượng thật. Khi không đủ chỗ thì bớt số lẻ (706Qa) thay vì để bị cắt. Nên viết một hàm dùng chung trong `scenes/shared/ui_parts.gd` cho mọi nút giá.
 - **Xong khi:** "101,02UDc" và "999,99QaDc" còn nguyên đơn vị.
 
 ### N4. Chạm Ấn khóa lần đầu thì popup cao hết màn hình
 - **Hiện tượng:** lần đầu mở thẻ một Ấn chưa mở, popup cao 591 trong khi nội dung chỉ cần 203. Lần mở sau thì đúng.
-- **Resource:** [N4-N5-popup-an-khoa.jpg](../resources/guideline_01012027_v1_N4-N5-popup-an-khoa.jpg)
+- **Resource:** [N4-N5-popup-an-khoa.jpg](../resources/claude_ui-audit_20270101_v1_N4-N5-popup-an-khoa.jpg)
 - **Code:** nhãn `_status` trong `scripts/features/rune/ui/rune_card.gd`; chế độ `rune_detail` trong `scenes/shared/session_dialogs.gd`. Nguyên nhân là suy đoán từ code: `_status` tự xuống dòng được đo khi bề rộng còn bằng 0 và khung không được tính lại.
 - **Sửa:** nối `minimum_size_changed` của thẻ Ấn để tính lại khung, giống `_phantom_panel` và `_breakthrough_panel` trong `session_dialogs.gd`.
 - **Xong khi:** khởi động game mới, chạm Viêm Ấn lần đầu, khung ôm vừa nội dung.
@@ -130,14 +170,14 @@ Dữ liệu có sẵn trong `scripts/shared/contracts/breakthrough_quote.gd` (PR
 
 ### N6. Lỗi ở Phân Thân nằm ngoài màn hình
 - **Hiện tượng:** bật Phân Thân Tái Sinh khi chưa nhập ngưỡng Hồn Thạch thì có vẻ không có gì xảy ra. Lỗi nằm tận cuối trang và còn lưu sau khi chuyển tab. Nút "Tắt" sáng tím còn "Bật" lại mờ, không rõ là trạng thái hay hành động.
-- **Resource:** [N6-loi-phan-than-nam-ngoai-man.jpg](../resources/guideline_01012027_v1_N6-loi-phan-than-nam-ngoai-man.jpg)
+- **Resource:** [N6-loi-phan-than-nam-ngoai-man.jpg](../resources/claude_ui-audit_20270101_v1_N6-loi-phan-than-nam-ngoai-man.jpg)
 - **Code:** `scripts/features/singularity/ui/phantom_screen.gd`: nhãn `_notice`, hàm `_report`, `_build_card`, `_build_threshold` và `refresh`.
 - **Sửa:** hiện lỗi ngay trong thẻ vừa bấm, đưa con trỏ vào ô ngưỡng `minimum`, xóa lỗi khi đổi tab. Ghi sẵn "Cần đặt ngưỡng để bật" khi ngưỡng trống. Dùng cặp nút Bật/Tắt như `scripts/features/settings/ui/language_settings.gd`.
 - **Xong khi:** bật mà thiếu ngưỡng thì thấy lý do ngay, không phải cuộn.
 
 ### N7. "Đã mở Thiên Thực" nhưng tab Thiên Thực vẫn khóa
 - **Hiện tượng:** sau Hợp Nhất, trang Dị Điểm ghi "Đã mở Thiên Thực · 10 Mật Ấn" trong khi tab dưới vẫn bị xích. Thiên Thực chưa được làm.
-- **Resource:** [N7-thien-thuc-mau-thuan.jpg](../resources/guideline_01012027_v1_N7-thien-thuc-mau-thuan.jpg)
+- **Resource:** [N7-thien-thuc-mau-thuan.jpg](../resources/claude_ui-audit_20270101_v1_N7-thien-thuc-mau-thuan.jpg)
 - **Code:** nhãn `_eclipse` trong `scripts/features/singularity/ui/singularity_screen.gd`; mô tả tab khóa trong `scenes/shared/shell_navigation.gd` hàm `refresh`; khóa `singularity.eclipse`, `singularity.final`, `devour.locked` trong hai file `.po`.
 - **Sửa:** không mở tab trống. Đổi thành "Đủ điều kiện Thiên Thực · Sắp ra mắt · %s Mật Ấn". `singularity.final` và `devour.locked` cũng nói "Sắp ra mắt".
 - **Xong khi:** không còn chỗ nào nói Thiên Thực đã mở.
@@ -145,7 +185,7 @@ Dữ liệu có sẵn trong `scripts/shared/contracts/breakthrough_quote.gd` (PR
 ## 5. Ưu tiên B: chữ thiếu, cũ hoặc khó đọc
 
 ### N8. Nội dung chữ chưa khớp logic
-**Resource:** [N8-tinh-luyen-va-dot-pha.jpg](../resources/guideline_01012027_v1_N8-tinh-luyen-va-dot-pha.jpg)
+**Resource:** [N8-tinh-luyen-va-dot-pha.jpg](../resources/claude_ui-audit_20270101_v1_N8-tinh-luyen-va-dot-pha.jpg)
 
 | Mã | Đang hiện | Cần sửa | Code |
 |---|---|---|---|
@@ -157,7 +197,7 @@ Dữ liệu có sẵn trong `scripts/shared/contracts/breakthrough_quote.gd` (PR
 | N8f | Giá nâng cấp tăng nhưng tô xanh như điều tốt | Giá tăng dùng màu cảnh báo hoặc trung tính | `scenes/shared/comparison_table.gd` hàm `row` và `_update_row`; dòng `stat.level_cost` trong `scripts/features/rebirth/ui/reset_preview.gd` hàm `ascension` |
 
 ### N9. Chữ bị cắt hoặc quá nhỏ ở bề rộng 320
-**Resource:** [N9-cat-chu-tieng-viet.jpg](../resources/guideline_01012027_v1_N9-cat-chu-tieng-viet.jpg), [N9-cat-chu-tieng-anh.jpg](../resources/guideline_01012027_v1_N9-cat-chu-tieng-anh.jpg)
+**Resource:** [N9-cat-chu-tieng-viet.jpg](../resources/claude_ui-audit_20270101_v1_N9-cat-chu-tieng-viet.jpg), [N9-cat-chu-tieng-anh.jpg](../resources/claude_ui-audit_20270101_v1_N9-cat-chu-tieng-anh.jpg)
 
 | Mã | Bị gì | Sửa | Code |
 |---|---|---|---|
@@ -192,7 +232,7 @@ Tên chuẩn lấy theo bảng từ vựng ở `LOCALIZATION.md` §2. Thứ nào
 
 ### N12. Màn hình thấp (9:16 và máy tính bảng)
 - **Hiện tượng:** Ấn Đồ chỉ thấy khoảng 2 trong 10 dòng Ấn. Nút mua Tinh Luyện và nút mở Thiên Phú nằm dưới mép màn hình.
-- **Resource:** [N12-man-hinh-thap.jpg](../resources/guideline_01012027_v1_N12-man-hinh-thap.jpg)
+- **Resource:** [N12-man-hinh-thap.jpg](../resources/claude_ui-audit_20270101_v1_N12-man-hinh-thap.jpg)
 - **Code:** `scripts/features/rune/ui/rune_screen.gd` hàm `set_compact`; `scripts/features/resonance/ui/refinement_screen.gd` hàm `_build_purchase_button`; `scripts/features/talent/ui/talent_screen.gd`; `scenes/shared/main_shell.gd`.
 - **Sửa:** ở chế độ thấp, gộp tiêu đề trang với hàng tab và ghim nút hành động chính ở cuối khung.
 - **Xong khi:** ở 720×1280 thấy nút hành động chính mà không cần cuộn.
@@ -211,4 +251,4 @@ Tên chuẩn lấy theo bảng từ vựng ở `LOCALIZATION.md` §2. Thứ nào
 - Chạy `tests/run_tests.gd` mặc định, `--awakening-ui`, `--transcendence-ui`; `tests/run_gm.gd -- --qa-gm` và `-- --qa-gm --gm-ui`.
 - Chạy `tools/validation/check_translations.py`, `tools/validation/check_json.py`, `tools/quality/check_architecture.py`.
 - Chụp màn hình đã sửa ở 720×1600, VI và EN. Việc liên quan chiều cao thì thêm 720×1280.
-- Ghi rõ mã nào đã làm trong mô tả PR, rồi cập nhật `dual/report.md` trên nhánh `dual`.
+- Ghi rõ mã nào đã làm trong mô tả PR.

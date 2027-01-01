@@ -1,6 +1,6 @@
-# Chup cac man hinh UI cho guideline_01012027_v1.md. Dat duoi .txt de Godot va bo kiem tra khong quet file nay.
+# Chup cac man hinh UI cho claude_ui-audit_20270101_v1.md. Dat duoi .txt de Godot va bo kiem tra khong quet file nay.
 # Cach chay, tu goc repo:
-#   cp dual/resources/guideline_01012027_v1_chup-man-hinh.gd.txt /tmp/capture.gd
+#   cp dual/resources/claude_ui-audit_20270101_v1_chup-man-hinh.gd.txt /tmp/capture.gd
 #   godot --path . --fixed-fps 30 --script /tmp/capture.gd -- 720x1600 vi 1 /tmp/ui-capture
 # Tham so: kich thuoc cua so, vi|en, 1 = luu anh (0 = chi in loi cat chu), thu muc anh.
 extends SceneTree
