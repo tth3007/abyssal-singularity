@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | APK QA tiếp theo |
-| APK QA 1.2.2/vc16 ([#86](https://github.com/tth3007/abyssal-singularity/pull/86)) | ChatGPT | PR #85 đã merge; tăng patch/vc, head `f2f87b8`, CI đang chạy | CI, Huy duyệt merge, ký QA và giao file |
+| APK QA 1.2.2/vc16 ([#86](https://github.com/tth3007/abyssal-singularity/pull/86)) | ChatGPT | #85 và #86 đã merge; CI PR 2/2; release2 `3787542` | CI push, ký QA, giao APK |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú | UI xong |
 
