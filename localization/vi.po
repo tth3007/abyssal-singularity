@@ -442,7 +442,7 @@ msgid "stat.exponent_example"
 msgstr "100^1,10 ≈ 158,49"
 
 msgid "stat.exponent_source"
-msgstr "Hồn Điện, Tổ Hợp và Thiên Phú"
+msgstr "Hồn Điện, Tổ Hợp, Linh Trận và Thiên Phú"
 
 msgid "stat.speed_help"
 msgstr "Tổng chu kỳ/giây. Mỗi Ấn dùng Tốc Độ riêng."
@@ -1057,7 +1057,7 @@ msgid "singularity.reset"
 msgstr "Đặt lại: Tinh Hoa, Ấn, Thăng Hoa, Tái Sinh vòng, Hồn Thạch, Hồn Điện, Tổ Hợp, Linh Trận, Tinh Luyện."
 
 msgid "singularity.keep"
-msgstr "Giữ: Dị Điểm, Dị Chất, Thiên Phú, Tinh Thông, Tịnh Hóa, Nguyên Năng, lịch sử, quyền kế thừa, bố trí Linh Trận và cài đặt."
+msgstr "Giữ: Dị Điểm, Dị Chất, Thiên Phú theo điểm còn lại, Tinh Thông, Tịnh Hóa, Nguyên Năng, lịch sử, quyền kế thừa, bố trí Linh Trận, cài đặt."
 
 msgid "nav.singularity_tree"
 msgstr "Dị Điểm Đồ"
@@ -1310,3 +1310,36 @@ msgstr "Phân Thân · Đột Phá 7"
 
 msgid "phantom.energy_amplification"
 msgstr "Khuếch Đại"
+
+msgid "rune.rank_maxed"
+msgstr "Tối đa"
+
+msgid "rune.rank_stage"
+msgstr "Đột Phá lần %d để tăng giới hạn Thăng Hoa"
+
+msgid "rebirth.reward_breakdown"
+msgstr "Gốc: %d · Hệ số chờ: ×%s"
+
+msgid "rebirth.reward_base"
+msgstr "Thưởng gốc: %d"
+
+msgid "rebirth.reward_next"
+msgstr "Mốc kế tiếp: ×%s tại %s Tinh Hoa"
+
+msgid "singularity.growth_hint"
+msgstr "Đột Phá tăng mốc Tái Sinh, mốc Đột Phá và thưởng Dị Chất."
+
+msgid "singularity.talents_lost"
+msgstr "Mất nút Thiên Phú: %s"
+
+msgid "talent.points_hint"
+msgstr "Thêm điểm khi Đột Phá hoặc đạt mốc Tái Sinh sau lần %d."
+
+msgid "rebirth.reward_bonus_hint"
+msgstr "Tổng nhận đã gồm thưởng Thiên Phú và Dị Điểm, làm tròn xuống."
+
+msgid "singularity.reset_short"
+msgstr "Đặt lại: Tinh Hoa, Ấn/Thăng Hoa, Tái Sinh vòng, Hồn Thạch, Hồn Điện, Tổ Hợp, Linh Trận, Tinh Luyện."
+
+msgid "singularity.keep_short"
+msgstr "Giữ: Dị Điểm/Dị Chất, Tịnh Hóa/Nguyên Năng, Thiên Phú theo điểm còn lại, Tinh Thông, quyền/lịch sử/bố trí/cài đặt."

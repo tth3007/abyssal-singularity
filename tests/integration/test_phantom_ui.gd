@@ -61,3 +61,4 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 	await suite._settle()
 	suite._check(page.size.x <= shell._scroll.size.x and rows["talent"].action.size.y >= 44, "Narrow EN no horizontal overflow")
 	await suite._tap(shell._navigation.tabs[0])
+	await preload("res://tests/integration/test_balance_ui.gd").run(suite, shell)

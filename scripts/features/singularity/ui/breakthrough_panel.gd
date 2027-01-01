@@ -24,6 +24,8 @@ var _unlock_title: Label
 var _unlock_icon: TextureRect
 var _unlock_text: Label
 var _gift: Label
+var _growth: Label
+var _talents_lost: Label
 
 
 func _ready() -> void:
@@ -65,6 +67,10 @@ func _ready() -> void:
 	summary.add_child(UiParts.thin_rule())
 	_keep = _line(summary, 12, false)
 	_keep.modulate = NEXT
+	_growth = _line(summary, 12, false)
+	_growth.modulate = NEXT
+	_talents_lost = _line(summary, 12, false)
+	_talents_lost.modulate = UNMET
 
 
 func _build_unlock_preview() -> void:
@@ -151,7 +157,7 @@ func refresh(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> voi
 		_count_rule.label.text = "%d/%d" % [quote.count, quote.final_stage]
 	_reward_box.visible = not read_only and (quote.ok or quote.converged)
 	_requirements.visible = page_mode and not quote.converged
-	_summary.visible = page_mode
+	_summary.visible = not read_only
 	_cycle.text = tr("singularity.transition") % [quote.count, quote.count + 1]
 	var reward := "+%s %s" % [UiParts.wallet_number(BigNumber.parse(str(quote.reward)).serialize()),
 		tr("currency.dark_matter")]
@@ -163,8 +169,15 @@ func refresh(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> voi
 	_condition(1, "%s / %s" % [UiParts.wallet_number(view.economy.essence),
 		UiParts.wallet_number(quote.threshold)], quote.fraction >= 1.0)
 	var preserves := quote.is_final or quote.converged
-	_reset.text = tr("singularity.reset_none" if preserves else "singularity.reset")
-	_keep.text = tr("singularity.keep_all" if preserves else "singularity.keep")
+	_growth.visible = not preserves
+	_growth.text = tr("singularity.growth_hint")
+	_talents_lost.visible = not read_only and not quote.talents_lost.is_empty()
+	var names := PackedStringArray()
+	for id: String in quote.talents_lost:
+		names.append(tr("talent.node." + id))
+	_talents_lost.text = tr("singularity.talents_lost") % ", ".join(names)
+	_reset.text = tr("singularity.reset_none" if preserves else ("singularity.reset" if page_mode else "singularity.reset_short"))
+	_keep.text = tr("singularity.keep_all" if preserves else ("singularity.keep" if page_mode else "singularity.keep_short"))
 	if preserves:
 		_keep.text += "\n" + tr("singularity.passive")
 	if quote.is_final and quote.ok:

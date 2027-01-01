@@ -442,7 +442,7 @@ msgid "stat.exponent_example"
 msgstr "100^1.10 ≈ 158.49"
 
 msgid "stat.exponent_source"
-msgstr "Soul Hall, Combination and Talents"
+msgstr "Soul Hall, Combination, Formations and Talents"
 
 msgid "stat.speed_help"
 msgstr "Total cycles per second. Each Rune uses its own Speed."
@@ -1057,7 +1057,7 @@ msgid "singularity.reset"
 msgstr "Reset: Essence, Runes, Ascensions, cycle Rebirth, Soul Stones, Soul Hall, Combination, Formation and Refinement."
 
 msgid "singularity.keep"
-msgstr "Keep: Singularity, Singular Matter, Talents, Mastery, Purification, Primordial Energy, lifetime progress, legacy rights, formation layout and settings."
+msgstr "Keep: Singularity, Singular Matter, Talents within budget, Mastery, Purification, Primordial Energy, lifetime progress, legacy rights, formation layout, settings."
 
 msgid "nav.singularity_tree"
 msgstr "Singularity Array"
@@ -1310,3 +1310,36 @@ msgstr "Phantoms · Breakthrough 7"
 
 msgid "phantom.energy_amplification"
 msgstr "Amplification"
+
+msgid "rune.rank_maxed"
+msgstr "Maxed"
+
+msgid "rune.rank_stage"
+msgstr "Breakthrough %d to raise Ascension limit"
+
+msgid "rebirth.reward_breakdown"
+msgstr "Base: %d · Waiting: ×%s"
+
+msgid "rebirth.reward_base"
+msgstr "Base reward: %d"
+
+msgid "rebirth.reward_next"
+msgstr "Next band: ×%s at %s Essence"
+
+msgid "singularity.growth_hint"
+msgstr "Breakthrough raises Rebirth and Breakthrough thresholds and Dark Matter rewards."
+
+msgid "singularity.talents_lost"
+msgstr "Talent nodes lost: %s"
+
+msgid "talent.points_hint"
+msgstr "Earn more points by Breakthrough or later Rebirth milestones after %d."
+
+msgid "rebirth.reward_bonus_hint"
+msgstr "Total includes Talent and Singularity rewards, rounded down."
+
+msgid "singularity.reset_short"
+msgstr "Reset: Essence, Runes/Ascension, cycle Rebirths, Soul Stones, Soul Hall, Combinations, Formations, Refinement."
+
+msgid "singularity.keep_short"
+msgstr "Keep: Singularity/Dark Matter, Purification/Energy, Talents within budget, Mastery, rights/history/layout/settings."

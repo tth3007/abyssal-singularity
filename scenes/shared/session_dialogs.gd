@@ -42,6 +42,7 @@ func bind(game: GameManagerNode, config: Dictionary) -> void:
 	_requirements = RebirthRequirements.new()
 	_dialog._extra.add_child(_requirements)
 	_requirements.configure(config.awakening, config.talents.unlock_ts)
+	_requirements.minimum_size_changed.connect(_layout_rebirth.call_deferred)
 	_selector = FormationSelector.new()
 	_selector.configure(game, config.awakening.forms)
 	_selector.selected.connect(_select_form)
@@ -220,13 +221,19 @@ func _render_respec() -> void:
 
 func _render_rebirth() -> void:
 	_rebirth_quote = _game.preview_rebirth()
-	_requirements.refresh(_rebirth_quote)
+	_requirements.refresh(_rebirth_quote, _game.ui_snapshot("x1", "rebirth").access.talent)
 	var body := _error
 	if body.is_empty() and (_rebirth_quote.requirements.is_empty() or
 			_rebirth_quote.error_code == ProgressionResult.Code.NUMERIC_LIMIT):
 		body = ResetPreview.error_text(_rebirth_quote)
 	_dialog.show_panel(tr("layer.rebirth"), ResetPreview.REBIRTH_ICON, body, _requirements,
 		tr("layer.rebirth"), _rebirth_quote.ok)
+	_layout_rebirth.call_deferred()
+
+
+func _layout_rebirth() -> void:
+	if _mode == "rebirth" and _dialog.visible:
+		_dialog._layout()
 
 
 func _render_selector() -> void:

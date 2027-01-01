@@ -17,6 +17,8 @@ const NEXT := Color("#ffe1a0")
 var _cycle: Label
 var _reward_icon: TextureRect
 var _reward: Label
+var _reward_breakdown: Label
+var _next_band: Label
 var _conditions_title: Label
 var _milestone_title: OrnamentalTextSeparator
 var _milestones: VBoxContainer
@@ -28,7 +30,7 @@ var _rows: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	add_theme_constant_override(&"separation", 5)
+	add_theme_constant_override(&"separation", 4)
 	add_child(UiParts.thin_rule())
 	var reward_box := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(self)), 2)
 	var status := UiParts.row(reward_box, 5)
@@ -42,6 +44,13 @@ func _ready() -> void:
 	_reward = UiParts.label("", 14)
 	_reward.modulate = ACHIEVED
 	status.add_child(_reward)
+	_reward_breakdown = UiParts.wrapped("", 12)
+	_reward_breakdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	reward_box.add_child(_reward_breakdown)
+	_next_band = UiParts.wrapped("", 12)
+	_next_band.modulate = NEXT
+	_next_band.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	reward_box.add_child(_next_band)
 	_conditions = UiParts.stack(UiParts.compact_inset(UiParts.page_frame(self)), 0)
 	_conditions_title = UiParts.label("", 15)
 	_conditions_title.theme_type_variation = &"GildedHeading"
@@ -92,10 +101,10 @@ func configure(config: Dictionary, talent_gate: int) -> void:
 		_milestone_rows.append({"ts": milestone[0], "number": cycle, "key": milestone[1], "label": label, "status": status, "lock": lock})
 
 
-func _refresh_milestones(cycle: int) -> void:
+func _refresh_milestones(cycle: int, talent_unlocked: bool) -> void:
 	var marked_next := false
 	for row: Dictionary in _milestone_rows:
-		var achieved: bool = cycle >= row.ts
+		var achieved: bool = talent_unlocked if row.key == "transcendence" else cycle >= row.ts
 		var next := not achieved and not marked_next
 		marked_next = marked_next or next
 		UiParts.fit_text(row.label, tr("rebirth.milestone." + row.key), 13)
@@ -108,17 +117,27 @@ func _refresh_milestones(cycle: int) -> void:
 			("mastery.state.next" if next else "mastery.state.locked"))
 
 
-func refresh(quote: RebirthQuote) -> void:
+func refresh(quote: RebirthQuote, talent_unlocked: bool) -> void:
 	_cycle.text = tr("rebirth.transition") % [quote.cycle, quote.cycle + 1]
 	_reward_icon.visible = quote.ok
 	_reward.visible = quote.ok
 	if quote.ok:
 		_reward.text = "+%s %s" % [UiParts.localized_number(quote.reward.serialize()), tr("currency.soul_shards")]
+	_reward_breakdown.visible = quote.base_reward > 0
+	_reward_breakdown.text = tr("rebirth.reward_breakdown") % [quote.base_reward, UiParts.coefficient_number(quote.band_factor)] if quote.ok else tr("rebirth.reward_base") % quote.base_reward
+	_reward_breakdown.tooltip_text = tr("rebirth.reward_bonus_hint")
+	_reward_breakdown.accessibility_description = _reward_breakdown.tooltip_text
+	_next_band.hide()
+	for band: Dictionary in quote.bands:
+		if not band.reached:
+			_next_band.text = tr("rebirth.reward_next") % [UiParts.coefficient_number(band.factor), UiParts.localized_number(band.essence)]
+			_next_band.show()
+			break
 	_conditions_title.text = tr("rebirth.conditions")
 	_milestone_title.label.text = tr("rebirth.milestones")
 	UiParts.fit_text(_reset, tr("rebirth.reset_short"), 12)
 	UiParts.fit_text(_keep, tr("rebirth.keep_short"), 12)
-	_refresh_milestones(quote.cycle)
+	_refresh_milestones(quote.cycle, talent_unlocked)
 	var count := quote.requirements.size()
 	while _rows.size() < count:
 		_add_row()

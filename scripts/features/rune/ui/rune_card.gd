@@ -195,9 +195,10 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_action_prefix.text = _action.text.trim_suffix(_action_price.text).strip_edges()
 	_price_row.modulate = Color(0.71, 0.68, 0.76) if _action.disabled else Color.WHITE
 	_fit_action()
-	_ascend.text = tr("action.ascend")
-	_ascend.disabled = not quote.ascend_allowed
-	_ascend.tooltip_text = tr("reset.below_cap") if _ascend.disabled else _ascend.text
+	var rank_maxed: bool = quote.get("rank_maxed", false)
+	_ascend.text = tr("rune.rank_maxed" if rank_maxed else "action.ascend")
+	_ascend.disabled = not quote.ascend_allowed or rank_maxed
+	_ascend.tooltip_text = rank_tooltip(quote) if rank_maxed else (tr("reset.below_cap") if _ascend.disabled else _ascend.text)
 	_ascend.accessibility_description = _ascend.tooltip_text
 	var mastery: Dictionary = view.get("mastery_details", {}).get(entry.id, {})
 	_mastery.visible = not mastery.is_empty()
@@ -233,7 +234,7 @@ func _refresh_stats(state: Dictionary, quote: Dictionary) -> void:
 	_level.text = "%d/%d" % [state.level, quote.cap]
 	_level.tooltip_text = tr("rune.level_tooltip") % _level.text
 	_level.accessibility_name = _level.tooltip_text
-	_ascension.text = str(state.ascension)
+	_ascension.text = "%d/%d" % [state.ascension, quote.rank_cap] if quote.has("rank_cap") else str(state.ascension)
 	_ascension.tooltip_text = tr("rune.ascension_tooltip") % _ascension.text
 	_ascension.accessibility_name = _ascension.tooltip_text
 
@@ -257,3 +258,8 @@ func _action_text(quote: Dictionary) -> String:
 	if _kind == "unlock":
 		return tr("rune.unlock_format") % cost
 	return tr("rune.buy_format") % [quote.count, cost]
+
+
+static func rank_tooltip(quote: Dictionary) -> String:
+	var stage: int = quote.get("next_rank_stage", 0)
+	return TranslationServer.translate("rune.rank_stage") % stage if stage > 0 else TranslationServer.translate("status.maxed")
