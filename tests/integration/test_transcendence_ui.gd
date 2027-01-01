@@ -11,7 +11,7 @@ var _failures := PackedStringArray()
 func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	_tree = tree
 	tree.root.size = Vector2i(360, 800)
-	tree.root.content_scale_size = tree.root.size
+	tree.root.content_scale_size = Vector2i(320, 568)
 	var catalog := ConfigService.new().load_catalog("res://data", true)
 	var state := FIXTURES.scenario(catalog, "ts9-boundary")
 	state.rebirth_count = 40
@@ -273,7 +273,7 @@ func _check_portraits() -> void:
 		_shell._set_language(locale)
 		for short: bool in [false, true]:
 			_tree.root.size = Vector2i(320, 568) if short else Vector2i(360, 800)
-			_tree.root.content_scale_size = _tree.root.size
+			_tree.root.content_scale_size = Vector2i(320, 568)
 			await _settle()
 			_shell._apply_insets(Vector4(0, 16, 0, 20) if short else Vector4.ZERO)
 			await _check_corner()

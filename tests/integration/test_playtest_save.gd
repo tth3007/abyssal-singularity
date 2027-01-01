@@ -19,7 +19,7 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	if not _seed_fixture(catalog, save_path):
 		return ["Could not create the isolated Core V2 playtest save."]
 	_tree.root.size = Vector2i(360, 800)
-	_tree.root.content_scale_size = Vector2i(360, 800)
+	_tree.root.content_scale_size = Vector2i(320, 568)
 	TranslationServer.set_locale("vi")
 	if _tree.change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
 		return ["Could not cold-start the main scene with the playtest save."]
@@ -163,7 +163,7 @@ func _tap(button: Button) -> void:
 		var event := InputEventScreenTouch.new()
 		event.pressed = pressed
 		event.position = button.get_global_rect().get_center()
-		Input.parse_input_event(event)
+		Input.parse_input_event(event.xformed_by(_tree.root.get_stretch_transform()))
 		Input.flush_buffered_events()
 	await _settle()
 	Input.emulate_mouse_from_touch = previous

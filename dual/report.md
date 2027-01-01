@@ -12,22 +12,22 @@ Viết tắt thư mục: `shared/` là `scenes/shared/`, `features/` là `script
 
 | Mã | Việc | File cần sửa | Ưu tiên | Trạng thái | Nhánh / PR |
 |---|---|---|---|---|---|
-| L1, U1 | Ấn tối đa không mời Thăng Hoa, hiện bậc/giới hạn | `features/rune/ui/rune_card.gd`, `rune_overview_row.gd` | A | Đã triển khai cap/nút, còn thiếu chữ lý do ngoài tooltip | PR #75 |
-| L2 | Thiên Phú, Tinh Thông không báo khóa sau Đột Phá | `features/rebirth/ui/rebirth_requirements.gd`, `shared/session_dialogs.gd` | A | Đã triển khai UI, chờ CI/duyệt merge | PR #75 |
-| L3 | Nguồn Lũy Thừa có Linh Trận | `localization/*.po` | B | Đã triển khai UI, chờ CI/duyệt merge | PR #75 |
-| L4 | Sửa luật cũ trong tài liệu UI | `UI_DESIGN.md`, `UI_IMPLEMENTATION_SPEC.md` | B | Đã triển khai UI, chờ CI/duyệt merge | PR #75 |
-| U2 | Giải thích thưởng Tái Sinh | `features/rebirth/ui/rebirth_requirements.gd` | A | Đã triển khai UI, chờ CI/duyệt merge | PR #75 |
-| U4 | Giải thích điểm Thiên Phú, cảnh báo mất nút | `features/talent/ui/talent_screen.gd`, `features/singularity/ui/breakthrough_panel.gd` | B | Đã triển khai UI, chờ CI/duyệt merge | PR #75 |
+| L1, U1 | Ấn tối đa không mời Thăng Hoa, hiện bậc/giới hạn | `features/rune/ui/rune_card.gd`, `rune_overview_row.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
+| L2 | Thiên Phú, Tinh Thông không báo khóa sau Đột Phá | `features/rebirth/ui/rebirth_requirements.gd`, `shared/session_dialogs.gd` | A | Xong | PR #75 |
+| L3 | Nguồn Lũy Thừa có Linh Trận | `localization/*.po` | B | Chữ đúng; còn đưa vào popup ở P1 | PR #75 |
+| L4 | Sửa luật cũ trong tài liệu UI | `UI_DESIGN.md`, `UI_IMPLEMENTATION_SPEC.md` | B | Xong | PR #75 |
+| U2 | Giải thích thưởng Tái Sinh | `features/rebirth/ui/rebirth_requirements.gd` | A | Xong | PR #75 |
+| U4 | Giải thích điểm Thiên Phú, cảnh báo mất nút | `features/talent/ui/talent_screen.gd`, `features/singularity/ui/breakthrough_panel.gd` | B | Xong | PR #75 |
 | U3, P2, P3 | Bảng "Hiện tại → Sau Đột Phá" | `features/singularity/ui/breakthrough_panel.gd` | B | Đã hiện hệ số mốc từ quote; bảng so sánh chi tiết chưa làm | PR #75 (chú thích) |
-| UI-RESET-2COL | Bố cục Đặt lại/Giữ lại 2 cột bằng nhau, line dọc/ngang, icon mới, từng node mất trong Đặt lại theo quote | `shared/reset_summary.gd`, `features/singularity/ui/breakthrough_panel.gd`, `UI_IMPLEMENTATION_SPEC.md` | A | Đã triển khai, chờ CI/duyệt | PR #75 |
-| K1 | Test UI dùng đúng khung rộng 320 | `tests/integration/*.gd` | A | Chưa làm | |
-| N1 | Popup Đột Phá và đặt lại Thiên Phú tự cập nhật báo giá | `shared/session_dialogs.gd` | A | Chưa làm | |
-| N2 | Ví Dị Chất không cắt số | `shared/resource_header.gd` | A | Chưa làm | |
-| N3 | Giá nâng Ấn giữ đủ đơn vị | `features/rune/ui/rune_overview_row.gd`, `shared/ui_parts.gd` | A | Chưa làm | |
-| N4 | Popup Ấn khóa ôm vừa nội dung | `features/rune/ui/rune_card.gd`, `shared/session_dialogs.gd` | A | Chưa làm | |
-| N5 | Ấn khóa báo đúng lý do | `features/rune/ui/rune_card.gd` | A | Chưa làm | |
-| N6 | Lỗi Phân Thân hiện trong thẻ | `features/singularity/ui/phantom_screen.gd` | A | Chưa làm | |
-| N7 | Thiên Thực ghi "Sắp ra mắt" | `features/singularity/ui/singularity_screen.gd`, `shared/shell_navigation.gd`, `localization/*.po` | A | Chưa làm | |
+| UI-RESET-2COL | Bố cục Đặt lại/Giữ lại 2 cột bằng nhau, line dọc/ngang, icon mới, từng node mất trong Đặt lại theo quote | `shared/reset_summary.gd`, `features/singularity/ui/breakthrough_panel.gd`, `UI_IMPLEMENTATION_SPEC.md` | A | Xong | PR #75 |
+| K1 | Test UI dùng đúng khung rộng 320 | `tests/integration/*.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
+| N1 | Popup Đột Phá và đặt lại Thiên Phú tự cập nhật báo giá | `shared/session_dialogs.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
+| N2 | Ví Dị Chất không cắt số | `shared/resource_header.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
+| N3 | Giá nâng Ấn giữ đủ đơn vị | `features/rune/ui/rune_overview_row.gd`, `shared/ui_parts.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
+| N4 | Popup Ấn khóa ôm vừa nội dung | `features/rune/ui/rune_card.gd`, `shared/session_dialogs.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
+| N5 | Ấn khóa báo đúng lý do | `features/rune/ui/rune_card.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
+| N6 | Lỗi Phân Thân hiện trong thẻ | `features/singularity/ui/phantom_screen.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
+| N7 | Thiên Thực ghi "Sắp ra mắt" | `features/singularity/ui/singularity_screen.gd`, `shared/shell_navigation.gd`, `localization/*.po` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
 | N8 | Chữ khớp logic (N8a–N8f) | Xem bảng N8 | B | Chưa làm, trừ N8e (Huy chốt giữ tên "Hợp Nhất") | |
 | N9 | Chữ bị cắt ở bề rộng 320 (N9a–N9g) | Xem bảng N9 | B | Chưa làm | |
 | N10 | Thông báo lỗi tự ẩn, nói rõ lý do | `shared/main_shell.gd` | B | Chưa làm | |

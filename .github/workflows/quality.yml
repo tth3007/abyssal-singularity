@@ -94,6 +94,15 @@ jobs:
           for capture in gm-entry gm-scenarios gm-resources gm-runes gm-runes-selected gm-test-orbit gm-purification-vi gm-purification-purchased-vi gm-dark-hall-vi gm-dark-hall-purchased-vi gm-dark-hall-converged-vi gm-phantom-vi gm-phantom-warning-vi gm-phantom-purchased-vi gm-phantom-all-vi gm-as014-ready-vi gm-as014a-array-vi rebirth-requirements rebirth-core-ready awakening-resonance awakening-formation-selector awakening-formation awakening-refinement awakening-formation-locked awakening-refinement-locked soul-shop-formation-locked soul-shop-basic soul-shop-resonance soul-shop-formation as013-talent-locked-vi as013-talent-entry-vi as013-talent-vi as013-talent-time-vi as013-talent-soul-vi as013-talent-creation-vi as013-rebirth-ready-vi as013-mastery-vi; do
             test -s "$RUNNER_TEMP/playtest-screenshots/$capture.png"
           done
+          test -s "$RUNNER_TEMP/playtest-screenshots/gm-dual-phantom-error-vi.png"
+          test -s "$RUNNER_TEMP/playtest-screenshots/gm-dual-breakthrough-live-vi.png"
+          for height in 1600 1280; do
+            for locale in vi en; do
+              for screen in wallet price; do
+                test -s "$RUNNER_TEMP/playtest-screenshots/gm-dual-$screen-$height-$locale.png"
+              done
+            done
+          done
           for locale in vi en; do
             for screen in rank-low rank-ready rank-max overview ts4 dp1-rebirth talent-empty breakthrough breakthrough-confirm reset-detail; do
               test -s "$RUNNER_TEMP/playtest-screenshots/gm-balance-$screen-$locale.png"

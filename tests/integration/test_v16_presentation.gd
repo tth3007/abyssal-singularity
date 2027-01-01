@@ -38,7 +38,7 @@ func _settings(tree: SceneTree) -> void:
 		settings._options.item_selected.emit(0 if locale == "en" else 1)
 		for size: Vector2i in [Vector2i(320, 568), Vector2i(360, 800), Vector2i(412, 915)]:
 			tree.root.size = size
-			tree.root.content_scale_size = size
+			tree.root.content_scale_size = Vector2i(320, 568)
 			for frame: int in 4:
 				await tree.process_frame
 			_check_settings_layout(settings, size, locale)

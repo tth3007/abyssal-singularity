@@ -367,7 +367,7 @@ func _refresh_safe_area() -> void:
 func _apply_insets(insets: Vector4) -> void:
 	if _runes != null:
 		var available := size.y - insets.y - insets.w
-		_runes.set_compact(available < 650.0, available < 590.0)
+		_runes.set_compact(available < 740.0, available < 590.0)
 		_navigation.set_compact(available < 590.0)
 		_header.set_compact(available <= 540.0)
 		_stack.add_theme_constant_override(&"separation", 1 if available <= 540.0 else 3)

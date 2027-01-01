@@ -18,7 +18,7 @@ func run(tree: SceneTree, shell: MainShell, state_name: String) -> PackedStringA
 		for dimensions: Vector2i in PORTRAITS:
 			await _check_portrait(dimensions, state_name, language)
 	_tree.root.size = viewport
-	_tree.root.content_scale_size = viewport
+	_tree.root.content_scale_size = Vector2i(320, 568)
 	_shell._apply_insets(Vector4.ZERO)
 	_shell._set_language(locale)
 	await _tree.process_frame
@@ -46,7 +46,7 @@ func _check_insets() -> void:
 
 func _check_portrait(dimensions: Vector2i, state_name: String, locale: String) -> void:
 	_tree.root.size = dimensions
-	_tree.root.content_scale_size = dimensions
+	_tree.root.content_scale_size = Vector2i(320, 568)
 	await _tree.process_frame
 	for nav_height: int in [18, 48]:
 		_shell._apply_insets(Vector4(0, 24, 0, nav_height))
@@ -62,7 +62,7 @@ func _check_portrait(dimensions: Vector2i, state_name: String, locale: String) -
 
 func _check_bounds(dimensions: Vector2i, nav_height: int, label: String) -> void:
 	var runes := _shell._runes
-	var available := Rect2(0, 24, dimensions.x, dimensions.y - 24 - nav_height).grow(0.5)
+	var available := Rect2(0, 24, _shell.size.x, _shell.size.y - 24 - nav_height).grow(0.5)
 	var page := runes.get_global_rect().grow(0.5)
 	_check_mode_strip(runes, label)
 	var tabs: Array[Button] = _shell._navigation.tabs.filter(func(tab: Button) -> bool: return tab.visible)

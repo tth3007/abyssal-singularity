@@ -1072,13 +1072,13 @@ msgid "currency.seal"
 msgstr "Secret Seal"
 
 msgid "singularity.eclipse"
-msgstr "Eclipse unlocked · Secret Seals ×%s"
+msgstr "Eclipse qualified · Coming soon · %s Secret Seals"
 
 msgid "singularity.passive"
 msgstr "Passive income consumes no Essence."
 
 msgid "singularity.final"
-msgstr "Keep your build, unlock Eclipse and end Breakthroughs."
+msgstr "Keep your build, qualify for Eclipse (coming soon) and end Breakthroughs."
 
 msgid "singularity.preview"
 msgstr "+%d on Breakthrough"
@@ -1111,7 +1111,7 @@ msgid "singularity.array.echo_talent"
 msgstr "Talent Echo"
 
 msgid "singularity.array.convergence"
-msgstr "Convergence and Eclipse"
+msgstr "Convergence · Eclipse coming soon"
 
 msgid "rune.detail_title"
 msgstr "Rune Details"
@@ -1135,7 +1135,7 @@ msgid "nav.eternity"
 msgstr "Eternity"
 
 msgid "devour.locked"
-msgstr "Devouring Heaven is not available yet."
+msgstr "Devouring Heaven is coming soon."
 
 msgid "eternity.locked"
 msgstr "Eternity is not available yet."
@@ -1195,7 +1195,7 @@ msgid "singularity.reset_none"
 msgstr "Reset: None"
 
 msgid "singularity.keep_all"
-msgstr "Keep: Entire build; unlock Eclipse."
+msgstr "Keep: Entire build; qualify for Eclipse (coming soon)."
 
 msgid "dark_hall.matter_reward"
 msgstr "Matter Empowerment"
@@ -1430,3 +1430,12 @@ msgstr "Remaining progress"
 
 msgid "singularity.growth_exact"
 msgstr "All Breakthrough and Rebirth gates ×%s"
+
+msgid "rune.requires_previous"
+msgstr "Open %s first"
+
+msgid "phantom.threshold_required"
+msgstr "Set a threshold to enable."
+
+msgid "devour.qualified"
+msgstr "Eclipse qualified · Coming soon"

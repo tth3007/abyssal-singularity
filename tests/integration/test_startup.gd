@@ -1,7 +1,7 @@
 extends RefCounted
 
 const MAIN_UI_TEST = preload("res://tests/integration/test_main_ui.gd")
-const VIEWPORTS: Array[Vector2i] = [Vector2i(360, 800), Vector2i(412, 915), Vector2i(320, 568)]
+const VIEWPORTS: Array[Vector2i] = [Vector2i(360, 800), Vector2i(412, 915), Vector2i(320, 568), Vector2i(720, 1600), Vector2i(720, 1280)]
 
 
 func run(tree: SceneTree) -> PackedStringArray:
@@ -39,7 +39,7 @@ func run(tree: SceneTree) -> PackedStringArray:
 			await _check_layout(tree, viewport, capture_dir, failures)
 	# The headless runner starts with a 64 × 64 window unless a resolution is supplied.
 	tree.root.size = VIEWPORTS[0]
-	tree.root.content_scale_size = VIEWPORTS[0]
+	tree.root.content_scale_size = Vector2i(320, 568)
 	shell._set_language(locale)
 	await tree.process_frame
 	failures.append_array(await MAIN_UI_TEST.new().run(tree, manager))
@@ -81,7 +81,7 @@ func _check_layout(
 		tree: SceneTree, viewport: Vector2i, capture_dir: String, failures: PackedStringArray
 ) -> void:
 	tree.root.size = viewport
-	tree.root.content_scale_size = viewport
+	tree.root.content_scale_size = Vector2i(320, 568)
 	for frame: int in 4:
 		await tree.process_frame
 	var shell: Control = tree.current_scene.get_node("MainShell") as Control
@@ -102,6 +102,10 @@ func _check_layout(
 	):
 		failures.append("Five accessible icon-only tabs must be visible at launch.")
 	var header_height := resource.get_global_rect().end.y - bounds.position.y
+	if viewport.x == 720:
+		var expected_height := roundf(320.0 * viewport.y / viewport.x)
+		if absf(shell.size.x - 320.0) > 1.0 or absf(shell.size.y - expected_height) > 2.0:
+			failures.append("Expected real 320-wide device canvas for %s; got %s." % [viewport, shell.size])
 	if viewport.x == 360 and (header_height < 89.0 or header_height > 108.0):
 		failures.append("Expected a compact header at 360px, got %.1f logical pixels." % header_height)
 	if tree.root.size != viewport:

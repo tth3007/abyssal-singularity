@@ -50,6 +50,7 @@ func _ready() -> void:
 	_pair_chips.effect_requested.connect(resonance_effect_requested.emit)
 	_build_overview()
 	_card = RuneCard.new()
+	_card.order = entries
 	_card.action_requested.connect(func(id: String, kind: String) -> void: action_requested.emit(id, kind))
 	_card.mastery_requested.connect(mastery_requested.emit)
 	add_child(_card)
@@ -80,7 +81,7 @@ func _build_overview() -> void:
 	list.size_flags_horizontal = SIZE_EXPAND_FILL
 	for index: int in entries.size():
 		if index > 0:
-			list.add_child(UiParts.diamond_rule(3.0))
+			list.add_child(UiParts.diamond_rule(1.0))
 		var row := RuneOverviewRow.new()
 		list.add_child(row)
 		row.cycle_remainder = cycle_remainder
