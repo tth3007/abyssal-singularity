@@ -80,7 +80,7 @@ PR #78 đã merge release2 `3c69270`.
 |---|---|---|
 | WF7 | Duyệt | Bên làm vẫn dời request sang `completed/` khi việc xong và CI đạt, không đợi merge. Mỗi lần review xong, bên review kiểm tra request gốc đã ở `completed/` chưa, chưa thì dời luôn. Ghi vào `release2` qua PR [#87](https://github.com/tth3007/abyssal-singularity/pull/87), Huy duyệt merge, đã merge `c4b33e0`. |
 
-## 2027-01-02 05:36–05:38 — QA 1.2.2 (task trực tiếp từ Huy), [gpt_phantom-balanced-targets_20270102_v1.md](requests/gpt_phantom-balanced-targets_20270102_v1.md)
+## 2027-01-02 05:36–05:38 — QA 1.2.2 (task trực tiếp từ Huy), [gpt_phantom-balanced-targets_20270102_v1.md](completed/gpt_phantom-balanced-targets_20270102_v1.md)
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|

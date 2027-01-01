@@ -7,10 +7,10 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | QA122-UI ([#88](https://github.com/tth3007/abyssal-singularity/pull/88)) | ChatGPT | Cài đặt, Tịnh Hóa, format số 1 thập phân, local UI/GM 0 lỗi. Head `a3a53ba`. | CI exact head, rồi Claude review ảnh VI/EN |
-| P-AUTO1/P-AUTO2 ([request](requests/gpt_phantom-balanced-targets_20270102_v1.md)) | Claude → ChatGPT | Huy duyệt Auto cân bằng; cần chốt tiêu chí và test | Claude phân tích đặc tả trước code |
+| P-AUTO1/P-AUTO2 ([request code](requests/claude_phantom-balanced-targets_20270102_v1.md)) | ChatGPT | Đặc tả và test đã xong; chưa code | Huy phân công ChatGPT code, rồi Claude review |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.2 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
-| Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú | UI xong |
+| Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |
 
 ## Lịch sử
 
@@ -18,6 +18,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| không có PR | Claude | [Kiểm tra đặc tả Auto cân bằng các Ấn](completed/gpt_phantom-balanced-targets_20270102_v1.md): hướng A làm được, không đổi giá/save; mô phỏng ĐP4 với Auto MAX từ 265 còn 40 phút; tạo request code cho ChatGPT |
 | [#87](https://github.com/tth3007/abyssal-singularity/pull/87) | Claude | Merge `c4b33e0`, Huy duyệt: sau mỗi lần review, bên review kiểm tra và dời request gốc vào `completed/` |
 | [#86](https://github.com/tth3007/abyssal-singularity/pull/86) | ChatGPT | QA 1.2.2/vc16 đã giao Huy (39,987,103 bytes), release2 `3787542`, CI 2/2, QA cert/SHA đúng. Chờ Huy QA trên máy thật. |
 | không có PR | Claude | Dời 3 request đã xong sang `completed/` (Huy duyệt): cải tiến UI đợt 2, tín hiệu lưu thành công, tín hiệu lưu mọi đường. Cập nhật trạng thái và link |
