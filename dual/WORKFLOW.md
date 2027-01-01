@@ -22,7 +22,7 @@ Hai bên commit thẳng vào nhánh `dual`, không cần PR và không cần Huy
 
 ## Vai trò
 
-**Decision (Huy, 01-01-2027):** ChatGPT và Claude phải đọc [dual/decision.md trên nhánh dual](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/decision.md) trước khi đề xuất/request, để không đề xuất lại việc Huy đã chốt. Khi Huy chốt từng phần, bên nhận cập nhật decision.md kèm tên request, mã việc, ngày, nội dung và trạng thái. Chỉ thay đổi quyết định cũ khi Huy duyệt lại; mọi request mới vẫn phải trình Huy duyệt nội dung trước.
+**Decision (Huy, 01-01-2027):** ChatGPT và Claude phải đọc [dual/decision.md trên nhánh dual](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/decision.md) trước khi đề xuất/request, để không đề xuất lại việc Huy đã chốt. Khi Huy chốt từng phần, bên nhận cập nhật decision.md kèm tên request, mã việc, ngày, nội dung và trạng thái. Chỉ thay đổi quyết định cũ khi Huy duyệt lại; request mới thì phân loại theo [dual/WORKFLOW.md §2](#2-khi-muốn-request-bên-kia): cần ý kiến thì trình Huy trước, tự đề xuất được thì tự tạo.
 
 | ChatGPT | Claude |
 |---|---|

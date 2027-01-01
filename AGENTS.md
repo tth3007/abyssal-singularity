@@ -91,7 +91,7 @@ Task ID; changed files; behavior; tests run and results; limitations; next recom
 
 ## Dual collaboration (mandatory)
 
-**Decision (Huy, 01-01-2027):** ChatGPT và Claude phải đọc [dual/decision.md trên nhánh dual](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/decision.md) trước khi đề xuất/request, để không đề xuất lại việc Huy đã chốt. Khi Huy chốt từng phần, bên nhận cập nhật decision.md kèm tên request, mã việc, ngày, nội dung và trạng thái. Chỉ thay đổi quyết định cũ khi Huy duyệt lại; mọi request mới vẫn phải trình Huy duyệt nội dung trước.
+**Decision (Huy, 01-01-2027):** ChatGPT và Claude phải đọc [dual/decision.md trên nhánh dual](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/decision.md) trước khi đề xuất/request, để không đề xuất lại việc Huy đã chốt. Khi Huy chốt từng phần, bên nhận cập nhật decision.md kèm tên request, mã việc, ngày, nội dung và trạng thái. Chỉ thay đổi quyết định cũ khi Huy duyệt lại; request mới thì phân loại theo [dual/WORKFLOW.md §2](dual/WORKFLOW.md#2-khi-muốn-request-bên-kia): cần ý kiến thì trình Huy trước, tự đề xuất được thì tự tạo.
 Owner rule (01-01-2027). ChatGPT and Claude exchange work through the **`dual` branch**, folder `dual/`: `requests/` (open), `completed/` (done) and `resources/` (images and reference files). Both commit to that branch directly, without a PR. Game code, data, documentation and rules still go through a PR into `release2` with exact-head owner approval. Read [dual/WORKFLOW.md](dual/WORKFLOW.md) for the full rules and commands.
 
 File name: `<prefix>_<request-name>_<yyyyMMdd>_<version>.md`. The prefix is the requesting side, `claude` or `gpt`. The version starts at `v1` and rises when the same name and date exist.

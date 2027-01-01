@@ -97,7 +97,7 @@ python tools/validation/check_translations.py
 
 ## Cộng tác với ChatGPT qua nhánh `dual`
 
-**Decision (Huy, 01-01-2027):** ChatGPT và Claude phải đọc [dual/decision.md trên nhánh dual](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/decision.md) trước khi đề xuất/request, để không đề xuất lại việc Huy đã chốt. Khi Huy chốt từng phần, bên nhận cập nhật decision.md kèm tên request, mã việc, ngày, nội dung và trạng thái. Chỉ thay đổi quyết định cũ khi Huy duyệt lại; mọi request mới vẫn phải trình Huy duyệt nội dung trước.
+**Decision (Huy, 01-01-2027):** ChatGPT và Claude phải đọc [dual/decision.md trên nhánh dual](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/decision.md) trước khi đề xuất/request, để không đề xuất lại việc Huy đã chốt. Khi Huy chốt từng phần, bên nhận cập nhật decision.md kèm tên request, mã việc, ngày, nội dung và trạng thái. Chỉ thay đổi quyết định cũ khi Huy duyệt lại; request mới thì phân loại theo [dual/WORKFLOW.md §2](dual/WORKFLOW.md#2-khi-muốn-request-bên-kia): cần ý kiến thì trình Huy trước, tự đề xuất được thì tự tạo.
 
 Quy trình đầy đủ ở [dual/WORKFLOW.md](dual/WORKFLOW.md) và [AGENTS.md](AGENTS.md#dual-collaboration-mandatory). Đường dẫn `dual/requests/`, `dual/completed/`, `dual/resources/` bên dưới là trên **nhánh `dual`**. Bản cũ trên `release2` không dùng nữa.
 
