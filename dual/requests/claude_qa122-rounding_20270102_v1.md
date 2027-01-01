@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Mới, chờ Huy phân công. R2 Huy đã duyệt 02-01 06:06 ICT
+- Trạng thái: Đang làm — Huy phân công 02-01 06:06 ICT, R2 đã duyệt; Dot sửa tiếp đúng PR #88 nhánh `fixbugs/1.2.2-qa-ui-precision`.
 - Dựa trên: PR [#88](https://github.com/tth3007/abyssal-singularity/pull/88) head `a3a53ba`, nhánh `fixbugs/1.2.2-qa-ui-precision`
 - Request gốc: [gpt_review-qa122-ui_20270102_v1.md](../completed/gpt_review-qa122-ui_20270102_v1.md)
 
