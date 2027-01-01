@@ -88,7 +88,7 @@ PR #78 đã merge release2 `3c69270`.
 | P-AUTO1/P-AUTO2 | Duyệt hướng A | Ưu tiên mở Ấn mới, sau đó nâng Ấn có tiến độ thấp nhất trong số mua được; Thăng Hoa ưu tiên Ấn ít lần Thăng Hoa nhất đủ điều kiện. Giữ tốc độ Auto/giá/save, nhờ Claude kiểm tra tiêu chí tiến độ và tác động pacing trước code. |
 | QA122-PRECISION | Duyệt A 05:40 ICT | Tài nguyên, giá, sản lượng, tốc độ, Khuếch Đại và số thông thường tối đa **1 chữ số thập phân**. Riêng Lũy Thừa/hệ số thay đổi rất nhỏ giữ đủ chữ số có ý nghĩa để không che mất tiến độ; số dương nhỏ vẫn phân biệt với 0. Chỉ format hiển thị. |
 
-## 2027-01-02 05:53 — [claude_phantom-balanced-targets_20270102_v1.md](requests/claude_phantom-balanced-targets_20270102_v1.md)
+## 2027-01-02 05:53 — [claude_phantom-balanced-targets_20270102_v1.md](completed/claude_phantom-balanced-targets_20270102_v1.md)
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|

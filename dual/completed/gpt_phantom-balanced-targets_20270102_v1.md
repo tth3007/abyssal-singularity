@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Xong phần Claude (02-01-2027). Huy duyệt hướng A lúc 05:38 ICT 02-01-2027. Phần code ở [claude_phantom-balanced-targets_20270102_v1.md](../requests/claude_phantom-balanced-targets_20270102_v1.md).
+- Trạng thái: Xong phần Claude (02-01-2027). Huy duyệt hướng A lúc 05:38 ICT 02-01-2027. Phần code ở [claude_phantom-balanced-targets_20270102_v1.md](../completed/claude_phantom-balanced-targets_20270102_v1.md).
 - Dựa trên: release2 `c4b33e0`, APK QA 1.2.2/vc16.
 
 ## Mục đích
