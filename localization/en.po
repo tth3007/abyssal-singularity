@@ -544,7 +544,7 @@ msgid "currency.soul_shards_help"
 msgstr "Earned from Rebirth. Spend them in the Soul Hall."
 
 msgid "currency.dark_matter_help"
-msgstr "Earned from Breakthroughs. After Convergence, Essence generates Dark Matter without being consumed."
+msgstr "Earned from Breakthroughs. Spend it in Purification. After Convergence, Essence generates Dark Matter without being consumed."
 
 msgid "nav.awakening"
 msgstr "Awakening"
@@ -1178,3 +1178,15 @@ msgstr "Star Crystal"
 
 msgid "purification.help"
 msgstr "Primordial Energy boosts global Amplification"
+
+msgid "nav.dark_hall"
+msgstr "Dark Hall"
+
+msgid "singularity.milestones"
+msgstr "Breakthrough Milestones"
+
+msgid "singularity.transition"
+msgstr "Breakthrough %d → %d"
+
+msgid "singularity.milestones_button"
+msgstr "Milestones"

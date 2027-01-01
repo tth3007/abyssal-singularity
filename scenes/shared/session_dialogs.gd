@@ -9,6 +9,7 @@ var _game: GameManagerNode
 var _formation_gate: int
 var _dialog: PresentationDialog
 var _breakthrough_quote: BreakthroughQuote
+var _breakthrough_panel: BreakthroughPanel
 var _rebirth_quote: RebirthQuote
 var _requirements: RebirthRequirements
 var _selector: FormationSelector
@@ -30,6 +31,8 @@ func bind(game: GameManagerNode, config: Dictionary) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_dialog = PresentationDialog.new()
 	add_child(_dialog)
+	_breakthrough_panel = BreakthroughPanel.new()
+	_dialog._extra.add_child(_breakthrough_panel)
 	_requirements = RebirthRequirements.new()
 	_dialog._extra.add_child(_requirements)
 	_requirements.configure(config.awakening, config.talents.unlock_ts)
@@ -84,18 +87,24 @@ func preview_ascension(entry: Dictionary) -> void:
 	refresh()
 
 
-func preview_breakthrough() -> void:
+func preview_breakthrough(read_only := false) -> void:
 	if is_open() or _game.is_catching_up():
 		return
 	_breakthrough_quote = _game.preview_breakthrough()
-	if _breakthrough_quote.ok:
-		_open("breakthrough")
+	if _breakthrough_quote.ok or read_only:
+		_open("breakthrough_milestones" if read_only else "breakthrough")
 		_render_breakthrough()
 
 
 func _render_breakthrough() -> void:
 	var icon := get_theme_icon(&"matter", &"Singularity")
-	_render_preview(SingularityScreen.comparison(_breakthrough_quote, icon))
+	var view := _game.ui_snapshot("x1", "singularity")
+	var read_only := _mode == "breakthrough_milestones"
+	_breakthrough_panel.refresh(_breakthrough_quote, view, read_only)
+	var title := tr("singularity.milestones" if read_only else
+		("feature.convergence" if _breakthrough_quote.is_final else "singularity.action"))
+	_dialog.show_panel(title, icon, _error, _breakthrough_panel,
+		"" if read_only else tr("singularity.action"), not read_only and _breakthrough_quote.ok)
 
 
 func preview_rebirth() -> void:
@@ -286,7 +295,7 @@ func _input(event: InputEvent) -> void:
 		var safe_action := _dialog._cancel
 		if _mode == "offline":
 			safe_action = _dialog._claim
-		elif _mode in ["formation", "mastery", "rune_detail"]:
+		elif _mode in ["formation", "mastery", "rune_detail", "breakthrough_milestones"]:
 			safe_action = _dialog._close
 		safe_action.grab_focus()
 

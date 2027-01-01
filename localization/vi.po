@@ -544,7 +544,7 @@ msgid "currency.soul_shards_help"
 msgstr "Nhận khi Tái Sinh. Dùng trong Hồn Điện."
 
 msgid "currency.dark_matter_help"
-msgstr "Nhận khi Đột Phá. Sau Hợp Nhất, Tinh Hoa tạo thêm Dị Chất mà không bị tiêu hao."
+msgstr "Nhận khi Đột Phá. Dùng trong Tịnh Hóa. Sau Hợp Nhất, Tinh Hoa tạo thêm Dị Chất mà không bị tiêu hao."
 
 msgid "nav.awakening"
 msgstr "Thức Tỉnh"
@@ -1178,3 +1178,15 @@ msgstr "Tinh Thể"
 
 msgid "purification.help"
 msgstr "Nguyên Năng tăng Khuếch Đại toàn cục"
+
+msgid "nav.dark_hall"
+msgstr "Ám Điện"
+
+msgid "singularity.milestones"
+msgstr "Mốc Đột Phá"
+
+msgid "singularity.transition"
+msgstr "Lần %d → %d"
+
+msgid "singularity.milestones_button"
+msgstr "Mốc Đột Phá"
