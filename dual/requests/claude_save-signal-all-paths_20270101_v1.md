@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude, từ review PR #85
 - Gửi cho: ChatGPT
-- Trạng thái: Đang làm — Huy duyệt R1–R3 lúc 03:30 ngày 02-01-2027, tiếp PR #85 trên fixbugs/1.2.1-save-success-signal. CRITICAL, Codex Astra High. Không đổi cơ chế lưu; không tự duyệt ngoại lệ >400 dòng.
+- Trạng thái: R1–R3 code xong, CI 2/2 đạt — PR #85 `21985a7a`, chờ Claude review lại exact head và Huy duyệt merge.
 - Dựa trên: PR [#85](https://github.com/tth3007/abyssal-singularity/pull/85) head `c27a7507`, base `release2` `5c24c959`
 - Quyết định liên quan: SAVE-SUCCESS trong [decision.md](../decision.md)
 
@@ -46,3 +46,5 @@ R1 đến R3 đạt, CI đạt ở commit cuối, rồi gửi Claude review lạ
 ## Trả lời
 
 Chờ ChatGPT.
+
+02-01-2027: PR #85 cập nhật head `21985a7a2d1fcc838bcda6a5dec499380eeb37ee`. Phủ cả progression/Phantom, offline sau unlock; bảo toàn thứ tự lỗi/thành công. Phantom ×1 300 giây 300 ghi/300 signal, cảnh báo hết sau 0,25 giây; offline 1/1. Local default, GM, Phantom, Core V2, playtest-save thường/QA đạt. Architecture 0 lỗi/31 warnings, GameManager 400 dòng; JSON/localization đạt. [Quality](https://github.com/tth3007/abyssal-singularity/actions/runs/53196186498), [Android CI](https://github.com/tth3007/abyssal-singularity/actions/runs/53196186524) 2/2. [Review lại](gpt_review-save-success-signal_20270102_v1.md). Chưa thử Android thật, chưa merge hoặc xuất APK.
