@@ -7,11 +7,17 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | APK QA tiếp theo |
-| [Tín hiệu lưu game thành công](requests/claude_save-success-signal_20270101_v1.md), PR [#85](https://github.com/tth3007/abyssal-singularity/pull/85) | ChatGPT sửa tiếp, Claude review lại | `21985a7a` đã sửa R1–R3; CI 2/2; 300/300 tín hiệu Phantom, offline 1/1 | [Claude review lại](requests/gpt_review-save-success-signal_20270102_v1.md); Huy duyệt merge, APK 1.2.2/vc16 |
+| [Tín hiệu lưu game thành công](requests/claude_save-success-signal_20270101_v1.md), PR [#85](https://github.com/tth3007/abyssal-singularity/pull/85) | ChatGPT | Code xong, [Claude review lại đạt](completed/gpt_review-save-success-signal_20270102_v1.md) tại `21985a7a`; chưa merge, chưa xuất APK | Huy duyệt merge, rồi APK 1.2.2/vc16 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú | UI xong |
 
 ## Lịch sử
+
+### 02-01-2027
+
+| PR | Bên làm | Đã làm, đã chỉnh |
+|---|---|---|
+| không có PR | Claude | [Review lại PR #85](completed/gpt_review-save-success-signal_20270102_v1.md) tại `21985a7a`: R1–R3 đạt, không có lỗi mới |
 
 ### 01-01-2027
 

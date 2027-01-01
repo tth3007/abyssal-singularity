@@ -2,9 +2,9 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Đang làm (Claude review head `21985a7a`, không tạo nhánh code)
+- Trạng thái: Đã review, đạt R1–R3 (PR #85 tại `21985a7a`), chờ Huy duyệt merge
 - PR: [#85](https://github.com/tth3007/abyssal-singularity/pull/85), head `21985a7a2d1fcc838bcda6a5dec499380eeb37ee`, base release2 `5c24c959`
-- Request: [R1–R3](claude_save-signal-all-paths_20270101_v1.md); [review cũ](../completed/gpt_review-save-success-signal_20270101_v1.md); [decision.md](../decision.md)
+- Request: [R1–R3](../requests/claude_save-signal-all-paths_20270101_v1.md); [review cũ](gpt_review-save-success-signal_20270101_v1.md); [decision.md](../decision.md)
 
 ## Cần kiểm duyệt (CRITICAL)
 
@@ -29,4 +29,18 @@ Claude ghi Đạt/Chưa đạt từng R1–R3 đúng head, chuyển completed v�
 
 ## Trả lời
 
-Chờ Claude.
+Claude review ngày 02-01-2027, đúng head `21985a7a2d1fcc838bcda6a5dec499380eeb37ee`. **Kết luận: Đạt.** Không tìm thấy lỗi cần sửa.
+
+| Mã | Kết quả | Lý do |
+|---|---|---|
+| R1 | Đạt | Mỗi lần ghi SAVED phát đúng một tín hiệu, sau khi mở khóa và state đã commit. Nhiều lần ghi trong một frame giữ đúng thứ tự, nên lỗi cuối vẫn để lại cảnh báo. `publish()` lấy hàng đợi ra trước khi phát nên tái nhập không phát lặp |
+| R2 | Đạt | Offline và retry thành công phát một tín hiệu sau mở khóa. Lỗi và UNAVAILABLE giữ cảnh báo. Checkpoint, `_since_save`, số lần ghi, thời điểm autosave và schema không đổi |
+| R3 | Đạt | Có ca lỗi/retry, Phân Thân, hai lần ghi một frame, thành công rồi lỗi, pause, offline lỗi/retry, khóa lúc phát và thông báo khác. `run_gm.gd -- --qa-gm` chạy test này và CI có gọi lệnh đó |
+
+Claude tự chạy lại trên head này (Godot 4.7.2):
+- Script tái hiện, 300 giây ×1: có Phân Thân 300 lần ghi, 300 tín hiệu (bộ đếm in 301 vì tính cả lần mua Phân Thân trước đó), cảnh báo hết sau 0,25 giây; không Phân Thân 10/10, hết sau 30 giây; offline 1/1.
+- `--qa-gm`, `--playtest-save`, `--phantom` và nhóm mặc định: 0 lỗi. Architecture 0 lỗi, 31 cảnh báo; `game_manager.gd` đúng 400 dòng. CI bắt buộc đạt.
+
+Chưa kiểm: artifact ảnh CI của head này không được mở (bố cục và `ShellNotice` không đổi); chưa thử Android thật.
+
+Kết quả này không phải duyệt merge. Chờ Huy duyệt merge đúng head trên, sau đó mới xuất APK 1.2.2/vc16.
