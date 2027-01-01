@@ -80,6 +80,17 @@ Task ID; changed files; behavior; tests run and results; limitations; next recom
 - Prefer existing components and approved assets that preserve the latest approved concept's core visual identity. Follow the mandatory visual acceptance gate in `UI_DESIGN.md`; do not substitute a generic procedural skin for approved art. Generate new matching standalone assets only when necessary for approved design fidelity. Do not use premium reasoning for routine tasks by default. Record usage only when exposed.
 - From MVP2 onward, routine AS UI work checks the changed entry path and responsive smoke where warranted; full viewport/screenshot/device/accessibility matrix is an integrated end-of-MVP checklist. Report limitations and keep deferred gates open. Update ROADMAP only after the applicable acceptance gate passes.
 
+## Dual collaboration (mandatory)
+Owner rule (01-01-2027). `dual/` is the shared workspace for ChatGPT and Claude: `dual/report.md` lists the tasks, `dual/guidelines/` holds the instructions, `dual/resources/` holds images and reference files. When the owner gives a collaboration command (lệnh cộng tác):
+1. Fetch and create a separate task branch from the latest `origin/release2`, named by GIT_WORKFLOW.md.
+2. Read `dual/report.md` to see which tasks are open and which files need changes. Check open PRs so that no task is done twice.
+3. Read the linked file in `dual/guidelines/` for each task. Open the files it names in `dual/resources/` when a reference is needed.
+4. Do the tasks on that branch, within the [work split](#ui-and-model-routing-mandatory). If data or logic is missing, add a row under "Cần Claude" in the report instead of guessing.
+5. When a task is finished, set its row in `dual/report.md` to `Xong` with the branch or PR, in the same branch and PR as the work. Never mark unfinished or unverified work `Xong`; state what remains.
+6. New tasks are appended to the report. Keep old rows and old guideline files as history.
+
+`dual/.gdignore` keeps this folder out of Godot import and APK export; do not remove it. Claude's rules for writing a guideline are in [CLAUDE.md](CLAUDE.md).
+
 ## GitHub delivery (mandatory)
 - Bootstrap main once, then create release from the same commit. Subsequent tasks branch from latest origin/release using the naming rules in GIT_WORKFLOW.md.
 - Verify repository connection and version; classify branch type before coding. Push only task branch, open PR targeting release, report review evidence and stop at AWAITING_APPROVAL.
