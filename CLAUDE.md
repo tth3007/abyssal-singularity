@@ -1,16 +1,85 @@
 # CLAUDE.md — Abyssal Singularity
 
-Đọc và tuân theo [AGENTS.md](AGENTS.md) trước. File này chỉ thêm quy định riêng cho Claude. Model và effort theo [MODEL_ROUTING_CLAUDE.md](MODEL_ROUTING_CLAUDE.md).
+Game idle offline, Godot 4.7.2, typed GDScript, Android dọc. Nói chuyện với Huy bằng tiếng Việt; tên biến và chú thích trong code bằng tiếng Anh.
 
-## Rà soát lỗi và đề xuất UI (Huy, 01-01-2027)
+[AGENTS.md](AGENTS.md) là quy định chung và luôn áp dụng. File này tóm tắt phần Claude hay cần và quy định riêng cho Claude. Nếu hai file khác nhau thì theo `AGENTS.md`.
 
-Khi Huy cần rà soát lỗi hoặc đề xuất UI, Claude viết hướng dẫn cho ChatGPT, không tự sửa UI trừ khi Huy yêu cầu:
+## Phân công
+
+- Claude: công thức, logic, kinh tế, đề xuất gameplay, cân bằng. ChatGPT: UI. Claude không sửa scene, bố cục hay chữ UI trừ khi Huy yêu cầu.
+- Task có cả hai phần: Claude làm logic và dữ liệu chỉ đọc trước (quote, snapshot), ChatGPT làm UI sau.
+- Model và effort theo [MODEL_ROUTING_CLAUDE.md](MODEL_ROUTING_CLAUDE.md). Báo một dòng trước khi làm. Tối đa hai worker.
+
+## Nhánh và merge
+
+- Code đang dùng nằm ở `release2`. Nhánh từ `origin/release2` mới nhất, PR vào `release2`. `release` là Core V1 đã đóng băng, `main` chỉ là bản khởi tạo. Chỗ nào trong tài liệu cũ ghi `release` thì hiểu là `release2`.
+- Huy duyệt từng PR theo đúng commit. Commit mới thì phải xin duyệt lại. CI đạt không phải là duyệt. Không bật auto-merge, không force push.
+- Công thức và số cân bằng phải được Huy duyệt trước khi đổi.
+- Chỉ tăng `versionName` và `versionCode` khi Huy cho xuất APK mới.
+- Mô tả PR theo mẫu ở [GIT_WORKFLOW.md](GIT_WORKFLOW.md#6-review-report-template).
+
+## Tài liệu nào đúng
+
+| Cần biết | Đọc |
+|---|---|
+| Công thức, mốc, save, reset hiện hành | [CORE_V2_CONTRACT.md](CORE_V2_CONTRACT.md). §11 (Cân bằng 1.0) thắng §2–§6 và mọi số trong `GDD.md`, `README.md` |
+| Giá trị chạy thật | `data/**/*.json` |
+| Dữ liệu chỉ đọc cho UI | `CORE_V2_CONTRACT.md` §11.7. Thêm field thì cập nhật mục này |
+| Việc kế tiếp | [ROADMAP.md](ROADMAP.md), đối chiếu git trước khi tin |
+| Thiên Thực và MVP2 | [MVP2_DESIGN.md](MVP2_DESIGN.md) |
+| Tên gọi VI/EN | [LOCALIZATION.md](LOCALIZATION.md) §2 |
+
+Tài liệu mâu thuẫn nhau thì báo Huy, không tự chọn.
+
+## Code
+
+- UI chỉ đọc snapshot và gọi lệnh của `GameManager`. Mọi thay đổi state đi qua `GameManager` và handler của feature. Chi tiết ở [MODULAR_ARCHITECTURE.md](MODULAR_ARCHITECTURE.md).
+- `scripts/core/` điều phối, `scripts/features/<tên>/` chứa logic từng tính năng, `scripts/shared/contracts/` chứa quote, `scripts/infrastructure/` lo config và save.
+- Tiền, Sức Mạnh và số lớn dùng `BigNumber`, không đổi thẳng sang float. Số cân bằng nằm trong JSON, không viết cứng.
+- Giao dịch phải nguyên tử: kiểm tra hết rồi mới trừ tiền, lỗi thì không đổi gì. Quote cũ phải bị `matches()` từ chối.
+- Online và offline phải theo đúng contract offline ở `CORE_V2_CONTRACT.md` §5.
+- Save QA là `user://core_v2/qa`, bản thường là `user://core_v2/real`. Không dùng chung, không đụng save V1. Đổi schema thì cần migration và backup.
+- File `.gd` trên 250 dòng bị cảnh báo, trên 400 dòng cần Huy duyệt ngoại lệ. Xem [CODE_QUALITY.md](CODE_QUALITY.md).
+
+## Kiểm tra
+
+Chạy từ gốc repo. Lần đầu cần import. Test phải dùng thư mục save riêng.
+
+```bash
+godot --headless --path . --editor --import
+godot --headless --path . --quit-after 3
+godot --headless --path . --script res://tests/run_tests.gd                      # mặc định
+godot --headless --path . --script res://tests/run_tests.gd -- --balance-rules   # một nhóm
+godot --headless --path . --script res://tests/run_gm.gd -- --qa-gm
+python tools/quality/check_architecture.py
+python tools/validation/check_json.py
+python tools/validation/check_translations.py
+```
+
+- Nhóm test khác: `--breakthrough`, `--transcendence`, `--purification`, `--dark-hall`, `--phantom`, `--awakening`, `--progression`, `--playtest-save`, `--ui-only`, `--awakening-ui`, `--transcendence-ui`; GM: `--qa-gm --gm-ui`.
+- Chạy nhóm liên quan khi đang sửa, chạy bộ cần thiết một lần trước khi mở PR, phần còn lại để CI. Chỉ đổi Markdown thì không cần chạy Godot.
+- Log có `ERROR:` hoặc `SCRIPT ERROR:` là không đạt, kể cả khi exit code bằng 0.
+- Kiểm tra tính năng bằng kịch bản GM. Đo nhịp chơi thì bắt đầu từ game mới ở ×1, không dùng GM.
+- Chụp UI: giữ khung gốc 320×568, chỉ đổi kích thước cửa sổ. Điện thoại dọc luôn rộng 320 đơn vị.
+- Không ghi "đã kiểm tra trên máy thật" khi chưa có bằng chứng.
+
+## Cộng tác với ChatGPT qua `dual/`
+
+Quy trình chung ở [AGENTS.md](AGENTS.md#dual-collaboration-mandatory). Việc ở mục "Cần Claude" trong `dual/report.md` là của Claude.
+
+Repo công khai: không đưa vào `dual/` thông tin cá nhân, save thật hay ảnh chụp từ máy của Huy. Không xóa `dual/.gdignore`.
+
+### Khi Huy cần rà soát lỗi hoặc đề xuất UI
 
 1. Fetch và kiểm tra **code mới nhất** trên `origin/release2`. Xem cả các PR đang mở và `dual/report.md` để không báo lại việc đã làm.
 2. Ghi vào `dual/guidelines/guideline_<ddmmyyyy>_v1.md`. Nếu ngày đó đã có file thì tăng lên `_v2`, `_v3`, không ghi đè file cũ.
-3. Ảnh và file tham chiếu để trong `dual/resources/`, tên bắt đầu bằng tên guideline, ví dụ `guideline_01012027_v1_N1-popup-dot-pha.jpg`. Repo công khai, nên không đưa vào thông tin cá nhân, save thật hay ảnh chụp từ máy của Huy.
+3. Ảnh và file tham chiếu để trong `dual/resources/`, tên bắt đầu bằng tên guideline, ví dụ `guideline_01012027_v1_N1-popup-dot-pha.jpg`.
 4. Mỗi việc trong guideline có mã riêng và ghi rõ: hiện tượng, **file và tên hàm** cần sửa, cách sửa, tên resource liên quan, điều kiện xong. Chưa chắc nguyên nhân thì ghi là suy đoán.
 5. Thêm từng việc vào `dual/report.md`: mã, file cần sửa, ưu tiên, trạng thái `Chưa làm`, link guideline.
 6. Mở PR vào `release2` như mọi thay đổi khác.
 
-Việc ở mục "Cần Claude" trong `dual/report.md` là của Claude. Công thức và số cân bằng vẫn cần Huy duyệt trước.
+### Khi Huy nói "cộng tác cần đề xuất"
+
+1. Đọc `dual/requests/`, trả lời các file `gpt_*` chưa đóng ngay trong mục "Trả lời" của file đó. Kiểm tra code trước khi trả lời.
+2. Có đề xuất mới thì ghi vào `dual/requests/claude_request_<ddmmyyyy>_v1.md` theo mẫu ở [README](dual/requests/README.md). Không có thì nói rõ là không có, đừng tạo file trống.
+3. Đề xuất được Huy duyệt thì mới thêm vào `dual/report.md`.

@@ -1,6 +1,6 @@
 # Report cộng tác Claude và ChatGPT
 
-File này là danh sách việc chung. Quy trình nằm ở [AGENTS.md](../AGENTS.md#dual-collaboration-mandatory). Chi tiết từng việc nằm trong `guidelines/`, ảnh và file tham chiếu nằm trong `resources/`.
+File này là danh sách việc chung. Quy trình nằm ở [AGENTS.md](../AGENTS.md#dual-collaboration-mandatory). Chi tiết từng việc nằm trong `guidelines/`, ảnh và file tham chiếu nằm trong `resources/`, đề xuất giữa hai bên nằm trong [requests/](requests/README.md).
 
 **Trạng thái:** `Chưa làm` → `Đang làm` → `Xong`. Ai làm việc nào thì cập nhật dòng đó trong chính nhánh làm việc, kèm nhánh hoặc số PR. Việc mới thêm xuống dưới, không xóa dòng cũ. `Xong` trong nhánh chỉ có hiệu lực trên `release2` sau khi Huy duyệt merge.
 
@@ -27,7 +27,7 @@ Viết tắt thư mục: `shared/` là `scenes/shared/`, `features/` là `script
 | N5 | Ấn khóa báo đúng lý do | `features/rune/ui/rune_card.gd` | A | Chưa làm | |
 | N6 | Lỗi Phân Thân hiện trong thẻ | `features/singularity/ui/phantom_screen.gd` | A | Chưa làm | |
 | N7 | Thiên Thực ghi "Sắp ra mắt" | `features/singularity/ui/singularity_screen.gd`, `shared/shell_navigation.gd`, `localization/*.po` | A | Chưa làm | |
-| N8 | Chữ khớp logic (N8a–N8f) | Xem bảng N8 | B | Chưa làm, N8e chờ Huy chọn tên | |
+| N8 | Chữ khớp logic (N8a–N8f) | Xem bảng N8 | B | Chưa làm, trừ N8e (Huy chốt giữ tên "Hợp Nhất") | |
 | N9 | Chữ bị cắt ở bề rộng 320 (N9a–N9g) | Xem bảng N9 | B | Chưa làm | |
 | N10 | Thông báo lỗi tự ẩn, nói rõ lý do | `shared/main_shell.gd` | B | Chưa làm | |
 | N11 | Thống nhất tên gọi | `localization/*.po` | B | Chưa làm | |

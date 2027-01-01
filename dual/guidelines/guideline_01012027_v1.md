@@ -153,7 +153,7 @@ Dữ liệu có sẵn trong `scripts/shared/contracts/breakthrough_quote.gd` (PR
 | N8b | Tinh Luyện luôn ghi "Hiệu lực sau Thăng Hoa", cả khi Ấn đã Thăng Hoa 2 | Chỉ hiện khi biến `dormant` là `true` | `scripts/features/resonance/ui/refinement_screen.gd` hàm `_refresh_detail`, nhãn `_note`. Test `test_progression_subtabs.gd` đang kiểm tra chữ cũ, cần sửa theo |
 | N8c | "+0,0%", "+20,0%" | "+0%", "+20%" | `scripts/features/resonance/ui/awakening_display.gd` hàm `percent` |
 | N8d | Ám Điện cấp 0: "−0 → −10% giá" | "0 → −10% giá" | `scripts/features/singularity/ui/dark_hall_screen.gd` hàm `refresh`, biến `sign_text` |
-| N8e | Nâng cấp thứ 4 của Ám Điện tên "Hợp Nhất", trùng tên sự kiện | Đổi tên, gợi ý "Cộng Hưởng Hợp Nhất". **Huy chọn tên** | Khóa `dark_hall.convergence_yield` |
+| N8e | Nâng cấp thứ 4 của Ám Điện tên "Hợp Nhất", trùng tên sự kiện | **Không sửa.** Huy chốt giữ tên "Hợp Nhất" (01-01-2027) | Khóa `dark_hall.convergence_yield` |
 | N8f | Giá nâng cấp tăng nhưng tô xanh như điều tốt | Giá tăng dùng màu cảnh báo hoặc trung tính | `scenes/shared/comparison_table.gd` hàm `row` và `_update_row`; dòng `stat.level_cost` trong `scripts/features/rebirth/ui/reset_preview.gd` hàm `ascension` |
 
 ### N9. Chữ bị cắt hoặc quá nhỏ ở bề rộng 320
@@ -188,7 +188,7 @@ Dữ liệu có sẵn trong `scripts/shared/contracts/breakthrough_quote.gd` (PR
 | Tốc Độ, Lũy Thừa (VI) | Tốc Độ / Tốc độ, Lũy Thừa / Số Mũ / Số mũ | `stat.speed`, `stat.exponent` |
 | Tái Sinh (VI) | "TS 4" nên là "Tái Sinh 4" | `awakening.pair_gate` |
 
-Chọn một tên cho mỗi thứ. Gợi ý: dùng tên ở khóa `currency.*`, `stat.*` và `nav.*` làm chuẩn.
+Tên chuẩn lấy theo bảng từ vựng ở `LOCALIZATION.md` §2. Thứ nào chưa có trong bảng thì dùng tên ở khóa `currency.*`, `stat.*`, `nav.*`.
 
 ### N12. Màn hình thấp (9:16 và máy tính bảng)
 - **Hiện tượng:** Ấn Đồ chỉ thấy khoảng 2 trong 10 dòng Ấn. Nút mua Tinh Luyện và nút mở Thiên Phú nằm dưới mép màn hình.
