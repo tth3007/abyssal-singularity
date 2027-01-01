@@ -116,7 +116,8 @@ ChatGPT không gửi ảnh cho Huy nữa, Claude kiểm duyệt thay (Huy, 01-01
 
 1. Mở xem **từng ảnh** trong `dual/resources/`, đối chiếu request gốc, `dual/decision.md` và `UI_IMPLEMENTATION_SPEC.md`. Ảnh phải khớp commit cuối của PR.
 2. Đạt hết thì chuyển sang `completed/`, ghi `monitor.md`, báo Huy. Có lỗi thì tự tạo request `claude_*` cho ChatGPT sửa tiếp, rồi báo Huy.
-3. Cần đổi quyết định đã chốt thì hỏi Huy. Đạt kiểm duyệt không phải là duyệt merge.
+3. Mỗi lần review xong, kể cả review code logic, kiểm tra request gốc đã ở `completed/` chưa. Chưa thì chuyển luôn, theo [dual/WORKFLOW.md §1](dual/WORKFLOW.md#1-khi-huy-lệnh-duyệt-task-team).
+4. Cần đổi quyết định đã chốt thì hỏi Huy. Đạt kiểm duyệt không phải là duyệt merge.
 
 ### Khi muốn request ChatGPT, hoặc Huy cần rà soát lỗi và đề xuất UI
 
