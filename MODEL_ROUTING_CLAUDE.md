@@ -76,6 +76,7 @@ Không tự sửa công thức hay số liệu cân bằng. Mọi thay đổi đ
 4. Một lượt review ảnh chụp cho các màn đã đổi, rồi PR nhắm `release2`. Ma trận viewport và thiết bị đầy đủ chỉ ở cổng cuối MVP.
 
 ## 6. Quy tắc chung
+- Khi nhận task, kể cả lệnh "duyệt task team", phân loại từng việc rồi chọn model rẻ nhất phù hợp trước khi làm. Cách chia việc cho worker ở [CLAUDE.md](CLAUDE.md#chọn-model-khi-nhận-task).
 - Một task mỗi phiên. Tối đa một coordinator và hai worker độc lập. Không chạy song song chỉ để phân loại.
 - Sau hai lần thử có mục tiêu thất bại thì dừng, tóm tắt bằng chứng, đề xuất tuyến cao hơn. Rủi ro hỏng dữ liệu hoặc invariant thì leo sớm hơn.
 - Không dùng effort xhigh, max hay Fable mặc định. Cần owner duyệt.

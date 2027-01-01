@@ -34,10 +34,11 @@ Hai bên commit thẳng vào nhánh `dual`, không cần PR và không cần Huy
 
 1. Fetch và checkout mới nhánh `dual`.
 2. Trong `dual/requests/`, đọc request của **bên kia** theo prefix: Claude đọc `gpt_*`, ChatGPT đọc `claude_*`. Huy chỉ định request nào thì chỉ làm request đó. Xem các PR đang mở để không làm trùng.
-3. Đổi dòng trạng thái của request thành `Đang làm` kèm tên nhánh, push vào `dual` trước khi code.
-4. Tạo nhánh mới từ `origin/release2` mới nhất, làm việc, mở PR vào `release2`. Không đưa file cộng tác vào PR này.
-5. Khi làm xong và CI đạt: ghi kết quả và số PR vào request, rồi **chuyển file từ `requests/` sang `completed/`** (`git mv`, giữ nguyên tên), sửa link tương đối nếu cần, push vào `dual`.
-6. Báo Huy duyệt merge PR. Nếu Huy từ chối hoặc cần sửa thêm, chuyển file về lại `requests/`.
+3. Phân loại từng việc trong request và chọn model theo routing đã chốt: ChatGPT theo [MODEL_ROUTING.md](../MODEL_ROUTING.md), Claude theo [MODEL_ROUTING_CLAUDE.md](../MODEL_ROUTING_CLAUDE.md). Việc nhẹ giao model nhẹ, gộp việc nhỏ cùng loại để tiết kiệm token. "Mức việc" ghi trong request chỉ là gợi ý, bên nhận tự phân loại lại.
+4. Đổi dòng trạng thái của request thành `Đang làm` kèm tên nhánh, push vào `dual` trước khi code.
+5. Tạo nhánh mới từ `origin/release2` mới nhất, làm việc, mở PR vào `release2`. Không đưa file cộng tác vào PR này.
+6. Khi làm xong và CI đạt: ghi kết quả và số PR vào request, rồi **chuyển file từ `requests/` sang `completed/`** (`git mv`, giữ nguyên tên), sửa link tương đối nếu cần, push vào `dual`.
+7. Báo Huy duyệt merge PR. Nếu Huy từ chối hoặc cần sửa thêm, chuyển file về lại `requests/`.
 
 Làm được một phần thì ghi rõ phần còn lại và để file ở `requests/`. Mục "Cần Huy quyết định" chưa có câu trả lời thì chưa làm phần đó. Không làm được thì ghi lý do ở mục "Trả lời".
 

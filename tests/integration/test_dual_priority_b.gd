@@ -76,11 +76,13 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 	suite._check(shell._banner.visible and shell._notice_popup.key == "status.insufficient_essence" and shell._runes.get_global_rect() == placement and shell._notice_popup._timer.wait_time == 3.0,
 		"N10 floating 3s notice")
 	suite._check(shell._notice_popup.get_global_rect().position.y >= shell._header.get_global_rect().end.y + 3.0
-		and not shell._notice_popup.get_global_rect().intersects(shell._header.get_global_rect()), "N10 toast never covers resource header")
+		and not shell._notice_popup.get_global_rect().intersects(shell._header.get_global_rect())
+		and shell._notice_popup.size.y <= 36.0, "N10 compact toast never covers resource header")
 	await suite._capture("dual-b-notice-vi")
 	suite._resize(Vector2i(720, 1600))
 	await suite._settle()
-	suite._check(shell._notice_popup.get_global_rect().position.y >= shell._header.get_global_rect().end.y + 3.0, "N10 toast follows header after resize")
+	suite._check(shell._notice_popup.get_global_rect().position.y >= shell._header.get_global_rect().end.y + 3.0
+		and shell._notice_popup.size.y <= 36.0, "N10 compact toast follows header after resize")
 	await suite._capture("dual-b-notice-tall-vi")
 	shell._notice_popup._timer.timeout.emit()
 	suite._check(not shell._banner.visible, "N10 temporary notice dismisses")
