@@ -61,22 +61,36 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 			await tree.process_frame
 			var heading_width := dialog._heading.get_theme_font(&"font").get_string_size(
 				dialog._heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, dialog._heading.get_theme_font_size(&"font_size")).x
-			driver._check(heading_width <= dialog._heading.size.x and dialog._body.get_line_count() == 1,
+			driver._check(heading_width <= dialog._heading.size.x and dialog._offline_rewards.duration.label.get_line_count() == 1,
 				"Offline report title and duration fit at %s (%s)." % [portrait, locale])
 		tree.root.size = original_size
 		tree.root.content_scale_size = original_size
 		await tree.process_frame
 		driver._check(dialog._panel.size.y < 260.0 and not dialog._scroll.get_v_scroll_bar().visible
-			and not dialog._body.text.contains(shell.tr("offline.claimed")),
+			and not dialog._body.visible,
 			"Offline report must fit its two localized lines without redundant copy or an empty body.")
-		driver._check(dialog._body.text == OfflineReport.duration(shell._dialog._seconds)
-			and dialog._reward_value.text == "+" + UiParts.localized_number(shell._dialog._gain)
+		driver._check(dialog._offline_rewards.duration.label.text == OfflineReport.duration(shell._dialog._seconds)
+			and dialog._offline_rewards.values[0].text == "+" + UiParts.compact_number(shell._dialog._gain)
 			and not dialog._close.is_visible_in_tree()
 			and not dialog._cancel.is_visible_in_tree() and not dialog._confirm.is_visible_in_tree()
 			and dialog._claim.visible and dialog._claim.text == shell.tr("offline.claim")
-			and dialog._claim.global_position.y >= dialog._reward_chip.get_global_rect().end.y,
+			and dialog._claim.global_position.y >= dialog._offline_rewards.frame.get_global_rect().end.y,
 			"The compact report includes the credited Essence and only the Claim action.")
 		await driver._capture("offline-" + locale)
+	# Render the extended grid with fixture amounts only; never credit them.
+	var rewards := OfflineReport.rewards(shell._dialog._gain, BigNumber.parse("1234.567"), 12)
+	dialog.show_offline(OfflineReport.duration(28800), rewards)
+	await tree.process_frame
+	await tree.process_frame
+	var grid := dialog._offline_rewards
+	driver._check(grid.grid.columns == 2 and grid.values.size() == 3
+		and grid.values[0].global_position.y == grid.values[1].global_position.y
+		and grid.values[2].global_position.y > grid.values[0].global_position.y
+		and grid.values[1].text == ("+1,23K" if TranslationServer.get_locale() == "vi" else "+1.23K")
+		and grid.values[2].text == "+12" and game.snapshot().economy.essence == committed,
+		"Offline rewards use two columns, compact actual values and a second row for the third reward.")
+	await driver._capture("offline-reward-grid")
+	shell._dialog.refresh()
 	var back := InputEventAction.new()
 	back.action = &"ui_cancel"
 	back.pressed = true

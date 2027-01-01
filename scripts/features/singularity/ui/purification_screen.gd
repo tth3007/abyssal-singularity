@@ -98,7 +98,7 @@ func refresh(view: Dictionary, game: GameManagerNode, active: bool) -> void:
 	_note.label.text = tr("purification.help")
 	UiParts.fit_text(_energy, UiParts.wallet_number(view.energy), 19)
 	UiParts.fit_text(_rate, tr("singularity.rate") % UiParts.wallet_number(view.tiers.crystal.output_per_second), 13)
-	UiParts.fit_text(_amplification, tr("purification.amplification") % UiParts.localized_decimal("%.2f" % view.amplification), 15)
+	UiParts.fit_text(_amplification, tr("purification.amplification") % UiParts.coefficient_number(view.amplification), 15)
 	for id: String in ART.keys():
 		var row: Dictionary = _rows[id]
 		var tier: Dictionary = view.tiers[id]

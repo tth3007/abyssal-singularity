@@ -52,7 +52,7 @@ msgid "currency.soul_shards"
 msgstr "Soul Stones"
 
 msgid "feature.resonance"
-msgstr "Resonance"
+msgstr "Combination"
 
 msgid "game.title"
 msgstr "Abyssal Singularity"
@@ -109,7 +109,7 @@ msgid "nav.relics"
 msgstr "Relics"
 
 msgid "nav.resonance"
-msgstr "Resonance"
+msgstr "Combination"
 
 msgid "nav.runes"
 msgstr "Runes"
@@ -166,7 +166,7 @@ msgid "reset.committed_reward"
 msgstr "Received +%s Soul Stones."
 
 msgid "reset.rebirth_info"
-msgstr "Essence and Rune progress reset, including unlocks and Ascension. You keep Soul Stones, permanent upgrades and Resonance settings."
+msgstr "Essence and Rune progress reset, including unlocks and Ascension. You keep Soul Stones, permanent upgrades and Combination settings."
 
 msgid "reset.rebirth_preview"
 msgstr "Confirm Rebirth"
@@ -442,7 +442,7 @@ msgid "stat.exponent_example"
 msgstr "100^1.10 ≈ 158.49"
 
 msgid "stat.exponent_source"
-msgstr "Soul Hall, Resonance and Talents"
+msgstr "Soul Hall, Combination and Talents"
 
 msgid "stat.speed_help"
 msgstr "Total cycles per second. Each Rune uses its own Speed."
@@ -451,7 +451,7 @@ msgid "stat.speed_example"
 msgstr "Double one Rune’s Speed to double its raw output."
 
 msgid "stat.speed_source"
-msgstr "Levels, Soul Hall, Resonance, Formation and Talents"
+msgstr "Levels, Soul Hall, Combination, Formation and Talents"
 
 msgid "stat.income_formula"
 msgstr "Income = (Σ(Power × Speed) × Multiplier)^Exponent × bonuses"
@@ -478,7 +478,7 @@ msgid "shop.next_page"
 msgstr "Next upgrade page"
 
 msgid "resonance.locked"
-msgstr "Rebirth once to unlock Resonance."
+msgstr "Rebirth once to unlock Combination."
 
 msgid "resonance.choose_pairs"
 msgstr "Choose up to %d Rune pairs"
@@ -979,7 +979,7 @@ msgid "rebirth.milestones"
 msgstr "Unlock milestones"
 
 msgid "rebirth.milestone.hall"
-msgstr "Soul Hall · Resonance"
+msgstr "Soul Hall · Combination"
 
 msgid "rebirth.milestone.frost"
 msgstr "Frost · Storm"
@@ -1141,7 +1141,7 @@ msgid "eternity.locked"
 msgstr "Eternity is not available yet."
 
 msgid "shop.unlock_pairs"
-msgstr "Unlock Resonance"
+msgstr "Unlock Combination"
 
 msgid "shop.unlock_forms"
 msgstr "Unlock Formations"

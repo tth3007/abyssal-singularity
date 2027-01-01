@@ -100,7 +100,7 @@ func _extended_amounts() -> void:
 	view.economy.essence = huge
 	view.stats.income = huge
 	view.stats.multiplier = huge
-	view.stats.speed = 7.058
+	view.stats.speed = 1.98738333333333
 	var quote := {"ok": true, "reward": huge}
 	for locale: String in ["en", "vi"]:
 		_shell._set_language(locale)
@@ -124,8 +124,21 @@ func _extended_amounts() -> void:
 			var occupied := speed.get_theme_constant(&"icon_max_width") + speed.get_theme_constant(&"h_separation") \
 				+ speed.get_theme_stylebox(&"normal").get_minimum_size().x
 			_driver._check(speed_width + occupied <= speed.size.x
-				and speed.text == ("7,058 / giây" if locale == "vi" else "7.058 / s"),
+				and speed.text == ("1,99 / giây" if locale == "vi" else "1.99 / s"),
 				"Localized speed fits at %s (%s)." % [portrait, locale])
+			_driver._check(header.full_stat_values[2] == speed.text,
+				"Header and speed popup share identical two-decimal output.")
+			var popup := _shell._stat_popover
+			popup.open(2, speed, header.full_stat_values)
+			await _tree.process_frame
+			await _tree.process_frame
+			_driver._check(popup._value.text == header.full_stat_values[2]
+				and popup._value.get_line_count() == 1
+				and popup._panel.get_global_rect().encloses(popup._scroll.get_global_rect()),
+				"Speed regression: value is compact and body stays inside the frame.")
+			if portrait == Vector2i(360, 800) and locale == "vi":
+				await _driver._capture("stat-speed-regression-vi")
+			popup.dismiss(false)
 			_driver._check(header._full_wallet_values[0].ends_with(huge.e),
 				"The wallet note retains the full exponent.")
 	_tree.root.size = original

@@ -31,6 +31,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_panel = Panel.new()
+	_panel.clip_contents = true
 	add_child(_panel)
 	UiParts.trim_gem(_panel)
 	var margins := MarginContainer.new()
@@ -42,10 +43,19 @@ func _ready() -> void:
 	_build_heading(stack)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_scroll.clip_contents = true
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	stack.add_child(_scroll)
 	var copy := UiParts.stack(_scroll, 5)
 	copy.size_flags_horizontal = SIZE_EXPAND_FILL
+	var values := UiParts.row(copy)
+	_current_label = UiParts.wrapped("", 13, true)
+	_value = UiParts.wrapped("", 15)
+	_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_value.visibility_changed.connect(func() -> void: values.visible = _value.visible)
+	values.add_child(_current_label)
+	values.add_child(_value)
 	_description = UiParts.wrapped("", 14)
 	_example = UiParts.wrapped("", 13)
 
@@ -72,15 +82,8 @@ func _build_heading(stack: VBoxContainer) -> void:
 	_name.size_flags_horizontal = SIZE_EXPAND_FILL
 	_name.resized.connect(func() -> void: UiParts.fit_text(_name, _name.text, 15))
 	_name.theme_type_variation = &"GildedHeading"
-	_value = UiParts.wrapped("", 15)
-	_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	text.add_child(_name)
 	stack.add_child(UiParts.diamond_rule())
-	var values := UiParts.row(stack)
-	_current_label = UiParts.wrapped("", 13, true)
-	_value.visibility_changed.connect(func() -> void: values.visible = _value.visible)
-	values.add_child(_current_label)
-	values.add_child(_value)
 	_close = UiParts.close_button()
 	_close.accessibility_name = tr("action.close")
 	_close.pressed.connect(dismiss.bind(true))
@@ -162,8 +165,6 @@ func _prepare(anchor: Button, icon: Texture2D, color: Color) -> void:
 
 
 func _reveal() -> void:
-	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _index == 2 \
-		else ScrollContainer.SCROLL_MODE_AUTO
 	_scroll.scroll_vertical = 0
 	show()
 	UiParts.grab_navigation_focus(_close)
@@ -211,7 +212,12 @@ func _layout() -> void:
 	var bottom := size.y - _insets.w - 8.0
 	var width := minf(right - left, 344.0)
 	var x := clampf(anchor.get_center().x - global_position.x - width * 0.5, left, right - width)
-	var height := minf(_content_height(width - 24.0), bottom - _insets.y - 8.0)
+	var desired_height := _content_height(width - 24.0)
+	var height := minf(desired_height, bottom - _insets.y - 8.0)
+	# Keep drag scrolling available even on fitting content, avoiding a transient
+	# rail from the previous note. Constrained notes show the shared scrollbar.
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER if height >= desired_height \
+		else ScrollContainer.SCROLL_MODE_AUTO
 	if top + height > bottom and anchor.position.y - global_position.y - height > _insets.y:
 		top = anchor.position.y - global_position.y - height
 	_panel.position = Vector2(x, minf(top, bottom - height))
@@ -219,15 +225,23 @@ func _layout() -> void:
 
 
 func _content_height(width: float) -> float:
-	var height := 90.0 if _index < 0 else 117.0
+	# Include padding, heading, rule and scroll content gaps. Use the actual
+	# two-column text budget, and leave a small allowance for theme line spacing.
+	var height := 108.0
 	if _wallet_index >= 0:
 		height += _wallet_rows.preferred_height(width) + 10.0
+	if _value.visible:
+		var row_width := maxf(1.0, (width - 6.0) * 0.5)
+		height += maxf(_text_height(_current_label, row_width), _text_height(_value, row_width)) + 10.0
 	for label: Label in [_description, _example]:
-		if not label.visible:
-			continue
-		height += label.get_theme_font(&"font").get_multiline_string_size(label.text,
-			HORIZONTAL_ALIGNMENT_LEFT, maxf(width, 1.0), label.get_theme_font_size(&"font_size")).y
+		if label.visible:
+			height += _text_height(label, width) + 5.0
 	return height
+
+
+func _text_height(label: Label, width: float) -> float:
+	return label.get_theme_font(&"font").get_multiline_string_size(label.text,
+		HORIZONTAL_ALIGNMENT_LEFT, maxf(width, 1.0), label.get_theme_font_size(&"font_size")).y
 
 
 func _input(event: InputEvent) -> void:

@@ -132,7 +132,7 @@ func _fit_details() -> void:
 
 func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dictionary) -> void:
 	_names.text = "%s · %s" % [tr("rune.%s.short" % first.id), tr("rune.%s.short" % second.id)]
-	_effect.text = tr("resonance.effect." + pair.effect) % UiParts.localized_decimal(String.num(pair.value, 4))
+	_effect.text = tr("resonance.effect." + pair.effect) % UiParts.coefficient_number(pair.value)
 	_linked = view.linked
 	var active: bool = view.linked and view.ready
 	var accent: Color = second.color.lightened(0.26)

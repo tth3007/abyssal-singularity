@@ -167,12 +167,8 @@ func refresh() -> void:
 			else:
 				_mastery.refresh(view, _entry.color)
 		"offline":
-			var report := OfflineReport.duration(_seconds)
-			if _game.offline_energy.compare(BigNumber.new()) > 0:
-				report += "\n" + tr("offline.energy") % UiParts.localized_number(_game.offline_energy.serialize())
-			if _game.offline_matter > 0:
-				report += "\n" + tr("singularity.reward") % ("+" + str(_game.offline_matter))
-			_dialog.show_offline(report, UiParts.localized_number(_gain))
+			_dialog.show_offline(OfflineReport.duration(_seconds),
+				OfflineReport.rewards(_gain, _game.offline_energy, _game.offline_matter))
 
 
 func _render_respec() -> void:

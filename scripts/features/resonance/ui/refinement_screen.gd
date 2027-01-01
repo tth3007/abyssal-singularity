@@ -132,7 +132,7 @@ func _refresh_price(active: bool, capped: bool) -> void:
 	_buy_label.text = tr("action.buy_max" if capped else "feature.refinement")
 	_buy_icon.visible = not capped
 	_buy_price.visible = not capped
-	_buy_price.text = str(_quote.price)
+	_buy_price.text = UiParts.wallet_number(BigNumber.parse(str(_quote.price)).serialize())
 	_buy.accessibility_name = _buy_label.text if capped else tr("awakening.refine_price") % _quote.price
 	_buy.tooltip_text = ResetPreview.error_text(_quote) if not _quote.ok else _buy.accessibility_name
 	var tint := _buy.get_theme_color(&"font_disabled_color" if _buy.disabled else &"font_color")

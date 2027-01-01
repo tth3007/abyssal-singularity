@@ -7,11 +7,10 @@ signal action_requested(id: String, kind: String)
 
 const RATIOS := [1.45, 0.92, 0.58, 1.02, 1.20]
 const ESSENCE := preload("res://assets/ui/concept/essence.png")
-const HEADER_ICONS := [preload("res://assets/ui/concept/compass.png"),
-	preload("res://assets/ui/icons/rune_detail_level.png"),
-	preload("res://assets/ui/icons/rune_detail_ascension.png"), ESSENCE,
-	preload("res://assets/ui/icons/rune_detail_level.png")]
-const HEADER_KEYS := ["orbit.title", "stat.level", "layer.ascension", "currency.essence", "action.upgrade"]
+const RATE := preload("res://assets/ui/concept/speed.png")
+const HEADER_ICONS := [null, preload("res://assets/ui/icons/rune_detail_level.png"),
+	preload("res://assets/ui/icons/rune_detail_ascension.png"), RATE, null]
+const HEADER_KEYS := ["orbit.title", "stat.level", "layer.ascension", "stat.income_per_second", "action.upgrade"]
 const ROW_HEIGHT := 44.0
 
 var entry: Dictionary
@@ -22,6 +21,7 @@ var _name: Label
 var _labels: Array[Label] = []
 var _seal: SealOverlay
 var _portrait: TextureRect
+var _laurel: TextureRect
 var _amber: StyleBoxTexture
 var cycle_remainder: Callable
 var _cycle_unlocked := false
@@ -39,13 +39,14 @@ func build_heading() -> void:
 	custom_minimum_size.y = 22
 	for i: int in RATIOS.size():
 		var cell := _cell(i)
-		var icon := UiParts.icon(HEADER_ICONS[i], 17)
-		cell.add_child(icon)
-		icon.set_anchors_and_offsets_preset(PRESET_CENTER)
-		icon.offset_left = -8.5
-		icon.offset_right = 8.5
-		icon.offset_top = -8.5
-		icon.offset_bottom = 8.5
+		if HEADER_ICONS[i] != null:
+			var icon := UiParts.icon(HEADER_ICONS[i], 17)
+			cell.add_child(icon)
+			icon.set_anchors_and_offsets_preset(PRESET_CENTER)
+			icon.offset_left = -8.5
+			icon.offset_right = 8.5
+			icon.offset_top = -8.5
+			icon.offset_bottom = 8.5
 		cell.tooltip_text = tr(HEADER_KEYS[i])
 		cell.accessibility_name = cell.tooltip_text
 
@@ -70,6 +71,15 @@ func build(rune: Dictionary) -> void:
 	_portrait.offset_top = -14
 	_portrait.offset_bottom = 14
 	_portrait.offset_right = 28
+	# Use the original tier art as a compact semicircular wreath over the lower
+	# half of the portrait. Never increase row height or obscure the center.
+	_laurel = UiParts.icon(null, 0)
+	_laurel.stretch_mode = TextureRect.STRETCH_SCALE
+	_portrait.add_child(_laurel)
+	_laurel.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+	_laurel.offset_top = -13
+	_laurel.offset_bottom = 2
+	_laurel.hide()
 	_seal = SealOverlay.new()
 	_seal.medallion = true
 	_portrait.add_child(_seal)
@@ -126,6 +136,11 @@ func refresh(view: Dictionary) -> void:
 	_refresh_cycle(state, view)
 	UiParts.fit_text(_name, UiParts.rune_name(entry).trim_suffix(" Ấn").trim_suffix(" Rune"), 11)
 	detail.accessibility_name = UiParts.rune_name(entry)
+	var mastery: Dictionary = view.get("mastery_details", {}).get(entry.id, {})
+	_laurel.texture = MasteryBadges.TEXTURES.get(mastery.get("tier", "")) if state.unlocked else null
+	_laurel.visible = _laurel.texture != null
+	if _laurel.visible:
+		detail.accessibility_name += " · " + tr("mastery.action") % [tr("stat.mastery"), roundi(mastery.bonus * 100)]
 	_seal.display(SealOverlay.State.OPEN if state.unlocked else SealOverlay.State.SEALED, view.reduced_motion)
 	_portrait.modulate = Color.WHITE if state.unlocked else Color("#a79ab7")
 	UiParts.fit_text(_labels[0], "%d/%d" % [state.level, quote.cap] if state.unlocked else "—", 11)

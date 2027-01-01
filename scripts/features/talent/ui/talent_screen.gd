@@ -169,8 +169,7 @@ func show_error(message: String) -> void:
 
 
 func _formatted(value: float) -> String:
-	var formatted := ("%.3f" % value).rstrip("0").rstrip(".")
-	return UiParts.localized_decimal(formatted)
+	return UiParts.coefficient_number(value)
 
 
 func _effect_text(id: String) -> String:

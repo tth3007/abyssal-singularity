@@ -39,7 +39,7 @@ static func framed(color: Color, base: StyleBox) -> StyleBox:
 
 
 static func price(button: Button, quote: AwakeningQuote, active: bool) -> void:
-	button.text = str(quote.price)
+	button.text = UiParts.wallet_number(BigNumber.parse(str(quote.price)).serialize())
 	button.icon = STONES
 	button.add_theme_constant_override(&"icon_max_width", 19)
 	button.disabled = not active or not quote.ok

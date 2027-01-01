@@ -13,8 +13,7 @@ var _actions: HBoxContainer
 var _heading: Label
 var _icon: TextureRect
 var _body: Label
-var _reward_chip: PanelContainer
-var _reward_value: Label
+var _offline_rewards: OfflineRewardGrid
 var _summary: PanelContainer
 var _summary_rows: Array[Label] = []
 var _table: ComparisonTable
@@ -22,7 +21,6 @@ var _copy: VBoxContainer
 var _close: Button
 var _comparison := false
 var _comparison_note := ""
-var _reward_icon: TextureRect
 var _cancel: Button
 var _confirm: Button
 var _claim: Button
@@ -81,17 +79,9 @@ func _build_content(stack: VBoxContainer) -> void:
 	stack.add_child(_scroll)
 	_copy = UiParts.stack(_scroll, 5)
 	_copy.size_flags_horizontal = SIZE_EXPAND_FILL
-	_reward_chip = PanelContainer.new()
-	_reward_chip.theme_type_variation = &"CompactPanel"
-	_reward_chip.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_copy.add_child(_reward_chip)
-	var reward_row := UiParts.row(_reward_chip, 5)
-	_reward_icon = UiParts.icon(null, 21)
-	reward_row.add_child(_reward_icon)
-	_reward_value = UiParts.label("", 14)
-	_reward_value.add_theme_color_override(&"font_color", Color("#c8f584"))
-	reward_row.add_child(_reward_value)
-	_reward_chip.hide()
+	_offline_rewards = OfflineRewardGrid.new()
+	_copy.add_child(_offline_rewards)
+	_offline_rewards.hide()
 	_table = ComparisonTable.new()
 	_table.name = "ComparisonTable"
 	_copy.add_child(_table)
@@ -199,13 +189,9 @@ func show_loading(fraction: float) -> void:
 	_loading.display_fraction(fraction, true)
 
 
-func show_offline(duration: String, gain: String) -> void:
-	_copy.move_child(_reward_chip, -1)
-	_reward_icon.texture = preload("res://assets/ui/concept/essence.png")
-	_reward_value.text = "+" + gain
-	_reward_value.tooltip_text = _reward_value.text
-	_reward_value.accessibility_name = "%s · %s" % [tr("currency.essence"), _reward_value.text]
-	show_details(tr("offline.title"), duration, preload("res://assets/ui/concept/offline.png"), false, Mode.OFFLINE)
+func show_offline(duration: String, rewards: Array[Dictionary]) -> void:
+	_offline_rewards.display(duration, rewards)
+	show_details(tr("offline.title"), "", preload("res://assets/ui/concept/offline.png"), false, Mode.OFFLINE)
 
 
 func show_comparison(quote: Dictionary, error: String, busy: bool) -> void:
@@ -287,7 +273,8 @@ func _apply_report_style() -> void:
 	_heading.add_theme_font_size_override(&"font_size", 16 if _compact_report else 19)
 	_icon.custom_minimum_size = Vector2.ONE * (41 if _compact_report else 34)
 	_body.add_theme_font_size_override(&"font_size", 13 if _compact_report else 14)
-	_reward_chip.visible = _compact_report
+	_offline_rewards.visible = _compact_report
+	_body.visible = not _compact_report
 	_actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	_cancel.size_flags_horizontal = SIZE_SHRINK_CENTER
 
@@ -352,22 +339,17 @@ func _fit_heading(width: float) -> void:
 
 
 func _fit_report(width: float) -> void:
-	var title_width := _title_width(width - PADDING * 2)
-	var chip := _reward_chip.get_theme_stylebox(&"panel")
-	var reward_width := width - PADDING * 2 - chip.get_minimum_size().x - _reward_icon.custom_minimum_size.x - 8
-	for label: Label in [_heading, _reward_value]:
-		var limit := title_width if label == _heading else reward_width
-		var font_size := 15 if label == _heading else 14
-		while font_size > 8 and UiParts.text_width(label, font_size) > limit:
-			font_size -= 1
-		label.add_theme_font_size_override(&"font_size", font_size)
+	var limit := _title_width(width - PADDING * 2)
+	var font_size := 15
+	while font_size > 8 and UiParts.text_width(_heading, font_size) > limit:
+		font_size -= 1
+	_heading.add_theme_font_size_override(&"font_size", font_size)
 
 
 func _report_height(width: float) -> float:
 	var body_width := width - PADDING * 2
 	return PADDING * 2 + GAP * 2 + _heading_height(body_width) \
-		+ _text_height(_body, body_width, _body.text) + _reward_chip.get_combined_minimum_size().y \
-		+ _actions.get_combined_minimum_size().y + 10.0
+		+ _offline_rewards.get_combined_minimum_size().y + _actions.get_combined_minimum_size().y + 10.0
 
 
 func _heading_height(body_width: float) -> float:

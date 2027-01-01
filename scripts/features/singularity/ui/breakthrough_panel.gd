@@ -55,7 +55,7 @@ func refresh(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> voi
 	_requirements.visible = not read_only
 	_summary.visible = not read_only
 	_cycle.text = tr("singularity.transition") % [quote.count, quote.count + 1]
-	_reward.text = tr("singularity.reward") % ("+" + str(quote.reward))
+	_reward.text = tr("singularity.reward") % ("+" + UiParts.wallet_number(BigNumber.parse(str(quote.reward)).serialize()))
 	_ts.text = "✓ %s  %d/%d" % [tr("singularity.cycle"), quote.ts, quote.required_ts] if quote.ts >= quote.required_ts \
 		else "× %s  %d/%d" % [tr("singularity.cycle"), quote.ts, quote.required_ts]
 	_essence.text = "%s %s  %s / %s" % ["✓" if quote.fraction >= 1.0 else "×", tr("currency.essence"),
