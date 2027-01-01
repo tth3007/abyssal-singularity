@@ -42,3 +42,9 @@ PR #78 đã merge release2 `3c69270`.
 |---|---|---|
 | SAVE-SUCCESS | Duyệt làm | ChatGPT code qua Codex Astra High theo routing CRITICAL; chỉ bổ sung tín hiệu lưu thành công, không đổi cơ chế/save schema; Claude review trước merge. |
 | APK | Duyệt xuất sau khi task xong | Sau khi Claude review, CI đạt và merge PR được duyệt, xuất QA 1.2.2/versionCode 16 theo quy tắc tăng patch, khóa QA cũ. Không xuất trước khi task hoàn tất. |
+
+## 2027-01-01 22:00 — Lịch rà dual (task trực tiếp từ Huy)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| WF-SCHEDULE | 60 phút/lần | Thay cho 30 phút/lần; Ba ba tháp rà request đã được Huy duyệt và phân công, không trùng task đang chạy. Lịch phía Dot đã đổi, lần kế tiếp 23:00 ICT. Theo dõi tiến độ task đã chạy vẫn tiếp tục. |
