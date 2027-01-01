@@ -34,6 +34,10 @@ func preview(source: Inputs) -> RebirthQuote:
 	var quote := RebirthQuote.new(CODE.OK)
 	quote.cycle = source.ts
 	quote.revision = source.revision
+	quote.base_reward = gate.reward
+	for row: Array in [[1.0, gate.threshold], [gate.second_factor, gate.second], [gate.third_factor, gate.third]]:
+		quote.bands.append({"factor": row[0], "essence": row[1].serialize(),
+			"reached": source.essence.compare(row[1]) >= 0})
 	_requirements(quote, gate, source)
 	if not quote.ok:
 		return quote
@@ -47,7 +51,6 @@ func preview(source: Inputs) -> RebirthQuote:
 		band = gate.third_factor
 	elif source.essence.compare(gate.second) >= 0:
 		band = gate.second_factor
-	quote.base_reward = gate.reward
 	quote.band_factor = band
 	var raw := gate.reward * band * source.pair_reward * source.talent_reward * source.array_reward
 	if not is_finite(raw) or raw < 1 or raw >= BigNumber.EXACT_FLOAT_LIMIT:

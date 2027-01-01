@@ -5,6 +5,8 @@ var reward: BigNumber
 var balance_after: BigNumber
 var base_reward := 0
 var band_factor := 1.0
+# Reward bands in ascending order: {"factor", "essence", "reached"}. Filled even while the gate is closed.
+var bands: Array[Dictionary] = []
 var revision := -1
 var cycle := -1
 var requirements: Array[Dictionary] = []

@@ -274,6 +274,12 @@ Mọi T nhân 100^(số Đột Phá đã có), kể cả sau Hợp Nhất. Hồn
 
 Không đổi schema. Save đang chơi giữ Hồn Thạch, cặp, trận và bậc Ấn đã có, vòng đang dở dùng mốc mới. Khi load, Tinh Thông lấy theo `mastery_lifetime`, nên chu kỳ bị xóa ở các lần Đột Phá trước được trả lại. Thiên Phú đã mất ở Đột Phá trước không tự khôi phục, nhưng điểm mở lại ngay.
 
-### 11.7. Giới hạn kiểm chứng
+### 11.7. Dữ liệu chỉ đọc cho UI
+
+- `rune_actions[id]`: `rank_cap`, `rank_limit` (giới hạn cuối), `next_rank_stage` (tổng số Đột Phá cần để tăng giới hạn, 0 nếu hết), `rank_maxed`.
+- `RebirthQuote`: `base_reward` và `bands` (`factor`, `essence`, `reached`, tăng dần) luôn có, kể cả khi chưa đủ điều kiện. `band_factor` và `reward` chỉ có nghĩa khi `ok`.
+- `BreakthroughQuote.talents_lost`: ID các nút Thiên Phú sẽ bị bỏ nếu Đột Phá ngay, theo đúng luật giữ nút ở §11.4. Rỗng nếu giữ đủ.
+
+### 11.8. Giới hạn kiểm chứng
 
 Mô phỏng chỉ tính online: thong thả khoảng 19,9 giờ, tối ưu 15 giây khoảng 10,7 giờ đến Hợp Nhất. Chưa tính offline và hiệu ứng tự động của Phân Thân, chưa chơi trên máy thật. Theo mô phỏng (chưa trừ tiền mua), Nguyên Năng cuối mỗi vòng Đột Phá 2–10 là khoảng 33, 129, 289, 548, 1109, 2219, 4127, 7877 và 15869; vì vậy quyền Thiên Phú giá 10000 chỉ mua được ở vòng cuối dù mở từ ĐP7. Ám Điện mới được ước lượng bằng cách cộng thêm 1–2 Dị Chất mỗi Đột Phá, tổng thời gian đổi dưới 0,4 giờ.
