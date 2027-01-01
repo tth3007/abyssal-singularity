@@ -17,6 +17,7 @@ Người chơi hoặc code đang gặp gì.
 
 ## Việc cần làm
 Mỗi việc một mã (R1, R2...): hiện tượng, file và tên hàm cần sửa, cách sửa.
+Ghi mức việc để bên nhận chọn model: nhẹ (chữ, tài liệu, JSON), vừa (tính năng, UI), nặng (save, ví, reset, số lớn).
 
 ## Cần Huy quyết định
 Công thức, số cân bằng, gameplay, phạm vi. Không có thì ghi "Không có".

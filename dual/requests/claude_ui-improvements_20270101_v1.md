@@ -11,6 +11,8 @@ Các việc còn lại từ [rà soát UI 01-01-2027](../completed/claude_ui-aud
 
 ## Việc cần làm
 
+Mức việc gợi ý: U5 nhẹ; N9g, P4, P5, P6, P7, P8 vừa.
+
 ### N9g. Rà nhãn ở giá trị cực trị
 PR #78 đã đặt cỡ chữ tối thiểu 10. Còn thiếu test kiểm tra mọi nhãn với số dài nhất, ví dụ "999,99QaDc". Code: `scenes/shared/text_fit.gd` (có từ PR #78), `scenes/shared/ui_parts.gd`. Xong khi không nhãn nào có chữ rộng hơn khung ở bề rộng 320, cả VI và EN.
 

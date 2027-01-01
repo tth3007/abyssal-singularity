@@ -11,6 +11,8 @@ Cảnh báo "lỗi lưu game" phải giữ trên màn hình cho tới khi lưu �
 
 ## Việc cần làm
 
+Mức việc gợi ý: nặng, vì liên quan tới lưu game, dù thay đổi nhỏ.
+
 Thêm tín hiệu hoặc trạng thái công khai báo lưu thành công, kể cả autosave, để UI xóa cảnh báo. Không đổi cơ chế lưu.
 
 - Code: `scripts/core/game_manager.gd`, nơi đã có tín hiệu `save_failed`.
