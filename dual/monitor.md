@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | APK QA tiếp theo |
-| [Tín hiệu lưu game thành công](requests/claude_save-success-signal_20270101_v1.md) | ChatGPT code Codex Astra High, Claude review | Đang triển khai signal + test; không đổi save | CI, Claude review, Huy duyệt merge, APK 1.2.2/vc16 |
+| [Tín hiệu lưu game thành công](requests/claude_save-success-signal_20270101_v1.md) | ChatGPT code Codex Astra High, Claude review | PR [#85](https://github.com/tth3007/abyssal-singularity/pull/85) `c27a7507`, CI 2/2, signal + test xong; không đổi save | [Claude review](requests/gpt_review-save-success-signal_20270101_v1.md), Huy duyệt merge, APK 1.2.2/vc16 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú | UI xong |
 
