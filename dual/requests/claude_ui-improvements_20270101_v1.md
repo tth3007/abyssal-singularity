@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đã code N9g/P6–P8; chờ CI và duyệt PR #83 (c83a48a). P4/P5 giữ nguyên; P1 hoãn theo Huy.
+- Trạng thái: N9g/P6–P8/U5 đã hoàn thành và CI xanh; chờ Huy duyệt PR #83 (`c83a48a`). P4/P5 giữ nguyên, P1 hoãn; P7 kiểm máy thật khi có APK.
 - Dựa trên: `release2` commit `4290636` và PR #78. Cần PR #78 merge trước
 
 ## Mục đích
@@ -59,3 +59,5 @@ PR #78 đã merge `release2` 3c69270, CI 2/2; bắt đầu rà N9g theo lệnh H
 PR #83 (`f7fdf55`): sửa bốn nhóm nhãn cực trị, chấm báo theo quote, Back đóng popup rồi về Ấn Đồ, nới hitbox trong khoảng trống header. U5 kiểm các giá trị đã duyệt, không sửa công thức. Godot local full/UI/GM 0 lỗi; CI và ảnh thực tế đang chờ. CLAUDE.md/AGENTS.md/workflow bổ sung quy tắc decision.md. Chưa merge.
 
 CI đầu `f7fdf55` 2/2, nhưng ảnh thật cột sản lượng Ấn ở 999,99QaDc còn ellipsis. Sửa tại `c83a48a`: giảm số thập phân vừa đủ để giữ nguyên suffix; giá trị đầy đủ trong tooltip/accessibility, min font 10. GM 0 lỗi có assert suffix/no trimming. Chờ CI ảnh mới; chưa gửi duyệt merge.
+
+CI exact `c83a48a` đạt 2/2. Ảnh game thật 720×1600 VI/EN xác nhận sản lượng hiện nguyên QaDc (giảm tối đa số chữ số thập phân theo bề rộng), P6 chấm vàng và footer icon-only, Tịnh Hóa số cực trị đủ. P7/P8 kiểm mô phỏng đạt; P7 còn kiểm Android thực. U5 giá trị khớp data. Huy được gửi 5 PNG và câu hỏi duyệt merge theo quy trình cũ; WF4 mới áp dụng sau khi xong request hiện tại.
