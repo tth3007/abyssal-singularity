@@ -279,6 +279,13 @@ Không đổi schema. Save đang chơi giữ Hồn Thạch, cặp, trận và b�
 - `rune_actions[id]`: `rank_cap`, `rank_limit` (giới hạn cuối), `next_rank_stage` (tổng số Đột Phá cần để tăng giới hạn, 0 nếu hết), `rank_maxed`.
 - `RebirthQuote`: `base_reward` và `bands` (`factor`, `essence`, `reached`, tăng dần) luôn có, kể cả khi chưa đủ điều kiện. `band_factor` và `reward` chỉ có nghĩa khi `ok`.
 - `BreakthroughQuote.talents_lost`: ID các nút Thiên Phú sẽ bị bỏ nếu Đột Phá ngay, theo đúng luật giữ nút ở §11.4. Rỗng nếu giữ đủ.
+- `BreakthroughQuote.now` và `.after`: giá trị ở số Đột Phá hiện tại và sau một lần nữa, có cả khi chưa đủ điều kiện. `after` rỗng sau Hợp Nhất. Mỗi dict gồm:
+  - `income_factor`: tổng hệ số thu nhập vĩnh viễn từ Đột Phá, gồm 1,5 mỗi lần và mốc Đồ 1 (×1,25).
+  - `matter_factor`: hệ số Dị Chất (2 + số Đột Phá). 0 khi không còn Đột Phá nào nữa.
+  - `threshold`: mốc Tinh Hoa của lần Đột Phá tiếp theo. Rỗng khi không còn.
+  - `rebirth_threshold`: mốc Tinh Hoa của Tái Sinh lần 1.
+  - `rank_cap`: giới hạn Thăng Hoa.
+- `BreakthroughQuote.gate_growth` (100) và `.income_growth` (1,5): mức nhân mỗi lần Đột Phá.
 
 ### 11.8. Giới hạn kiểm chứng
 

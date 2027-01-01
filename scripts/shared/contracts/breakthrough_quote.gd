@@ -16,6 +16,13 @@ var seal_gift: int
 var fraction := 0.0
 # Talents that this Breakthrough would return because extra-cycle points expire.
 var talents_lost: Array[String] = []
+# Display only. Permanent values at this count and after one more Breakthrough,
+# filled even while the gate is closed. after is empty once converged.
+var now: Dictionary = {}
+var after: Dictionary = {}
+# Every Breakthrough and Rebirth gate multiplies by this; income by income_growth.
+var gate_growth: Dictionary = {}
+var income_growth := 1.0
 
 
 func matches(other: BreakthroughQuote) -> bool:
