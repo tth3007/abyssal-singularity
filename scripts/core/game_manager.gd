@@ -15,6 +15,7 @@ var _blocked := false
 var _paused := false
 var _speed := 1
 var _since_save := 0.0
+var _pacer := GameFramePacer.new()
 var offline_matter := 0
 var offline_energy := BigNumber.new()
 var _runtime: GameRuntime
@@ -292,6 +293,8 @@ func save_game() -> SaveResult.Code:
 		return SaveResult.Code.UNAVAILABLE
 	var timestamp := _clock.now()
 	_mutating = true
+	if _runtime.advance(0.0) > 0: # Run ticks left by the frame step limit before writing.
+		state_changed.emit()
 	# Even on a failed pause write, the live state already includes online
 	# progress up to pause. A cold restart will use the older disk checkpoint.
 	_clock.checkpoint = timestamp
@@ -385,9 +388,7 @@ func _process(delta: float) -> void:
 	if not _can_mutate():
 		return
 	_mutating = true
-	delta *= _speed
-	var committed := _runtime.advance(delta)
-	if committed > 0:
+	if _pacer.advance(_runtime, delta, _speed, _catalog.game.tick_seconds):
 		state_changed.emit()
 	if _runtime.has_failed():
 		set_process(false)

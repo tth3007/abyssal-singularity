@@ -143,6 +143,9 @@ func _check_all_runes(catalog: ConfigCatalog, failures: PackedStringArray) -> vo
 			failures.append("Unable to unlock %s at its exact configured cost." % id)
 		_expect_value(manager.snapshot().economy.essence, "0", "%s unlock debit" % id, failures)
 	manager._process(120.25)
+	# One frame runs at most FRAME_STEP_LIMIT ticks. Empty frames drain the rest.
+	for frame: int in ceili(120.25 / catalog.game.tick_seconds / GameRuntime.FRAME_STEP_LIMIT):
+		manager._process(0.0)
 	var snapshot := manager.snapshot()
 	for id: String in snapshot.runes:
 		var cycles := floori(120.25 / catalog.rune(id).base_period)

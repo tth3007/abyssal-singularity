@@ -52,6 +52,7 @@ func run(directory: String) -> PackedStringArray:
 	_check(game.confirm_talent(quote).ok and not game.confirm_talent(quote).ok, "validated talent purchase")
 	_invalid(session)
 	_speed(session)
+	_pacing(session)
 	_offline(session)
 	_time += 3
 	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
@@ -121,6 +122,32 @@ func _speed(session: SESSION) -> void:
 		_check(session.command("speed", str(value)) == "", "speed allowed")
 		game._process(0.25)
 		_check(control.advance(0.25 * value) == value and game.snapshot() == control.snapshot(), "speed fixed ticks")
+
+
+func _pacing(session: SESSION) -> void:
+	var game := session._game
+	var published := [0]
+	var count := func() -> void: published[0] += 1
+	session.command("speed", "1")
+	game.state_changed.connect(count)
+	for frame: int in 10:
+		game._process(0.25)
+	_check(published[0] == 10, "x1 publishes every committing frame")
+	session.command("scenario", "ts3-formation")
+	var control := GameBootstrap.create_runtime(_catalog, _load(_test).state)
+	session.command("speed", "100")
+	published[0] = 0
+	for frame: int in 8:
+		game._process(0.0625)
+	_check(published[0] == 2 and game._since_save == 0.5, "GM speed coalesces refreshes and autosaves on real time")
+	game._process(3.0)
+	game.state_changed.disconnect(count)
+	_check(game._runtime._clock.has_step(), "frame step limit defers ticks")
+	_check(game.save_game() == SaveResult.Code.SAVED and control.advance(350.0) == 1400
+		and game.snapshot() == control.snapshot()
+		and GameBootstrap.create_runtime(_catalog, _load(_test).state).snapshot() == control.snapshot(),
+		"save runs deferred ticks before writing")
+	session.command("speed", "1")
 
 
 func _offline(session: SESSION) -> void:
