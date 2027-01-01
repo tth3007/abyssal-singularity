@@ -94,7 +94,7 @@ Huy cho phép ngày 01-01-2027: PR không quan trọng thì tự merge, PR cần
 
 ## 5. Kiểm duyệt UI
 
-Huy chốt ngày 01-01-2027: ChatGPT sửa xong thì không cần gửi ảnh cho Huy duyệt. Claude kiểm duyệt ảnh thay.
+Huy chốt ngày 01-01-2027: ChatGPT sửa xong thì không cần gửi ảnh cho Huy duyệt. Claude kiểm duyệt ảnh thay. Áp dụng từ lần sau, khi các request đang mở ngày 01-01-2027 đã xong; PR #83 không cần kiểm duyệt.
 
 **ChatGPT**, khi code xong và CI đạt:
 
