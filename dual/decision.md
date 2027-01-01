@@ -94,7 +94,7 @@ PR #78 đã merge release2 `3c69270`.
 |---|---|---|
 | P-AUTO1/P-AUTO2-CODE | Duyệt task team | Huy phân công ChatGPT code đặc tả Claude: unlock-first; nâng theo (ascension, level, canonical index) thấp nhất đủ điều kiện, Thăng Hoa theo (ascension, canonical index); giữ cooldown/atomic save/giá, schema 9, offline. Claude mô phỏng MAX ĐP4 265→40 phút, tổng đến Hợp Nhất khoảng 12,1 giờ trong dải Balance 1.0; cần QA nhịp Nguyên Năng. Codex GPT-6.2 Sol Medium, review logic Claude sau CI; PR riêng release2. |
 
-## 2027-01-02 06:06 — [claude_qa122-rounding_20270102_v1.md](requests/claude_qa122-rounding_20270102_v1.md), PR #88
+## 2027-01-02 06:06 — [claude_qa122-rounding_20270102_v1.md](completed/claude_qa122-rounding_20270102_v1.md), PR #88
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|

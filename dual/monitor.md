@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| QA122-UI ([#88](https://github.com/tth3007/abyssal-singularity/pull/88)) | ChatGPT | R1–R2 local UI/GM 0 lỗi, head mới `ee2dfce`; Cài đặt/Tịnh Hóa đạt ở review cũ | CI exact head, ảnh mới cho Claude |
+| QA122-UI ([#88](https://github.com/tth3007/abyssal-singularity/pull/88)) | ChatGPT/Claude | R1–R2 CI 2/2 head `ee2dfce`, request code completed, [10 ảnh review lại](requests/gpt_review-qa122-rounding_20270102_v1.md) | Claude review, Huy duyệt merge |
 | P-AUTO1/P-AUTO2 ([#89](https://github.com/tth3007/abyssal-singularity/pull/89)) | ChatGPT/Claude | T1–T9 và CI 2/2 đúng head `275c5a3`; request code đã completed | [Claude review logic](requests/gpt_review-phantom-balanced-targets_20270102_v1.md), rồi Huy merge |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.2 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
