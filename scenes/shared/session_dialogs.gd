@@ -137,7 +137,7 @@ func _render_phantom() -> void:
 		_close()
 		return
 	_phantom_panel.refresh(_phantom_quote, _game.phantoms)
-	_dialog.show_panel(tr("phantom." + _phantom_quote.id), PhantomScreen.ENERGY, _error,
+	_dialog.show_panel(tr("phantom." + _phantom_quote.id), PhantomScreen.ART[_phantom_quote.id], _error,
 		_phantom_panel, tr("action.confirm"), _phantom_quote.ok)
 	_layout_phantom.call_deferred()
 

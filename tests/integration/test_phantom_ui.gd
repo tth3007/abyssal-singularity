@@ -17,6 +17,8 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 	await suite._capture("phantom-vi")
 	await suite._tap(rows["rune"].action)
 	var modal := shell._dialog._dialog
+	suite._check(PhantomScreen.ART["rune"] != preload("res://assets/ui/concept/essence.png")
+		and modal._icon.texture == PhantomScreen.ART["rune"], "Rune training has distinct matching list and title icon")
 	suite._check(modal.visible and shell._dialog._phantom_panel._table._rows.size() == 2
 		and not shell._dialog._phantom_panel.warning.button_pressed, "Three-column Energy and Amplification warning")
 	var table := shell._dialog._phantom_panel._table

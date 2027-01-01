@@ -5,7 +5,7 @@ signal purchase_requested(quote: PhantomQuote)
 
 const ENERGY := preload("res://assets/ui/icons/mvp2/purification/energy.png")
 const ART := {
-	"rune": preload("res://assets/ui/concept/essence.png"),
+	"rune": preload("res://assets/ui/icons/mvp2/phantom_rune_training.svg"),
 	"ascension": ResetPreview.ASCEND_ICON,
 	"rebirth": preload("res://assets/ui/icons/rebirth.png"),
 	"soul_shop": preload("res://assets/ui/icons/nav_soul_hall.png"),
