@@ -14,7 +14,7 @@
 | N9g | Duyệt rà lỗi | Rà số/nhãn cực trị ở màn rộng 320, VI/EN, chỉ sửa hiển thị. |
 | U5 | Duyệt rà lỗi | Kiểm tra hiển thị đúng contract, chỉ sửa khi sai. |
 
-P1 chi tiết nguồn hệ số chưa được Huy duyệt, để mở; không tự tạo request hay triển khai.
+| P1 | Hoãn — làm sau | Hiển thị chi tiết từng thành phần hệ số Khuếch Đại/Lũy Thừa/Tốc Độ. Huy chốt hoãn lúc 21:25 ngày 01-01-2027; không triển khai hoặc tạo request P1 cho đến khi Huy yêu cầu tiếp. |
 
 ## 2027-01-01 — [claude_ui-audit_20270101_v1.md](completed/claude_ui-audit_20270101_v1.md), PR #78
 
