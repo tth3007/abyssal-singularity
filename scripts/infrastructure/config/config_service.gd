@@ -60,6 +60,9 @@ func _decode(documents: Dictionary, enable_awakening: bool) -> ConfigCatalog:
 			records[kind] = _decode_records(object[kind], kind, path)
 	if not _errors.is_empty():
 		return null
+	if not PhantomSystem.valid_config(objects["progression/phantoms"].cooldown_ticks,
+			objects["config/game_config"].tick_seconds, records.phantoms, records.array_nodes):
+		_errors.append("phantoms: invalid gates or cooldown")
 	if not DarkHallSystem.valid_config(objects["progression/dark_hall"].shop_gate, records.dark_upgrades,
 			objects["progression/breakthrough"].convergence_count):
 		_errors.append("dark_hall: invalid gates, ranks or prices")
@@ -165,6 +168,7 @@ func _build_catalog(objects: Dictionary, records: Dictionary, enable_awakening: 
 		milestones[id] = MasteryMilestoneConfig.new(records.milestones[id])
 	var purification: Dictionary = objects["generators/purification"]
 	return ConfigCatalog.new({
+		"phantoms": PhantomSystem.new(objects["progression/phantoms"].cooldown_ticks, records.phantoms),
 		"dark_hall": DarkHallSystem.new(objects["progression/dark_hall"].shop_gate, records.dark_upgrades),
 		"purification": PurificationSystem.new(records.tiers, purification.price_growth_tenths,
 			purification.output_per_second, purification.amplification_factor),

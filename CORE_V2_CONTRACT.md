@@ -1,6 +1,6 @@
 # Abyssal Singularity — Core V2: hợp đồng kinh tế và tiến trình
 
-> **Cân bằng 1.0 · Huy duyệt 01-01-2027** — [§10](#10-cân-bằng-10-huy-duyệt-01-01-2027) thay thế các con số và công thức tương ứng ở §2–§6. Chỗ khác nhau thì theo §10. Chưa nghiệm thu nhịp chơi trên máy thật.
+> **Cân bằng 1.0 · Huy duyệt 01-01-2027** — [§11](#11-cân-bằng-10-huy-duyệt-01-01-2027) thay thế các con số và công thức tương ứng ở §2–§6. Chỗ khác nhau thì theo §11. Chưa nghiệm thu nhịp chơi trên máy thật.
 
 > **Core V2 QA · Huy, 31-12-2026** — Quy định này thay thế hướng dẫn GM cũ bên dưới. Bản QA chơi và dùng GM trên cùng một MainShell, GameManager và save `user://core_v2/qa`. Giữ màn chơi GM vc13, hiển thị QA và tốc độ. Đóng công cụ trở về chính phiên đó. Reset phải xác nhận, đưa về game mới ×1. Đo pacing từ đầu ở ×1, không dùng lệnh GM. Bản thường tắt GM và chỉ dùng `user://core_v2/real`. Hai bản không dùng chung save, không đụng dữ liệu V1.
 
@@ -178,7 +178,7 @@ Acceptance logic tối thiểu: n tại cap và sau TH bất biến; Power×2, S
 
 ## 9. AS-015A — Ám Điện (Huy duyệt 01-01-2027)
 
-Ám Điện mở vĩnh viễn từ Đột Phá 2, mua bằng Dị Chất nguyên. Data `data/progression/dark_hall.json` có ID ổn định, gate, step và bảng giá từng cấp. Phân Thân chưa triển khai, giữ khóa.
+Ám Điện mở vĩnh viễn từ Đột Phá 2, mua bằng Dị Chất nguyên. Data `data/progression/dark_hall.json` có ID ổn định, gate, step và bảng giá từng cấp. Phân Thân theo §10.
 
 | ID | Tên | Mỗi cấp | Giá cấp 1 / 2 / 3 (Dị Chất) | Mở |
 |---|---|---|---|---|
@@ -191,12 +191,29 @@ Mỗi item tối đa 3 cấp. Bonus cộng theo cấp, không lũy thừa. Thư�
 
 Schema 8 của Core V2 thêm dictionary `dark_hall` theo ID/rank nguyên 1..3; giá trị 0 không lưu. Load schema 7 hợp lệ (chỉ `economy_rules=core_v2`) mặc định cấp 0, không thay số dư hoặc progression, ghi v8 ở lần save tiếp theo và giữ cơ chế backup/rollback. Không chuyển đổi V1, không thay namespace. Unknown ID, rank không nguyên, vượt cap hay rank chưa đạt gate bị từ chối. Giữ cấp qua Thăng Hoa, Tái Sinh, Đột Phá 1–9 và Hợp Nhất; GM Reset QA mới xóa. GM có fixture ĐP2 và Hợp Nhất, không chạy pacing bằng fixture. Mọi sửa giá/mốc/hiệu ứng sau đây cần Huy duyệt; chưa nghiệm thu pacing thật.
 
+## 10. AS-016 — Phân Thân
 
-## 10. Cân bằng 1.0 (Huy duyệt 01-01-2027)
+Phân Thân dùng Nguyên Năng mua quyền vĩnh viễn một lần, theo `data/progression/phantoms.json`:
+
+| ID | Tên | Mở | Giá Nguyên Năng |
+|---|---|---:|---:|
+| rune | Luyện Ấn | ĐP3 | 30 |
+| ascension | Thăng Hoa | ĐP3 | 100 |
+| rebirth | Tái Sinh | ĐP3 | 1000 |
+| soul_shop | Hồn Điện | ĐP5 | 10 |
+| talent | Thiên Phú | ĐP7 | 10000 |
+
+Mua bằng quote live, so sánh Nguyên Năng và Khuếch Đại trước/sau; tùy chọn không hiện lại cảnh báo chỉ được lưu nếu mua thành công. Quyền, bật/tắt, ưu tiên và cooldown được giữ qua các reset thấp hơn và Hợp Nhất. Luyện Ấn/Hồn Điện/Thiên Phú bật khi mua; Thăng Hoa và Tái Sinh mặc định tắt. Tái Sinh cần ngưỡng thưởng Hồn Thạch nguyên dương được người chơi xác nhận; không tự Đột Phá. Hồn Điện ưu tiên nhóm đã chọn rồi thứ tự chuẩn, Thiên Phú ưu tiên nhánh đã chọn rồi các nhánh còn lại, chỉ mua node hợp lệ khi Thiên Phú đã mở (§11.4). Luyện Ấn ưu tiên mở Ấn còn khóa hợp lệ rồi nâng cấp theo thứ tự chuẩn và chế độ mua hiện hành.
+
+Online xử lý sau mỗi tick 0,25 giây theo thứ tự Hồn Điện → Thiên Phú → Luyện Ấn → Thăng Hoa → Tái Sinh, đọc lại trạng thái sau từng thao tác. Mỗi loại tối đa một hành động thành công/giây; cooldown 4 tick chỉ bắt đầu khi giao dịch được ghi thành công. Tối đa một reset mỗi tick; nếu Thăng Hoa chặn Tái Sinh đang đủ điều kiện thì giữ ưu tiên Tái Sinh tick tiếp theo nếu còn hợp lệ. Stage trên state tách biệt, ghi save batch rồi publish; khi lỗi save không cấp quyền, không debit, không consume cooldown cho hành động chưa commit. Không chạy automation/cooldown hoặc auto-reset khi tính offline snapshot.
+
+Schema 9 Core V2 lưu quyền, toggles, cooldown, ngưỡng, ưu tiên, cảnh báo và ưu tiên reset đang chờ. Chỉ load schema 7/8 hợp lệ `economy_rules=core_v2` làm mặc định Phân Thân trống; giữ Ám Điện v8, không sửa V1 hoặc namespace save. GM fixture ĐP3/7 phục vụ kiểm thử tính năng, pacing vẫn chạy tự nhiên. Giá/mốc và cân bằng chưa nghiệm thu trên thiết bị.
+
+## 11. Cân bằng 1.0 (Huy duyệt 01-01-2027)
 
 Giữ nguyên tính năng và lối chơi. Số liệu nằm trong `data/`, bảng dưới chỉ ghi phần khác với §2–§6.
 
-### 10.1. Ấn và công thức nền
+### 11.1. Ấn và công thức nền
 
 Giá một cấp = C0 × 1.105^n × 1.5^A × giảm giá. K gốc 7. Power growth 1.085, tốc độ 0.02 mỗi cấp, chu kỳ gốc giữ nguyên.
 
@@ -215,7 +232,7 @@ Giá một cấp = C0 × 1.105^n × 1.5^A × giảm giá. K gốc 7. Power growt
 
 **Giới hạn Thăng Hoa:** bậc tối đa = min(7, 4 + floor(số Đột Phá / 3)). Ấn ở bậc tối đa vẫn nâng cấp tới 100 + 25A rồi dừng, lệnh Thăng Hoa trả `ASCENSION_CAP`. Save cũ có bậc cao hơn thì giữ bậc đó, không Thăng Hoa thêm.
 
-### 10.2. Tái Sinh
+### 11.2. Tái Sinh
 
 | TS | Tinh Hoa T | Điều kiện Thăng Hoa | Điều kiện riêng | Hồn Thạch gốc |
 |---:|---:|---|---|---:|
@@ -232,31 +249,31 @@ Giá một cấp = C0 × 1.105^n × 1.5^A × giảm giá. K gốc 7. Power growt
 
 Mọi T nhân 100^(số Đột Phá đã có), kể cả sau Hợp Nhất. Hồn Thạch = floor(gốc × hệ số chờ × Hồn Sư × Đồ Trận mốc 4). Hệ số chờ là 1 tại T, 1.5 tại 10T, 2 tại 100T. Cộng 1e-9 trước floor để sai số float không làm mất 1 Hồn Thạch (ví dụ 6 × 2 × 1.4 × 1.25 = 21).
 
-### 10.3. Hồn Điện, Tổ Hợp, Linh Trận, Tinh Luyện
+### 11.3. Hồn Điện, Tổ Hợp, Linh Trận, Tinh Luyện
 
 - Giá cấp L: Khuếch Đại 1 × 2^L (+0.5), Lũy Thừa 8 × 3^L (+0.01, tối đa 20), Tốc Độ 2 × 2^L (+0.2), Sức Mạnh Thăng Hoa 2 × 2^L (+0.3).
 - Huyết–Viêm Power ×4. Quang–Mộc giá ×0.7. Băng–Lôi Speed ×5. **Nguyệt–Nhật Power ×6, không còn nhân Hồn Thạch.** Tuế–Hư Không số mũ +0.01. Giá và mốc mở giữ nguyên.
 - Tụ Linh thu nhập +20%, giá 0. Luân Chuyển Speed +35%, giá 6. **Ngưng Hồn số mũ +0.008, giá 14, không còn thưởng Hồn Thạch.**
 - Tinh Luyện +10% mỗi bậc.
 
-### 10.4. Thiên Phú và Tinh Thông
+### 11.4. Thiên Phú và Tinh Thông
 
 - Thiên Phú và Tinh Thông được **giữ qua Đột Phá** và có hiệu lực khi TS vòng ≥ 10 hoặc đã Đột Phá ít nhất một lần.
 - Điểm = min(12, 3 + số Đột Phá + floor(max(0, TS − 10) / 5)). Đột Phá đưa TS về 0 nên điểm từ Tái Sinh phụ trội mất đi. Nếu số nút vượt số điểm mới thì bỏ các nút học sau cùng, không bao giờ hỏng thứ tự tiên quyết.
 - Phá Diệt .15/.20/.25/.25, Thời Không .10/.15/.20/.25, Hồn Sư .15/.25/.35/.25, Sáng Thế .002/.003/.004/.002.
 - Tinh Thông 500 / 5000 / 50000 chu kỳ cho +5% / +10% / +20% Power. ID mốc giữ nguyên (`cycles_100`, `cycles_10k`, `cycles_1m`).
 
-### 10.5. Dị Điểm và Tịnh Hóa
+### 11.5. Dị Điểm và Tịnh Hóa
 
 - Mốc Đột Phá B = 1e38 × 100^(số Đột Phá đã có), cần TS vòng ≥ 10.
 - Dị Chất = (2 + số Đột Phá đã có) × floor(sqrt(1 + log10(E/B))) + cấp Cường Hóa Dị Chất (§9).
 - Dị Chất thụ động sau Hợp Nhất dùng mốc nền 1e38, không nhân 100.
 - Giá đầu: Tinh Giới 10, Tinh Vân 5, Tinh Cầu 2, Tinh Thể 1. Mỗi đơn vị sinh 0.001 mỗi giây. Tăng giá ×1.6 và hệ số Nguyên Năng giữ nguyên.
 
-### 10.6. Save
+### 11.6. Save
 
 Không đổi schema. Save đang chơi giữ Hồn Thạch, cặp, trận và bậc Ấn đã có, vòng đang dở dùng mốc mới. Khi load, Tinh Thông lấy theo `mastery_lifetime`, nên chu kỳ bị xóa ở các lần Đột Phá trước được trả lại. Thiên Phú đã mất ở Đột Phá trước không tự khôi phục, nhưng điểm mở lại ngay.
 
-### 10.7. Giới hạn kiểm chứng
+### 11.7. Giới hạn kiểm chứng
 
-Mô phỏng chỉ tính online: thong thả khoảng 19,9 giờ, tối ưu 15 giây khoảng 10,7 giờ đến Hợp Nhất. Chưa tính offline, Phân Thân và chưa chơi trên máy thật. Ám Điện mới được ước lượng bằng cách cộng thêm 1–2 Dị Chất mỗi Đột Phá, tổng thời gian đổi dưới 0,4 giờ.
+Mô phỏng chỉ tính online: thong thả khoảng 19,9 giờ, tối ưu 15 giây khoảng 10,7 giờ đến Hợp Nhất. Chưa tính offline và hiệu ứng tự động của Phân Thân, chưa chơi trên máy thật. Theo mô phỏng (chưa trừ tiền mua), Nguyên Năng cuối mỗi vòng Đột Phá 2–10 là khoảng 33, 129, 289, 548, 1109, 2219, 4127, 7877 và 15869; vì vậy quyền Thiên Phú giá 10000 chỉ mua được ở vòng cuối dù mở từ ĐP7. Ám Điện mới được ước lượng bằng cách cộng thêm 1–2 Dị Chất mỗi Đột Phá, tổng thời gian đổi dưới 0,4 giờ.

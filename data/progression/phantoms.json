@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "cooldown_ticks": 4,
+  "phantoms": [
+    {"id": "rune", "gate": 3, "cost": "30"},
+    {"id": "ascension", "gate": 3, "cost": "100"},
+    {"id": "rebirth", "gate": 3, "cost": "1000"},
+    {"id": "soul_shop", "gate": 5, "cost": "10"},
+    {"id": "talent", "gate": 7, "cost": "10000"}
+  ]
+}

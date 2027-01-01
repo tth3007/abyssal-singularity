@@ -24,6 +24,7 @@ var _catalog: ConfigCatalog
 var _purchases: RunePurchaseHandler
 var _progression: GameProgression
 var _mutating: bool = false
+var phantoms: GamePhantomController
 
 
 func start(
@@ -38,6 +39,7 @@ func start(
 	_catalog = catalog
 	_purchases = purchases
 	_progression = progression
+	phantoms = GamePhantomController.new(catalog, progression, purchases, func() -> GameState: return _state, func() -> GameRuntime: return _runtime, _is_active, _can_mutate, _commit_progression)
 	_saves = saves
 	_clock = clock if clock != null else OfflineClock.new(catalog.offline, 0)
 	if claim_elapsed and saves != null and clock != null and clock.checkpoint >= 0:
@@ -160,11 +162,9 @@ func preview_purification(id: String) -> PurificationQuote:
 	return _progression.preview_purification(_state, id) if _can_preview_progression() and _state.awakening != null \
 		else PurificationQuote.new(ProgressionResult.Code.UNAVAILABLE)
 
-
 func preview_dark_hall(id: String) -> DarkHallQuote:
 	return _progression.preview_dark_hall(_state, id) if _can_preview_progression() and _state.awakening != null \
 		else DarkHallQuote.new(ProgressionResult.Code.UNAVAILABLE)
-
 
 func buy_purification(expected: PurificationQuote) -> ProgressionResult:
 	return buy_matter_upgrade(expected)
@@ -229,8 +229,7 @@ func mastery_detail(id: String) -> Dictionary:
 func preview_talent(action: String, id: String = "") -> TalentQuote:
 	if not _can_preview_progression() or _state.awakening == null:
 		return TalentQuote.new(ProgressionResult.Code.UNAVAILABLE)
-	return _catalog.talents.quote(_state.awakening.ts, _state.breakthroughs,
-		_state.awakening.revision, _state.talents, action, id)
+	return _catalog.talents.quote(_state.awakening.ts, _state.breakthroughs, _state.awakening.revision, _state.talents, action, id)
 
 
 func confirm_talent(expected: TalentQuote) -> ProgressionResult:
@@ -257,21 +256,23 @@ func _can_preview_progression() -> bool:
 func _commit_progression(staged: GameState, result: ProgressionResult, notify: Callable = Callable()) -> ProgressionResult:
 	if _state.revision_full():
 		return ProgressionResult.new(ProgressionResult.Code.NUMERIC_LIMIT)
+	var inside_frame := _mutating
 	_mutating = true
 	if _saves != null:
 		var timestamp := _clock.now()
 		var status := _saves.save_game(staged, timestamp, _runtime.simulation_remainder())
 		if status != SaveResult.Code.SAVED:
 			_report_failure(status)
-			_mutating = false
+			_mutating = inside_frame
 			return ProgressionResult.new(ProgressionResult.Code.SAVE_FAILED, "Could not save progression.")
 		_clock.checkpoint = timestamp
 		_since_save = 0.0
 	_state.commit_progression(staged)
-	state_changed.emit()
+	if not inside_frame:
+		state_changed.emit()
 	if notify.is_valid():
 		notify.call()
-	_mutating = false
+	_mutating = inside_frame
 	return result
 
 
@@ -387,7 +388,7 @@ func _process(delta: float) -> void:
 	if not _can_mutate():
 		return
 	_mutating = true
-	if _pacer.advance(_runtime, delta, _speed, _catalog.game.tick_seconds):
+	if _pacer.advance(_runtime, delta, _speed, _catalog.game.tick_seconds, phantoms.tick):
 		state_changed.emit()
 	if _runtime.has_failed():
 		set_process(false)

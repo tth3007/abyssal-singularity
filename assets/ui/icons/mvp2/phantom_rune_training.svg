@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bronze" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fff6c2"/><stop offset=".32" stop-color="#e6a749"/><stop offset=".7" stop-color="#865027"/><stop offset="1" stop-color="#f6d68b"/>
+    </linearGradient>
+    <radialGradient id="stone" cx=".56" cy=".35" r=".72">
+      <stop offset="0" stop-color="#7132ad"/><stop offset=".6" stop-color="#250c48"/><stop offset="1" stop-color="#100719"/>
+    </radialGradient>
+  </defs>
+  <!-- Distinct unframed ascendant rune tablet; not a currency crystal. -->
+  <path d="M64 5 83 22 107 25 110 49 122 64 110 79 107 103 83 106 64 123 45 106 21 103 18 79 6 64 18 49 21 25 45 22Z" fill="#6c26a2" opacity=".28"/>
+  <circle cx="64" cy="64" r="53" fill="#1b0c2c" stroke="#a657df" stroke-width="3"/>
+  <circle cx="64" cy="64" r="47" fill="none" stroke="url(#bronze)" stroke-width="3"/>
+  <path d="M64 10 72 22 64 30 56 22Z M118 64 106 72 98 64 106 56Z M64 118 56 106 64 98 72 106Z M10 64 22 56 30 64 22 72Z" fill="url(#bronze)" stroke="#ffe1a5" stroke-width="1"/>
+  <circle cx="64" cy="64" r="37" fill="url(#stone)" stroke="#cf8cf0" stroke-width="2"/>
+  <path d="M64 31 91 48 91 80 64 97 37 80 37 48Z" fill="#1b102d" stroke="url(#bronze)" stroke-width="3"/>
+  <path d="M43 65 64 47 85 65 85 76 64 59 43 76Z M43 84 64 66 85 84 85 94 64 77 43 94Z" fill="url(#bronze)" stroke="#fff0bd" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M64 36 69 42 64 48 59 42Z" fill="#f8cdff"/>
+  <g fill="#e3abff"><circle cx="34" cy="36" r="2"/><circle cx="94" cy="36" r="2"/><circle cx="34" cy="92" r="2"/><circle cx="94" cy="92" r="2"/></g>
+</svg>
