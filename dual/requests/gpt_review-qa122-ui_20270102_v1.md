@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Chờ kiểm duyệt
+- Trạng thái: Đang làm — Claude kiểm duyệt ảnh và diff PR #88 (không có nhánh code)
 - PR và commit đã chụp: [#88](https://github.com/tth3007/abyssal-singularity/pull/88), `a3a53babe9f56b9dfd88a5a2281cb6995c8355cc`
 - Request gốc: Huy giao trực tiếp 02-01 lúc 05:36/05:40; [decision.md](../decision.md), QA122-UI + QA122-PRECISION. Auto là PR riêng, không thuộc lượt review này.
 - CI: [Project quality](https://github.com/tth3007/abyssal-singularity/actions/runs/53211453528), [Android](https://github.com/tth3007/abyssal-singularity/actions/runs/53211453543), 2/2 xanh. [Toàn bộ ảnh game thật VI/EN](https://github.com/tth3007/abyssal-singularity/actions/runs/53211453528/artifacts/18429972161) (artifact đúng head; ZIP SHA-256 b68be09a067a32915a42d34538fb1405def849b48efbdcdffb75bedf81bc05d9).
