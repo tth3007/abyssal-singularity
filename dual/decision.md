@@ -72,4 +72,4 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | WF-APK-VERSION | Duyệt tự merge và xuất APK | Khi Huy yêu cầu xuất APK, PR **chỉ tăng versionName/patch, versionCode và đồng bộ tên/kiểm tra version của artifact CI** được ChatGPT hoặc Claude tự merge, không cần xin duyệt riêng; CI bắt buộc xanh đúng head SHA, base là release2, không xung đột. Sau merge xuất APK QA bằng khóa ký cũ, kiểm chứng metadata/cert và giao file. Quyết định này thay thế yêu cầu hỏi Huy riêng về PR tăng version ở WORKFLOW §4/GIT_WORKFLOW; không áp dụng cho thay đổi ký app, quyền, logic CI, gameplay, save hay PR khác. Không tự phát hành public hoặc tự xuất APK ngoài phạm vi Huy giao. |
-| APK-1.2.2 | Đã merge bump | PR #86 head `f2f87b8`, CI 2/2, merge release2 `3787542`. Đang chờ CI push ký QA 1.2.2/vc16. |
+| APK-1.2.2 | Đã merge bump | PR #86 head `f2f87b8`, CI 2/2, merge release2 `3787542`. CI push 2/2 xanh; signed QA 1.2.2/vc16 đã kiểm SHA/cert, giao Huy 05:11 ICT; chờ QA máy thật. |
