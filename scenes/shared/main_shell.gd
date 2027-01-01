@@ -143,6 +143,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	_settings = LanguageSettings.new()
 	_settings.language_selected.connect(_choose_language)
 	_settings.motion_selected.connect(_set_reduced_motion)
+	_settings.closed.connect(_open.bind("runes"))
 	pages.add_child(_settings)
 	_navigation = ShellNavigation.new()
 	_stack.add_child(_navigation)

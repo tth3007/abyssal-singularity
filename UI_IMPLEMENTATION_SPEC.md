@@ -147,3 +147,5 @@ All resource balances, prices, power, income and speed/cycles-per-second use the
 ### Core V2 — Offline reward grid and terminology (01-01-2027)
 
 Offline reward uses the centered duration without a time prefix, with the shared ornamental lines on both sides. Below it use one shared framed two-column grid. Each actual reward shows its unframed resource icon and green +amount; order Essence, Origin Energy, Dị Chất, future Gold. Omit unavailable/non-earned resources; append future real rewards as new cells and rows without extra panels. Keep only Nhận thưởng, and never change settled amounts or claim semantics. All visible labels for Cộng Hưởng become Tổ Hợp (EN Combination); stable keys and domain remain unchanged.
+
+Settings uses one compact 44 px Close action centered below its content frame, returning to Ấn Đồ. Preserve the QA badge at the bottom of the settings content. The Thiên Phú shortcut uses the same OrbitEffectChip frame, 44×44 touch target and icon inset as Settings; keep the X-chain inside the icon while locked.

@@ -10,7 +10,6 @@ const NEBULA := preload("res://assets/ui/backgrounds/rune_nebula_cover.tres")
 const MINIMUM_HEIGHT := 296.0
 const CORNER_TARGET := 44.0
 const CORNER_INSET := 2.0
-const MIN_CORNER_TARGET := 44.0
 const CORE_HIT_SIZE := Vector2(64, 64)
 const MAX_RADIUS := 142.0
 const COMPACT_PADDING := 23.5
@@ -62,20 +61,11 @@ func _ready() -> void:
 
 
 func _build_talent_entry() -> void:
-	_talent = UiParts.button("")
-	_talent.name = "TalentEntry"
-	_talent.custom_minimum_size = Vector2.ONE * MIN_CORNER_TARGET
-	var empty := StyleBoxEmpty.new()
-	for style: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
-		_talent.add_theme_stylebox_override(style, empty)
-	_talent.pressed.connect(talent_requested.emit)
-	add_child(_talent)
+	_talent = corner_action("TalentEntry", TalentTree.ENTRY_ICON, talent_requested.emit)
 	_talent.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
-	_talent_icon = UiParts.icon(TalentTree.ENTRY_ICON, 0)
-	_talent.add_child(_talent_icon)
-	_talent_icon.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_talent_icon = _talent.get_child(0) as TextureRect
 	_talent_seal = SealOverlay.new()
-	_talent.add_child(_talent_seal)
+	_talent_icon.add_child(_talent_seal)
 	_talent_seal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 

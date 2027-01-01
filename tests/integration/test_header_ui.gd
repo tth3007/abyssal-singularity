@@ -136,6 +136,8 @@ func _extended_amounts() -> void:
 				and popup._value.get_line_count() == 1
 				and popup._panel.get_global_rect().encloses(popup._scroll.get_global_rect()),
 				"Speed regression: value is compact and body stays inside the frame.")
+			if portrait == Vector2i(360, 800) and locale == "vi":
+				await _driver._capture("stat-speed-regression-vi")
 			popup.dismiss(false)
 			_driver._check(header._full_wallet_values[0].ends_with(huge.e),
 				"The wallet note retains the full exponent.")

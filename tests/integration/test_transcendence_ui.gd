@@ -87,6 +87,7 @@ func _check_overview_badges(catalog: ConfigCatalog) -> void:
 		and first_row._laurel.visible and first_row._laurel.size.y <= first_row._portrait.size.y * 0.6
 		and first_row._laurel.get_global_rect().get_center().y > first_row._portrait.get_global_rect().get_center().y,
 		"Orbit selection stays clean and the list laurel wraps the lower half of the portrait.")
+	await _capture("as013-mastery-overview-vi")
 	await _tap(orbit._buttons[orbit.entries.find_custom(func(entry: Dictionary) -> bool: return entry.id == "light")])
 	_check(_shell._runes._card._mastery.visible and _shell._runes._card._mastery_icon.texture == MasteryBadges.NEUTRAL,
 		"Zero cycle mastery at TS10 keeps the neutral target even with high lifetime mastery.")
@@ -108,6 +109,10 @@ func _check_corner() -> void:
 		and icon.get_center().y > area.get_center().y and icon.size.x >= 44 and icon.size.y >= 44
 		and not icon.intersects(opposite) and not icon.intersects(orbit._core.get_global_rect()),
 		"Talent is in the orbit's bottom-left, clear of the core and opposite corner")
+	_check(orbit._talent.theme_type_variation == orbit._settings.theme_type_variation
+		and orbit._talent.size == orbit._settings.size
+		and orbit._talent_icon.size == (orbit._settings.get_child(0) as TextureRect).size,
+		"Talent uses the exact Settings compact frame and icon footprint.")
 	for rune: RuneTarget in orbit._buttons:
 		var bounds := rune.get_global_rect()
 		_check(not icon.intersects(bounds) and not opposite.intersects(bounds),

@@ -3,6 +3,7 @@ extends PanelContainer
 
 signal language_selected(locale: String)
 signal motion_selected(enabled: bool)
+signal closed
 
 const VALUE_WIDTH := 120
 const CONTROL_HEIGHT := 44
@@ -19,11 +20,13 @@ var _motion_help: Label
 var _version_label: Label
 var _version: Label
 var _qa_badge: Label
+var _close: Button
 
 
 func _ready() -> void:
 	theme_type_variation = &"SettingsPanel"
 	var content := UiParts.stack(self, 5)
+	var outer := content
 	var heading := Control.new()
 	UiParts.page_frame(content).add_child(heading)
 	_title = UiParts.page_heading(heading, preload("res://assets/ui/concept/settings.png"))
@@ -82,10 +85,20 @@ func _ready() -> void:
 	_qa_badge.custom_minimum_size.y = 24
 	_qa_badge.hide()
 	content.add_child(_qa_badge)
+	_close = UiParts.button("")
+	_close.name = "CloseSettings"
+	_close.theme_type_variation = &"CompactAction"
+	_close.custom_minimum_size = Vector2(96, CONTROL_HEIGHT)
+	_close.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_close.pressed.connect(closed.emit)
+	outer.add_child(_close)
 
 
 func refresh(reduced_motion: bool, active: bool) -> void:
 	_title.text = tr("nav.settings")
+	_close.text = tr("action.close")
+	_close.accessibility_name = _close.text
+	_close.disabled = not active
 	_version_label.text = tr("settings.version")
 	_version.accessibility_name = "%s %s" % [_version_label.text, _version.text]
 	_language.text = tr("settings.language")

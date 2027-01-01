@@ -52,7 +52,11 @@ func _languages() -> void:
 	_check(settings.get_theme_stylebox(&"panel") is StyleBoxTexture, "Settings uses the shared void frame.")
 	_check(settings._version.text == str(ProjectSettings.get_setting("application/config/version")), "Settings displays the real version.")
 	await _capture("settings-vietnamese")
-	await _click(_shell._navigation.tabs[0])
+	_check(settings._close.custom_minimum_size.y == 44
+		and absf(settings._close.get_global_rect().get_center().x - settings.get_global_rect().get_center().x) < 1.0,
+		"Settings Close is compact and centered below the content.")
+	await _click(settings._close)
+	_check(_shell._section == "runes", "Settings Close returns to the Rune page.")
 
 
 func _check_settings_controls(locale: String) -> void:
@@ -65,7 +69,7 @@ func _check_settings_controls(locale: String) -> void:
 		await _tree.process_frame
 		var group := settings._title.get_parent() as Control
 		_check(absf(group.get_global_rect().get_center().x - settings.get_global_rect().get_center().x) <= 0.5
-			and settings.find_child("CloseSettings", true, false) == null,
+			and settings._close.custom_minimum_size.y == 44 and absf(settings._close.get_global_rect().get_center().x - settings.get_global_rect().get_center().x) <= 0.5,
 			"Settings title group and independent Close fit at %s (%s)." % [portrait, locale])
 		var rect := _shell._scroll.get_global_rect().grow(0.5)
 		for control: Control in [settings._options, settings._motion_on, settings._motion_off]:
