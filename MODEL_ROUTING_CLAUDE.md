@@ -9,11 +9,13 @@ Owner quyết định ngày 01-01-2027. Model và effort bên dưới chỉ áp 
 
 | Phần việc | Người làm |
 |---|---|
-| UI: scene, component, theme, animation, asset, chỉnh bố cục và ảnh so sánh | ChatGPT |
-| Công thức, logic kinh tế, đề xuất gameplay, cân bằng, mô phỏng | Claude |
+| Concept UI; code UI: scene, component, theme, animation, asset, ảnh so sánh | ChatGPT |
+| Code logic game (Codex), sau khi công thức từ Claude đã được owner duyệt | ChatGPT |
+| Concept tính năng, công thức, phân tích nhịp game, mô phỏng, đề xuất UI | Claude |
+| Review code logic, cảnh báo nguy cơ, đánh giá và so sánh tính năng của owner | Claude |
 
-- Task có cả hai phần thì tách: Claude làm logic và dữ liệu trước, ghi rõ giá trị và trạng thái mà UI cần hiển thị; ChatGPT làm UI sau khi PR logic đã merge.
-- Claude không sửa scene hay bố cục UI, trừ khi owner yêu cầu. ChatGPT không đổi công thức hay số cân bằng.
+- Trình tự: Claude viết concept và công thức, owner duyệt, ChatGPT code, Claude review logic, owner duyệt merge.
+- Claude chỉ viết code game khi owner yêu cầu rõ. ChatGPT không đổi công thức hay số cân bằng đã duyệt.
 - Việc khác, như CI, tài liệu hay QA, theo người owner giao.
 
 ## 1. Tương ứng model
@@ -37,7 +39,7 @@ Chỉ dùng ID trong bảng, không tự đặt ID khác. Phiên hiện tại kh
 Báo một dòng trước khi làm: `task ID | class | score | model/effort khuyến nghị | model thực tế nếu biết`.
 
 ## 3. Task còn lại
-Các dòng UI_BUILD và phần "(UI)" do ChatGPT làm theo mục 0. Model Claude ở các dòng đó chỉ dùng khi owner giao UI cho Claude.
+Theo mục 0, phần code của các task này do ChatGPT làm theo `MODEL_ROUTING.md`. Model Claude trong bảng dùng cho concept, công thức và review của task đó, hoặc khi owner giao code cho Claude.
 
 | Task | Class | Mặc định | Leo thang |
 |---|---|---|---|
@@ -58,6 +60,8 @@ Các dòng UI_BUILD và phần "(UI)" do ChatGPT làm theo mục 0. Model Claude
 | Review ảnh chụp UI | VISUAL_REVIEW | Haiku 5.5 low–medium | Sonnet cho bố cục phức tạp |
 
 ## 4. Sửa logic đã merge
+Mặc định ChatGPT sửa, Claude review. Bảng này dùng để chọn model khi Claude review, hoặc khi owner giao sửa cho Claude.
+
 | Loại sửa | Model/effort |
 |---|---|
 | Lỗi cục bộ, không đụng save, ví, reset, BigNumber | Sonnet 5.6 medium |

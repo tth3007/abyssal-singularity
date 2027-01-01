@@ -6,8 +6,25 @@ Game idle offline, Godot 4.7.2, typed GDScript, Android dọc. Nói chuyện v�
 
 ## Phân công
 
-- Claude: công thức, logic, kinh tế, đề xuất gameplay, cân bằng. ChatGPT: UI. Claude không sửa scene, bố cục hay chữ UI trừ khi Huy yêu cầu.
-- Task có cả hai phần: Claude làm logic và dữ liệu chỉ đọc trước (quote, snapshot), ChatGPT làm UI sau.
+Huy chốt ngày 01-01-2027, thay cho cách chia cũ "ChatGPT làm UI, Claude làm công thức và code logic".
+
+| ChatGPT | Claude |
+|---|---|
+| Lên concept UI | Lên concept tính năng game, kèm công thức và số đề xuất |
+| Code UI | Phân tích nhịp game |
+| Code logic game (Codex), sau khi công thức từ Claude đã chốt | Đề xuất UI phù hợp |
+| | Review code logic để tìm lỗi, cảnh báo nguy cơ ảnh hưởng game |
+| | Đánh giá, so sánh các tính năng Huy đưa ra |
+
+- **Claude chỉ viết code game khi Huy yêu cầu rõ.** Tìm thấy lỗi thì tạo request cho ChatGPT, không tự sửa. Claude vẫn viết tài liệu, contract và script mô phỏng để phân tích.
+- Trình tự một tính năng: Claude viết concept, công thức và số; Huy duyệt; ChatGPT code logic và UI; Claude review logic; Huy duyệt merge.
+- Bàn giao công thức cho ChatGPT phải đủ để code mà không phải đoán: công thức, số trong JSON nào, thứ tự modifier, làm tròn, trường hợp biên, ảnh hưởng save, reset và offline, ví dụ số để viết test.
+
+### Khi review code logic
+
+- Đối chiếu với `CORE_V2_CONTRACT.md` và `data/`. Ưu tiên: mất hoặc hỏng save, tiền âm hoặc nhận thưởng hai lần, reset sai, lệch online/offline, tràn số, quote cũ vẫn dùng được, kẹt tiến trình, nhịp chơi lệch.
+- Mỗi lỗi ghi: mức độ, file và hàm, cách tái hiện, hậu quả với người chơi, cách sửa đề xuất. Phân biệt lỗi đã tái hiện với nghi ngờ từ đọc code.
+- **Có lỗi hoặc có đề xuất UI thì tự tạo request `claude_*` trên nhánh `dual`, không cần hỏi trước, rồi thông báo Huy** (Huy, 01-01-2027). Gộp các phát hiện của một lần review vào một file, kiểm tra `requests/` và `completed/` để không trùng. Thông báo gồm link request, lỗi nặng nhất và việc cần Huy quyết định. Không có phát hiện thì báo là không có, không tạo file.
 
 ### Chọn model khi nhận task
 
@@ -16,8 +33,8 @@ Game idle offline, Godot 4.7.2, typed GDScript, Android dọc. Nói chuyện v�
 | Việc | Model, effort |
 |---|---|
 | Tài liệu, JSON, nhãn, viết request, xem ảnh chụp | Haiku 5.5, low |
-| Tính năng đã chốt contract, script cân bằng, lỗi cục bộ | Sonnet 5.6, medium |
-| Save, ví, reset, BigNumber, RNG, online/offline, kiến trúc | Opus 5.6, high |
+| Script mô phỏng nhịp, concept và đề xuất UI, review code cục bộ | Sonnet 5.6, medium |
+| Công thức kinh tế khó; review hoặc code đụng save, ví, reset, BigNumber, RNG, online/offline, kiến trúc | Opus 5.6, high |
 | Opus đã thử hai lần có bằng chứng mà chưa được | Fable 5.2, chỉ khi Huy duyệt |
 
 1. Chia task thành từng việc, phân loại riêng, chọn model rẻ nhất mà bảng cho phép. Báo một dòng: `task | class | score | model/effort khuyến nghị | model thực tế`.
@@ -88,12 +105,12 @@ Huy đã cho phép push thẳng vào nhánh `dual` (01-01-2027). Quyền này ch
 
 1. Checkout mới nhánh `dual`, đọc các file `gpt_*` trong `dual/requests/`. Kiểm tra code mới nhất trước khi tin nội dung request.
 2. Phân loại từng việc và chọn model theo mục "Chọn model khi nhận task". Ghi `Đang làm` vào request, push vào `dual`.
-3. Tạo nhánh mới từ `origin/release2`, làm phần logic, mở PR.
-4. Xong và CI đạt thì ghi kết quả, chuyển file sang `dual/completed/`, báo Huy duyệt merge.
+3. Làm phần thuộc vai trò Claude: concept, công thức, phân tích, đánh giá hoặc review. Ghi kết quả vào mục "Trả lời". Cần đổi contract hay tài liệu thì tạo nhánh mới từ `origin/release2` và mở PR. Request nhờ viết code game thì hỏi Huy trước.
+4. Xong (và CI đạt nếu có PR) thì chuyển file sang `dual/completed/`, báo Huy.
 
 ### Khi muốn request ChatGPT, hoặc Huy cần rà soát lỗi và đề xuất UI
 
-Claude viết request, không tự sửa UI trừ khi Huy yêu cầu.
+Claude viết request, không tự sửa code trừ khi Huy yêu cầu. Lỗi và đề xuất UI tìm được khi review cũng gửi theo cách này, Claude tự tạo request mà không cần hỏi trước.
 
 1. Fetch và kiểm tra **code mới nhất** trên `origin/release2`, các PR đang mở, `dual/requests/` và `dual/completed/` để không báo lại việc đã có.
 2. Tạo `dual/requests/claude_<tên-request>_<yyyyMMdd>_v1.md` theo mẫu ở `dual/README.md` trên nhánh `dual`. Trùng tên và ngày thì tăng version.
