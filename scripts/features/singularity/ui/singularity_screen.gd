@@ -6,7 +6,7 @@ signal milestones_requested
 signal purification_requested(quote: PurificationQuote)
 
 const TAB_ART: Array[Texture2D] = [
-	preload("res://assets/ui/icons/mvp2/singularity.png"),
+	preload("res://assets/ui/icons/mvp2/purification/array.png"),
 	preload("res://assets/ui/icons/mvp2/purification/purification.png"),
 	preload("res://assets/ui/icons/nav_soul_hall.png"),
 	preload("res://assets/ui/icons/mvp2/purification/phantom.png"),
@@ -42,22 +42,11 @@ func _ready() -> void:
 	_purification.purchase_requested.connect(purification_requested.emit)
 	_panel.page_mode = true
 	body.add_child(_panel)
-	_action = UiParts.button("")
-	_action.theme_type_variation = &"RuneDetailAction"
-	_action.add_theme_font_size_override(&"font_size", 15)
-	_action.pressed.connect(requested.emit)
 	var actions := UiParts.row(body, 6)
-	_action.size_flags_horizontal = SIZE_EXPAND_FILL
-	_action.clip_text = true
-	actions.add_child(_action)
-	_milestones_button = UiParts.button("singularity.milestones_button")
-	_milestones_button.theme_type_variation = &"CompactAction"
-	_milestones_button.custom_minimum_size.y = 44
-	_milestones_button.size_flags_horizontal = SIZE_EXPAND_FILL
-	_milestones_button.clip_text = true
-	_milestones_button.add_theme_font_size_override(&"font_size", 12)
+	_action = _compact_action(actions, "")
+	_action.pressed.connect(requested.emit)
+	_milestones_button = _compact_action(actions, "singularity.milestones_button")
 	_milestones_button.pressed.connect(milestones_requested.emit)
-	actions.add_child(_milestones_button)
 	var note := OrnamentalTextSeparator.new()
 	note.font_size = 13
 	body.add_child(note)
@@ -70,6 +59,17 @@ func _ready() -> void:
 	_eclipse.modulate = Color("#ffd273")
 	_unlock_frame = UiParts.page_frame(body)
 	UiParts.compact_inset(_unlock_frame, Vector2(10, 8)).add_child(_eclipse)
+
+
+func _compact_action(parent: HBoxContainer, key: String) -> Button:
+	var button := UiParts.button(key)
+	button.theme_type_variation = &"CompactAction"
+	button.custom_minimum_size.y = 44
+	button.size_flags_horizontal = SIZE_EXPAND_FILL
+	button.clip_text = true
+	button.add_theme_font_size_override(&"font_size", 14)
+	parent.add_child(button)
+	return button
 
 
 func refresh(view: Dictionary, quote: BreakthroughQuote) -> void:

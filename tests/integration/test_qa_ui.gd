@@ -184,12 +184,12 @@ func _breakthrough() -> void:
 	await _tap(_find("essence"))
 	await _tap(tabs[2])
 	_check(shell._header.visible and page._heading.text == tr("layer.singularity") and page._panel._count_rule.label.text == "0/10"
-		and page._action.theme_type_variation == &"RuneDetailAction"
+		and page._action.theme_type_variation == &"CompactAction" and page._action.theme_type_variation == page._milestones_button.theme_type_variation
 		and page._panel._reward.text.contains("+5") and page._panel._reward.get_theme_font_size("font_size") == 14 and not page._action.disabled, "Ready quote and compact rows")
 	_check(page._panel._condition_rows.size() == 2
 		and page._panel._condition_rows[0].status.text == "✓" and page._panel._condition_rows[1].status.text == "✓"
 		and page._panel._summary.visible and page._panel._keep.text.begins_with("Giữ:")
-		and page._milestones_button.text == "Dị Điểm Đồ", "Rebirth-style conditions, summary and array")
+		and page._milestones_button.text == "Dị Điểm Đồ" and page._action.size.is_equal_approx(page._milestones_button.size), "Rebirth-style conditions, summary and equal actions")
 	for row: Dictionary in page._panel._condition_rows:
 		_check_card_inset(row.amount, 10, 8, "Breakthrough requirements")
 	_check_card_inset(page._panel._reward, 10, 8, "Breakthrough reward")
@@ -197,8 +197,9 @@ func _breakthrough() -> void:
 	await _capture("as014-ready-vi")
 	await _tap(page._action)
 	var modal := shell._dialog._dialog
-	_check(modal.visible and shell._dialog._breakthrough_panel._summary.visible
-		and shell._dialog._breakthrough_panel._requirements.visible and modal._confirm.visible, "Reset, keep and comparison")
+	_check(modal.visible and not shell._dialog._breakthrough_panel._summary.visible
+		and not shell._dialog._breakthrough_panel._requirements.visible and modal._confirm.visible
+		and shell._dialog._breakthrough_panel._unlock_box.visible and not shell._dialog._breakthrough_panel._array.visible, "Compact confirmation with only the matching unlock")
 	await _capture("as014-confirm-vi")
 	await _tap(modal._cancel)
 	_check(_gm._game.snapshot().singularity.count == 0, "Cancel leaves wallet intact")
@@ -271,9 +272,9 @@ func _convergence() -> void:
 	await _tap(modal._close)
 	await _tap(page._action)
 	var panel := shell._dialog._breakthrough_panel
-	_check(panel._reset.text == tr("singularity.reset_none") and panel._keep.text.contains("+10")
-		and panel._array._rows.size() == 7 and modal._confirm.visible,
-		"Final confirmation includes gift, preserved build and all milestones")
+	_check(panel._gift.text.contains("+10") and panel._gift.visible and panel._unlock_box.visible
+		and not panel._array.visible and not panel._summary.visible and modal._confirm.visible,
+		"Final compact confirmation includes the actual gift and unlock")
 	await _capture("as014a-confirm-vi")
 	await _tap(modal._cancel)
 	_check(_gm._game.snapshot().singularity.secret_seals == "0", "Final cancel grants nothing")
@@ -321,7 +322,6 @@ func _convergence() -> void:
 		"Narrow English milestones fit without horizontal scrolling")
 	await _tap(modal._close)
 	await _tap(shell._navigation.tabs[0])
-
 
 func _resize(size: Vector2i) -> void:
 	_tree.root.size = size

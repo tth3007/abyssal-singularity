@@ -19,6 +19,11 @@ var _summary: PanelContainer
 var _reset: Label
 var _keep: Label
 var _array: SingularityArray
+var _unlock_box: PanelContainer
+var _unlock_title: Label
+var _unlock_icon: TextureRect
+var _unlock_text: Label
+var _gift: Label
 
 
 func _ready() -> void:
@@ -52,6 +57,7 @@ func _ready() -> void:
 	if not page_mode:
 		_array = SingularityArray.new()
 		add_child(_array)
+		_build_unlock_preview()
 	_summary = UiParts.page_frame(self)
 	var summary := UiParts.stack(UiParts.compact_inset(_summary, Vector2(10, 8)), 4)
 	_reset = _line(summary, 12, false)
@@ -59,6 +65,41 @@ func _ready() -> void:
 	summary.add_child(UiParts.thin_rule())
 	_keep = _line(summary, 12, false)
 	_keep.modulate = NEXT
+
+
+func _build_unlock_preview() -> void:
+	_unlock_box = UiParts.page_frame(self)
+	var contents := UiParts.stack(UiParts.compact_inset(_unlock_box, Vector2(10, 8)), 4)
+	_unlock_title = UiParts.label("", 15)
+	_unlock_title.theme_type_variation = &"GildedHeading"
+	contents.add_child(_unlock_title)
+	contents.add_child(UiParts.thin_rule())
+	var row := UiParts.row(contents, 5)
+	_unlock_icon = UiParts.icon(null, 24)
+	row.add_child(_unlock_icon)
+	_unlock_text = _line(row, 13, false)
+	_gift = _line(contents, 13, true)
+	_gift.modulate = ACHIEVED
+
+
+func _refresh_unlock_preview(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> void:
+	_unlock_box.hide()
+	if read_only or not quote.ok:
+		return
+	for node: Dictionary in view.singularity.milestones:
+		if node.stage == quote.count + 1:
+			_unlock_title.text = tr("rebirth.milestones")
+			var title := tr("singularity.array." + node.id)
+			if node.factor != 1.0:
+				title = title % UiParts.coefficient_number(node.factor)
+			if quote.count == 0 and not view.purification.unlocked:
+				title += "\n" + tr("nav.purification")
+			UiParts.set_icon_art(_unlock_icon, SingularityArray.ICONS[node.id])
+			_unlock_text.text = title
+			_gift.visible = quote.is_final and quote.seal_gift > 0
+			_gift.text = "+%d %s" % [quote.seal_gift, tr("currency.seal")]
+			_unlock_box.show()
+			return
 
 
 func _add_condition(parent: VBoxContainer, icon: Texture2D, key: String) -> void:
@@ -107,8 +148,8 @@ func refresh(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> voi
 	if page_mode:
 		_count_rule.label.text = "%d/%d" % [quote.count, quote.final_stage]
 	_reward_box.visible = not read_only and (quote.ok or quote.converged)
-	_requirements.visible = not read_only and not quote.converged
-	_summary.visible = not read_only
+	_requirements.visible = page_mode and not quote.converged
+	_summary.visible = page_mode
 	_cycle.text = tr("singularity.transition") % [quote.count, quote.count + 1]
 	var reward := "+%s %s" % [UiParts.wallet_number(BigNumber.parse(str(quote.reward)).serialize()),
 		tr("currency.dark_matter")]
@@ -127,4 +168,7 @@ func refresh(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> voi
 	if quote.is_final and quote.ok:
 		_keep.text += "\n+%d %s" % [quote.seal_gift, tr("currency.seal")]
 	if not page_mode:
-		_array.refresh(view.singularity.milestones, quote)
+		_array.visible = read_only
+		if read_only:
+			_array.refresh(view.singularity.milestones, quote)
+		_refresh_unlock_preview(quote, view, read_only)
