@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Mới, chờ Huy phân công
+- Trạng thái: Đang làm N9g (fixbugs/1.2.1-dual-ui-extreme); U5 kiểm sau cùng. P4–P8/P1 chờ Huy chốt.
 - Dựa trên: `release2` commit `4290636` và PR #78. Cần PR #78 merge trước
 
 ## Mục đích
@@ -54,4 +54,4 @@ Vùng chạm cao 26–30, dưới chuẩn 44 của dự án. Nếu là ngoại l
 
 ## Trả lời
 
-Chưa có.
+PR #78 đã merge `release2` 3c69270, CI 2/2; bắt đầu rà N9g theo lệnh Huy, phạm vi chỉ UI. P4–P8 chưa triển khai khi chưa duyệt.
