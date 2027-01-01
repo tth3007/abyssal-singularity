@@ -16,7 +16,7 @@ Huy chốt ngày 01-01-2027, thay cho cách chia cũ "ChatGPT làm UI, Claude l�
 | | Review code logic để tìm lỗi, cảnh báo nguy cơ ảnh hưởng game |
 | | Đánh giá, so sánh các tính năng Huy đưa ra |
 
-- **Claude chỉ viết code game khi Huy yêu cầu rõ.** Tìm thấy lỗi thì hỏi Huy để tạo request cho ChatGPT, không tự sửa. Claude vẫn viết tài liệu, contract và script mô phỏng để phân tích.
+- **Claude chỉ viết code game khi Huy yêu cầu rõ.** Tìm thấy lỗi thì tạo request cho ChatGPT, không tự sửa. Claude vẫn viết tài liệu, contract và script mô phỏng để phân tích.
 - Trình tự một tính năng: Claude viết concept, công thức và số; Huy duyệt; ChatGPT code logic và UI; Claude review logic; Huy duyệt merge.
 - Bàn giao công thức cho ChatGPT phải đủ để code mà không phải đoán: công thức, số trong JSON nào, thứ tự modifier, làm tròn, trường hợp biên, ảnh hưởng save, reset và offline, ví dụ số để viết test.
 
@@ -24,7 +24,7 @@ Huy chốt ngày 01-01-2027, thay cho cách chia cũ "ChatGPT làm UI, Claude l�
 
 - Đối chiếu với `CORE_V2_CONTRACT.md` và `data/`. Ưu tiên: mất hoặc hỏng save, tiền âm hoặc nhận thưởng hai lần, reset sai, lệch online/offline, tràn số, quote cũ vẫn dùng được, kẹt tiến trình, nhịp chơi lệch.
 - Mỗi lỗi ghi: mức độ, file và hàm, cách tái hiện, hậu quả với người chơi, cách sửa đề xuất. Phân biệt lỗi đã tái hiện với nghi ngờ từ đọc code.
-- **Có lỗi hoặc có đề xuất UI thì báo Huy nội dung request dự kiến, Huy duyệt xong mới tạo request `claude_*` trên nhánh `dual`** (Huy, 01-01-2027, thay cho quy tắc tự tạo trước đó). Lời hỏi gồm: tên request, từng việc kèm mức độ, lỗi nặng nhất và việc cần Huy quyết định. Huy duyệt phần nào thì chỉ ghi phần đó. Gộp các phát hiện của một lần review vào một request, kiểm tra `requests/` và `completed/` để không trùng. Không có phát hiện thì báo là không có.
+- **Phân loại trước khi tạo request `claude_*`** (Huy, 01-01-2027): sửa lỗi, cần dữ liệu hoặc việc tự đề xuất được thì tự tạo rồi báo Huy. Tính năng mới hoặc việc cần ý kiến Huy thì trình nội dung và đợi duyệt. Chi tiết ở [dual/WORKFLOW.md](dual/WORKFLOW.md#2-khi-muốn-request-bên-kia). Gộp các phát hiện của một lần review vào một request, kiểm tra `requests/` và `completed/` để không trùng. Thông báo gồm link, lỗi nặng nhất và việc cần Huy quyết định. Không có phát hiện thì báo là không có, không tạo file.
 
 ### Chọn model khi nhận task
 
@@ -45,7 +45,7 @@ Huy chốt ngày 01-01-2027, thay cho cách chia cũ "ChatGPT làm UI, Claude l�
 ## Nhánh và merge
 
 - Code đang dùng nằm ở `release2`. Nhánh từ `origin/release2` mới nhất, PR vào `release2`. `release` là Core V1 đã đóng băng, `main` chỉ là bản khởi tạo. Chỗ nào trong tài liệu cũ ghi `release` thì hiểu là `release2`.
-- Huy duyệt từng PR theo đúng commit. Commit mới thì phải xin duyệt lại. CI đạt không phải là duyệt. Không bật auto-merge, không force push.
+- PR không quan trọng thì Claude tự merge khi CI đạt, theo [dual/WORKFLOW.md §4](dual/WORKFLOW.md#4-pr-nào-được-tự-merge). Các PR còn lại Huy duyệt theo đúng commit, commit mới thì phải xin duyệt lại, CI đạt không phải là duyệt. Chưa chắc thuộc loại nào thì hỏi Huy. Không bật auto-merge, không force push.
 - Công thức và số cân bằng phải được Huy duyệt trước khi đổi.
 - Chỉ tăng `versionName` và `versionCode` khi Huy cho xuất APK mới.
 - Mô tả PR theo mẫu ở [GIT_WORKFLOW.md](GIT_WORKFLOW.md#6-review-report-template).
@@ -106,14 +106,14 @@ Huy đã cho phép push thẳng vào nhánh `dual` (01-01-2027). Quyền này ch
 1. Checkout mới nhánh `dual`, đọc các file `gpt_*` trong `dual/requests/`. Kiểm tra code mới nhất trước khi tin nội dung request.
 2. Phân loại từng việc và chọn model theo mục "Chọn model khi nhận task". Ghi `Đang làm` vào request, push vào `dual`.
 3. Làm phần thuộc vai trò Claude: concept, công thức, phân tích, đánh giá hoặc review. Ghi kết quả vào mục "Trả lời". Cần đổi contract hay tài liệu thì tạo nhánh mới từ `origin/release2` và mở PR. Request nhờ viết code game thì hỏi Huy trước.
-4. Xong (và CI đạt nếu có PR) thì chuyển file sang `dual/completed/`, báo Huy.
+4. Xong (và CI đạt nếu có PR) thì chuyển file sang `dual/completed/`, cập nhật `dual/monitor.md`, báo Huy.
 
 ### Khi muốn request ChatGPT, hoặc Huy cần rà soát lỗi và đề xuất UI
 
-Claude viết request, không tự sửa code trừ khi Huy yêu cầu. **Mọi request gửi ChatGPT đều phải được Huy duyệt nội dung trước khi tạo file.**
+Claude viết request, không tự sửa code trừ khi Huy yêu cầu. Xong task nào, kể cả task không qua request, cũng cập nhật `dual/monitor.md` trên nhánh `dual`.
 
 1. Fetch và kiểm tra **code mới nhất** trên `origin/release2`, các PR đang mở, `dual/requests/` và `dual/completed/` để không báo lại việc đã có.
-2. Gửi Huy tóm tắt request dự kiến và chờ Huy duyệt. Chưa duyệt thì chưa tạo file, chưa push gì vào `dual`.
+2. Phân loại. Tính năng mới hoặc việc cần ý kiến Huy: gửi tóm tắt và chờ duyệt rồi mới tạo file. Sửa lỗi, cần dữ liệu, việc tự đề xuất được: làm tiếp bước 3.
 3. Tạo `dual/requests/claude_<tên-request>_<yyyyMMdd>_v1.md` theo mẫu ở `dual/README.md` trên nhánh `dual`. Trùng tên và ngày thì tăng version.
 4. Mỗi việc có mã riêng và ghi rõ: hiện tượng, **file và tên hàm** cần sửa, cách sửa, tên resource, điều kiện xong. Chưa chắc nguyên nhân thì ghi là suy đoán.
 5. Thêm ảnh vào `dual/resources/`, ưu tiên dùng lại file sẵn có.

@@ -84,5 +84,5 @@ Không tự sửa công thức hay số liệu cân bằng. Mọi thay đổi đ
 - Một task mỗi phiên. Tối đa một coordinator và hai worker độc lập. Không chạy song song chỉ để phân loại.
 - Sau hai lần thử có mục tiêu thất bại thì dừng, tóm tắt bằng chứng, đề xuất tuyến cao hơn. Rủi ro hỏng dữ liệu hoặc invariant thì leo sớm hơn.
 - Không dùng effort xhigh, max hay Fable mặc định. Cần owner duyệt.
-- Giữ gate: CI bắt buộc đạt và owner duyệt đúng commit trước khi merge.
+- Giữ gate: CI bắt buộc đạt và owner duyệt đúng commit trước khi merge, trừ PR không quan trọng theo [dual/WORKFLOW.md §4](dual/WORKFLOW.md#4-pr-nào-được-tự-merge).
 - Ví dụ log: `AS-016 | FEATURE | 4 | Sonnet 5.6 / medium | actual unknown | attempts 1 | usage unavailable | tests pending`.

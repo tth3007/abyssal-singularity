@@ -7,7 +7,7 @@
 
 ## 1. Connection and authorization
 - Use the GitHub connector or authenticated Git/Codex workspace. Verify owner/repository, remote `origin`, write access and current branch before modifying anything. If missing, ask the owner for the repository URL and connection; never request tokens in chat or store secrets in source.
-- The owner's request to implement a task under this workflow authorizes task-scoped branch creation, commits, pushes and PR creation only. Merge requires separate explicit approval for that PR and its reviewed head commit. Do not change repository settings, delete branches, force push or publish releases without separate permission.
+- The owner's request to implement a task under this workflow authorizes task-scoped branch creation, commits, pushes and PR creation only. Merge requires separate explicit approval for that PR and its reviewed head commit. Exception: minor PRs under [dual/WORKFLOW.md §4](dual/WORKFLOW.md#4-pr-nào-được-tự-merge). Do not change repository settings, delete branches, force push or publish releases without separate permission.
 - If Git, connector, tests or permissions are unavailable, report the blocker and stop at the last safe step. Never claim a remote action succeeded without verification.
 
 
@@ -70,6 +70,7 @@ Verify recovery with a fresh temporary index in the same repository. Set `GIT_IN
 
 ## 5. Approval and merge gate
 - Status: IMPLEMENTING → TESTING → PR_OPEN → AWAITING_APPROVAL → APPROVED → MERGED.
+- **Exception (owner, 01-01-2027):** the author side may merge its own minor PR when it meets every condition in [dual/WORKFLOW.md §4](dual/WORKFLOW.md#4-pr-nào-được-tự-merge). All other PRs follow the rules below.
 - Only explicit owner approval of the specific PR and reviewed head SHA permits merge. A request to implement, push, review, or a passing CI check is not merge approval. Never enable auto-merge or bypass branch protection.
 - Before merging, re-fetch and verify PR base is release, head matches approved SHA, required checks pass, review requirements are satisfied and no conflicts exist. If head changes, approval expires. If base advances and integration changes are needed, update task branch safely, retest and request renewed approval. Do not force push.
 - If owner rejects or requests changes, fix on the same branch, push and request review again. If conflicts cannot be resolved within task scope, ask owner.
