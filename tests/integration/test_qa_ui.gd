@@ -199,7 +199,7 @@ func _breakthrough() -> void:
 	var modal := shell._dialog._dialog
 	_check(modal.visible and not shell._dialog._breakthrough_panel._summary.visible
 		and not shell._dialog._breakthrough_panel._requirements.visible and modal._confirm.visible
-		and shell._dialog._breakthrough_panel._unlock_box.visible and not shell._dialog._breakthrough_panel._array.visible, "Compact confirmation with only the matching unlock")
+		and shell._dialog._breakthrough_panel._unlock_box.visible and not shell._dialog._breakthrough_panel._array.visible and modal._panel.size.y < 360, "Compact confirmation with only the matching unlock")
 	await _capture("as014-confirm-vi")
 	await _tap(modal._cancel)
 	_check(_gm._game.snapshot().singularity.count == 0, "Cancel leaves wallet intact")
@@ -273,7 +273,7 @@ func _convergence() -> void:
 	await _tap(page._action)
 	var panel := shell._dialog._breakthrough_panel
 	_check(panel._gift.text.contains("+10") and panel._gift.visible and panel._unlock_box.visible
-		and not panel._array.visible and not panel._summary.visible and modal._confirm.visible,
+		and not panel._array.visible and not panel._summary.visible and modal._confirm.visible and modal._panel.size.y < 360,
 		"Final compact confirmation includes the actual gift and unlock")
 	await _capture("as014a-confirm-vi")
 	await _tap(modal._cancel)
