@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Chờ review lại (Huy duyệt R1–R3 lúc 03:30 02-01-2027; WF6)
+- Trạng thái: Đang làm (Claude review head `21985a7a`, không tạo nhánh code)
 - PR: [#85](https://github.com/tth3007/abyssal-singularity/pull/85), head `21985a7a2d1fcc838bcda6a5dec499380eeb37ee`, base release2 `5c24c959`
 - Request: [R1–R3](claude_save-signal-all-paths_20270101_v1.md); [review cũ](../completed/gpt_review-save-success-signal_20270101_v1.md); [decision.md](../decision.md)
 
