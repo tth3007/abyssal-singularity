@@ -35,3 +35,10 @@ PR #78 đã merge release2 `3c69270`.
 | WF3 | Merge theo mức quan trọng | PR không quan trọng có thể tự merge. PR cần ý kiến Huy thì hỏi lại rồi làm. Ranh giới cụ thể Claude đề xuất trong PR vào `release2`, chờ Huy duyệt. |
 | WF4 | Claude kiểm duyệt UI | ChatGPT sửa xong thì không đưa ảnh cho Huy duyệt. ChatGPT tạo request kiểm duyệt, đưa ảnh thật vào `resources/`. Claude soát lại đúng ý chưa, kèm decision nếu có. Đạt thì xong, còn lỗi thì Claude tạo request để ChatGPT sửa tiếp. |
 | WF5 | Thời điểm áp dụng WF4 | Từ lần sau, khi đã xong hết các request đang có. PR #83 không cần kiểm duyệt. |
+
+## 2027-01-01 21:56 — [claude_save-success-signal_20270101_v1.md](requests/claude_save-success-signal_20270101_v1.md)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| SAVE-SUCCESS | Duyệt làm | ChatGPT code qua Codex Astra High theo routing CRITICAL; chỉ bổ sung tín hiệu lưu thành công, không đổi cơ chế/save schema; Claude review trước merge. |
+| APK | Duyệt xuất sau khi task xong | Sau khi Claude review, CI đạt và merge PR được duyệt, xuất QA 1.2.2/versionCode 16 theo quy tắc tăng patch, khóa QA cũ. Không xuất trước khi task hoàn tất. |
