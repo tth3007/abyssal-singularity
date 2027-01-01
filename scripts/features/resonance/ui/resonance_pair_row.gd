@@ -132,8 +132,8 @@ func _fit_details() -> void:
 
 func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dictionary) -> void:
 	_names.text = "%s · %s" % [tr("rune.%s.short" % first.id), tr("rune.%s.short" % second.id)]
-	var full_effect := tr("resonance.effect." + pair.effect) % UiParts.coefficient_number(pair.value)
-	_effect.text = tr("resonance.short." + pair.effect) % UiParts.coefficient_number(pair.value)
+	var full_effect := tr("resonance.effect." + pair.effect) % UiParts.coefficient_number(pair.value, pair.effect == "exponent_bonus" or pair.effect == "upgrade_cost_multiplier")
+	_effect.text = tr("resonance.short." + pair.effect) % UiParts.coefficient_number(pair.value, pair.effect == "exponent_bonus" or pair.effect == "upgrade_cost_multiplier")
 	_linked = view.linked
 	var active: bool = view.linked and view.ready
 	var accent: Color = second.color.lightened(0.26)

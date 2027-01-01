@@ -87,7 +87,7 @@ func _check_quotes(game: GameManagerNode) -> void:
 		_check(card.action.text.is_empty() and card._price.text == UiParts.localized_number(quote.cost)
 			and card.action.disabled != quote.allowed, "Price and disabled state must match the live quote.")
 		_check(card._effect.text.contains("→") and card._effect.text.contains(
-			UiParts.coefficient_number(quote.after)), "Card must show the actual next effect.")
+			UiParts.coefficient_number(quote.after, quote.effect == "exponent")), "Card must show the actual next effect.")
 	var exponent := _shop._rows.exponent
 	_check(exponent._level.text == _shop.tr("shop.capped_level") % [1, 20], "Show the configured level cap.")
 

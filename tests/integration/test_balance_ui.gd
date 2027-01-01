@@ -107,8 +107,8 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 		for id: String in ["khac_an", "hu_khong_phap", "thien_luat", "thien_luat_vo_cuc"]:
 			var node: Dictionary = game.ui_catalog().talents.nodes[id]
 			var label := shell._talent._effect_text(id)
-			suite._check(label.contains(UiParts.coefficient_number(node.value))
-				and (node.condition == 0 or label.contains(UiParts.coefficient_number(node.value * node.condition))), "Precise Sáng Thế coefficient " + id)
+			suite._check(label.contains(UiParts.coefficient_number(node.value, true))
+				and (node.condition == 0 or label.contains(UiParts.coefficient_number(node.value * node.condition, true))), "Precise Sáng Thế coefficient " + id)
 		await suite._tap(shell._talent._close)
 		await suite._tap(shell._navigation.tabs[1])
 		await suite._tap(shell._awakening._subtabs.buttons[1])
@@ -119,7 +119,7 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 		await suite._tap(shell._awakening._subtabs.buttons[2])
 		await suite._tap(shell._awakening._formation._selector)
 		var bonus: Label = shell._dialog._selector._rows["ngung_hon"].bonus
-		suite._check(bonus.text == tr_key(locale, "awakening.bonus.exponent") % UiParts.coefficient_number(0.008),
+		suite._check(bonus.text == tr_key(locale, "awakening.bonus.exponent") % UiParts.coefficient_number(0.008, true),
 			"Ngưng Hồn shows precise +0.008 exponent")
 		await suite._tap(shell._dialog._dialog._close)
 		await suite._tap(shell._navigation.tabs[2])

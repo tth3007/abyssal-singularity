@@ -128,22 +128,22 @@ static func row(key: String, before: Variant, after: Variant = null, suffix := "
 	elif (before is float and after is float) or (before is int and after is int):
 		direction = 1 if after > before else (-1 if after < before else 0)
 	var result := [
-		String(TranslationServer.translate(key)), _value(before, suffix, prefix, key == "comparison.speed_per_second"),
-		_value(after, suffix, prefix, key == "comparison.speed_per_second"), direction,
+		String(TranslationServer.translate(key)), _value(before, suffix, prefix, key == "comparison.speed_per_second", key == "talent.exponent"),
+		_value(after, suffix, prefix, key == "comparison.speed_per_second", key == "talent.exponent"), direction,
 	]
 	if adverse:
 		result.append(true)
 	return result
 
 
-static func _value(value: Variant, suffix: String, prefix: String, rate: bool) -> String:
+static func _value(value: Variant, suffix: String, prefix: String, rate: bool, precise: bool) -> String:
 	if value == null:
 		return EMPTY_VALUE
 	var formatted: String
 	if value is BigNumber:
 		formatted = UiParts.wallet_number(value.serialize())
 	elif value is float:
-		formatted = UiParts.rate_number(value) if rate else UiParts.coefficient_number(value)
+		formatted = UiParts.rate_number(value) if rate else UiParts.coefficient_number(value, precise)
 	else:
 		formatted = str(value)
 	return prefix + formatted + suffix

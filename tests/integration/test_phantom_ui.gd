@@ -73,3 +73,29 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 	await preload("res://tests/integration/test_dual_priority_b.gd").run(suite, shell)
 	await preload("res://tests/integration/test_extreme_ui.gd").run(suite, shell)
 	await preload("res://tests/integration/test_dual_proposals_ui.gd").run(suite, shell)
+	await _warning_settings(suite, shell)
+
+
+
+static func _warning_settings(suite: RefCounted, shell: MainShell) -> void:
+	await suite._tap(shell._navigation.tabs[0])
+	for dims: Vector2i in [Vector2i(720, 1600), Vector2i(720, 1280)]:
+		for locale: String in ["vi", "en"]:
+			suite._resize(dims)
+			shell._set_language(locale)
+			await suite._tap(shell._runes._orbit._settings)
+			await suite._settle()
+			var settings := shell._settings
+			suite._check(settings._warning_row.visible and settings._warning_on.size == settings._motion_on.size
+				and settings._warning_off.size == settings._motion_off.size,
+				"Phantom warning uses the same two buttons as effects.")
+			await suite._tap(settings._warning_off)
+			suite._check(not shell._game.phantoms.warning_enabled() and settings._warning_off.button_pressed
+				and not settings._warning_on.button_pressed, "Warning off updates live preference.")
+			await suite._tap(settings._warning_on)
+			suite._check(shell._game.phantoms.warning_enabled() and settings._warning_on.button_pressed
+				and not settings._warning_off.button_pressed, "Warning on updates live preference.")
+			await suite._capture("qa122-settings-%s-%s" % [dims.y, locale])
+			await suite._tap(settings._close)
+	suite._resize(Vector2i(360, 800))
+	shell._set_language("vi")

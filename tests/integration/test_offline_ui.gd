@@ -86,7 +86,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	driver._check(grid.grid.columns == 2 and grid.values.size() == 3
 		and grid.values[0].global_position.y == grid.values[1].global_position.y
 		and grid.values[2].global_position.y > grid.values[0].global_position.y
-		and grid.values[1].text == ("+1,23K" if TranslationServer.get_locale() == "vi" else "+1.23K")
+		and grid.values[1].text == ("+1,2K" if TranslationServer.get_locale() == "vi" else "+1.2K")
 		and grid.values[2].text == "+12" and game.snapshot().economy.essence == committed,
 		"Offline rewards use two columns, compact actual values and a second row for the third reward.")
 	await driver._capture("offline-reward-grid")
