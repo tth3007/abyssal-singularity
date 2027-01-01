@@ -185,7 +185,7 @@ func _breakthrough() -> void:
 	await _tap(tabs[2])
 	_check(shell._header.visible and page._heading.text == tr("layer.singularity") and page._panel._count_rule.label.text == "0/10"
 		and page._action.theme_type_variation == &"RuneDetailAction"
-		and page._panel._reward.text.contains("+5") and not page._action.disabled, "Ready quote and compact rows")
+		and page._panel._reward.text.contains("+5") and page._panel._reward.get_theme_font_size("font_size") == 14 and not page._action.disabled, "Ready quote and compact rows")
 	_check(page._panel._condition_rows.size() == 2
 		and page._panel._condition_rows[0].status.text == "✓" and page._panel._condition_rows[1].status.text == "✓"
 		and page._panel._summary.visible and page._panel._keep.text.begins_with("Giữ:")

@@ -114,7 +114,7 @@ func refresh(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> voi
 		tr("currency.dark_matter")]
 	if quote.converged:
 		reward = tr("currency.dark_matter") + " " + tr("singularity.rate") % UiParts.rate_number(view.singularity.rate)
-	UiParts.fit_text(_reward, reward, 14)
+	_reward.text = reward
 	_conditions_title.text = tr("rebirth.conditions")
 	_condition(0, "%d / %d" % [quote.ts, quote.required_ts], quote.ts >= quote.required_ts)
 	_condition(1, "%s / %s" % [UiParts.wallet_number(view.economy.essence),

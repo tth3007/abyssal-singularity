@@ -40,7 +40,9 @@ static func start_from_storage(
 		return loaded.code
 	var runtime := create_runtime(catalog, loaded.state, loaded.remainder)
 	var clock := OfflineClock.new(catalog.offline, loaded.saved_at_unix, utc_now)
-	if loaded.code == SaveResult.Code.EMPTY or not claim_elapsed:
+	# A fresh game has no absence to claim, even if the clock ticks while it starts.
+	var claim := claim_elapsed and loaded.code != SaveResult.Code.EMPTY
+	if not claim:
 		clock.checkpoint = clock.now()
 	if loaded.code == SaveResult.Code.EMPTY:
 		var status := saves.save_game(loaded.state, clock.checkpoint, loaded.remainder)
@@ -48,7 +50,7 @@ static func start_from_storage(
 			return status
 	manager.start(
 		runtime, loaded.state, catalog, RunePurchaseHandler.new(pricing), saves, clock,
-		GameProgression.new(catalog, pricing)
+		GameProgression.new(catalog, pricing), claim
 	)
 	return loaded.code
 
