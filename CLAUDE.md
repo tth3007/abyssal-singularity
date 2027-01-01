@@ -8,7 +8,22 @@ Game idle offline, Godot 4.7.2, typed GDScript, Android dọc. Nói chuyện v�
 
 - Claude: công thức, logic, kinh tế, đề xuất gameplay, cân bằng. ChatGPT: UI. Claude không sửa scene, bố cục hay chữ UI trừ khi Huy yêu cầu.
 - Task có cả hai phần: Claude làm logic và dữ liệu chỉ đọc trước (quote, snapshot), ChatGPT làm UI sau.
-- Model và effort theo [MODEL_ROUTING_CLAUDE.md](MODEL_ROUTING_CLAUDE.md). Báo một dòng trước khi làm. Tối đa hai worker.
+
+### Chọn model khi nhận task
+
+Áp dụng cho mọi task, kể cả từng việc trong lệnh "duyệt task team". Huy đã cho phép giao việc cho worker theo bảng này (01-01-2027). Bảng đầy đủ ở [MODEL_ROUTING_CLAUDE.md](MODEL_ROUTING_CLAUDE.md).
+
+| Việc | Model, effort |
+|---|---|
+| Tài liệu, JSON, nhãn, viết request, xem ảnh chụp | Haiku 5.5, low |
+| Tính năng đã chốt contract, script cân bằng, lỗi cục bộ | Sonnet 5.6, medium |
+| Save, ví, reset, BigNumber, RNG, online/offline, kiến trúc | Opus 5.6, high |
+| Opus đã thử hai lần có bằng chứng mà chưa được | Fable 5.2, chỉ khi Huy duyệt |
+
+1. Chia task thành từng việc, phân loại riêng, chọn model rẻ nhất mà bảng cho phép. Báo một dòng: `task | class | score | model/effort khuyến nghị | model thực tế`.
+2. Gộp các việc nhỏ cùng loại, cùng file vào một lượt. Chỉ tách worker khi phần việc độc lập, khác file và đủ lớn để bù phần ngữ cảnh worker phải đọc lại. Việc vài dòng thì làm luôn. Tối đa hai worker cùng lúc.
+3. Giao cho worker đúng phần cần: việc, file và hàm, mục contract, điều kiện xong. Yêu cầu trả kết quả ngắn, không dán log dài.
+4. Model chính kiểm tra diff và chạy kiểm tra chung một lần. Worker làm sai hai lần thì chuyển lên model cao hơn, không thử lại mãi.
 
 ## Nhánh và merge
 
@@ -72,7 +87,7 @@ Huy đã cho phép push thẳng vào nhánh `dual` (01-01-2027). Quyền này ch
 ### Khi Huy lệnh "duyệt task team"
 
 1. Checkout mới nhánh `dual`, đọc các file `gpt_*` trong `dual/requests/`. Kiểm tra code mới nhất trước khi tin nội dung request.
-2. Ghi `Đang làm` vào request, push vào `dual`.
+2. Phân loại từng việc và chọn model theo mục "Chọn model khi nhận task". Ghi `Đang làm` vào request, push vào `dual`.
 3. Tạo nhánh mới từ `origin/release2`, làm phần logic, mở PR.
 4. Xong và CI đạt thì ghi kết quả, chuyển file sang `dual/completed/`, báo Huy duyệt merge.
 
