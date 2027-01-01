@@ -2,7 +2,19 @@
 
 Tài liệu bổ sung cho [MODEL_ROUTING.md](MODEL_ROUTING.md), dùng khi task chạy trên Claude Code. Phân loại task, điểm số, quy tắc leo thang, quy tắc QA và quy trình Git vẫn theo `MODEL_ROUTING.md`, `AGENTS.md` và `GIT_WORKFLOW.md`. File này chỉ đổi tên model và effort. Nhánh Core V2 nhắm `release2`.
 
-Trạng thái: đề xuất, chờ owner duyệt. Chưa có số liệu chi phí thực tế. Ghi usage chỉ khi runtime cho xem, không bịa số.
+Trạng thái: owner đã duyệt ngày 01-01-2027, áp dụng cho các task về sau. Chưa có số liệu chi phí thực tế. Ghi usage chỉ khi runtime cho xem, không bịa số.
+
+## 0. Phân công giữa ChatGPT và Claude
+Owner quyết định ngày 01-01-2027. Model và effort bên dưới chỉ áp dụng cho phần Claude làm; phần ChatGPT theo `MODEL_ROUTING.md`.
+
+| Phần việc | Người làm |
+|---|---|
+| UI: scene, component, theme, animation, asset, chỉnh bố cục và ảnh so sánh | ChatGPT |
+| Công thức, logic kinh tế, đề xuất gameplay, cân bằng, mô phỏng | Claude |
+
+- Task có cả hai phần thì tách: Claude làm logic và dữ liệu trước, ghi rõ giá trị và trạng thái mà UI cần hiển thị; ChatGPT làm UI sau khi PR logic đã merge.
+- Claude không sửa scene hay bố cục UI, trừ khi owner yêu cầu. ChatGPT không đổi công thức hay số cân bằng.
+- Việc khác, như CI, tài liệu hay QA, theo người owner giao.
 
 ## 1. Tương ứng model
 | Tuyến trong MODEL_ROUTING.md | Model Claude | ID | Ghi chú |
@@ -25,6 +37,8 @@ Chỉ dùng ID trong bảng, không tự đặt ID khác. Phiên hiện tại kh
 Báo một dòng trước khi làm: `task ID | class | score | model/effort khuyến nghị | model thực tế nếu biết`.
 
 ## 3. Task còn lại
+Các dòng UI_BUILD và phần "(UI)" do ChatGPT làm theo mục 0. Model Claude ở các dòng đó chỉ dùng khi owner giao UI cho Claude.
+
 | Task | Class | Mặc định | Leo thang |
 |---|---|---|---|
 | Docs, ROADMAP, đối chiếu PR | ROUTINE | Haiku 5.5 low | Sonnet nếu kiểm tra chéo contract phức tạp |
@@ -54,6 +68,8 @@ Báo một dòng trước khi làm: `task ID | class | score | model/effort khuy
 Không tự sửa công thức hay số liệu cân bằng. Mọi thay đổi đó cần owner duyệt.
 
 ## 5. Quy trình UI
+Áp dụng khi owner giao UI cho Claude. Mặc định UI do ChatGPT làm theo mục 0.
+
 1. Owner đưa ý tưởng. Claude không có công cụ sinh ảnh, chỉ dựng wireframe HTML/SVG và xuất PNG để duyệt bố cục.
 2. Concept art owner đã duyệt vẫn là chuẩn thị giác. Asset nghệ thuật mới là task riêng do owner cung cấp hoặc duyệt.
 3. Sau khi duyệt mockup, ghi đặc tả vào Markdown (Haiku low), rồi làm UI trong Godot (Sonnet medium). Dùng component, theme và asset sẵn có.
