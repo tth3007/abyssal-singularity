@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: N9g/P6–P8/U5 đã hoàn thành và CI xanh; chờ Huy duyệt PR #83 (`c83a48a`). P4/P5 giữ nguyên, P1 hoãn; P7 kiểm máy thật khi có APK.
+- Trạng thái: Đã merge PR #83; hoàn thành N9g/P6–P8/U5 được duyệt. P4/P5 giữ nguyên. P1 hoãn, P7 chờ kiểm Android thật khi xuất APK; không làm lại trong lúc chờ.
 - Dựa trên: `release2` commit `4290636` và PR #78. Cần PR #78 merge trước
 
 ## Mục đích
@@ -61,3 +61,5 @@ PR #83 (`f7fdf55`): sửa bốn nhóm nhãn cực trị, chấm báo theo quote,
 CI đầu `f7fdf55` 2/2, nhưng ảnh thật cột sản lượng Ấn ở 999,99QaDc còn ellipsis. Sửa tại `c83a48a`: giảm số thập phân vừa đủ để giữ nguyên suffix; giá trị đầy đủ trong tooltip/accessibility, min font 10. GM 0 lỗi có assert suffix/no trimming. Chờ CI ảnh mới; chưa gửi duyệt merge.
 
 CI exact `c83a48a` đạt 2/2. Ảnh game thật 720×1600 VI/EN xác nhận sản lượng hiện nguyên QaDc (giảm tối đa số chữ số thập phân theo bề rộng), P6 chấm vàng và footer icon-only, Tịnh Hóa số cực trị đủ. P7/P8 kiểm mô phỏng đạt; P7 còn kiểm Android thực. U5 giá trị khớp data. Huy được gửi 5 PNG và câu hỏi duyệt merge theo quy trình cũ; WF4 mới áp dụng sau khi xong request hiện tại.
+
+Huy duyệt merge exact `c83a48a`, CI 2/2. PR #83 đã merge vào release2 `a81a5f1` ngày 01-01-2027. Phần được duyệt hoàn tất; không mở lại P4/P5/P1. P7 còn kiểm Xiaomi trong QA. Không xuất APK.
