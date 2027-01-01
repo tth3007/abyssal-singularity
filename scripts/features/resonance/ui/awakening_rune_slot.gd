@@ -42,6 +42,7 @@ func _ready() -> void:
 	_caption.clip_text = true
 	_caption.resized.connect(func() -> void: UiParts.fit_text(_caption, _caption.text, 11))
 	stack.add_child(_caption)
+	resized.connect(func() -> void: stack.custom_minimum_size.x = maxf(PORTRAIT_SIZE, size.x - 2.0))
 
 
 func display(entry: Dictionary, caption: String, opened: bool, selected: bool, match_status: int,

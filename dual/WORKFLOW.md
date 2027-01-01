@@ -20,6 +20,8 @@ Hai bên commit thẳng vào nhánh `dual`, không cần PR và không cần Huy
 
 ## Vai trò
 
+**Decision (Huy, 01-01-2027):** ChatGPT và Claude phải đọc [dual/decision.md trên nhánh dual](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/decision.md) trước khi đề xuất/request, để không đề xuất lại việc Huy đã chốt. Khi Huy chốt từng phần, bên nhận cập nhật decision.md kèm tên request, mã việc, ngày, nội dung và trạng thái. Chỉ thay đổi quyết định cũ khi Huy duyệt lại; mọi request mới vẫn phải trình Huy duyệt nội dung trước.
+
 | ChatGPT | Claude |
 |---|---|
 | Concept UI, code UI, code logic game (Codex) khi công thức từ Claude đã chốt | Concept tính năng, phân tích nhịp game, đề xuất UI, review code logic tìm lỗi, cảnh báo nguy cơ, đánh giá và so sánh tính năng của Huy |

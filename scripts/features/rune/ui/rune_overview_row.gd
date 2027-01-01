@@ -69,9 +69,9 @@ func build(rune: Dictionary) -> void:
 	_portrait = UiParts.icon(rune.icon, 0)
 	detail.add_child(_portrait)
 	_portrait.set_anchors_and_offsets_preset(PRESET_CENTER_LEFT)
-	_portrait.offset_top = -14
-	_portrait.offset_bottom = 14
-	_portrait.offset_right = 28
+	_portrait.offset_top = -13
+	_portrait.offset_bottom = 13
+	_portrait.offset_right = 26
 	# Use the original tier art as a compact semicircular wreath over the lower
 	# half of the portrait. Never increase row height or obscure the center.
 	_laurel = UiParts.icon(null, 0)
@@ -91,7 +91,7 @@ func build(rune: Dictionary) -> void:
 	_name.mouse_filter = MOUSE_FILTER_IGNORE
 	detail.add_child(_name)
 	_name.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_name.offset_left = 30
+	_name.offset_left = 27
 	_name.resized.connect(func() -> void: UiParts.fit_text(_name, _name.text, 11))
 	for i: int in range(1, 4):
 		var cell := _cell(i)

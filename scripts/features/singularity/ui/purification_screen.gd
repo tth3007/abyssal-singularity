@@ -13,6 +13,7 @@ const ENERGY := preload("res://assets/ui/icons/mvp2/purification/energy.png")
 const MATTER := preload("res://assets/ui/icons/mvp2/dark_matter.png")
 const MINT := Color("#a5f68a")
 
+var _energy_title: Label
 var _energy: Label
 var _rate: Label
 var _amplification: Label
@@ -28,7 +29,8 @@ func _ready() -> void:
 	row.add_child(UiParts.icon(ENERGY, 44))
 	var title := UiParts.stack(row, 2)
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
-	title.add_child(UiParts.label("purification.energy", 14))
+	_energy_title = _value(title, 14)
+	_energy_title.text = tr("purification.energy")
 	_energy = _value(title, 19)
 	_rate = _value(row, 13)
 	_rate.modulate = MINT
@@ -96,6 +98,7 @@ func _build_tier(parent: VBoxContainer, id: String) -> void:
 
 func refresh(view: Dictionary, game: GameManagerNode, active: bool) -> void:
 	_note.label.text = tr("purification.help")
+	UiParts.fit_text(_energy_title, tr("purification.energy"), 14)
 	UiParts.fit_text(_energy, UiParts.wallet_number(view.energy), 19)
 	UiParts.fit_text(_rate, tr("singularity.rate") % UiParts.wallet_number(view.tiers.crystal.output_per_second), 13)
 	UiParts.fit_text(_amplification, tr("purification.amplification") % UiParts.coefficient_number(view.amplification), 15)

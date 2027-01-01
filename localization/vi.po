@@ -655,7 +655,7 @@ msgid "awakening.requirement.open"
 msgstr "Mở Ấn"
 
 msgid "awakening.requirement.ascension"
-msgstr "Ấn đã Thăng Hoa ≥ %d"
+msgstr "Ấn Thăng Hoa ≥ %d"
 
 msgid "awakening.requirement.defaults"
 msgstr "Cặp mặc định hoạt động"
