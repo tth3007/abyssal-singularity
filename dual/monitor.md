@@ -6,8 +6,8 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83): N9g, P6, P7, P8, U5 ([request](requests/claude_ui-improvements_20270101_v1.md)) | ChatGPT | Code xong, CI đạt ở `f7fdf55`. Nút Back (P7) chưa thử trên máy Android thật | Huy duyệt merge |
-| PR [#84](https://github.com/tth3007/abyssal-singularity/pull/84): phân loại request, monitor.md, PR được tự merge | Claude | Sau khi #83 merge, sửa câu quy tắc cũ mà #83 mang theo | #83 merge, rồi Huy duyệt |
+| PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83): N9g, P6, P7, P8, U5 ([request](requests/claude_ui-improvements_20270101_v1.md)) | ChatGPT | Code xong, commit mới nhất `c83a48a`, CI đang chạy. Chưa kiểm duyệt ảnh. Nút Back (P7) chưa thử trên máy Android thật | ChatGPT gửi request kiểm duyệt, rồi Huy duyệt merge |
+| PR [#84](https://github.com/tth3007/abyssal-singularity/pull/84): phân loại request, monitor.md, PR được tự merge, Claude kiểm duyệt UI | Claude | Sau khi #83 merge, sửa câu quy tắc cũ mà #83 mang theo | #83 merge, rồi Huy duyệt |
 | [Tín hiệu lưu game thành công](requests/claude_save-success-signal_20270101_v1.md) | ChatGPT code, Claude review | Chưa làm | Huy giao việc |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú | UI xong |

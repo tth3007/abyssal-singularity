@@ -33,3 +33,4 @@ PR #78 đã merge release2 `3c69270`.
 | WF1 | Phân loại request | Tính năng mới hoặc việc cần lấy ý kiến Huy: trình nội dung và đợi duyệt. Sửa lỗi, cần dữ liệu, hoặc việc tự đề xuất được: tự tạo request luôn. **Thay cho** quy tắc "mọi request mới phải trình Huy duyệt trước" ở trên và ở README.md. |
 | WF2 | Ghi monitor.md | Xong task thì ghi [monitor.md](monitor.md): lịch sử ngắn của hai bên, đã làm gì, chỉnh gì, cái nào chưa chỉnh và đang chờ duyệt. |
 | WF3 | Merge theo mức quan trọng | PR không quan trọng có thể tự merge. PR cần ý kiến Huy thì hỏi lại rồi làm. Ranh giới cụ thể Claude đề xuất trong PR vào `release2`, chờ Huy duyệt. |
+| WF4 | Claude kiểm duyệt UI | ChatGPT sửa xong thì không đưa ảnh cho Huy duyệt. ChatGPT tạo request kiểm duyệt, đưa ảnh thật vào `resources/`. Claude soát lại đúng ý chưa, kèm decision nếu có. Đạt thì xong, còn lỗi thì Claude tạo request để ChatGPT sửa tiếp. |

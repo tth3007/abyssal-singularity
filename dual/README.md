@@ -33,3 +33,27 @@ Cách kiểm tra là đã xong.
 ## Trả lời
 Bên nhận ghi câu hỏi, lý do không làm, hoặc kết quả và số PR.
 ```
+
+# Mẫu "Kiểm duyệt" (ChatGPT gửi Claude sau khi sửa UI)
+
+Tên file: `gpt_review-<tên>_<yyyyMMdd>_<version>.md`. Ảnh là ảnh chụp thật từ Godot với dữ liệu test, không lấy từ máy hay save của Huy.
+
+```markdown
+# Kiểm duyệt: <tên>
+
+- Người đề xuất: ChatGPT
+- Gửi cho: Claude
+- Trạng thái: Chờ kiểm duyệt
+- PR và commit đã chụp: #<số>, <sha>
+- Request gốc: link tới file trong requests/ hoặc completed/
+
+## Cần kiểm duyệt
+| Mã | Đã sửa gì | Ảnh (VI, EN) | Quyết định liên quan trong decision.md |
+|---|---|---|---|
+
+## Chưa kiểm được
+Ví dụ: cần thử trên máy Android thật. Không có thì ghi "Không có".
+
+## Trả lời
+Claude ghi từng mã: Đạt hoặc Lỗi, kèm lý do. Kết luận: Đạt, hoặc Chưa đạt kèm link request sửa tiếp.
+```
