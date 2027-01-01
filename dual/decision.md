@@ -60,3 +60,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | R1–R3 | Duyệt làm | Phủ tín hiệu lưu thành công cho Phân Thân/progression và offline; test lỗi và phục hồi. Không thêm lần lưu, không đổi schema/cơ chế hoặc formula. Tiếp PR #85 bằng Codex Astra High, giữ giới hạn kiến trúc. Claude review lại exact head, CI đạt, Huy duyệt merge, xuất APK 1.2.2/vc16 theo quyết định trước. |
+
+## 2027-01-02 05:02 — [gpt_review-save-success-signal_20270102_v1.md](completed/gpt_review-save-success-signal_20270102_v1.md), PR #85
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-85 | Duyệt merge, đã merge | Huy duyệt đúng head `21985a7a`; Claude merge vào `release2` tại `a91cba2`. Bước tiếp: ChatGPT xuất APK QA 1.2.2/versionCode 16 theo quyết định APK ngày 01-01-2027. |
