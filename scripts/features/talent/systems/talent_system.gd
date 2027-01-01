@@ -9,6 +9,7 @@ const RESPEC := "respec"
 var unlock_ts: int
 var _initial_points: int
 var _points_interval: int
+var _points_per_breakthrough: int
 var _max_points: int
 var _nodes: Dictionary
 
@@ -34,19 +35,32 @@ func _init(settings: Dictionary, nodes: Dictionary) -> void:
 	unlock_ts = settings.unlock_ts
 	_initial_points = settings.initial_points
 	_points_interval = settings.points_interval
+	_points_per_breakthrough = settings.points_per_breakthrough
 	_max_points = settings.max_points
 	_nodes = nodes.duplicate(true)
 
 
-func budget(ts: int) -> int:
-	if ts < unlock_ts:
+# A completed Breakthrough proves that the gate was reached before.
+func unlocked(ts: int, breakthroughs: int) -> bool:
+	return ts >= unlock_ts or breakthroughs > 0
+
+
+func budget(ts: int, breakthroughs: int) -> int:
+	if not unlocked(ts, breakthroughs):
 		return 0
 	@warning_ignore("integer_division")
-	return mini(_max_points, _initial_points + (ts - unlock_ts) / _points_interval)
+	var cycle_points := maxi(0, ts - unlock_ts) / _points_interval
+	return mini(_max_points, _initial_points + breakthroughs * _points_per_breakthrough + cycle_points)
 
 
-func valid_allocations(ts: int, allocations: Variant) -> bool:
-	if not allocations is Array or allocations.size() > budget(ts):
+# A reset returns the points earned by extra cycles. Nodes are stored in purchase
+# order, so dropping the newest ones always leaves every prerequisite in place.
+func retained(ts: int, breakthroughs: int, allocations: Array[String]) -> Array[String]:
+	return allocations.slice(0, budget(ts, breakthroughs))
+
+
+func valid_allocations(ts: int, breakthroughs: int, allocations: Variant) -> bool:
+	if not allocations is Array or allocations.size() > budget(ts, breakthroughs):
 		return false
 	var seen := {}
 	for id: Variant in allocations:
@@ -60,16 +74,16 @@ func valid_allocations(ts: int, allocations: Variant) -> bool:
 	return true
 
 
-func quote(ts: int, revision: int, allocations: Array[String], action: String, id: String) -> TalentQuote:
-	var code := _validate(ts, allocations, action, id)
+func quote(ts: int, breakthroughs: int, revision: int, allocations: Array[String], action: String, id: String) -> TalentQuote:
+	var code := _validate(ts, breakthroughs, allocations, action, id)
 	return TalentQuote.new(code, action, id, ts, revision)
 
 
-func _validate(ts: int, allocations: Array[String], action: String, id: String) -> ProgressionResult.Code:
-	var points := budget(ts)
+func _validate(ts: int, breakthroughs: int, allocations: Array[String], action: String, id: String) -> ProgressionResult.Code:
+	var points := budget(ts, breakthroughs)
 	if points == 0:
 		return ProgressionResult.Code.LOCKED
-	if not valid_allocations(ts, allocations):
+	if not valid_allocations(ts, breakthroughs, allocations):
 		return ProgressionResult.Code.INVALID_TARGET
 	if action == RESPEC:
 		return ProgressionResult.Code.OK if id.is_empty() and not allocations.is_empty() \
@@ -86,10 +100,8 @@ func _validate(ts: int, allocations: Array[String], action: String, id: String) 
 	return ProgressionResult.Code.OK
 
 
-func effects(ts: int, allocations: Array[String], open_runes: int, active_pairs: int) -> Effects:
+func effects(allocations: Array[String], open_runes: int, active_pairs: int) -> Effects:
 	var result := Effects.new()
-	if ts < unlock_ts:
-		return result
 	# Canonical node order keeps additive buckets independent of purchase order.
 	for id: String in _nodes:
 		if id not in allocations:

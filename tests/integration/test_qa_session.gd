@@ -170,7 +170,7 @@ func _offline(session: SESSION) -> void:
 		if seconds != 3600:
 			_finish(game)
 			var expected := BigNumber.deserialize(control.snapshot().economy.essence).add(
-				BigNumber.parse("0.4").mul(BigNumber.parse(str(seconds))))
+				BigNumber.parse("0.7").mul(BigNumber.parse(str(seconds))))
 			_check(game._state.economy.essence.compare(expected) == 0, "fixed snapshot %d" % seconds)
 			_check(_load(_test).state.snapshot() == game._state.snapshot(), "disk roundtrip %d" % seconds)
 		else:

@@ -25,9 +25,9 @@ func run(directory: String) -> PackedStringArray:
 
 
 func _unlock_and_quotes() -> void:
-	var budgets := {9: 0, 10: 3, 14: 3, 15: 4, 20: 5, 39: 8, 40: 9, 100: 9}
-	for ts: int in budgets:
-		_check(_catalog.talents.budget(ts) == budgets[ts], "Exact point budget at TS%d" % ts)
+	for row: Array in [[9, 0, 0], [10, 0, 3], [14, 0, 3], [15, 0, 4], [40, 0, 9], [55, 0, 12], [100, 0, 12],
+			[0, 1, 4], [9, 1, 4], [10, 1, 4], [15, 2, 6], [0, 9, 12], [10, 10, 12]]:
+		_check(_catalog.talents.budget(row[0], row[1]) == row[2], "Exact point budget at TS%d after %d Breakthroughs" % [row[0], row[1]])
 	var state := FIXTURES.scenario(_catalog, "ts9-boundary")
 	state.rebirth_count = 40
 	state.runes.blood.mastery = BigNumber.parse("1e4")
@@ -37,7 +37,7 @@ func _unlock_and_quotes() -> void:
 	_check(game.preview_talent("purchase", "huyet_no").error_code == CODE.LOCKED
 		and game.mastery_detail("blood").is_empty(), "TS9 stays locked with lifetime TS40")
 	_check(game.rebirth(game.preview_rebirth()).ok and game.snapshot().awakening.ts == 10
-		and game.snapshot().rebirth_count == 41 and game.mastery_detail("blood").bonus == 0.03
+		and game.snapshot().rebirth_count == 41 and game.mastery_detail("blood").bonus == 0.1
 		and game.snapshot().runes.blood.mastery_lifetime == BigNumber.parse("2e4").serialize(),
 		"TS9→10 unlocks once and preserves both Mastery counters")
 	var first := game.preview_talent("purchase", "huyet_no")
@@ -80,35 +80,35 @@ func _unlock_and_quotes() -> void:
 func _crossings_and_offline() -> void:
 	var state := _state_at(10)
 	state.runes.blood.phase = 0.975
-	state.runes.blood.mastery = BigNumber.parse("99")
+	state.runes.blood.mastery = BigNumber.parse("499")
 	_write(SaveService.MAIN, _v2(state))
 	var restored := _codec.decode(_v2(state)).state
 	var online := GameBootstrap.create_runtime(_catalog, restored, 0.125)
 	online.advance(0.25)
-	_check(online.last_credit.compare(BigNumber.parse("0.1")) == 0
-		and online.mastery_bonus("blood") == 0.01, "99→100 uses the old tier for its completing tick")
+	_check(online.last_credit.compare(BigNumber.parse("0.175")) == 0
+		and online.mastery_bonus("blood") == 0.05, "499→500 uses the old tier for its completing tick")
 	online.advance(10.0)
-	_check(online.last_credit.compare(BigNumber.parse("0.101")) == 0,
-		"The next completed cycle uses +1% once")
+	_check(online.last_credit.compare(BigNumber.parse("0.18375")) == 0,
+		"The next completed cycle uses +5% once")
 	_cleanup()
 	state.runes.blood.phase = 0.0
-	state.soul_upgrades.speed = 400000000
+	state.soul_upgrades.speed = 200000000
 	_write(SaveService.MAIN, _v2(state))
 	restored = _codec.decode(_v2(state)).state
 	online = GameBootstrap.create_runtime(_catalog, restored, 0.125)
 	online.advance(0.25)
-	_check(online.last_credit.compare(BigNumber.parse("4000000.1")) == 0
-		and restored.runes.blood.mastery.compare(BigNumber.parse("1000099")) == 0
-		and online.mastery_bonus("blood") == 0.05, "Large batch crosses all tiers with old gain")
+	_check(online.last_credit.compare(BigNumber.parse("7000000.175")) == 0
+		and restored.runes.blood.mastery.compare(BigNumber.parse("1000499")) == 0
+		and online.mastery_bonus("blood") == 0.2, "Large batch crosses all tiers with old gain")
 	online.advance(0.25)
-	_check(online.last_credit.compare(BigNumber.parse("4200000.105")) == 0, "Next batch uses highest +5% only")
+	_check(online.last_credit.compare(BigNumber.parse("8400000.21")) == 0, "Next batch uses highest +20% only")
 	online.advance(0.5)
 	var game := _boot(NOW + 1)
 	_check(game.is_catching_up() and not game.preview_talent("purchase", "huyet_no").ok,
 		"Catch-up locks talent commands")
 	game._process(0.0)
 	_check(game.snapshot().runes == online.snapshot().runes and game.cycle_presentation_remainder() == 0.125
-		and game._state.economy.essence.compare(BigNumber.parse("16000000.4")) == 0
+		and game._state.economy.essence.compare(BigNumber.parse("28000000.7")) == 0
 		and game._state.economy.essence.compare(restored.economy.essence) < 0,
 		"One offline batch preserves cycles and remainder without retroactive Mastery")
 	game.free()
@@ -126,19 +126,19 @@ func _modifiers() -> void:
 	var runtime := GameBootstrap.create_runtime(_catalog, state)
 	var links := runtime.resonance_bonuses()
 	var talent := runtime.talent_bonuses(links)
-	_check(is_equal_approx(runtime.gain_factor("blood", 1, runtime.soul_bonuses(), links, talent), 3.0 * 1.55 * 1.15 * 1.05),
+	_check(is_equal_approx(runtime.gain_factor("blood", 1, runtime.soul_bonuses(), links, talent), 4.0 * 1.85 * 1.3 * 1.2),
 		"Gain uses Resonance, additive talent nodes, refinement, and mastery in separate buckets")
-	_check(is_equal_approx(talent.gain_for(0), 1.45) and is_equal_approx(talent.speed_for(14.999), 1.30)
-		and is_equal_approx(talent.speed_for(15.0), 1.50),
+	_check(is_equal_approx(talent.gain_for(0), 1.6) and is_equal_approx(talent.speed_for(14.999), 1.45)
+		and is_equal_approx(talent.speed_for(15.0), 1.70),
 		"Gain and speed capstones apply at exact boundaries")
 	state.talents = ["thoi_luu", "tu_hon", "nhiep_hon", "van_hon", "luan_hoi",
 		"khac_an", "hu_khong_phap", "thien_luat", "thien_luat_vo_cuc"]
-	_check(_catalog.talents.quote(40, 0, state.talents, "purchase", "huyet_no").error_code == CODE.INSUFFICIENT_POINTS,
+	_check(_catalog.talents.quote(40, 0, 0, state.talents, "purchase", "huyet_no").error_code == CODE.INSUFFICIENT_POINTS,
 		"TS40 blocks a tenth node even when its prerequisite is met")
-	var band := _catalog.talents.effects(40, state.talents, 5, 1)
-	var capped := _catalog.talents.effects(40, state.talents, 6, 3)
-	_check(is_equal_approx(band.soul, 1.6) and is_equal_approx(capped.soul, 1.75)
-		and is_equal_approx(band.exponent, 0.020) and is_equal_approx(capped.exponent, 0.025),
+	var band := _catalog.talents.effects(state.talents, 5, 1)
+	var capped := _catalog.talents.effects(state.talents, 6, 3)
+	_check(is_equal_approx(band.soul, 1.75) and is_equal_approx(capped.soul, 2.0)
+		and is_equal_approx(band.exponent, 0.011) and is_equal_approx(capped.exponent, 0.013),
 		"Soul capstone uses open runes and exponent caps its active pair contribution")
 	var game := GameManagerNode.new()
 	state.runes.blood.level = GameBootstrap.create_pricing(_catalog).level_cap(0)
@@ -156,10 +156,10 @@ func _modifiers() -> void:
 		rune.unlocked = true
 		rune.ascension = 5
 	var rebirth := game.preview_rebirth()
-	_check(rebirth.ok and rebirth.reward.compare(BigNumber.parse("25")) == 0
+	_check(rebirth.ok and rebirth.reward.compare(BigNumber.parse("88")) == 0
 		and game.rebirth(rebirth).ok and game.snapshot().awakening.ts == 41
 		and game.ui_snapshot("x1", "talent").talent.owned.size() == 9,
-		"Rebirth floors 3 × 4 × 1.2 × 1.75 once and preserves the build")
+		"Rebirth pays 22 × 2 × 2 once, without a pair or form bonus, and preserves the build")
 	game.free()
 
 

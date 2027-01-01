@@ -142,3 +142,7 @@ Data progression/dark_hall.json: shop gate và bốn ID với gate, step và ba 
 ### AS-016 — Phân Thân
 
 `data/progression/phantoms.json`: năm ID ổn định, gate Đột Phá, chi phí Nguyên Năng, cooldown 4 tick. Save schema 9 Core V2 thêm dictionary `phantoms` gồm ownership, enabled, cooldown, ngưỡng Tái Sinh, ưu tiên Hồn Điện/Thiên Phú, cảnh báo và reset đang chờ. Schema 7/8 Core V2 hợp lệ được đọc với state Phân Thân mặc định, giữ nguyên Ám Điện v8; không migration từ V1. Validate ID và gate, enabled subset, cooldown và ngưỡng; save/recovery dùng giao dịch hiện hành. Xem CORE_V2_CONTRACT.md §10.
+
+### Cân bằng 1.0 (Huy duyệt 01-01-2027)
+
+Field mới: `cycle_rebirth.gates[].reward`, `cycle_rebirth.second_factor/third_factor`, `breakthrough.threshold_growth/matter_base/matter_per_stage`, `talents.points_per_breakthrough`, `ascension.base_max_rank/rank_interval/rank_limit`. Form `ngung_hon` dùng effect `exponent`. Giá trị và công thức ở CORE_V2_CONTRACT.md §11, thay cho các số cũ trong tài liệu này.

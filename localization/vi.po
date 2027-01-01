@@ -609,8 +609,8 @@ msgstr "+%s%% Tinh Hoa/giây"
 msgid "awakening.bonus.speed"
 msgstr "+%s%% Tốc Độ"
 
-msgid "awakening.bonus.reward"
-msgstr "+%s%% Hồn Thạch"
+msgid "awakening.bonus.exponent"
+msgstr "+%s Số Mũ toàn cục"
 
 msgid "awakening.formation_progress"
 msgstr "%d/%d đúng vị trí"
@@ -1054,10 +1054,10 @@ msgid "singularity.help"
 msgstr "Nhận khi Đột Phá và giữ qua các vòng."
 
 msgid "singularity.reset"
-msgstr "Đặt lại: Tinh Hoa, Ấn, Thăng Hoa, Tái Sinh vòng, Hồn Thạch, Hồn Điện, Tổ Hợp, Linh Trận, Tinh Luyện, Thiên Phú, Tinh Thông vòng."
+msgstr "Đặt lại: Tinh Hoa, Ấn, Thăng Hoa, Tái Sinh vòng, Hồn Thạch, Hồn Điện, Tổ Hợp, Linh Trận, Tinh Luyện."
 
 msgid "singularity.keep"
-msgstr "Giữ: Dị Điểm, Dị Chất, Tịnh Hóa, Nguyên Năng, lịch sử, quyền kế thừa, bố trí Linh Trận và cài đặt."
+msgstr "Giữ: Dị Điểm, Dị Chất, Thiên Phú, Tinh Thông, Tịnh Hóa, Nguyên Năng, lịch sử, quyền kế thừa, bố trí Linh Trận và cài đặt."
 
 msgid "nav.singularity_tree"
 msgstr "Dị Điểm Đồ"

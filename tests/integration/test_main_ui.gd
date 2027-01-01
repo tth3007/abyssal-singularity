@@ -208,7 +208,7 @@ func _reset_and_shop() -> void:
 	_check(requirements._reset.visible and requirements._keep.visible, "Rebirth has a shared two-line summary.")
 	await _check_reset_portraits("rebirth", ResetPreview.REBIRTH_ICON, "layer.rebirth")
 	await _capture("rebirth")
-	_fund("1e11")
+	_fund("1e12")
 	_check(not dialog._offline_rewards.visible, "The live preview has no duplicate reward chip.")
 	var before := _game.snapshot()
 	await _click(dialog._cancel)
@@ -220,7 +220,8 @@ func _reset_and_shop() -> void:
 	_check(not _shell._dialog.is_open() and _game.snapshot() == before, "Back dismisses Rebirth and preserves progress.")
 	var locked_rects := SOUL_SHOP_UI_TEST.footer_rects(_shell)
 	await _click(runes._orbit._core)
-	_fund("1e11")
+	# Just below the next displayed digit, so that one tick is visible.
+	_fund("1.0049999e12")
 	_game.state_changed.emit()
 	await LIVE_RESET_TOUCH.verify(self, _tree, _game, dialog, 0)
 	_check(not _shell._dialog.is_open() and not runes._orbit._energy._rebirth_ready

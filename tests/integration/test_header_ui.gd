@@ -163,8 +163,8 @@ func _check_liquid_and_footer() -> void:
 			GameClock.new(original_clock.step_seconds, 0.2 - 0.000000000001),
 			GameClock.new(original_clock.step_seconds, original_clock.step_seconds - 0.000000000001)]:
 		_game._runtime._clock = clock_fixture
-		for case: Vector2 in [Vector2(89, 0.2), Vector2(89, 0.8), Vector2(89, 0.04),
-				Vector2(90, 0.25), Vector2(90, 0.50), Vector2(91, 0.1)]:
+		for case: Vector2 in [Vector2(44, 0.2), Vector2(44, 0.8), Vector2(44, 0.04),
+				Vector2(45, 0.25), Vector2(45, 0.50), Vector2(46, 0.1)]:
 			_game._state.soul_upgrades.speed = int(case.x)
 			state.phase = case.y
 			_shell._refresh()
@@ -172,7 +172,7 @@ func _check_liquid_and_footer() -> void:
 			var timing: Dictionary = view.cycle_timing.blood
 			var seconds: float = timing.remaining
 			var expected := 1.0
-			if case.x < 90:
+			if case.x < 45:
 				expected = case.y
 				if not view.reduced_motion:
 					# The display advances between fixed ticks but cannot wrap before the next commit.

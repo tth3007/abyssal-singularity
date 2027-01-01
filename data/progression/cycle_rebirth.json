@@ -1,86 +1,98 @@
 {
   "schema_version": 1,
   "reward_step": "10",
+  "second_factor": 1.5,
+  "third_factor": 2,
   "gates": [
     {
       "id": "ts_1",
-      "threshold": "1e11",
+      "threshold": "1e12",
       "all_ascended": 0,
       "subset_ascended": 0,
       "subset_size": 0,
-      "requires": "blood"
+      "requires": "blood",
+      "reward": 3
     },
     {
       "id": "ts_2",
-      "threshold": "1e15",
+      "threshold": "1e20",
       "all_ascended": 1,
       "subset_ascended": 0,
       "subset_size": 0,
-      "requires": "none"
+      "requires": "none",
+      "reward": 3
     },
     {
       "id": "ts_3",
-      "threshold": "1e17",
+      "threshold": "1e21",
       "all_ascended": 0,
       "subset_ascended": 2,
       "subset_size": 5,
-      "requires": "defaults"
+      "requires": "defaults",
+      "reward": 4
     },
     {
       "id": "ts_4",
-      "threshold": "1e18",
+      "threshold": "1e23",
       "all_ascended": 1,
-      "subset_ascended": 0,
-      "subset_size": 0,
-      "requires": "form"
+      "subset_ascended": 2,
+      "subset_size": 5,
+      "requires": "form",
+      "reward": 5
     },
     {
       "id": "ts_5",
-      "threshold": "1e20",
-      "all_ascended": 2,
-      "subset_ascended": 0,
-      "subset_size": 0,
-      "requires": "none"
+      "threshold": "1e24",
+      "all_ascended": 1,
+      "subset_ascended": 2,
+      "subset_size": 8,
+      "requires": "none",
+      "reward": 6
     },
     {
       "id": "ts_6",
-      "threshold": "1e24",
+      "threshold": "1e25",
       "all_ascended": 2,
-      "subset_ascended": 3,
-      "subset_size": 5,
-      "requires": "none"
+      "subset_ascended": 0,
+      "subset_size": 0,
+      "requires": "none",
+      "reward": 8
     },
     {
       "id": "ts_7",
-      "threshold": "1e27",
-      "all_ascended": 3,
-      "subset_ascended": 0,
-      "subset_size": 0,
-      "requires": "none"
+      "threshold": "1e26",
+      "all_ascended": 2,
+      "subset_ascended": 3,
+      "subset_size": 5,
+      "requires": "none",
+      "reward": 11
     },
     {
       "id": "ts_8",
-      "threshold": "1e31",
-      "all_ascended": 3,
-      "subset_ascended": 4,
-      "subset_size": 5,
-      "requires": "none"
+      "threshold": "1e27",
+      "all_ascended": 2,
+      "subset_ascended": 3,
+      "subset_size": 8,
+      "requires": "none",
+      "reward": 14
     },
     {
       "id": "ts_9",
-      "threshold": "1e34",
-      "all_ascended": 4,
+      "threshold": "1e28",
+      "all_ascended": 3,
       "subset_ascended": 0,
       "subset_size": 0,
-      "requires": "none"
+      "requires": "none",
+      "reward": 18
     },
     {
       "id": "ts_10",
-      "threshold": "1e38",
-      "all_ascended": 4,
-      "subset_ascended": 5,
+      "threshold": "1e29",
+      "all_ascended": 3,
+      "subset_ascended": 4,
       "subset_size": 5,
-      "requires": "none"
+      "requires": "none",
+      "reward": 22
     }
   ]
 }

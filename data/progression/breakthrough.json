@@ -1,6 +1,9 @@
 {
   "schema_version": 1,
-  "threshold": "1e40",
+  "threshold": "1e38",
+  "threshold_growth": "100",
+  "matter_base": 2,
+  "matter_per_stage": 1,
   "income_growth": 1.5,
   "convergence_count": 10,
   "passive_factor": 0.1,

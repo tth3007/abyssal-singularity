@@ -119,13 +119,13 @@ func refinement(id: String, ascension: int) -> float:
 
 
 func transcended() -> bool:
-	return _talents != null and _state.awakening != null and _state.awakening.ts >= _talents.unlock_ts
+	return _talents != null and _state.awakening != null and _talents.unlocked(_state.awakening.ts, _state.breakthroughs)
 
 
 func talent_bonuses(links: ResonanceHandler.Effects) -> TalentSystem.Effects:
 	if not transcended():
 		return TalentSystem.Effects.new()
-	return _talents.effects(_state.awakening.ts, _state.talents, _state.unlocked_rune_ids().size(), links.active.size())
+	return _talents.effects(_state.talents, _state.unlocked_rune_ids().size(), links.active.size())
 
 
 func mastery_bonus(id: String) -> float:

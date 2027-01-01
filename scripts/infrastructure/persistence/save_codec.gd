@@ -143,7 +143,7 @@ func _state(data: Dictionary) -> GameState:
 			if state.phantoms == null:
 				return null
 		var allocations: Variant = data.talents
-		if not _catalog.talents.valid_allocations(state.awakening.ts, allocations):
+		if not _catalog.talents.valid_allocations(state.awakening.ts, state.breakthroughs, allocations):
 			return null
 		state.talents.assign(allocations)
 	return state
@@ -228,7 +228,8 @@ func _rune(id: String, row: Variant) -> RuneState:
 	if not row.unlocked and (id == "blood" or row.level != 1 or row.ascension != 0 \
 			or row.phase != 0.0):
 		return null
-	var rune := RuneState.new(base, row.phase, mastery)
+	# Older saves cleared Mastery on each Breakthrough. Lifetime kept every cycle.
+	var rune := RuneState.new(base, row.phase, lifetime)
 	rune.mastery_lifetime = lifetime
 	rune.unlocked = row.unlocked
 	rune.level = int(row.level)

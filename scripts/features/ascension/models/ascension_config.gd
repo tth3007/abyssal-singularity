@@ -13,6 +13,13 @@ var ascension_cost_factor: BigNumber:
 	get: return _fields.ascension_cost_factor
 
 
+
+# Highest Ascension rank a Rune may reach after the given Breakthroughs.
+@warning_ignore("integer_division")
+func rank_cap(breakthroughs: int) -> int:
+	return mini(_fields.rank_limit, _fields.base_max_rank + maxi(0, breakthroughs) / _fields.rank_interval)
+
+
 func _init(fields: Dictionary) -> void:
 	_fields = fields.duplicate(true)
 	_fields.make_read_only()

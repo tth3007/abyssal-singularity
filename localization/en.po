@@ -609,8 +609,8 @@ msgstr "+%s%% Essence/s"
 msgid "awakening.bonus.speed"
 msgstr "+%s%% Speed"
 
-msgid "awakening.bonus.reward"
-msgstr "+%s%% Soul Stone reward"
+msgid "awakening.bonus.exponent"
+msgstr "+%s global Exponent"
 
 msgid "awakening.formation_progress"
 msgstr "%d/%d correct positions"
@@ -1054,10 +1054,10 @@ msgid "singularity.help"
 msgstr "Earned on Breakthrough and kept across cycles."
 
 msgid "singularity.reset"
-msgstr "Reset: Essence, Runes, Ascensions, cycle Rebirth, Soul Stones, Soul Hall, Combination, Formation, Refinement, Talents and cycle Mastery."
+msgstr "Reset: Essence, Runes, Ascensions, cycle Rebirth, Soul Stones, Soul Hall, Combination, Formation and Refinement."
 
 msgid "singularity.keep"
-msgstr "Keep: Singularity, Singular Matter, Purification, Primordial Energy, lifetime progress, legacy rights, formation layout and settings."
+msgstr "Keep: Singularity, Singular Matter, Talents, Mastery, Purification, Primordial Energy, lifetime progress, legacy rights, formation layout and settings."
 
 msgid "nav.singularity_tree"
 msgstr "Singularity Array"

@@ -107,14 +107,14 @@ func _shop_unlock(state: GameState, forms: bool) -> GameState:
 
 
 func _talent(state: GameState) -> GameState:
-	if state.awakening.ts < _catalog.talents.unlock_ts:
+	if not _catalog.talents.unlocked(state.awakening.ts, state.breakthroughs):
 		return null
 	var nodes: Dictionary = _catalog.talents.catalog().nodes
 	for branch: String in _prioritized(PhantomState.TALENT_PRIORITIES, state.phantoms.talent_priority):
 		for id: String in nodes:
 			if nodes[id].branch != branch:
 				continue
-			var quote := _catalog.talents.quote(state.awakening.ts, state.awakening.revision,
+			var quote := _catalog.talents.quote(state.awakening.ts, state.breakthroughs, state.awakening.revision,
 				state.talents, TalentSystem.PURCHASE, id)
 			if quote.ok:
 				return _progression.stage_talent(state, quote)

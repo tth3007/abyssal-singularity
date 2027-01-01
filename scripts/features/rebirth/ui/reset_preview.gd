@@ -51,7 +51,7 @@ static func error_key(result: ProgressionResult) -> String:
 			return "status.save_failed"
 		ProgressionResult.Code.INSUFFICIENT_SHARDS:
 			return "status.insufficient_soul_shards"
-		ProgressionResult.Code.LEVEL_CAP:
+		ProgressionResult.Code.LEVEL_CAP, ProgressionResult.Code.ASCENSION_CAP:
 			return "status.maxed"
 		ProgressionResult.Code.STALE_QUOTE:
 			return "awakening.stale_quote"

@@ -67,7 +67,7 @@ func _production() -> void:
 	var after := runtime.cycle_timing()
 	_check_countdown(after)
 	for id: String in ["frost", "storm"]:
-		_check(after[id].remaining < before[id].remaining and after[id].period < before[id].period, "Linked %s countdown must use doubled speed." % id)
+		_check(after[id].remaining < before[id].remaining and after[id].period < before[id].period, "Linked %s countdown must use linked speed." % id)
 	for id: String in ["blood", "flame"]:
 		_check(after[id] == before[id], "Gain links must leave %s countdown alone." % id)
 	runtime.advance(52.0)
@@ -75,9 +75,9 @@ func _production() -> void:
 	for id: String in ["blood", "flame"]:
 		var gain := BigNumber.deserialize(runtime.snapshot().runes[id].power)
 		var normal := BigNumber.deserialize(plain.snapshot().runes[id].power)
-		_check(gain.compare(normal.mul(BigNumber.parse("3"))) == 0 and
+		_check(gain.compare(normal.mul(BigNumber.parse("4"))) == 0 and
 			_state.runes[id].mastery.compare(unlinked.runes[id].mastery) == 0,
-			"Linked %s gains triple Power with normal Mastery." % id)
+			"Linked %s gains ×4 Power with normal Mastery." % id)
 	for id: String in ["frost", "storm"]:
 		_check(_state.runes[id].mastery.compare(unlinked.runes[id].mastery) > 0,
 			"Linked %s must complete more actual cycles." % id)
@@ -98,13 +98,13 @@ func _check_countdown(timing: Dictionary[String, Dictionary]) -> void:
 func _economy() -> void:
 	_check(_game.set_resonance(["shadow_soul", "time_void"]).ok, "Change links without a charge.")
 	_state.economy.essence = BigNumber.parse("1e13")
-	_check(_game.preview_rebirth().reward.compare(BigNumber.parse("5")) == 0,
-		"Rebirth applies ×4 to the raw reward before flooring.")
+	_check(_game.preview_rebirth().reward.compare(BigNumber.parse("1")) == 0,
+		"Moon–Sun no longer multiplies the Rebirth reward.")
 	_state.economy.essence = BigNumber.parse("1e12")
-	_check(_game.preview_rebirth().reward.compare(BigNumber.parse("4")) == 0,
-		"Boosted reward must retain the exact threshold result.")
-	_check(is_equal_approx(_game._runtime.display_stats().exponent, 1.03),
-		"Time–Void adds +0.03 Exponent.")
+	_check(_game.preview_rebirth().reward.compare(BigNumber.parse("1")) == 0,
+		"The reward must retain the exact threshold result.")
+	_check(is_equal_approx(_game._runtime.display_stats().exponent, 1.01),
+		"Time–Void adds +0.01 Exponent.")
 	# Isolate new income from the large Rebirth eligibility balance.
 	_state.economy.essence = BigNumber.new()
 	var plain := _state.simulation_copy()
@@ -113,19 +113,19 @@ func _economy() -> void:
 	_game._runtime.advance(0.25)
 	_check(_state.economy.essence.compare(plain.economy.essence) > 0, "Income must use the linked Exponent.")
 	_check(_game.set_resonance(["light_nature"]).ok, "Connect the global upgrade discount.")
-	_state.economy.essence = BigNumber.parse("5")
-	_check(not _game.buy_levels("blood", "x1").ok, "Boosted cost remains above 5 before any purchase.")
+	_state.economy.essence = BigNumber.parse("4")
+	_check(not _game.buy_levels("blood", "x1").ok, "Boosted cost remains above 4 before any purchase.")
 	_state.economy.essence = BigNumber.parse("1e100")
 	var discounted := _game.ui_snapshot("x10", "runes").rune_actions.blood as Dictionary
 	var available := _state.economy.essence
 	_check(_game.set_resonance([]).ok and _state.economy.essence.compare(available) == 0,
 		"Disconnect is free and removes bonuses.")
 	var standard := _game.ui_snapshot("x10", "runes").rune_actions.blood as Dictionary
-	# Independent decimal sums of the ten prices, with and without the 0.85 factor.
+	# Independent decimal sums of the ten prices, with and without the 0.7 factor.
 	var full := BigNumber.deserialize(standard.cost)
 	var reduced := BigNumber.deserialize(discounted.cost)
-	_check(absf(full.log10() - BigNumber.parse("91.157578306141148934").log10()) < 1e-13
-		and absf(reduced.log10() - BigNumber.parse("77.48394156021997659390").log10()) < 1e-13,
+	_check(absf(full.log10() - BigNumber.parse("97.9474769490413972880585937495").log10()) < 1e-13
+		and absf(reduced.log10() - BigNumber.parse("68.5632338643289781016410156246").log10()) < 1e-13,
 		"Discount must apply to the entire bulk quote.")
 	_game.set_resonance(["light_nature"])
 	_state.economy.essence = BigNumber.deserialize(discounted.cost)
@@ -161,7 +161,7 @@ func _persistence(directory: String) -> void:
 	var old_mastery := _state.runes.blood.mastery
 	_game.set_resonance(["shadow_soul", "frost_storm"])
 	_state.economy.essence = BigNumber.parse("1e12")
-	var expected_shards := _state.economy.soul_shards.add(BigNumber.parse("4"))
+	var expected_shards := _state.economy.soul_shards.add(BigNumber.parse("1"))
 	_check(_game.rebirth().ok and _state.resonance_links == ["shadow_soul", "frost_storm"] and
 		_state.economy.soul_shards.compare(expected_shards) == 0 and
 		_state.runes.blood.mastery.compare(old_mastery) == 0 and
@@ -177,7 +177,7 @@ func _persistence(directory: String) -> void:
 	_state.economy.essence = BigNumber.parse("1e100")
 	for id: String in ["flame", "light", "nature", "frost", "storm", "shadow", "soul"]:
 		_check(_game.buy_rune(id).ok, "Reopen %s after Rebirth." % id)
-	_check(_game._runtime.resonance_bonuses().soul_reward == 4.0
+	_check(_game._runtime.resonance_bonuses().gain_by_rune.get("shadow") == 6.0
 		and _game.set_resonance(["shadow_soul", "frost_storm"]).ok,
 		"A dormant link reactivates automatically and the removed pair can be linked after reopening.")
 	for name: String in [SaveService.MAIN, SaveService.BACKUP, SaveService.TEMP]:

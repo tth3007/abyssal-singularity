@@ -30,17 +30,17 @@ func _prices() -> void:
 	var rules := _catalog.purification
 	var state := PurificationState.new()
 	var ids := PurificationState.TIERS
-	var initial: Array[int] = [1, 3, 8, 20]
-	var second: Array[int] = [2, 5, 13, 32]
+	var initial: Array[int] = [10, 5, 2, 1]
+	var second: Array[int] = [16, 8, 4, 2]
 	for index: int in ids.size():
 		_check(rules.preview(state, true, ids[index], 0, 0).cost == initial[index], "Initial tier price")
 		state.bought[index] = 1
 		_check(rules.preview(state, true, ids[index], 0, 0).cost == second[index], "Round final tier price")
-	state.bought[0] = 78
-	var quote := rules.preview(state, true, REALM, PurificationSystem.WALLET_LIMIT, 0)
+	state.bought[3] = 78
+	var quote := rules.preview(state, true, "crystal", PurificationSystem.WALLET_LIMIT, 0)
 	_check(quote.ok and quote.cost == 8_343_699_359_066_056, "Exact price near integer wallet limit")
-	state.bought[0] = 79
-	_check(rules.preview(state, true, REALM, PurificationSystem.WALLET_LIMIT, 0).error_code == CODE.NUMERIC_LIMIT,
+	state.bought[3] = 79
+	_check(rules.preview(state, true, "crystal", PurificationSystem.WALLET_LIMIT, 0).error_code == CODE.NUMERIC_LIMIT,
 		"Reject price beyond wallet precision")
 	_check(is_finite(rules.amplification(BigNumber.parse("9e9223372036854775807"))),
 		"Amplification is finite for huge Energy")
@@ -48,18 +48,18 @@ func _prices() -> void:
 
 func _first_breakthrough_and_chain() -> void:
 	var state := GM.scenario(_catalog, "ts10-transcendence")
-	state.economy.essence = BigNumber.parse("1e40")
+	state.economy.essence = BigNumber.parse("1e62")
 	var game := GameManagerNode.new()
 	GameBootstrap.start_with_catalog(game, _catalog, state)
 	_check(game.preview_purification(REALM).error_code == CODE.LOCKED, "No purchase before first breakthrough")
-	_check(game.breakthrough(game.preview_breakthrough()).ok and state.dark_matter == 1, "First breakthrough funds tier IV")
+	_check(game.breakthrough(game.preview_breakthrough()).ok and state.dark_matter == 10, "First breakthrough funds tier IV")
 	_check(game.preview_purification("unknown").error_code == CODE.INVALID_TARGET, "Reject unknown tier")
 	var quote := game.preview_purification(REALM)
 	_check(quote.ok and game.buy_purification(quote).ok and state.dark_matter == 0, "Debit once and buy tier IV")
 	_check(game.buy_purification(quote).error_code == CODE.STALE_QUOTE and state.purification.bought[0] == 1,
 		"Reject replay of a spent quote")
 	var ids := PurificationState.TIERS
-	var expected: Array[String] = ["0.0125", "0.00015625", "0.000001953125", "0.0000000244140625"]
+	var expected: Array[String] = ["0.00025", "0.0000000625", "0.000000000015625", "0.00000000000000390625"]
 	for index: int in ids.size():
 		var before := game._runtime.display_stats()
 		var previous_essence := state.economy.essence
@@ -75,10 +75,10 @@ func _first_breakthrough_and_chain() -> void:
 				"First Energy credit does not amplify its own tick")
 	var view: Dictionary = game.ui_snapshot("x1", "singularity").purification
 	_check(view.unlocked and view.amplification > 1.0 and view.tiers.nebula.bought == "0"
-		and game.preview_purification("nebula").cost == 3, "Passive ownership never raises cost")
+		and game.preview_purification("nebula").cost == 5, "Passive ownership never raises cost")
 	view.tiers.star_realm.bought = "99"
 	_check(state.purification.bought[0] == 1, "View is detached")
-	_check(BigNumber.deserialize(game._runtime.display_stats().multiplier).compare(BigNumber.parse("4")) > 0,
+	_check(BigNumber.deserialize(game._runtime.display_stats().multiplier).compare(BigNumber.parse("7")) > 0,
 		"Derived multiplier uses credited Energy")
 	var chain := state.purification.snapshot()
 	state.runes.blood.level = GameBootstrap.create_pricing(_catalog).level_cap(0)
@@ -154,8 +154,8 @@ func _offline_snapshot() -> void:
 		if not offline.is_catching_up():
 			break
 		offline._process(0.0)
-	_check(not offline.is_catching_up() and _equals(offline._state.purification.energy, "0.1")
-		and _equals(offline._state.purification.owned[1], "0.1")
+	_check(not offline.is_catching_up() and _equals(offline._state.purification.energy, "0.002")
+		and _equals(offline._state.purification.owned[1], "0.002")
 		and _equals(offline._state.purification.owned[2], "0")
 		and online_state.purification.owned[2].compare(BigNumber.new()) > 0
 		and offline._runtime.simulation_remainder() == 0.125,

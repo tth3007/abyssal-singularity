@@ -229,7 +229,7 @@ func mastery_detail(id: String) -> Dictionary:
 func preview_talent(action: String, id: String = "") -> TalentQuote:
 	if not _can_preview_progression() or _state.awakening == null:
 		return TalentQuote.new(ProgressionResult.Code.UNAVAILABLE)
-	return _catalog.talents.quote(_state.awakening.ts, _state.awakening.revision, _state.talents, action, id)
+	return _catalog.talents.quote(_state.awakening.ts, _state.breakthroughs, _state.awakening.revision, _state.talents, action, id)
 
 
 func confirm_talent(expected: TalentQuote) -> ProgressionResult:

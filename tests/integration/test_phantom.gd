@@ -69,8 +69,8 @@ func _purchases_and_cooldown() -> void:
 func _reset_priority() -> void:
 	var state := FIXTURES.scenario(_catalog, "phantom-ready")
 	for rune: RuneState in state.runes.values():
-		rune.ascension = 5
-		rune.level = _pricing.level_cap(5)
+		rune.ascension = 4
+		rune.level = _pricing.level_cap(4)
 	state.economy.essence = BigNumber.parse("1e40")
 	var game := GameManagerNode.new()
 	GameBootstrap.start_with_catalog(game, _catalog, state)
@@ -83,7 +83,7 @@ func _reset_priority() -> void:
 	_check(game.preview_rebirth().ok, "Fixture ready for both reset types")
 	var cycle := state.awakening.ts
 	game._process(0.25)
-	_check(state.runes.blood.ascension == 6 and state.awakening.ts == cycle
+	_check(state.runes.blood.ascension == 5 and state.awakening.ts == cycle
 		and state.phantoms.pending_rebirth, "One reset per tick; preserve Rebirth priority")
 	game._process(0.25)
 	_check(state.awakening.ts == cycle + 1 and not state.phantoms.pending_rebirth
@@ -102,7 +102,10 @@ func _shop_and_talent() -> void:
 	phantom.set_priority("talent", "architect")
 	state.awakening.ts = 0
 	game._process(0.25)
-	_check(state.soul_upgrades.is_empty() and state.talents.is_empty(), "Wait for current-cycle gates")
+	_check(state.soul_upgrades.is_empty() and state.talents.size() == 1,
+		"Soul Hall waits for the cycle gate; Talents stay open after a Breakthrough")
+	state.talents.clear()
+	state.phantoms.cooldowns.clear()
 	state.awakening.ts = 10
 	game._process(0.25)
 	_check(state.soul_upgrades.get("exponent", 0) == 1 and state.talents.size() == 1
@@ -110,7 +113,7 @@ func _shop_and_talent() -> void:
 		"Use saved priority and first legal talent")
 	_check(state.phantoms.cooldowns.soul_shop == 4 and state.phantoms.cooldowns.talent == 4,
 		"Two skills can commit in same tick with independent cooldown")
-	state.economy.essence = BigNumber.parse("1e40")
+	state.economy.essence = BigNumber.parse("1e55")
 	var quote := game.preview_breakthrough()
 	_check(quote.ok and game.breakthrough(quote).ok and state.phantoms.owned.size() == 2
 		and state.phantoms.shop_priority == "exponent" and state.phantoms.talent_priority == "architect",

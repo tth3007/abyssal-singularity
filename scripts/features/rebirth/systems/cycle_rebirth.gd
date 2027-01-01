@@ -2,11 +2,14 @@ class_name CycleRebirth
 extends RefCounted
 
 const CODE := ProgressionResult.Code
+# Fractional factors can land a hair under a whole Soul Stone.
+const ROUNDING_GUARD := 1e-9
 var _gates: CycleGates
 
 
 class Inputs:
 	var ts: int
+	var breakthroughs: int
 	var lifetime: int
 	var revision: int
 	var essence: BigNumber
@@ -18,7 +21,6 @@ class Inputs:
 	var default_count: int
 	var form_active: bool
 	var pair_reward: float
-	var form_reward: float
 	var talent_reward := 1.0
 	var array_reward := 1.0
 
@@ -28,7 +30,7 @@ func _init(gates: CycleGates) -> void:
 
 
 func preview(source: Inputs) -> RebirthQuote:
-	var gate := _gates.next(source.ts)
+	var gate := _gates.next(source.ts, source.breakthroughs)
 	var quote := RebirthQuote.new(CODE.OK)
 	quote.cycle = source.ts
 	quote.revision = source.revision
@@ -40,16 +42,18 @@ func preview(source: Inputs) -> RebirthQuote:
 		quote.error_code = CODE.NUMERIC_LIMIT
 		return quote
 	# Never use a rounded logarithm to choose the band.
-	var base := 1
+	var band := 1.0
 	if source.essence.compare(gate.third) >= 0:
-		base = 3
+		band = gate.third_factor
 	elif source.essence.compare(gate.second) >= 0:
-		base = 2
-	var raw := base * source.pair_reward * source.form_reward * source.talent_reward * source.array_reward
+		band = gate.second_factor
+	quote.base_reward = gate.reward
+	quote.band_factor = band
+	var raw := gate.reward * band * source.pair_reward * source.talent_reward * source.array_reward
 	if not is_finite(raw) or raw < 1 or raw >= BigNumber.EXACT_FLOAT_LIMIT:
 		quote.error_code = CODE.NUMERIC_LIMIT
 		return quote
-	quote.reward = BigNumber.parse(str(floori(raw)))
+	quote.reward = BigNumber.parse(str(floori(raw + ROUNDING_GUARD)))
 	quote.balance_after = source.balance.add(quote.reward)
 	if quote.balance_after == null or quote.balance_after.compare(source.balance) <= 0:
 		quote.error_code = CODE.NUMERIC_LIMIT

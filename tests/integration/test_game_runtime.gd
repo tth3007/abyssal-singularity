@@ -40,7 +40,7 @@ func _check_tick_order(catalog: ConfigCatalog, failures: PackedStringArray) -> v
 	if runtime.advance(0.125) != 1:
 		failures.append("Two half ticks must commit one fixed tick.")
 	var first := runtime.snapshot()
-	_expect_value(first.economy.essence, "0.1", "First tick Essence", failures)
+	_expect_value(first.economy.essence, "0.175", "First tick Essence", failures)
 	if first.runes.blood.phase != 0.025:
 		failures.append("First tick must advance Blood Rune to phase 0.025.")
 
@@ -49,24 +49,24 @@ func _check_tick_order(catalog: ConfigCatalog, failures: PackedStringArray) -> v
 	if runtime.advance(9.0) != 36:
 		failures.append("The remaining nine seconds must commit 36 ticks.")
 	var cycle := runtime.snapshot()
-	_expect_value(cycle.economy.essence, "4", "Essence on the first cycle boundary", failures)
+	_expect_value(cycle.economy.essence, "7", "Essence on the first cycle boundary", failures)
 	_expect_value(cycle.runes.blood.power, "1", "Power after the first cycle", failures)
 	_expect_value(cycle.runes.blood.mastery, "1", "Mastery after the first cycle", failures)
 	if cycle.runes.blood.phase != 0.0:
 		failures.append("A completed cycle must wrap Blood Rune back to phase zero.")
 	runtime.advance(0.25)
-	_expect_value(runtime.snapshot().economy.essence, "4.1", "Essence after the boundary", failures)
+	_expect_value(runtime.snapshot().economy.essence, "7.175", "Essence after the boundary", failures)
 
 
 func _check_first_upgrade(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
 	var manager := GameManagerNode.new()
 	GameBootstrap.start_with_catalog(manager, catalog, GameBootstrap.create_state(catalog))
-	manager._process(14.75)
+	manager._process(8.5)
 	if manager.buy_levels("blood", "x1").error_code != PurchaseResult.Code.INSUFFICIENT_ESSENCE:
-		failures.append("The first active-policy upgrade must remain unaffordable at 14.75 seconds.")
+		failures.append("The first active-policy upgrade must remain unaffordable at 8.5 seconds.")
 	manager._process(0.25)
 	if not manager.buy_levels("blood", "x1").ok or manager.snapshot().runes.blood.level != 2:
-		failures.append("The first active-policy upgrade must be affordable at 15 seconds.")
+		failures.append("The first active-policy upgrade must be affordable at 8.75 seconds.")
 	manager.free()
 
 
@@ -161,13 +161,13 @@ func _check_notifications(catalog: ConfigCatalog, failures: PackedStringArray) -
 		failures.append("Committed ticks must publish once and suppress reentrant advancement.")
 	else:
 		var notified := notifications[0]
-		_expect_value(notified.economy.essence, "4", "Published Essence", failures)
+		_expect_value(notified.economy.essence, "7", "Published Essence", failures)
 		_expect_value(notified.runes.blood.power, "1", "Published Blood Power", failures)
 		notified.economy.essence.m = "999"
 		notified.runes.blood.mastery.e = "99"
 		notified.runes.erase("blood")
 		var current := manager.snapshot()
-		_expect_value(current.economy.essence, "4", "Isolated Essence", failures)
+		_expect_value(current.economy.essence, "7", "Isolated Essence", failures)
 		_expect_value(current.runes.blood.mastery, "1", "Isolated mastery", failures)
 	manager.free()
 
