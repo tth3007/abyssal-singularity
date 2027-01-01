@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+ <defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8fff0"/><stop offset=".46" stop-color="#9bb8cb"/><stop offset="1" stop-color="#6d468d"/></linearGradient><linearGradient id="shield" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#365f70"/><stop offset="1" stop-color="#1c103c"/></linearGradient><linearGradient id="crystal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8ffef"/><stop offset=".5" stop-color="#85e3bd"/><stop offset="1" stop-color="#655ee6"/></linearGradient></defs>
+ <path d="M32 5 55 15 52 36Q48 51 32 60 16 51 12 36L9 15z" fill="url(#shield)" stroke="#211334" stroke-width="5"/>
+ <path d="M32 5 55 15 52 36Q48 51 32 60 16 51 12 36L9 15z" fill="url(#shield)" stroke="url(#rim)" stroke-width="3"/>
+ <path d="m32 10 17 8-3 16q-3 11-14 19-11-8-14-19l-3-16z" fill="none" stroke="#a9d9c6" stroke-width="1"/>
+ <path d="m32 17 10 15-10 14-10-14z" fill="url(#crystal)" stroke="#e1fff1" stroke-width="1.2"/>
+ <path d="m32 17 3 15-3 14M22 32l13 0 7 0" stroke="#effff8" stroke-width="1" fill="none"/>
+</svg>

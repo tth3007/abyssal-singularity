@@ -25,7 +25,6 @@ var _unlock_icon: TextureRect
 var _unlock_text: Label
 var _gift: Label
 var _growth: Label
-var _talents_lost: Label
 
 
 func _ready() -> void:
@@ -68,8 +67,6 @@ func _ready() -> void:
 	_preserve_note.modulate = NEXT
 	_growth = _line(summary, 12, false)
 	_growth.modulate = NEXT
-	_talents_lost = _line(summary, 12, false)
-	_talents_lost.modulate = NEXT
 
 
 func _build_unlock_preview() -> void:
@@ -169,16 +166,11 @@ func refresh(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> voi
 		UiParts.wallet_number(quote.threshold)], quote.fraction >= 1.0)
 	var preserves := quote.is_final or quote.converged
 	_growth.visible = not preserves
-	_growth.text = tr("singularity.growth_hint")
-	_talents_lost.visible = not read_only and not quote.talents_lost.is_empty()
-	var names := PackedStringArray()
-	for id: String in quote.talents_lost:
-		names.append(tr("talent.node." + id))
-	_talents_lost.text = tr("singularity.talents_lost") % ", ".join(names)
-	_reset_summary.refresh("convergence" if preserves else "breakthrough")
+	_growth.text = tr("singularity.growth_exact") % UiParts.localized_number(quote.gate_growth) if not quote.gate_growth.is_empty() else tr("singularity.growth_hint")
+	_reset_summary.refresh("convergence" if preserves else "breakthrough", quote.talents_lost)
 	_preserve_note.visible = preserves
 	_preserve_note.text = tr("singularity.passive") if quote.converged else tr("singularity.final") + "\n" + tr("singularity.passive")
-	if quote.is_final and quote.ok:
+	if page_mode and quote.is_final and quote.ok:
 		_preserve_note.text += "\n+%d %s" % [quote.seal_gift, tr("currency.seal")]
 	if not page_mode:
 		_array.visible = read_only

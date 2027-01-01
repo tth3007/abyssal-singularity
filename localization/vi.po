@@ -1391,3 +1391,42 @@ msgstr "Tinh Thông"
 
 msgid "reset.summary.talents"
 msgstr "Thiên Phú"
+
+msgid "reset.summary.reset_title"
+msgstr "Đặt lại"
+
+msgid "reset.summary.keep_title"
+msgstr "Giữ lại"
+
+msgid "reset.summary.runes_short"
+msgstr "Ấn, Thăng Hoa"
+
+msgid "reset.summary.cycle_short"
+msgstr "Tái Sinh…"
+
+msgid "reset.summary.hall_short"
+msgstr "Hồn Điện…"
+
+msgid "reset.summary.singularity_short"
+msgstr "Dị Điểm…"
+
+msgid "reset.summary.purification_short"
+msgstr "Tịnh Hóa…"
+
+msgid "reset.summary.rights_short"
+msgstr "Cài đặt…"
+
+msgid "reset.summary.upgrades_short"
+msgstr "Nâng cấp…"
+
+msgid "reset.summary.talent_remaining"
+msgstr "Thiên Phú còn lại"
+
+msgid "reset.summary.talent_lost"
+msgstr "Mất nút Thiên Phú: %s"
+
+msgid "reset.summary.remaining"
+msgstr "Tiến trình còn lại"
+
+msgid "singularity.growth_exact"
+msgstr "Mọi mốc Đột Phá và Tái Sinh ×%s"

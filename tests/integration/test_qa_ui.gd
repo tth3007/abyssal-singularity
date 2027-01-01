@@ -188,7 +188,7 @@ func _breakthrough() -> void:
 		and page._panel._reward.text.contains("+10") and page._panel._reward.get_theme_font_size("font_size") == 14 and not page._action.disabled, "Ready quote and compact rows")
 	_check(page._panel._condition_rows.size() == 2
 		and page._panel._condition_rows[0].status.text == "✓" and page._panel._condition_rows[1].status.text == "✓"
-		and page._panel._summary.visible and page._panel._reset_summary.keep_title.text == "Giữ:"
+		and page._panel._summary.visible and page._panel._reset_summary.keep_title.text == "Giữ lại"
 		and page._milestones_button.text == "Dị Điểm Đồ" and page._action.size.is_equal_approx(page._milestones_button.size), "Rebirth-style conditions, summary and equal actions")
 	for row: Dictionary in page._panel._condition_rows:
 		_check_card_inset(row.amount, 10, 8, "Breakthrough requirements")
@@ -286,7 +286,7 @@ func _convergence() -> void:
 	_check(shell._scroll.get_global_rect().encloses(page._eclipse.get_global_rect())
 		and page._action.size.y >= 44, "Converged status and Eclipse fit portrait")
 	_check(not page._panel._requirements.visible and page._panel._count_rule.label.text == "10/10"
-		and page._panel._reset_summary.reset_buttons.is_empty() and page._panel._reset_summary._mode == "convergence", "Convergence no reset")
+		and page._panel._reset_summary.reset_labels.has("none") and page._panel._reset_summary._mode == "convergence", "Convergence no reset")
 	_check_card_inset(page._panel._reward, 10, 8, "Convergence income")
 	_check_card_inset(page._eclipse, 10, 8, "Convergence unlock")
 	await _capture("as014a-converged-vi")

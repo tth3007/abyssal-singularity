@@ -1391,3 +1391,42 @@ msgstr "Mastery"
 
 msgid "reset.summary.talents"
 msgstr "Talents"
+
+msgid "reset.summary.reset_title"
+msgstr "Reset"
+
+msgid "reset.summary.keep_title"
+msgstr "Keep"
+
+msgid "reset.summary.runes_short"
+msgstr "Runes, Ascension"
+
+msgid "reset.summary.cycle_short"
+msgstr "Rebirths…"
+
+msgid "reset.summary.hall_short"
+msgstr "Soul Hall…"
+
+msgid "reset.summary.singularity_short"
+msgstr "Singularity…"
+
+msgid "reset.summary.purification_short"
+msgstr "Purification…"
+
+msgid "reset.summary.rights_short"
+msgstr "Settings…"
+
+msgid "reset.summary.upgrades_short"
+msgstr "Upgrades…"
+
+msgid "reset.summary.talent_remaining"
+msgstr "Remaining Talents"
+
+msgid "reset.summary.talent_lost"
+msgstr "Talent node lost: %s"
+
+msgid "reset.summary.remaining"
+msgstr "Remaining progress"
+
+msgid "singularity.growth_exact"
+msgstr "All Breakthrough and Rebirth gates ×%s"

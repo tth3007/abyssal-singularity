@@ -75,13 +75,14 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 			and panel._next_band.visible, "TS4 quote uses base, band, total, next band")
 		await suite._capture("balance-ts4-" + locale)
 		var summary := panel._reset_summary
-		suite._check(summary.reset_buttons.size() == 2 and summary.keep_buttons.size() == 4
-			and not summary.detail.visible, "Compact Rebirth icon groups")
+		suite._check(summary.reset_labels.size() == 2 and summary.keep_labels.size() == 4
+			and absf(summary.reset_column.size.x - summary.keep_column.size.x) <= 1.0
+			and not summary.detail.visible, "Rebirth table: rows %s/%s, widths %s/%s" % [summary.reset_labels.size(), summary.keep_labels.size(), summary.reset_column.size.x, summary.keep_column.size.x])
 		var before := game.snapshot()
-		await suite._tap(summary.reset_buttons[1])
+		await suite._tap(summary.reset_column)
 		suite._check(summary.detail.visible and summary.detail.text.contains(tr_key(locale, "reset.summary.runes"))
 			and game.snapshot().awakening.ts == before.awakening.ts, "Tap shows localized information only")
-		await suite._tap(summary.reset_buttons[1])
+		await suite._tap(summary.reset_column)
 		suite._check(not summary.detail.visible, "Tap same icon closes detail")
 		suite._resize(Vector2i(320, 568))
 		await suite._settle()
@@ -127,16 +128,17 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 		await suite._capture("balance-breakthrough-" + locale)
 		await suite._tap(shell._singularity._action)
 		var confirm := shell._dialog._breakthrough_panel
-		suite._check(confirm._summary.visible and confirm._talents_lost.visible
-			and dp.talents_lost.all(func(id: String) -> bool: return confirm._talents_lost.text.contains(tr_key(locale, "talent.node." + id))),
+		suite._check(confirm._summary.visible and dp.talents_lost.all(func(id: String) -> bool: return (confirm._reset_summary.reset_labels.has("lost_" + id)
+				and confirm._reset_summary.reset_labels["lost_" + id].text == tr_key(locale, "talent.node." + id))),
 			"Breakthrough popup includes reset/keep and all lost talent nodes")
 		await suite._capture("balance-breakthrough-confirm-" + locale)
 		var summary_dp := confirm._reset_summary
-		suite._check(summary_dp.reset_buttons.size() == 4 and summary_dp.keep_buttons.size() == 4,
-			"Compact Breakthrough reset and keep groups")
-		await suite._tap(summary_dp.keep_buttons[2])
-		suite._check(summary_dp.detail.visible and summary_dp.detail.text.contains(tr_key(locale, "reset.summary.talent_mastery"))
-			and confirm._talents_lost.visible, "Talent detail and loss warning")
+		suite._check(summary_dp.reset_labels.size() == 4 + dp.talents_lost.size() and summary_dp.keep_labels.size() == 5
+			and absf(summary_dp.reset_column.size.x - summary_dp.keep_column.size.x) <= 1.0,
+			"Breakthrough table: rows %s/%s, widths %s/%s" % [summary_dp.reset_labels.size(), summary_dp.keep_labels.size(), summary_dp.reset_column.size.x, summary_dp.keep_column.size.x])
+		await suite._tap(summary_dp.reset_column)
+		suite._check(summary_dp.detail.visible and dp.talents_lost.all(func(id: String) -> bool: return summary_dp.detail.text.contains(tr_key(locale, "talent.node." + id)))
+			and summary_dp.keep_labels.has("talent_remaining"), "Exact talent loss in reset column and retained talent label")
 		await suite._capture("balance-reset-detail-" + locale)
 		await suite._tap(shell._dialog._dialog._close)
 	shell._session.command("scenario", "phantom-all")

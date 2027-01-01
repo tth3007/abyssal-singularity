@@ -1,0 +1,211 @@
+# Chup cac man hinh UI cho guideline_01012027_v1.md. Dat duoi .txt de Godot va bo kiem tra khong quet file nay.
+# Cach chay, tu goc repo:
+#   cp dual/resources/guideline_01012027_v1_chup-man-hinh.gd.txt /tmp/capture.gd
+#   godot --path . --fixed-fps 30 --script /tmp/capture.gd -- 720x1600 vi 1 /tmp/ui-capture
+# Tham so: kich thuoc cua so, vi|en, 1 = luu anh (0 = chi in loi cat chu), thu muc anh.
+extends SceneTree
+var F
+var g
+var s
+var cat
+var out := "/tmp/ui-capture/"
+var tag := ""
+var shots := true
+var report := PackedStringArray()
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func wait(n := 4) -> void:
+	for i in n: await process_frame
+
+func win(v: Vector2i) -> void:
+	root.size = v
+	await wait(6)
+
+func put(state) -> void:
+	state.awakening.revision = g._state.awakening.revision + 1
+	g._state = state
+	g._runtime = GameBootstrap.create_runtime(cat, state, 0.0)
+	g.state_changed.emit()
+	await wait(5)
+
+func big(x): return BigNumber.parse(x)
+
+func audit(name: String) -> void:
+	for n in root.find_children("*", "Control", true, false):
+		if not n.is_visible_in_tree(): continue
+		if s._dialog.is_open() and not s._dialog.is_ancestor_of(n): continue
+		if n is Label and n.text != "" :
+			var fs: int = n.get_theme_font_size(&"font_size")
+			var w: float = UiParts.text_width(n, fs)
+			var flags := []
+			if fs <= 9: flags.append("FONT%d" % fs)
+			if n.autowrap_mode == 0 and w > n.size.x + 1.5 and n.size.x > 0 and n.self_modulate.a > 0: flags.append("CLIP %d>%d" % [w, n.size.x])
+			if flags: report.append("%s|%s|%s|%s" % [name, ",".join(flags), n.text.replace("\n"," / ").left(70), str(n.get_path()).right(70)])
+			var r: Rect2 = n.get_global_rect()
+			if r.end.x > s.size.x + 1 or r.position.x < -1: report.append("%s|OFFX|%s" % [name, n.text.left(50)])
+		if n is Button and n.size.x > 0:
+			if (n.size.x < 43.5 or n.size.y < 43.5) and not s._header.is_ancestor_of(n):
+				report.append("%s|TOUCH %s|%s" % [name, n.size, str(n.get_path()).right(70)])
+			if n.text != "" and n.get_theme_color(&"font_color").a > 0:
+				var bf: int = n.get_theme_font_size(&"font_size")
+				var bw: float = n.get_theme_font(&"font").get_string_size(tr(n.text), 0, -1, bf).x
+				var inner: float = n.size.x - n.get_theme_stylebox(&"normal").get_minimum_size().x
+				if bf <= 9 or bw > inner + 1: report.append("%s|BTN f%d %d>%d|%s" % [name, bf, bw, inner, n.text])
+
+func shot(name: String) -> void:
+	await wait(5)
+	name = tag + name
+	audit(name)
+	if shots:
+		# Needs --fixed-fps; remove the switch if the game gets GPU particles.
+		RenderingServer.render_loop_enabled = true
+		await wait(5)
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(out + name + ".png")
+		RenderingServer.render_loop_enabled = false
+
+func close() -> void:
+	if s._dialog.is_open(): s._dialog._close()
+	s._stat_popover.dismiss(false)
+	await wait(2)
+
+func scroll_to(c: Control) -> void:
+	await wait(3)
+	s._scroll.ensure_control_visible(c)
+	await wait(2)
+
+func _run() -> void:
+	var dir := "user://audit_%d" % Time.get_ticks_usec()
+	DirAccess.make_dir_absolute(dir)
+	GameBootstrap.save_directory = dir
+	F = load("res://scripts/core/qa/qa_fixtures.gd")
+	change_scene_to_file("res://scenes/main/main.tscn")
+	await scene_changed
+	g = root.get_node("GameManager")
+	s = current_scene.get_node("MainShell")
+	g.set_process(false)
+	cat = g._catalog
+	var args := OS.get_cmdline_user_args()
+	var size := args[0].split("x")
+	await win(Vector2i(int(size[0]), int(size[1])))
+	var loc: String = args[1]
+	s._set_language(loc)
+	shots = args[2] == "1"
+	if args.size() > 3:
+		out = args[3].trim_suffix("/") + "/"
+	DirAccess.make_dir_recursive_absolute(out)
+	tag = "%s-%s-" % [args[0], loc]
+	report.append("LOGICAL %s %s" % [tag, s.size])
+	await flow()
+	for l in report: print("R|", l)
+	quit()
+
+func flow() -> void:
+	# fresh
+	await shot("01-fresh")
+	s._dialog.preview_rebirth(); await shot("02-rebirth-ts0"); await close()
+	var st = GameBootstrap.create_state(cat)
+	st.economy.essence = big("150000")
+	await put(st); await shot("03-skip-lock")
+	s._runes._select(3); await shot("04-card-locked-prev"); await close()
+	s._runes._select(1); await shot("05-card-unlockready"); await close()
+	# settings
+	s._open("settings"); await shot("06-settings"); s._open("runes")
+	# ts3
+	st = F.scenario(cat, "ts3-formation")
+	st.economy.soul_shards = big("10")
+	await put(st)
+	s._header.open_wallet(1, s._stat_popover); await shot("07-wallet"); await close()
+	s._open_stat(1); await shot("08-stat"); await close()
+	s._open("soul_shop"); await shot("10-shop")
+	s._awakening._subtabs._select(1); await shot("11-resonance")
+	s._awakening._subtabs._select(2); await shot("12-formation")
+	s._dialog.choose_formation(); await shot("13-form-select"); await close()
+	s._open("runes")
+	s._dialog.preview_rebirth(); await shot("14-rebirth-ts3"); await close()
+	# ts6
+	st = F.scenario(cat, "ts6-refinement"); await put(st)
+	s._open("awakening"); s._awakening._subtabs._select(3); await shot("15-refine"); s._open("runes")
+	# ts10
+	st = F.scenario(cat, "ts10-transcendence")
+	st.economy.essence = big("1.234e39")
+	for r in st.runes.values():
+		r.level = 137
+		r.mastery = big("5280")
+	await put(st); await shot("20-runes-ts10")
+	s._runes._select(9); await shot("21-card-ts10"); await close()
+	s._dialog.show_mastery(s._runes.entries[9]); await shot("22-mastery"); await close()
+	s._open_talent(); await shot("23-talent")
+	s._talent._scroll.scroll_vertical = 9999; await shot("24-talent-bottom")
+	s._close_talent()
+	s._open("singularity"); await shot("25-singularity-ready")
+	s._dialog.preview_breakthrough(); await shot("26-bt-confirm"); await close()
+	s._dialog.preview_breakthrough(true); await shot("27-array"); await close()
+	# rank max
+	s._open("runes")
+	st = F.scenario(cat, "ts10-transcendence")
+	for r in st.runes.values():
+		r.ascension = 4
+		r.level = 200
+	st.runes.flame.ascension = 3; st.runes.flame.level = 175
+	await put(st); await shot("30-rankmax-list")
+	s._runes._select(0); await shot("31-rankmax-card"); await close()
+	s._dialog.preview_ascension(s._runes.entries[1]); await shot("32-ascend"); await close()
+	# after BT1
+	st = F.scenario(cat, "ts10-transcendence")
+	st.economy.essence = big("1e39")
+	st.talents.assign(["huyet_no","cuong_nang","thien_pha"])
+	await put(st)
+	var q = g.preview_breakthrough()
+	g.breakthrough(q); await shot("40-after-bt1")
+	s._dialog.preview_rebirth(); await shot("41-rebirth-after-bt1"); await close()
+	s._open("singularity"); s._singularity._tabs._select(1); await shot("42-purify")
+	s._open("runes")
+	# phantom
+	st = F.scenario(cat, "phantom-all")
+	st.dark_matter = 12345
+	st.phantoms.owned.assign(["rune","ascension","rebirth","soul_shop","talent"])
+	st.phantoms.enabled.assign(["rune"])
+	st.dark_hall_levels.assign({"matter_reward": 3, "energy_yield": 1})
+	await put(st); await shot("50-runes-bt7")
+	s._open("singularity"); await shot("51-sing-bt7")
+	s._singularity._tabs._select(2); await shot("52-darkhall")
+	s._singularity._tabs._select(3); s._scroll.scroll_vertical = 0; await shot("53-phantom-top")
+	s._singularity._phantoms.rows.rebirth.action.pressed.emit(); await shot("54-phantom-error")
+	s._scroll.scroll_vertical = 9999; await shot("55-phantom-bottom")
+	s._singularity._tabs._select(0)
+	s._open("runes")
+	st = F.scenario(cat, "phantom-ready"); await put(st)
+	s._open("singularity"); s._singularity._tabs._select(3); await shot("56-phantom-buy")
+	s._dialog.preview_phantom(g.phantoms.preview_purchase("rebirth")); await shot("57-phantom-confirm"); await close()
+	# stale breakthrough with phantom running
+	st = F.scenario(cat, "phantom-ready")
+	st.phantoms.owned.assign(["rune"]); st.phantoms.enabled.assign(["rune"])
+	st.economy.essence = big("1e50")
+	await put(st)
+	s._singularity._tabs._select(0)
+	s._dialog.preview_breakthrough()
+	var before = g._state.awakening.revision
+	for i in 12: g._process(0.25)
+	await wait(3)
+	report.append("STALE rev %d -> %d" % [before, g._state.awakening.revision])
+	s._dialog._confirm(); await shot("58-bt-stale")
+	report.append("STALE result bt=%d err=%s" % [g._state.breakthroughs, s._dialog._error])
+	await close()
+	# converged
+	st = F.scenario(cat, "dark-hall-converged")
+	st.economy.essence = big("3.21e70")
+	st.dark_matter = 987654321
+	st.economy.soul_shards = big("123456789")
+	await put(st)
+	s._open("singularity"); s._singularity._tabs._select(0); await shot("60-converged")
+	s._scroll.scroll_vertical = 9999; await shot("61-converged-bottom")
+	s._singularity._tabs._select(1); await shot("62-purify-end")
+	s._singularity._tabs._select(2); await shot("63-darkhall-end")
+	s._open("runes"); await shot("64-runes-end")
+	s._notice = "status.unavailable"; s._refresh(); await shot("65-banner")
+	s._notice = ""
+	g.offline_energy = big("1234567"); g.offline_matter = 4321
+	s._dialog._received_offline(28800, {"m":"1.5","e":"72"}); await shot("66-offline"); await close()
