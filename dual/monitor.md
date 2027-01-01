@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | QA122-UI ([#88](https://github.com/tth3007/abyssal-singularity/pull/88)) | ChatGPT/Claude | CI 2/2 head `a3a53ba`, 35 ảnh thật đã đưa [review UI](requests/gpt_review-qa122-ui_20270102_v1.md) | Claude kiểm duyệt, rồi Huy duyệt merge |
-| P-AUTO1/P-AUTO2 ([request code](requests/claude_phantom-balanced-targets_20270102_v1.md)) | ChatGPT | Đặc tả và test đã xong; chưa code | Huy phân công ChatGPT code, rồi Claude review |
+| P-AUTO1/P-AUTO2 ([request code](requests/claude_phantom-balanced-targets_20270102_v1.md)) | ChatGPT/Codex | Huy duyệt team, Sol Medium chạy nhánh `fixbugs/1.2.2-phantom-balanced-targets`, T1–T9 | Code, CI, Claude review |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.2 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |
