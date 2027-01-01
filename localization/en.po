@@ -1309,4 +1309,4 @@ msgid "gm.phantom_all"
 msgstr "Phantoms · Breakthrough 7"
 
 msgid "phantom.energy_amplification"
-msgstr "Energy Amplification"
+msgstr "Amplification"

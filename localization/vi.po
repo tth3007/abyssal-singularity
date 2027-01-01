@@ -1309,4 +1309,4 @@ msgid "gm.phantom_all"
 msgstr "Phân Thân · Đột Phá 7"
 
 msgid "phantom.energy_amplification"
-msgstr "Khuếch Đại từ Nguyên Năng"
+msgstr "Khuếch Đại"

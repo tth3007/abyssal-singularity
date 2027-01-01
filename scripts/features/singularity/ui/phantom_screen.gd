@@ -58,6 +58,7 @@ func _build_card(id: String) -> void:
 	action.theme_type_variation = &"CompactAction"
 	action.custom_minimum_size = Vector2(84, 44)
 	action.clip_text = true
+	action.add_theme_font_size_override(&"font_size", 12)
 	action.add_theme_constant_override(&"icon_max_width", 16)
 	action.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(action)

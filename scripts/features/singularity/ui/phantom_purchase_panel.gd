@@ -14,6 +14,9 @@ func _ready() -> void:
 	add_child(note)
 	warning = CheckBox.new()
 	warning.text = tr("phantom.suppress_warning")
+	warning.add_theme_icon_override(&"unchecked", _check_icon(false))
+	warning.add_theme_icon_override(&"checked", _check_icon(true))
+	warning.add_theme_constant_override(&"h_separation", 8)
 	warning.custom_minimum_size.y = 44
 	add_child(warning)
 
@@ -26,3 +29,9 @@ func refresh(quote: PhantomQuote, controller: GamePhantomController) -> void:
 	]
 	_table.display(rows)
 	warning.text = tr("phantom.suppress_warning")
+
+func _check_icon(checked: bool) -> ImageTexture:
+	var mark := '<path d="M4 8l3 3 6-6" fill="none" stroke="#d9ffad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' if checked else ""
+	var icon := Image.new()
+	icon.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="#1c102b" stroke="#b496d8" stroke-width="1.5"/>'+mark+'</svg>')
+	return ImageTexture.create_from_image(icon)
