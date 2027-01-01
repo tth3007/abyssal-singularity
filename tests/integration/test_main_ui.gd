@@ -187,7 +187,7 @@ func _reset_and_shop() -> void:
 	_fund("1e1000")
 	await _capture("runes-rebirth-ready")
 	await _click(_shell._header.wallets[1])
-	_check(_shell._stat_popover._wallet_rows.values[1].text == UiParts.full_number(_game.preview_rebirth().reward.serialize()),
+	_check(_shell._stat_popover._wallet_rows.values[1].text == UiParts.wallet_number(_game.preview_rebirth().reward.serialize()),
 		"Eligible Soul Stones info shows the actual quote.")
 	await _capture("wallet-soul-rebirth-eligible")
 	await _click(_shell._stat_popover._close)

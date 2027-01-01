@@ -171,7 +171,7 @@ func refresh() -> void:
 			if _game.offline_energy.compare(BigNumber.new()) > 0:
 				report += "\n" + tr("offline.energy") % UiParts.localized_number(_game.offline_energy.serialize())
 			if _game.offline_matter > 0:
-				report += "\n" + tr("singularity.reward") % ("+" + str(_game.offline_matter))
+				report += "\n" + tr("singularity.reward") % ("+" + UiParts.wallet_number(BigNumber.parse(str(_game.offline_matter)).serialize()))
 			_dialog.show_offline(report, UiParts.localized_number(_gain))
 
 

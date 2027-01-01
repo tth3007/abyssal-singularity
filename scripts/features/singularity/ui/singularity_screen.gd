@@ -177,19 +177,19 @@ func refresh(view: Dictionary, quote: BreakthroughQuote) -> void:
 	_title.text = tr("feature.convergence" if quote.converged else "singularity.action")
 	_echo.visible = quote.converged
 	_unlock_frame.visible = view.access.eclipse
-	_eclipse.text = tr("singularity.eclipse") % view.singularity.secret_seals
+	_eclipse.text = tr("singularity.eclipse") % _amount(str(view.singularity.secret_seals))
 	_cycle.get_parent().visible = not quote.converged
 	_cycle_rule.visible = not quote.converged
 	_count.text = tr("singularity.progress") % [quote.count, quote.final_stage]
-	var rate := tr("singularity.rate") % _amount(str(view.singularity.rate))
+	var rate := tr("singularity.rate") % UiParts.rate_number(view.singularity.rate)
 	_action.text = tr("status.converged" if quote.converged else "singularity.action")
 	UiParts.fit_text(_cycle, "%d / %d" % [quote.ts, quote.required_ts], 15)
 	UiParts.fit_text(_current, UiParts.compact_number(view.economy.essence), 15)
 	UiParts.fit_text(_required, UiParts.compact_number(quote.threshold), 15)
 	_progress.display_fraction(quote.fraction)
-	var gain := tr("singularity.reward") % ("+" + str(quote.reward)) if quote.ok else tr("currency.dark_matter") + " —"
+	var gain := tr("singularity.reward") % ("+" + UiParts.wallet_number(BigNumber.parse(str(quote.reward)).serialize())) if quote.ok else tr("currency.dark_matter") + " —"
 	UiParts.fit_text(_reward, gain, 15)
-	UiParts.fit_text(_after, "%s · %d" % [tr("singularity.after"), quote.balance + quote.reward], 13)
+	UiParts.fit_text(_after, "%s · %s" % [tr("singularity.after"), _amount(str(quote.balance + quote.reward))], 13)
 	_after.visible = quote.ok
 	_hint.text = tr("singularity.new_cycle" if quote.ok else "singularity.gate")
 	if quote.converged:

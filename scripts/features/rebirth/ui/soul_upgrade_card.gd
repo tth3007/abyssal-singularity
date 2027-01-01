@@ -97,8 +97,8 @@ func refresh(upgrade: Dictionary, enabled: bool) -> void:
 	_level.text = tr("shop.capped_level") % [upgrade.level, upgrade.cap] if upgrade.cap >= 0 \
 		else tr("shop.level") % upgrade.level
 	var prefix := "+" if upgrade.effect == "exponent" else "×"
-	var current := prefix + UiParts.localized_decimal(String.num(upgrade.before, 6))
-	var next := prefix + UiParts.localized_decimal(String.num(upgrade.after, 6))
+	var current := prefix + UiParts.coefficient_number(upgrade.before)
+	var next := prefix + UiParts.coefficient_number(upgrade.after)
 	_fit_heading()
 	UiParts.fit_text(_effect, current if upgrade.cost.is_empty() else "%s → %s" % [current, next], 12)
 	_effect.accessibility_name = "%s · %s" % [tr("shop.effect_label"), _effect.text]

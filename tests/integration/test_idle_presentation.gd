@@ -6,8 +6,8 @@ func run(tree: SceneTree) -> PackedStringArray:
 	var previous_locale := TranslationServer.get_locale()
 	var expected := {
 		"0": "0", "12.346": "12.35", "999": "999", "1e3": "1K",
-		"9.99999e5": "999.999K", "9.999995e5": "1M", "1e6": "1M",
-		"2.425e24": "2.425Sp", "1e63": "1Vg", "9.999e65": "999.9Vg",
+		"9.99999e5": "1M", "9.999995e5": "1M", "1e6": "1M",
+		"2.425e24": "2.43Sp", "1e63": "1Vg", "9.999e65": "999.9Vg",
 		"9.999995e65": "1e66", "1e66": "1e66", "1e300": "1e300", "1e1000": "1e1000",
 	}
 	for locale: String in ["en", "vi"]:
@@ -21,6 +21,12 @@ func run(tree: SceneTree) -> PackedStringArray:
 			var shown := UiParts.localized_number(value)
 			if shown != target or value != original:
 				failures.append("%s idle amount %s: expected %s, got %s." % [locale, input, target, shown])
+		var rate := "1,99" if locale == "vi" else "1.99"
+		if UiParts.rate_number(1.98738333333333) != rate \
+				or UiParts.rate_number(0.00198738333333333) != (rate + "e-3"):
+			failures.append("Rate formatting must be bounded without hiding small nonzero values.")
+		if UiParts.coefficient_number(1.005) != ("1,005" if locale == "vi" else "1.005"):
+			failures.append("Small exponent increments remain visible.")
 		var compact_expected := {"39.7627073818871": "39.76", "1.99406655342609": "1.99", "1.2345e6": "1.23M", "9.99999e5": "1M", "1.23456e300": "1.23e300"}
 		for input: String in compact_expected:
 			var value := BigNumber.parse(input).serialize()

@@ -122,7 +122,7 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 		UiParts.wallet_number(quote.reward) if quote.ok else "—"]
 	var singularity: Dictionary = view.get("singularity", {})
 	var matter := BigNumber.parse(str(singularity.get("dark_matter", "0")))
-	var rate := BigNumber.parse(str(singularity.get("rate", 0.0)))
+	var rate := BigNumber.from_factor(float(singularity.get("rate", 0.0)))
 	var matter_visible: bool = singularity.get("count", 0) > 0
 	var converged: bool = singularity.get("converged", false)
 	wallets[2].visible = matter_visible
@@ -143,16 +143,10 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 	_secondary[1].hide()
 	UiParts.fit_text(_secondary[2], tr("singularity.rate") % wallet_details[2] if converged else "", 10)
 	_secondary[2].visible = converged
-	stat_values = [
-		"×" + UiParts.compact_number(view.stats.multiplier),
-		UiParts.localized_decimal(String.num(view.stats.exponent, 4)),
-		tr("header.speed_format") % UiParts.localized_decimal(String.num(view.stats.speed, 3)),
-	]
-	full_stat_values = [
-		UiParts.full_number(view.stats.multiplier),
-		UiParts.localized_decimal(String.num(view.stats.exponent, 12)),
-		tr("header.speed_format") % UiParts.localized_decimal(String.num(view.stats.speed, 12)),
-	]
+	var exponent := UiParts.coefficient_number(view.stats.exponent)
+	var speed := tr("header.speed_format") % UiParts.rate_number(view.stats.speed)
+	stat_values = ["×" + UiParts.compact_number(view.stats.multiplier), exponent, speed]
+	full_stat_values = [UiParts.wallet_number(view.stats.multiplier), exponent, speed]
 	for index: int in _stats.size():
 		var button := _stats[index]
 		button.text = stat_values[index]

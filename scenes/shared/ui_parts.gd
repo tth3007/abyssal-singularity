@@ -255,7 +255,7 @@ const IDLE_SUFFIXES := ["K", "M", "B", "T", "Qa", "Qu", "Sx", "Sp", "Oc", "No",
 	"Dc", "UDc", "DDc", "TDc", "QaDc", "QuDc", "SxDc", "SpDc", "OcDc", "NoDc", "Vg"]
 
 
-static func number(value: Dictionary, decimals := 2, large_decimals := 3) -> String:
+static func number(value: Dictionary, decimals := 2, large_decimals := 2) -> String:
 	var amount := BigNumber.deserialize(value)
 	if amount == null:
 		return "—"
@@ -312,30 +312,27 @@ static func compact_number(value: Dictionary, narrow := false) -> String:
 	return localized_decimal("%.1fe(%s)" % [String(value.m).to_float(), short_exponent])
 
 
+# All UI rates use the same two-decimal notation as wallet balances.
+# Preserve up to four meaningful fractional digits for dimensionless coefficients.
+static func rate_number(value: float) -> String:
+	var amount := BigNumber.from_factor(value)
+	return wallet_number(amount.serialize()) if amount != null else "—"
+
+
+static func coefficient_number(value: float) -> String:
+	if not is_finite(value):
+		return "—"
+	var magnitude := absf(value)
+	var amount := BigNumber.from_factor(magnitude)
+	if amount == null:
+		return "—"
+	var formatted := localized_number(amount.serialize(), 4)
+	return ("-" if value < 0.0 else "") + formatted
+
+
 static func wallet_number(value: Dictionary) -> String:
 	# Display precision only: no mutation of BigNumber or its saved mantissa.
 	return localized_decimal(number(value, 2, 2))
-
-
-static func full_number(value: Dictionary) -> String:
-	if not value.has("m") or not value.has("e"):
-		return "—"
-	var mantissa: String = String(value.m).trim_suffix(".0")
-	if mantissa == "0" or String(value.e) == "0":
-		return localized_decimal(mantissa)
-	var exponent := int(value.e)
-	if exponent >= 3:
-		return localized_number(value)
-	if exponent >= -2:
-		var parts := mantissa.split(".")
-		var digits := parts[0] + (parts[1] if parts.size() > 1 else "")
-		var point := parts[0].length() + exponent
-		if point <= 0:
-			return localized_decimal("0." + "0".repeat(-point) + digits)
-		if point >= digits.length():
-			return digits.rpad(point, "0")
-		return localized_decimal(digits.insert(point, "."))
-	return localized_decimal(mantissa) + "e" + String(value.e)
 
 
 static func amount(amount_value: BigNumber) -> String:
