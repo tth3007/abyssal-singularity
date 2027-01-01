@@ -9,6 +9,7 @@ func run() -> PackedStringArray:
 	_check_tick_order(catalog, failures)
 	_check_first_upgrade(catalog, failures)
 	_check_frame_partitioning(catalog, failures)
+	_check_frame_step_limit(catalog, failures)
 	_check_batched_cycles(catalog, failures)
 	_check_periods(catalog, failures)
 	_check_rune_order(catalog, failures)
@@ -85,6 +86,17 @@ func _check_frame_partitioning(catalog: ConfigCatalog, failures: PackedStringArr
 		failures.append("Invalid elapsed time must preserve a pending half tick.")
 	if whole.snapshot() != split.snapshot():
 		failures.append("Invalid elapsed time changed the fixed-tick result.")
+
+
+func _check_frame_step_limit(catalog: ConfigCatalog, failures: PackedStringArray) -> void:
+	var limited := GameBootstrap.create_runtime(catalog)
+	var whole := GameBootstrap.create_runtime(catalog)
+	var limit := GameRuntime.FRAME_STEP_LIMIT
+	if limited.advance(0.0) != 0 or limited.advance(0.25 * (limit + 40), limit) != limit:
+		failures.append("A frame must stop at the step limit and keep the rest.")
+	if limited.advance(0.0) != 40 or whole.advance(0.25 * (limit + 40)) != limit + 40 \
+			or limited.snapshot() != whole.snapshot() or limited.advance(0.0) != 0:
+		failures.append("Draining the limited frame must match one unbounded advance.")
 
 
 func _check_batched_cycles(catalog: ConfigCatalog, failures: PackedStringArray) -> void:

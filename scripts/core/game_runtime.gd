@@ -1,6 +1,9 @@
 class_name GameRuntime
 extends RefCounted
 
+# Online ticks run per frame at most; later frames run the rest of the clock.
+const FRAME_STEP_LIMIT := 240
+
 var _state: GameState
 var _clock: GameClock
 var _income: EconomyIncomeSystem
@@ -36,12 +39,14 @@ func _init(
 	_purification = purification_system
 
 
-func advance(elapsed: float) -> int:
-	if _failed or not is_finite(elapsed) or elapsed <= 0.0:
+# A negative max_steps runs every pending step. Zero elapsed only drains pending steps.
+func advance(elapsed: float, max_steps := -1) -> int:
+	if _failed or not is_finite(elapsed) or elapsed < 0.0:
 		return 0
-	_clock.accumulate(elapsed)
+	if elapsed > 0.0:
+		_clock.accumulate(elapsed)
 	var committed := 0
-	while _clock.has_step():
+	while _clock.has_step() and committed != max_steps:
 		if not _step(_clock.step_seconds):
 			_failed = true
 			break
