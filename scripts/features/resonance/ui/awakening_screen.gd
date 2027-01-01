@@ -77,4 +77,4 @@ func open_section(view: Dictionary, section: String) -> void:
 
 func set_short(short: bool) -> void:
 	_title_frame.visible = not short
-	_subtabs.set_short(short, tr("layer.rebirth"))
+	_subtabs.set_short(short, tr("layer.rebirth"), ICON)

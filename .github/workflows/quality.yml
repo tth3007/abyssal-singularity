@@ -110,7 +110,7 @@ jobs:
               done
             done
           done
-          for screen in refinement-short talent-short notice; do
+          for screen in refinement-short talent-short notice notice-tall; do
             test -s "$RUNNER_TEMP/playtest-screenshots/gm-dual-b-$screen-vi.png"
           done
           for locale in vi en; do

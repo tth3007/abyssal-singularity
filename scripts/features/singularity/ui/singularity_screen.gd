@@ -113,4 +113,4 @@ static func _amount(value: String) -> String:
 
 func set_short(short: bool) -> void:
 	_title_frame.visible = not short
-	_tabs.set_short(short, tr("layer.singularity"))
+	_tabs.set_short(short, tr("layer.singularity"), get_theme_icon(&"core", &"Singularity"))

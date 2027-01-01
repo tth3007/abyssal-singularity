@@ -8,6 +8,8 @@ var _timer: Timer
 var _persistent := false
 var _active := true
 var _catching_up := false
+var _header: Control
+var _insets := Vector4.ZERO
 
 
 func _ready() -> void:
@@ -18,7 +20,9 @@ func _ready() -> void:
 	z_index = 30
 	mouse_filter = MOUSE_FILTER_IGNORE
 	theme_type_variation = &"CompactPanel"
-	var row := UiParts.row(UiParts.compact_inset(self, Vector2(10, 6)), 4)
+	var inset := UiParts.compact_inset(self, Vector2(10, 6))
+	inset.mouse_filter = MOUSE_FILTER_IGNORE
+	var row := UiParts.row(inset, 4)
 	row.mouse_filter = MOUSE_FILTER_IGNORE
 	label = UiParts.wrapped("", 13)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -33,10 +37,30 @@ func _ready() -> void:
 	hide()
 
 
+func bind_header(header: Control) -> void:
+	_header = header
+	_header.item_rect_changed.connect(_position_below_header)
+	_header.visibility_changed.connect(_position_below_header)
+	_position_below_header()
+
+
 func set_insets(insets: Vector4) -> void:
-	offset_left = insets.x + 8
-	offset_right = -insets.z - 8
-	offset_top = insets.y + 6
+	_insets = insets
+	_position_below_header()
+
+
+func _position_below_header() -> void:
+	var shell := get_parent() as Control
+	if shell == null:
+		return
+	var gap := maxf(8.0, (shell.size.x - _insets.x - _insets.z - 220.0) * 0.5)
+	offset_left = _insets.x + gap
+	offset_right = -_insets.z - gap
+	var top := _insets.y + 6.0
+	if is_instance_valid(_header) and _header.is_visible_in_tree():
+		top = maxf(top, _header.get_global_rect().end.y - shell.get_global_rect().position.y + 4.0)
+	offset_top = top
+	offset_bottom = top + get_combined_minimum_size().y
 
 
 func show_key(message: String, keep := false) -> void:
@@ -77,3 +101,5 @@ func _sync() -> void:
 	label.text = tr(key if not key.is_empty() else "status.unavailable")
 	label.visible = shown
 	visible = shown
+	if shown:
+		_position_below_header()

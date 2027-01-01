@@ -28,6 +28,8 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 			for dimensions: Vector2i in [Vector2i(720, 1600), Vector2i(720, 1280)]:
 				suite._resize(dimensions)
 				await suite._settle()
+				if dimensions.y == 1280:
+					suite._check(shell._singularity._tabs._compact_icon.is_visible_in_tree() and shell._singularity._tabs._compact_icon.texture != null, "Compact Singularity retains icon")
 				await suite._tap(shell._singularity._action)
 				var panel := shell._dialog._breakthrough_panel
 				suite._check(dialog.visible and panel._comparison.visible and shell.get_global_rect().encloses(dialog._panel.get_global_rect())
@@ -52,6 +54,9 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 	var refinement := shell._awakening._refinement
 	suite._check(shell._refine_dock.visible and shell.get_global_rect().encloses(refinement._buy.get_global_rect())
 		and refinement._buy.size.y >= 44 and shell._awakening._subtabs._compact_title.visible, "N12 pinned refinement and compact header")
+	var tabs := shell._awakening._subtabs
+	suite._check(tabs._compact_icon.is_visible_in_tree() and tabs._compact_icon.texture != null
+		and absf((tabs._compact_icon.get_global_rect().position.x + tabs._compact_title.get_global_rect().end.x) * 0.5 - tabs._compact_heading.get_global_rect().get_center().x) <= 1.0, "N12 compact Rebirth retains centered original icon")
 	await suite._capture("dual-b-refinement-short-vi")
 	await suite._tap(shell._navigation.tabs[0])
 	shell._session.command("scenario", "ts10-transcendence")
@@ -70,7 +75,13 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 	await suite._settle()
 	suite._check(shell._banner.visible and shell._notice_popup.key == "status.insufficient_essence" and shell._runes.get_global_rect() == placement and shell._notice_popup._timer.wait_time == 3.0,
 		"N10 floating 3s notice")
+	suite._check(shell._notice_popup.get_global_rect().position.y >= shell._header.get_global_rect().end.y + 3.0
+		and not shell._notice_popup.get_global_rect().intersects(shell._header.get_global_rect()), "N10 toast never covers resource header")
 	await suite._capture("dual-b-notice-vi")
+	suite._resize(Vector2i(720, 1600))
+	await suite._settle()
+	suite._check(shell._notice_popup.get_global_rect().position.y >= shell._header.get_global_rect().end.y + 3.0, "N10 toast follows header after resize")
+	await suite._capture("dual-b-notice-tall-vi")
 	shell._notice_popup._timer.timeout.emit()
 	suite._check(not shell._banner.visible, "N10 temporary notice dismisses")
 	shell._session.command("scenario", "ts1-resonance")

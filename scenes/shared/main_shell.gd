@@ -61,6 +61,7 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 		_notice_popup.show_key("status.start_failed", true)
 		return
 	_build_pages(visuals)
+	_notice_popup.bind_header(_header)
 	_stat_popover = StatPopover.new()
 	add_child(_stat_popover)
 	_header.stat_requested.connect(_open_stat)

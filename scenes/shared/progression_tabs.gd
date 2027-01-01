@@ -18,6 +18,9 @@ var _permanently_locked := PackedInt32Array()
 var _gate_label := "awakening.unlock_cycle"
 var _artwork: Array[Texture2D] = []
 var _compact_title: Label
+var _compact_heading: HBoxContainer
+var _compact_icon: TextureRect
+var _compact_source: Texture2D
 var _emblems: Array[TextureRect] = []
 var _contents: Array[VBoxContainer] = []
 
@@ -32,10 +35,17 @@ func build(keys: PackedStringArray, pages: Array[Control], gates: PackedInt32Arr
 	_gate_label = gate_label
 	size_flags_vertical = SIZE_EXPAND_FILL
 	add_theme_constant_override(&"separation", 4)
+	_compact_heading = UiParts.row(self, 5)
+	_compact_heading.alignment = BoxContainer.ALIGNMENT_CENTER
+	_compact_heading.mouse_filter = MOUSE_FILTER_IGNORE
+	_compact_icon = UiParts.icon(null, 20)
+	_compact_heading.add_child(_compact_icon)
 	_compact_title = UiParts.label("", 13)
+	_compact_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_compact_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_compact_title.theme_type_variation = &"GildedHeading"
-	add_child(_compact_title)
+	_compact_heading.add_child(_compact_title)
+	_compact_heading.hide()
 	_compact_title.hide()
 	var row := UiParts.row(self, 3)
 	for index: int in keys.size():
@@ -157,8 +167,12 @@ func _apply_icon_tab_frame(button: Button) -> void:
 		button.add_theme_stylebox_override(state, frame)
 
 
-func set_short(short: bool, chapter: String) -> void:
+func set_short(short: bool, chapter: String, chapter_icon: Texture2D) -> void:
+	_compact_heading.visible = short
 	_compact_title.visible = short
+	if _compact_source != chapter_icon:
+		_compact_source = chapter_icon
+		UiParts.set_icon_art(_compact_icon, chapter_icon)
 	_compact_title.text = chapter
 	if _artwork.is_empty():
 		return

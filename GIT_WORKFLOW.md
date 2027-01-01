@@ -35,6 +35,8 @@
 
 No leading slash (invalid Git ref). Use lowercase English kebab-case. Read current game version from latest release's project configuration or agreed canonical version file, not the roadmap document version. If missing/conflicting, ask; never guess or bump automatically. Classify by primary intent; tests accompanying a feature stay on its feature branch. Independent test-only tasks use test branches. If a branch exists, verify ownership and task identity before reusing; otherwise ask rather than overwrite.
 
+**Exception: `dual` branch (owner, 01-01-2027).** Collaboration requests (`dual/requests/`, `dual/completed/`, `dual/resources/`) live on the `dual` branch and are committed directly, without a PR. That branch holds no game code and is never merged with `release2`. See [dual/WORKFLOW.md](dual/WORKFLOW.md).
+
 ## 4. Standard task workflow
 1. Read AGENTS.md, MODEL_ROUTING.md and relevant docs; identify task ID, type, model and branch name.
 2. Verify working tree is clean; preserve unrelated changes. Use isolated worktree if supported, otherwise stop and ask when changes conflict.
