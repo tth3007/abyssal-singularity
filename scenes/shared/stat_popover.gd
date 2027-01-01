@@ -26,6 +26,7 @@ var _source: Label
 var _close: Button
 var _insets := Vector4.ZERO
 var _quit_on_back := true
+var _back_frame := -1
 
 
 func _ready() -> void:
@@ -260,6 +261,7 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _anchor != null:
+		_back_frame = Engine.get_process_frames()
 		# Keep the OS quit flag disabled until this notification finishes.
 		var restore := _quit_on_back
 		dismiss(true)

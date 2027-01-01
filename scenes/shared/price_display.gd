@@ -28,6 +28,31 @@ static func fit(button: Button, value: Dictionary, preferred := 11) -> void:
 	button.add_theme_font_size_override(&"font_size", 8)
 
 
+static func fit_amount_label(label: Label, value: Dictionary, preferred := 11) -> void:
+	var full := UiParts.wallet_number(value)
+	label.tooltip_text = full
+	label.accessibility_name = full
+	var font := label.get_theme_font(&"font")
+	var available := label.size.x - 2.0
+	var suffix := _suffix(full)
+	for decimals: int in [2, 1, 0]:
+		var caption := UiParts.localized_decimal(UiParts.number(value, decimals, decimals))
+		if not suffix.is_empty() and _suffix(caption) != suffix:
+			caption = _trim_fraction(full, decimals, suffix)
+		for font_size: int in range(preferred, 9, -1):
+			if font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= available:
+				label.text = caption
+				label.add_theme_font_size_override(&"font_size", font_size)
+				label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+				return
+	# An exceptional exponent uses the existing compact scientific notation;
+	# the exact display value remains accessible. Never slice a tier suffix.
+	var compact := UiParts.compact_number(value, true)
+	UiParts.fit_text(label, compact, 10)
+	label.tooltip_text = full
+	label.accessibility_name = full
+
+
 static func _fit_caption(button: Button, value: Dictionary, full: String, available: float, preferred: int) -> bool:
 	var font := button.get_theme_font(&"font")
 	var suffix := _suffix(full)

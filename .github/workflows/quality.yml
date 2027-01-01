@@ -113,6 +113,17 @@ jobs:
           for screen in refinement-short talent-short notice notice-tall insufficient; do
             test -s "$RUNNER_TEMP/playtest-screenshots/gm-dual-b-$screen-vi.png"
           done
+          for height in 1600 1280; do
+            for locale in vi en; do
+              for screen in runes purification; do
+                test -s "$RUNNER_TEMP/playtest-screenshots/gm-extreme-$screen-$height-$locale.png"
+              done
+            done
+          done
+          for locale in vi en; do
+            test -s "$RUNNER_TEMP/playtest-screenshots/gm-extreme-breakthrough-$locale.png"
+          done
+          test -s "$RUNNER_TEMP/playtest-screenshots/gm-proposals-readiness-vi.png"
           for locale in vi en; do
             for screen in rank-low rank-ready rank-max overview ts4 dp1-rebirth talent-empty breakthrough breakthrough-confirm reset-detail; do
               test -s "$RUNNER_TEMP/playtest-screenshots/gm-balance-$screen-$locale.png"

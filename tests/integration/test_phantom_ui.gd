@@ -71,3 +71,5 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 	await preload("res://tests/integration/test_dual_priority_ui.gd").run(suite, shell)
 
 	await preload("res://tests/integration/test_dual_priority_b.gd").run(suite, shell)
+	await preload("res://tests/integration/test_extreme_ui.gd").run(suite, shell)
+	await preload("res://tests/integration/test_dual_proposals_ui.gd").run(suite, shell)

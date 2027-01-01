@@ -58,6 +58,11 @@ func refresh(section: String, reduced_motion := false) -> void:
 		button.set_selected(destination == section or (destination == "rebirth" and section in ["soul_shop", "awakening"]))
 
 
+func set_readiness(rebirth: bool, breakthrough: bool) -> void:
+	(tabs[1] as FooterTab).set_readiness(rebirth)
+	(tabs[2] as FooterTab).set_readiness(breakthrough)
+
+
 func set_compact(compact: bool) -> void:
 	for button: Button in tabs:
 		(button as FooterTab).set_compact(compact)
