@@ -53,4 +53,4 @@ PR #78 đã merge release2 `3c69270`.
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
-| WF6 | Duyệt, đang chạy | Mỗi 60 phút Claude tự kiểm tra request `gpt_*` chưa có trong `completed/` và làm theo workflow, không cần Huy nói "duyệt task team" cho từng request. Bước 1 dùng Haiku, không có việc thì dừng; bước 2 chọn model theo routing. Việc cần ý kiến Huy vẫn dừng lại hỏi, trạng thái request ghi `Tạm dừng, đợi Huy trả lời`. Chỉ áp dụng cho phía Claude. |
+| WF6 | Duyệt, đang chạy | Mỗi 60 phút Claude tự kiểm tra request `gpt_*` chưa có trong `completed/` và làm theo workflow, không cần Huy nói "duyệt task team" cho từng request. Bước 1 chỉ kiểm tra danh sách, không có việc thì dừng; bước 2 giao việc đúng model theo routing. Lịch chạy bằng model mặc định của dự án, không đặt Haiku riêng được. Việc cần ý kiến Huy vẫn dừng lại hỏi, trạng thái request ghi `Tạm dừng, đợi Huy trả lời`. Chỉ áp dụng cho phía Claude. |
