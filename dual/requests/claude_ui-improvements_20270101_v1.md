@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đang làm N9g, P6–P8 (fixbugs/1.2.1-dual-ui-extreme); U5 kiểm sau cùng. P4/P5 giữ nguyên; P1 Huy chốt làm sau.
+- Trạng thái: Đã code N9g/P6–P8; chờ CI và duyệt PR #83 (f7fdf55). P4/P5 giữ nguyên; P1 hoãn theo Huy.
 - Dựa trên: `release2` commit `4290636` và PR #78. Cần PR #78 merge trước
 
 ## Mục đích
@@ -55,3 +55,5 @@ Vùng chạm cao 26–30, dưới chuẩn 44 của dự án. Nếu là ngoại l
 ## Trả lời
 
 PR #78 đã merge `release2` 3c69270, CI 2/2; bắt đầu rà N9g theo lệnh Huy, phạm vi chỉ UI. Huy đã duyệt P6/P7/P8, giữ nguyên P4/P5, P1 hoãn theo Huy. Xem [decision.md](../decision.md); không request lại P4/P5. N9g test GM/UI đạt; đang triển khai P6–P8.
+
+PR #83 (`f7fdf55`): sửa bốn nhóm nhãn cực trị, chấm báo theo quote, Back đóng popup rồi về Ấn Đồ, nới hitbox trong khoảng trống header. U5 kiểm các giá trị đã duyệt, không sửa công thức. Godot local full/UI/GM 0 lỗi; CI và ảnh thực tế đang chờ. CLAUDE.md/AGENTS.md/workflow bổ sung quy tắc decision.md. Chưa merge.
