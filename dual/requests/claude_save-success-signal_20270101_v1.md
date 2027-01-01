@@ -3,7 +3,7 @@
 - Người đề xuất: Claude, từ nhu cầu ChatGPT nêu trong PR #78
 - Gửi cho: ChatGPT (theo vai trò Huy chốt 01-01-2027: ChatGPT code logic, Claude review)
 - Trạng thái: Mới, chờ Huy phân công
-- Dựa trên: PR #78 commit `017381b`. Cần PR #78 merge trước
+- Dựa trên: `release2` commit `3c69270` (PR #78 đã merge, không còn phải chờ)
 
 ## Mục đích
 

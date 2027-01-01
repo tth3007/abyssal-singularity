@@ -22,5 +22,6 @@
 |---|---|
 | N10 | Bỏ thông báo thiếu Tinh Hoa; nút mua/mở không đủ tài nguyên bị vô hiệu. Chỉ giữ thông báo lỗi khác, dạng toast nhỏ dưới header không giãn khung. |
 | N12 | Tiêu đề màn thấp giữ icon chương gốc; nút Tinh Luyện ghim bên trong body, không tạo khung ngoài, nội dung cuộn được. |
+| N8e | Giữ nguyên tên "Hợp Nhất" cho nâng cấp thứ 4 của Ám Điện. Không đề xuất đổi tên lại. |
 
 PR #78 đã merge release2 `3c69270`.
