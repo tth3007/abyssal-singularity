@@ -1,0 +1,72 @@
+diff --git a/scripts/core/game_manager.gd b/scripts/core/game_manager.gd
+index 9abd8b1..90c6a6a 100644
+--- a/scripts/core/game_manager.gd
++++ b/scripts/core/game_manager.gd
+@@ -25,6 +25,7 @@ var _catalog: ConfigCatalog
+ var _purchases: RunePurchaseHandler
+ var _progression: GameProgression
+ var _mutating: bool = false
++var _save_pending := false
+ var phantoms: GamePhantomController
+ 
+ 
+@@ -268,12 +269,14 @@ func _commit_progression(staged: GameState, result: ProgressionResult, notify: C
+ 			return ProgressionResult.new(ProgressionResult.Code.SAVE_FAILED, "Could not save progression.")
+ 		_clock.checkpoint = timestamp
+ 		_since_save = 0.0
++		_save_pending = true
+ 	_state.commit_progression(staged)
+ 	if not inside_frame:
+ 		state_changed.emit()
+ 	if notify.is_valid():
+ 		notify.call()
+ 	_mutating = inside_frame
++	_publish_save()
+ 	return result
+ 
+ 
+@@ -303,12 +306,18 @@ func save_game() -> SaveResult.Code:
+ 	if status != SaveResult.Code.SAVED:
+ 		_report_failure(status)
+ 	_since_save = 0.0
++	_save_pending = status == SaveResult.Code.SAVED
+ 	_mutating = false
+-	if status == SaveResult.Code.SAVED:
+-		save_succeeded.emit()
++	_publish_save()
+ 	return status
+ 
++func _publish_save() -> void:
++	if _save_pending and not _mutating:
++		_save_pending = false
++		save_succeeded.emit()
++
+ func _report_failure(status: SaveResult.Code) -> void:
++	_save_pending = false
+ 	push_warning("Save failed: " + SaveResult.Code.keys()[status])
+ 	save_failed.emit(status)
+ 
+@@ -343,6 +352,7 @@ func _process_offline() -> void:
+ 	_state = _job.state
+ 	_runtime = _job.runtime
+ 	_since_save = 0.0
++	_save_pending = true
+ 	_job = null
+ 	offline_progress.emit(1.0)
+ 	state_changed.emit()
+@@ -384,6 +394,7 @@ func _process(delta: float) -> void:
+ 		_mutating = true
+ 		_process_offline()
+ 		_mutating = false
++		_publish_save()
+ 		return
+ 	if not _can_mutate():
+ 		return
+@@ -394,6 +405,7 @@ func _process(delta: float) -> void:
+ 		set_process(false)
+ 		push_error("Game simulation stopped after a tick could not be committed.")
+ 	_mutating = false
++	_publish_save()
+ 	if _saves != null and is_finite(delta) and delta > 0.0:
+ 		_since_save += delta
+ 		if _since_save >= _catalog.game.autosave_seconds:

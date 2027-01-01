@@ -1,0 +1,52 @@
+extends SceneTree
+const FX := preload("res://scripts/core/qa/qa_fixtures.gd")
+class Flaky extends SaveService:
+	var fail := false
+	var ok := 0
+	func save_game(s: GameState, t: int, r: float, k := false) -> SaveResult.Code:
+		if fail: return SaveResult.Code.IO_ERROR
+		var c := super.save_game(s, t, r, k)
+		if c == SaveResult.Code.SAVED: ok += 1
+		return c
+func _init() -> void:
+	_go.call_deferred()
+func _go() -> void:
+	for automation: bool in [false, true]:
+		var cat := ConfigService.new().load_catalog("res://data", true)
+		var dir := "/tmp/xdg/repro_%s" % automation
+		DirAccess.make_dir_recursive_absolute(dir)
+		for n: String in ["save.json", "save.bak", "save.tmp"]: DirAccess.remove_absolute(dir.path_join(n))
+		var pricing := GameBootstrap.create_pricing(cat)
+		var saves := Flaky.new(SaveCodec.new(cat, pricing), dir)
+		saves.load_game()
+		var state := FX.scenario(cat, "phantom-ready")
+		state.economy.essence = BigNumber.parse("1e30")
+		var seed := GameManagerNode.new()
+		GameBootstrap.start_with_catalog(seed, cat, state)
+		var now := [1000.0]
+		var g := GameManagerNode.new()
+		g.start(seed._runtime, state, cat, seed._purchases, saves, OfflineClock.new(cat.offline, 1000, func() -> int: return int(now[0])), seed._progression)
+		var notice := ShellNotice.new(); root.add_child(notice)
+		var signals := [0]
+		g.save_failed.connect(func(_c: int) -> void: notice.show_key("status.save_failed"))
+		g.save_succeeded.connect(notice.saved)
+		g.save_succeeded.connect(func() -> void: signals[0] += 1)
+		if automation: print("buy ", g.phantoms.purchase(g.phantoms.preview_purchase("rune")).ok)
+		saves.fail = true; g.save_game(); saves.fail = false
+		saves.ok = 0
+		var cleared := -1.0
+		for i: int in 1200:
+			now[0] += 0.25
+			g._process(0.25)
+			if cleared < 0 and notice.key.is_empty(): cleared = (i + 1) * 0.25
+		print("automation=", automation, " disk_saves=", saves.ok, " signals=", signals[0], " cleared_at_s=", cleared, " key=", notice.key, " blood=", state.runes.blood.level)
+		# offline resume path
+		saves.fail = true; g.save_game(); saves.fail = false
+		var before: int = signals[0]; var disk := saves.ok
+		g.notification(Node.NOTIFICATION_APPLICATION_PAUSED) if false else null
+		g._paused = true; now[0] += 60
+		g.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+		while g.is_catching_up(): g._process(0.0)
+		print("offline: disk_saves=", saves.ok - disk, " signals=", signals[0] - before, " key=", notice.key)
+		g.free(); seed.free()
+	quit()

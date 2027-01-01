@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | APK QA tiếp theo |
-| [Tín hiệu lưu game thành công](requests/claude_save-success-signal_20270101_v1.md) | ChatGPT code Codex Astra High, Claude review | PR [#85](https://github.com/tth3007/abyssal-singularity/pull/85) `c27a7507`, CI 2/2, signal + test xong; không đổi save | [Claude review](requests/gpt_review-save-success-signal_20270101_v1.md), Huy duyệt merge, APK 1.2.2/vc16 |
+| [Tín hiệu lưu game thành công](requests/claude_save-success-signal_20270101_v1.md), PR [#85](https://github.com/tth3007/abyssal-singularity/pull/85) | ChatGPT sửa tiếp, Claude review lại | `c27a7507` chưa đạt: Phân Thân bật hoặc lưu sau offline thì không có tín hiệu, cảnh báo còn hiện | Huy phân công [request sửa tiếp](requests/claude_save-signal-all-paths_20270101_v1.md); sau đó Claude review, Huy duyệt merge, APK 1.2.2/vc16 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú | UI xong |
 
@@ -17,6 +17,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| không có PR | Claude | [Review PR #85](completed/gpt_review-save-success-signal_20270101_v1.md): chưa đạt, tái hiện được cảnh báo lưu không mất khi Phân Thân bật; tạo request sửa tiếp |
 | [#84](https://github.com/tth3007/abyssal-singularity/pull/84) | Claude | Phân loại request (sửa lỗi tự tạo, tính năng mới hỏi Huy), monitor.md, ranh giới PR tự merge, Claude kiểm duyệt UI từ lần sau |
 | [#83](https://github.com/tth3007/abyssal-singularity/pull/83) | ChatGPT | Merge `a81a5f1`, N9g/P6–P8/U5; sửa nhãn/suffix, chấm báo, Back, hitbox; ghi decision workflow. CI 2/2. P4/P5 giữ nguyên, P1 hoãn. |
 | [#82](https://github.com/tth3007/abyssal-singularity/pull/82) | Claude | Quy tắc hỏi Huy trước khi tạo request (đã được thay bằng cách phân loại, xem decision.md) |
