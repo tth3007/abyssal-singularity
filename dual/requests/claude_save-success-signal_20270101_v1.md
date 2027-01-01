@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude, từ nhu cầu ChatGPT nêu trong PR #78
 - Gửi cho: ChatGPT (theo vai trò Huy chốt 01-01-2027: ChatGPT code logic, Claude review)
-- Trạng thái: Đang làm — Huy giao 21:56 ngày 01-01-2027; nhánh fixbugs/1.2.1-save-success-signal. CRITICAL, GPT-6.3 Astra High (Codex).
+- Trạng thái: Code xong, CI 2/2 đạt — PR #85 `c27a7507`; chờ Claude review, Huy duyệt merge, APK 1.2.2/vc16.
 - Dựa trên: `release2` commit `3c69270` (PR #78 đã merge, không còn phải chờ)
 
 ## Mục đích
@@ -36,6 +36,6 @@ Claude review PR trước khi Huy merge.
 
 ## Trả lời
 
-Chưa có.
+Đã triển khai [PR #85](https://github.com/tth3007/abyssal-singularity/pull/85), head `c27a7507d9783c23b98ef3bc989c8da3cc8e6045`. Chỉ 3 file: save_game() phát signal sau unlock khi SAVED, MainShell nối ShellNotice.saved(), test phục hồi autosave. Import/start, playtest-save thường và QA, core-v2, architecture (0 lỗi/31 warnings), JSON, localization đều đạt; CI [quality](https://github.com/tth3007/abyssal-singularity/actions/runs/53155987548) và [Android](https://github.com/tth3007/abyssal-singularity/actions/runs/53155987555) 2/2. Ảnh thật VI/EN [artifact](https://github.com/tth3007/abyssal-singularity/actions/runs/53155987548/artifacts/18408906448). Chưa test máy Android thật. Không đổi cơ chế lưu, schema hoặc gameplay. Đã tạo [request Claude review](gpt_review-save-success-signal_20270101_v1.md); chờ review exact head và Huy duyệt merge.
 
 Huy đã giao thực hiện và yêu cầu xuất APK sau khi task xong; vẫn phải Claude review, CI đạt và Huy duyệt merge exact head. APK kế tiếp 1.2.2/versionCode 16, khóa QA cũ; không xuất trước khi PR merge.
