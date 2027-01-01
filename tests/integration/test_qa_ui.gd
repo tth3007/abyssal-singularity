@@ -183,14 +183,17 @@ func _breakthrough() -> void:
 	shell.page.fields[0].text = "1e64"
 	await _tap(_find("essence"))
 	await _tap(tabs[2])
-	_check(shell._header.visible and page._heading.text == tr("layer.singularity") and page._cycle.get_parent().size.y == 56
+	_check(shell._header.visible and page._heading.text == tr("layer.singularity") and page._panel._count_rule.label.text == "0/10"
 		and page._action.theme_type_variation == &"RuneDetailAction"
-		and page._reward.text.contains("+5") and not page._action.disabled, "Ready quote and compact rows")
-	_check_card_inset(page._current, 10, 8, "Breakthrough requirements")
-	_check_card_inset(page._required, 10, 8, "Breakthrough threshold")
-	_check_card_inset(page._progress, 10, 8, "Breakthrough progress")
-	_check_card_inset(page._reward, 10, 8, "Breakthrough reward")
-	_check_inner_icon(page._reward.get_parent().get_parent().get_child(0), "Breakthrough reward")
+		and page._panel._reward.text.contains("+5") and not page._action.disabled, "Ready quote and compact rows")
+	_check(page._panel._condition_rows.size() == 2
+		and page._panel._condition_rows[0].status.text == "✓" and page._panel._condition_rows[1].status.text == "✓"
+		and page._panel._summary.visible and page._panel._keep.text.begins_with("Giữ:")
+		and page._milestones_button.text == "Dị Điểm Đồ", "Rebirth-style conditions, summary and array")
+	for row: Dictionary in page._panel._condition_rows:
+		_check_card_inset(row.amount, 10, 8, "Breakthrough requirements")
+	_check_card_inset(page._panel._reward, 10, 8, "Breakthrough reward")
+	_check_inner_icon(page._panel._reward_icon, "Breakthrough reward")
 	await _capture("as014-ready-vi")
 	await _tap(page._action)
 	var modal := shell._dialog._dialog
@@ -268,7 +271,7 @@ func _convergence() -> void:
 	await _tap(modal._close)
 	await _tap(page._action)
 	var panel := shell._dialog._breakthrough_panel
-	_check(panel._reset.text == tr("singularity.final") and panel._keep.text.contains("+10")
+	_check(panel._reset.text == tr("singularity.reset_none") and panel._keep.text.contains("+10")
 		and panel._array._rows.size() == 7 and modal._confirm.visible,
 		"Final confirmation includes gift, preserved build and all milestones")
 	await _capture("as014a-confirm-vi")
@@ -281,8 +284,9 @@ func _convergence() -> void:
 		and _gm._game.snapshot().singularity.secret_seals == "10", "Real Convergence and rate")
 	_check(shell._scroll.get_global_rect().encloses(page._eclipse.get_global_rect())
 		and page._action.size.y >= 44, "Converged status and Eclipse fit portrait")
-	_check_card_inset(page._current, 10, 8, "Convergence requirements")
-	_check_card_inset(page._reward, 10, 8, "Convergence income")
+	_check(not page._panel._requirements.visible and page._panel._count_rule.label.text == "10/10"
+		and page._panel._reset.text == tr("singularity.reset_none"), "Convergence no reset")
+	_check_card_inset(page._panel._reward, 10, 8, "Convergence income")
 	_check_card_inset(page._eclipse, 10, 8, "Convergence unlock")
 	await _capture("as014a-converged-vi")
 	await _tap(shell._navigation.tabs[0])

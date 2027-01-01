@@ -1,45 +1,98 @@
 class_name BreakthroughPanel
 extends VBoxContainer
 
-const MATTER := preload("res://assets/ui/icons/mvp2/dark_matter.png")
+const ESSENCE := preload("res://assets/ui/concept/essence.png")
+const ACHIEVED := Color("#a5f68a")
+const UNMET := Color("#f0a9b2")
+const NEXT := Color("#ffd273")
 
+var page_mode := false
+var _count_rule: OrnamentalTextSeparator
 var _reward_box: PanelContainer
 var _cycle: Label
 var _reward: Label
+var _reward_icon: TextureRect
 var _requirements: PanelContainer
-var _ts: Label
-var _essence: Label
+var _conditions_title: Label
+var _condition_rows: Array[Dictionary] = []
 var _summary: PanelContainer
 var _reset: Label
 var _keep: Label
-var _array := SingularityArray.new()
+var _array: SingularityArray
 
 
 func _ready() -> void:
+	mouse_filter = MOUSE_FILTER_PASS
 	add_theme_constant_override(&"separation", 5)
-	add_child(UiParts.thin_rule())
+	if page_mode:
+		_count_rule = OrnamentalTextSeparator.new()
+		_count_rule.font_size = 18
+		add_child(_count_rule)
+	else:
+		add_child(UiParts.thin_rule())
 	_reward_box = UiParts.page_frame(self)
-	var reward := UiParts.stack(UiParts.compact_inset(_reward_box), 2)
-	_cycle = _line(reward, 15, true)
+	var reward := UiParts.stack(UiParts.compact_inset(_reward_box, Vector2(10, 8)), 2)
+	_cycle = _line(reward, 14, true)
+	_cycle.visible = not page_mode
 	var row := UiParts.row(reward, 5)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(UiParts.icon(MATTER, 19))
-	_reward = _line(row, 14, false)
-	_reward.modulate = Color("#a5f68a")
+	_reward_icon = UiParts.icon(get_theme_icon(&"matter", &"Singularity"), 21)
+	row.add_child(_reward_icon)
+	_reward = UiParts.label("", 14)
+	_reward.modulate = ACHIEVED
+	_reward.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(_reward)
 	_requirements = UiParts.page_frame(self)
-	var rules := UiParts.stack(UiParts.compact_inset(_requirements), 3)
-	rules.add_child(UiParts.label("rebirth.conditions", 15))
-	rules.add_child(UiParts.thin_rule())
-	_ts = _line(rules, 13, false)
-	rules.add_child(UiParts.thin_rule())
-	_essence = _line(rules, 13, false)
-	add_child(_array)
+	var rules := UiParts.stack(UiParts.compact_inset(_requirements, Vector2(10, 8)), 0)
+	_conditions_title = UiParts.label("", 15)
+	_conditions_title.theme_type_variation = &"GildedHeading"
+	rules.add_child(_conditions_title)
+	_add_condition(rules, ResetPreview.REBIRTH_ICON, "singularity.cycle")
+	_add_condition(rules, ESSENCE, "currency.essence")
+	if not page_mode:
+		_array = SingularityArray.new()
+		add_child(_array)
 	_summary = UiParts.page_frame(self)
-	var summary := UiParts.stack(UiParts.compact_inset(_summary), 4)
+	var summary := UiParts.stack(UiParts.compact_inset(_summary, Vector2(10, 8)), 4)
 	_reset = _line(summary, 12, false)
-	_reset.modulate = Color("#f0a9b2")
+	_reset.modulate = UNMET
+	summary.add_child(UiParts.thin_rule())
 	_keep = _line(summary, 12, false)
-	_keep.modulate = Color("#ffd273")
+	_keep.modulate = NEXT
+
+
+func _add_condition(parent: VBoxContainer, icon: Texture2D, key: String) -> void:
+	parent.add_child(UiParts.thin_rule())
+	var row := UiParts.row(parent, 4)
+	row.custom_minimum_size.y = 27
+	row.add_child(UiParts.icon(icon, 21))
+	var caption := UiParts.label("", 12)
+	caption.clip_text = true
+	caption.size_flags_horizontal = SIZE_EXPAND_FILL
+	caption.resized.connect(func() -> void: UiParts.fit_text(caption, caption.text, 12))
+	row.add_child(caption)
+	var amount := UiParts.label("", 12)
+	amount.custom_minimum_size.x = 112
+	amount.clip_text = true
+	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	amount.resized.connect(func() -> void: UiParts.fit_text(amount, amount.text, 12))
+	row.add_child(amount)
+	var status := UiParts.label("", 14)
+	status.custom_minimum_size.x = 14
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(status)
+	_condition_rows.append({"key": key, "caption": caption, "amount": amount, "status": status})
+
+
+func _condition(index: int, amount: String, met: bool) -> void:
+	var row := _condition_rows[index]
+	UiParts.fit_text(row.caption, tr(row.key), 12)
+	UiParts.fit_text(row.amount, amount, 12)
+	row.status.text = "✓" if met else "×"
+	row.status.accessibility_name = tr("awakening.met" if met else "awakening.unmet")
+	var color := ACHIEVED if met else UNMET
+	row.amount.modulate = color
+	row.status.modulate = color
 
 
 func _line(parent: Container, font_size: int, centered: bool) -> Label:
@@ -51,17 +104,27 @@ func _line(parent: Container, font_size: int, centered: bool) -> Label:
 
 
 func refresh(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> void:
-	_reward_box.visible = not read_only
-	_requirements.visible = not read_only
+	if page_mode:
+		_count_rule.label.text = "%d/%d" % [quote.count, quote.final_stage]
+	_reward_box.visible = not read_only and (quote.ok or quote.converged)
+	_requirements.visible = not read_only and not quote.converged
 	_summary.visible = not read_only
 	_cycle.text = tr("singularity.transition") % [quote.count, quote.count + 1]
-	_reward.text = tr("singularity.reward") % ("+" + UiParts.wallet_number(BigNumber.parse(str(quote.reward)).serialize()))
-	_ts.text = "✓ %s  %d/%d" % [tr("singularity.cycle"), quote.ts, quote.required_ts] if quote.ts >= quote.required_ts \
-		else "× %s  %d/%d" % [tr("singularity.cycle"), quote.ts, quote.required_ts]
-	_essence.text = "%s %s  %s / %s" % ["✓" if quote.fraction >= 1.0 else "×", tr("currency.essence"),
-		UiParts.wallet_number(view.economy.essence), UiParts.wallet_number(quote.threshold)]
-	_reset.text = tr("singularity.final" if quote.is_final else "singularity.reset")
-	_keep.text = tr("singularity.passive" if quote.is_final else "singularity.keep")
-	if quote.is_final:
+	var reward := "+%s %s" % [UiParts.wallet_number(BigNumber.parse(str(quote.reward)).serialize()),
+		tr("currency.dark_matter")]
+	if quote.converged:
+		reward = tr("currency.dark_matter") + " " + tr("singularity.rate") % UiParts.rate_number(view.singularity.rate)
+	UiParts.fit_text(_reward, reward, 14)
+	_conditions_title.text = tr("rebirth.conditions")
+	_condition(0, "%d / %d" % [quote.ts, quote.required_ts], quote.ts >= quote.required_ts)
+	_condition(1, "%s / %s" % [UiParts.wallet_number(view.economy.essence),
+		UiParts.wallet_number(quote.threshold)], quote.fraction >= 1.0)
+	var preserves := quote.is_final or quote.converged
+	_reset.text = tr("singularity.reset_none" if preserves else "singularity.reset")
+	_keep.text = tr("singularity.keep_all" if preserves else "singularity.keep")
+	if preserves:
+		_keep.text += "\n" + tr("singularity.passive")
+	if quote.is_final and quote.ok:
 		_keep.text += "\n+%d %s" % [quote.seal_gift, tr("currency.seal")]
-	_array.refresh(view.singularity.milestones, quote)
+	if not page_mode:
+		_array.refresh(view.singularity.milestones, quote)
