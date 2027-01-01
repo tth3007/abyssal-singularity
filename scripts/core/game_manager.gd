@@ -29,7 +29,7 @@ var _mutating: bool = false
 func start(
 		runtime: GameRuntime, state: GameState, catalog: ConfigCatalog,
 		purchases: RunePurchaseHandler, saves: SaveService = null, clock: OfflineClock = null,
-		progression: GameProgression = null
+		progression: GameProgression = null, claim_elapsed := true
 ) -> void:
 	if is_started() or runtime == null:
 		return
@@ -40,7 +40,7 @@ func start(
 	_progression = progression
 	_saves = saves
 	_clock = clock if clock != null else OfflineClock.new(catalog.offline, 0)
-	if saves != null and clock != null and clock.checkpoint >= 0:
+	if claim_elapsed and saves != null and clock != null and clock.checkpoint >= 0:
 		_begin_offline()
 	set_process(true)
 

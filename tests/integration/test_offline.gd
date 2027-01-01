@@ -15,6 +15,7 @@ var _utc := 100
 
 func run(directory: String) -> PackedStringArray:
 	_directory = directory
+	_fresh_start_across_second()
 	_lifecycle()
 	_interrupted()
 	_failed_commit()
@@ -62,6 +63,27 @@ func _locked(manager: GameManagerNode) -> bool:
 	return manager.save_game() == SaveResult.Code.UNAVAILABLE \
 			and manager.buy_rune("flame").error_code == PurchaseResult.Code.UNAVAILABLE \
 			and manager.buy_levels("blood", "x1").error_code == PurchaseResult.Code.UNAVAILABLE
+
+
+# The wall clock can cross a second between the first save and the manager start.
+func _fresh_start_across_second() -> void:
+	var reads := [1000]
+	var ticking := func() -> int:
+		reads[0] += 1
+		return reads[0]
+	var manager := GameManagerNode.new()
+	var code := GameBootstrap.start_from_storage(manager, _catalog, _directory, ticking)
+	if code != SaveResult.Code.EMPTY or manager.is_catching_up() or _locked(manager):
+		_failures.append("A fresh game claimed offline time for its own startup.")
+	manager.free()
+	manager = GameManagerNode.new()
+	GameBootstrap.start_from_storage(manager, _catalog, _directory, ticking)
+	if not manager.is_catching_up():
+		_failures.append("A saved game did not claim its elapsed time.")
+	manager.free()
+	for slot: String in [MAIN, BACKUP, TEMP]:
+		if FileAccess.file_exists(_directory.path_join(slot)):
+			DirAccess.remove_absolute(_directory.path_join(slot))
 
 
 func _lifecycle() -> void:
