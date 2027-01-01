@@ -81,21 +81,22 @@ Task ID; changed files; behavior; tests run and results; limitations; next recom
 - From MVP2 onward, routine AS UI work checks the changed entry path and responsive smoke where warranted; full viewport/screenshot/device/accessibility matrix is an integrated end-of-MVP checklist. Report limitations and keep deferred gates open. Update ROADMAP only after the applicable acceptance gate passes.
 
 ## Dual collaboration (mandatory)
-Owner rule (01-01-2027). `dual/` is the shared workspace for ChatGPT and Claude: `dual/report.md` lists the tasks, `dual/guidelines/` holds the instructions, `dual/resources/` holds images and reference files, `dual/requests/` holds proposals from either side. When the owner gives a collaboration command (lệnh cộng tác):
-1. Fetch and create a separate task branch from the latest `origin/release2`, named by GIT_WORKFLOW.md.
-2. Read `dual/report.md` to see which tasks are open and which files need changes. Check open PRs so that no task is done twice.
-3. Read the linked file in `dual/guidelines/` for each task. Open the files it names in `dual/resources/` when a reference is needed.
-4. Do the tasks on that branch, within the [work split](#ui-and-model-routing-mandatory). If data or logic is missing, add a row under "Cần Claude" in the report instead of guessing.
-5. When a task is finished, set its row in `dual/report.md` to `Xong` with the branch or PR, in the same branch and PR as the work. Never mark unfinished or unverified work `Xong`; state what remains.
-6. New tasks are appended to the report. Keep old rows and old guideline files as history.
+Owner rule (01-01-2027). ChatGPT and Claude exchange work through the **`dual` branch**, folder `dual/`: `requests/` (open), `completed/` (done) and `resources/` (images and reference files). Both commit to that branch directly, without a PR. Game code, data, documentation and rules still go through a PR into `release2` with exact-head owner approval. Read [dual/WORKFLOW.md](dual/WORKFLOW.md) for the full rules and commands.
 
-**Requests.** When the owner says "cộng tác cần đề xuất":
-1. Branch as in step 1 above, then read [dual/requests/README.md](dual/requests/README.md) and every request that is not closed.
-2. Answer the open requests written by the other side: ChatGPT answers `claude_*` files, Claude answers `gpt_*` files. Add the answer under "Trả lời" in the same file; do not rewrite the original text.
-3. Add your own proposals, if any, in a new file: ChatGPT uses `gpt_request_<ddmmyyyy>_v1.md`, Claude uses `claude_request_<ddmmyyyy>_v1.md`. Raise the version (`_v2`) when that name exists.
-4. A request is a proposal, not an approval. Formulas, balance numbers, gameplay and scope changes wait for the owner's decision. Once accepted, add the task to `dual/report.md`, with a guideline when it needs detail.
+File name: `<prefix>_<request-name>_<yyyyMMdd>_<version>.md`. The prefix is the requesting side, `claude` or `gpt`. The version starts at `v1` and rises when the same name and date exist.
 
-`dual/.gdignore` keeps this folder out of Godot import and APK export; do not remove it. Claude's rules for writing a guideline are in [CLAUDE.md](CLAUDE.md).
+**When the owner says "duyệt task team":**
+1. Fetch and check out the latest `origin/dual`. Read the other side's requests by prefix: ChatGPT reads `claude_*`, Claude reads `gpt_*`. If the owner names specific requests, do only those. Check open PRs so that no task is done twice.
+2. Mark the request `Đang làm` with your branch name and push to `dual` before coding.
+3. Create a new task branch from the latest `origin/release2`, named by GIT_WORKFLOW.md. Do the work within the [work split](#ui-and-model-routing-mandatory) and open a PR into `release2`. Keep collaboration files out of that PR.
+4. When the work is done and CI passes, write the result and PR number in the request, move it from `requests/` to `completed/` on `dual`, then ask the owner to approve the PR. Partly done work stays in `requests/` with what remains.
+
+**When you want to request something from the other side:**
+1. Check `requests/`, `completed/` and the latest `release2` code first. Create the file in `dual/requests/` from the template in `dual/README.md` on the `dual` branch, naming exact files and functions.
+2. Add the matching files to `dual/resources/`. Reuse an existing resource instead of copying it.
+3. Push to `dual` and tell the owner, who assigns the work. The other side does not start before the owner's command.
+
+A request is a proposal, not an approval. Formulas, balance numbers, gameplay and scope changes wait for the owner's decision. Never merge `dual` and `release2` into each other, and never force push `dual`. The older `dual/` files on `release2`, other than WORKFLOW.md, are frozen history. Keep `dual/.gdignore` there: it keeps the folder out of Godot import and APK export.
 
 ## GitHub delivery (mandatory)
 - Bootstrap main once, then create release from the same commit. Subsequent tasks branch from latest origin/release using the naming rules in GIT_WORKFLOW.md.
