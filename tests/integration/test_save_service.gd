@@ -3,7 +3,7 @@ extends RefCounted
 const MAIN := SaveService.MAIN
 const BACKUP := SaveService.BACKUP
 const TEMP := SaveService.TEMP
-const FUTURE := '{"schema_version":9}'
+const FUTURE := '{"schema_version":10}'
 const BROKEN := '{"schema_version":1,"runes":'
 
 var _catalog: ConfigCatalog
@@ -112,7 +112,7 @@ func _blocked_saves() -> void:
 				or _read(MAIN) != pair[0] or _read(BACKUP) != pair[1]:
 			_failures.append("Blocked storage was writable.")
 	_write(BACKUP, valid)
-	var ambiguous := '{"schema_version":9,' + valid.substr(1)
+	var ambiguous := '{"schema_version":10,' + valid.substr(1)
 	_write(MAIN, ambiguous)
 	var duplicate := SaveService.new(_codec, _directory)
 	if duplicate.load_game().code != SaveResult.Code.FUTURE_VERSION \

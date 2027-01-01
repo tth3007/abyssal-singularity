@@ -176,7 +176,7 @@ Acceptance logic tối thiểu: n tại cap và sau TH bất biến; Power×2, S
 
 ## 9. AS-015A — Ám Điện (Huy duyệt 01-01-2027)
 
-Ám Điện mở vĩnh viễn từ Đột Phá 2, mua bằng Dị Chất nguyên. Data `data/progression/dark_hall.json` có ID ổn định, gate, step và bảng giá từng cấp. Phân Thân chưa triển khai, giữ khóa.
+Ám Điện mở vĩnh viễn từ Đột Phá 2, mua bằng Dị Chất nguyên. Data `data/progression/dark_hall.json` có ID ổn định, gate, step và bảng giá từng cấp. Phân Thân theo §10.
 
 | ID | Tên | Mỗi cấp | Giá cấp 1 / 2 / 3 (Dị Chất) | Mở |
 |---|---|---|---|---|
@@ -188,3 +188,21 @@ Acceptance logic tối thiểu: n tại cap và sau TH bất biến; Power×2, S
 Mỗi item tối đa 3 cấp. Bonus cộng theo cấp, không lũy thừa. Thưởng Đột Phá = thưởng cơ sở đã làm tròn nguyên + cấp Cường Hóa, áp dụng trước guard ví, không hồi tố, không ảnh hưởng passive. Giá Tịnh Hóa = max(1, ceil(c × 1.6^n × (10-L)/10)); tính thập phân chính xác, làm tròn một lần cuối, không giảm giá các lần mua đã commit. Dẫn Năng chỉ nhân output cuối từ Tinh Thể sang Nguyên Năng, không tăng các tầng trung gian. Hợp Nhất nhân passive rate cũ với (1 + 0.1L), không thay gate hoặc tiêu Tinh Hoa. Online và offline đều đọc cấp ở snapshot đầu, không tự mua item offline và không sinh cascade. Giá/level/balance/revision từ quote live, revalidate, stage, ghi save rồi mới publish; stale, vượt trần, thiếu ví/mốc hoặc lỗi save không debit/cấp rank.
 
 Schema 8 của Core V2 thêm dictionary `dark_hall` theo ID/rank nguyên 1..3; giá trị 0 không lưu. Load schema 7 hợp lệ (chỉ `economy_rules=core_v2`) mặc định cấp 0, không thay số dư hoặc progression, ghi v8 ở lần save tiếp theo và giữ cơ chế backup/rollback. Không chuyển đổi V1, không thay namespace. Unknown ID, rank không nguyên, vượt cap hay rank chưa đạt gate bị từ chối. Giữ cấp qua Thăng Hoa, Tái Sinh, Đột Phá 1–9 và Hợp Nhất; GM Reset QA mới xóa. GM có fixture ĐP2 và Hợp Nhất, không chạy pacing bằng fixture. Mọi sửa giá/mốc/hiệu ứng sau đây cần Huy duyệt; chưa nghiệm thu pacing thật.
+
+## 10. AS-016 — Phân Thân
+
+Phân Thân dùng Nguyên Năng mua quyền vĩnh viễn một lần, theo `data/progression/phantoms.json`:
+
+| ID | Tên | Mở | Giá Nguyên Năng |
+|---|---|---:|---:|
+| rune | Luyện Ấn | ĐP3 | 30 |
+| ascension | Thăng Hoa | ĐP3 | 100 |
+| rebirth | Tái Sinh | ĐP3 | 1000 |
+| soul_shop | Hồn Điện | ĐP5 | 10 |
+| talent | Thiên Phú | ĐP7 | 10000 |
+
+Mua bằng quote live, so sánh Nguyên Năng và Khuếch Đại trước/sau; tùy chọn không hiện lại cảnh báo chỉ được lưu nếu mua thành công. Quyền, bật/tắt, ưu tiên và cooldown được giữ qua các reset thấp hơn và Hợp Nhất. Luyện Ấn/Hồn Điện/Thiên Phú bật khi mua; Thăng Hoa và Tái Sinh mặc định tắt. Tái Sinh cần ngưỡng thưởng Hồn Thạch nguyên dương được người chơi xác nhận; không tự Đột Phá. Hồn Điện ưu tiên nhóm đã chọn rồi thứ tự chuẩn, Thiên Phú ưu tiên nhánh đã chọn rồi các nhánh còn lại, chỉ mua node hợp lệ sau TS10. Luyện Ấn ưu tiên mở Ấn còn khóa hợp lệ rồi nâng cấp theo thứ tự chuẩn và chế độ mua hiện hành.
+
+Online xử lý sau mỗi tick 0,25 giây theo thứ tự Hồn Điện → Thiên Phú → Luyện Ấn → Thăng Hoa → Tái Sinh, đọc lại trạng thái sau từng thao tác. Mỗi loại tối đa một hành động thành công/giây; cooldown 4 tick chỉ bắt đầu khi giao dịch được ghi thành công. Tối đa một reset mỗi tick; nếu Thăng Hoa chặn Tái Sinh đang đủ điều kiện thì giữ ưu tiên Tái Sinh tick tiếp theo nếu còn hợp lệ. Stage trên state tách biệt, ghi save batch rồi publish; khi lỗi save không cấp quyền, không debit, không consume cooldown cho hành động chưa commit. Không chạy automation/cooldown hoặc auto-reset khi tính offline snapshot.
+
+Schema 9 Core V2 lưu quyền, toggles, cooldown, ngưỡng, ưu tiên, cảnh báo và ưu tiên reset đang chờ. Chỉ load schema 7/8 hợp lệ `economy_rules=core_v2` làm mặc định Phân Thân trống; giữ Ám Điện v8, không sửa V1 hoặc namespace save. GM fixture ĐP3/7 phục vụ kiểm thử tính năng, pacing vẫn chạy tự nhiên. Giá/mốc và cân bằng chưa nghiệm thu trên thiết bị.

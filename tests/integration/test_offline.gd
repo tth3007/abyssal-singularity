@@ -159,7 +159,7 @@ func _failed_commit() -> void:
 	var initial := manager.snapshot()
 	var failures: Array[int] = []
 	manager.save_failed.connect(func(code: SaveResult.Code) -> void: failures.append(code))
-	var future := '{"schema_version":9}'
+	var future := '{"schema_version":10}'
 	_write(future, TEMP)
 	_finish(manager)
 	manager._process(100.0)

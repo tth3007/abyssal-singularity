@@ -19,7 +19,7 @@ static func catalog(source: ConfigCatalog) -> Dictionary:
 		"runes": runes, "rebirth_threshold": threshold.serialize(),
 		"resonance_pairs": pairs, "max_resonance_links": source.max_resonance_links,
 		"mastery_milestones": milestones, "awakening": _awakening_catalog(source.awakening),
-		"talents": source.talents.catalog(), "dark_hall_gate": source.dark_hall.shop_gate,
+		"talents": source.talents.catalog(), "dark_hall_gate": source.dark_hall.shop_gate, "phantom_gate": source.phantoms.gate("rune"),
 	}
 
 

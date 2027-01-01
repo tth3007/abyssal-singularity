@@ -138,3 +138,7 @@ Validate unlocked pool membership, unique stable relic IDs, nonnegative integer 
 ### AS-015A — Ám Điện
 
 Data progression/dark_hall.json: shop gate và bốn ID với gate, step và ba giá nguyên tăng dần. Save schema 8 chứa dark_hall dictionary chỉ có rank dương hợp lệ. Giữ các state Core V2 trước đó, backup/rollback tiêu chuẩn; không ghi vào V1. Xem CORE_V2_CONTRACT.md §9.
+
+### AS-016 — Phân Thân
+
+`data/progression/phantoms.json`: năm ID ổn định, gate Đột Phá, chi phí Nguyên Năng, cooldown 4 tick. Save schema 9 Core V2 thêm dictionary `phantoms` gồm ownership, enabled, cooldown, ngưỡng Tái Sinh, ưu tiên Hồn Điện/Thiên Phú, cảnh báo và reset đang chờ. Schema 7/8 Core V2 hợp lệ được đọc với state Phân Thân mặc định, giữ nguyên Ám Điện v8; không migration từ V1. Validate ID và gate, enabled subset, cooldown và ngưỡng; save/recovery dùng giao dịch hiện hành. Xem CORE_V2_CONTRACT.md §10.

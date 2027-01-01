@@ -42,7 +42,7 @@ func _init(
 
 
 # A negative max_steps runs every pending step. Zero elapsed only drains pending steps.
-func advance(elapsed: float, max_steps := -1) -> int:
+func advance(elapsed: float, max_steps := -1, after_step := Callable()) -> int:
 	if _failed or not is_finite(elapsed) or elapsed < 0.0:
 		return 0
 	if elapsed > 0.0:
@@ -53,6 +53,8 @@ func advance(elapsed: float, max_steps := -1) -> int:
 			_failed = true
 			break
 		_clock.consume_step()
+		if after_step.is_valid():
+			after_step.call()
 		committed += 1
 	return committed
 

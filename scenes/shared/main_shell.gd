@@ -81,7 +81,6 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	if _game.is_catching_up():
 		_offline_progress(0.0)
 	_refresh()
-
 func _build_pages(visuals: Dictionary) -> void:
 	_header = ResourceHeader.new()
 	_header.name = "ResourceHeader"
@@ -136,6 +135,7 @@ func _build_pages(visuals: Dictionary) -> void:
 			_show_action_failure(_game.buy_matter_upgrade(quote))
 			_refresh())
 	_singularity.requested.connect(func() -> void: _dialog.preview_breakthrough())
+	_singularity.phantom_purchase_requested.connect(func(quote: PhantomQuote) -> void: _dialog.preview_phantom(quote))
 	_singularity.milestones_requested.connect(func() -> void: _dialog.preview_breakthrough(true))
 	pages.add_child(_singularity)
 	_singularity._tabs.selection_changed.connect(func(_index: int) -> void:
@@ -143,6 +143,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	_settings = LanguageSettings.new()
 	_settings.language_selected.connect(_choose_language)
 	_settings.motion_selected.connect(_set_reduced_motion)
+	_settings.warning_selected.connect(func(enabled: bool) -> void: _show_action_failure(_game.phantoms.set_warning(enabled)))
 	_settings.closed.connect(_open.bind("runes"))
 	pages.add_child(_settings)
 	_navigation = ShellNavigation.new()
@@ -150,6 +151,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	_navigation.section_requested.connect(_open)
 
 func _refresh() -> void:
+	_mode = _game.phantoms.mode()
 	if _talent.visible:
 		var talent_view := _game.ui_snapshot(_mode, "talent")
 		if talent_view.has("talent"):
@@ -190,7 +192,7 @@ func _refresh() -> void:
 		_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _section == "soul_shop" else ScrollContainer.SCROLL_MODE_AUTO
 		_chapter_sync = false
 	if _settings.visible:
-		_settings.refresh(view.reduced_motion, view.active)
+		_settings.refresh(view.reduced_motion, view.active, _game.phantoms.warning_enabled(), _game.phantoms.available())
 	if _navigation_dirty:
 		_navigation.refresh(_section, view.reduced_motion)
 		_navigation_dirty = false
@@ -209,7 +211,6 @@ func _modal_changed(open: bool) -> void:
 func _open_resonance_effect(anchor: Button, title: String, effect: String, color: Color) -> void:
 	if not _dialog.is_open():
 		_stat_popover.open_effect(anchor, title, effect, color)
-
 func _open_stat(index: int) -> void:
 	if not _dialog.is_open():
 		_stat_popover.open(index, _header._stats[index], _header.full_stat_values)
@@ -241,9 +242,8 @@ func _buy_soul(id: String) -> void:
 	if not result.ok:
 		_notice = "status.save_failed" if result.error_code == ProgressionResult.Code.SAVE_FAILED 			else "status.unavailable"
 		_refresh()
-
 func _set_mode(mode: String) -> void:
-	_mode = mode
+	_mode = _game.phantoms.choose_mode(mode)
 	_refresh()
 
 func _open(section: String) -> void:

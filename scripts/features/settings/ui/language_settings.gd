@@ -3,6 +3,7 @@ extends PanelContainer
 
 signal language_selected(locale: String)
 signal motion_selected(enabled: bool)
+signal warning_selected(enabled: bool)
 signal closed
 
 const VALUE_WIDTH := 120
@@ -21,6 +22,10 @@ var _version_label: Label
 var _version: Label
 var _qa_badge: Label
 var _close: Button
+var _warning_row: HBoxContainer
+var _warning_rule: Control
+var _warning_label: Label
+var _warning_choice: Button
 
 
 func _ready() -> void:
@@ -66,6 +71,18 @@ func _ready() -> void:
 	content.add_child(help_inset)
 	help_inset.add_child(_motion_help)
 	content.add_child(UiParts.diamond_rule())
+	_warning_row = _settings_row(content, preload("res://assets/ui/icons/mvp2/purification/phantom.png"))
+	_warning_label = _row_label(_warning_row)
+	_warning_choice = UiParts.button("")
+	_warning_choice.theme_type_variation = &"SettingsToggle"
+	_warning_choice.custom_minimum_size = Vector2(VALUE_WIDTH, CONTROL_HEIGHT)
+	_warning_choice.toggle_mode = true
+	_warning_choice.toggled.connect(warning_selected.emit)
+	_warning_row.add_child(_warning_choice)
+	_warning_rule = UiParts.diamond_rule()
+	content.add_child(_warning_rule)
+	_warning_row.hide()
+	_warning_rule.hide()
 	var version_row := _settings_row(content, preload("res://assets/ui/icons/settings_version.svg"))
 	_version_label = _row_label(version_row)
 	_version = UiParts.label(str(ProjectSettings.get_setting("application/config/version")), 14)
@@ -94,7 +111,13 @@ func _ready() -> void:
 	outer.add_child(_close)
 
 
-func refresh(reduced_motion: bool, active: bool) -> void:
+func refresh(reduced_motion: bool, active: bool, phantom_warning := true, phantom_available := false) -> void:
+	_warning_row.visible = phantom_available
+	_warning_rule.visible = phantom_available
+	_warning_label.text = tr("phantom.warning_setting")
+	_warning_choice.text = tr("settings.effects_on" if phantom_warning else "settings.effects_off")
+	_warning_choice.set_pressed_no_signal(phantom_warning)
+	_warning_choice.disabled = not active
 	_title.text = tr("nav.settings")
 	_close.text = tr("action.close")
 	_close.accessibility_name = _close.text

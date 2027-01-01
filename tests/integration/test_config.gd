@@ -89,6 +89,11 @@ func _check_invalid_catalogs(service: ConfigService) -> void:
 	_reject(service, root, hall_path, hall.replace("[2, 5, 12]", "[2, 2, 12]"), "dark_hall")
 	_reject(service, root, hall_path, hall.replace("\"gate\": 10", "\"gate\": 9"), "dark_hall")
 	_write(hall_path, hall)
+	var phantom_path := root.path_join("progression/phantoms.json")
+	var phantom := FileAccess.get_file_as_string(phantom_path)
+	_reject(service, root, phantom_path, phantom.replace("\"cooldown_ticks\": 4", "\"cooldown_ticks\": 3"), "phantoms")
+	_reject(service, root, phantom_path, phantom.replace("\"gate\": 7", "\"gate\": 6"), "phantoms")
+	_write(phantom_path, phantom)
 	_expect(service.load_catalog(root) != null and service.errors().is_empty(), "Recover after invalid config")
 	for key: String in paths:
 		var fixture := root.path_join(key + ".json")

@@ -4,7 +4,7 @@ extends RefCounted
 const SCENARIOS := {
 	"ts1-resonance": 1, "ts3-formation": 3, "ts6-refinement": 6,
 	"ts9-boundary": 9, "ts10-transcendence": 10, "ten-runes": 0,
-	"convergence-ready": 10, "dark-hall-ready": 0, "dark-hall-converged": 0,
+	"convergence-ready": 10, "dark-hall-ready": 0, "dark-hall-converged": 0, "phantom-ready": 0, "phantom-all": 0,
 }
 # Input limits for QA, independent of the live balance.
 const MAX_ASCENSION := 100
@@ -12,6 +12,11 @@ const MAX_CYCLE := 1_000_000
 
 
 static func scenario(catalog: ConfigCatalog, id: String) -> GameState:
+	if id in ["phantom-ready", "phantom-all"]:
+		var phantom := scenario(catalog, "dark-hall-ready")
+		phantom.breakthroughs = catalog.phantoms.gate("rune") if id == "phantom-ready" else catalog.phantoms.gate("talent")
+		phantom.purification.energy = BigNumber.parse("20000")
+		return phantom
 	if id in ["dark-hall-ready", "dark-hall-converged"]:
 		var hall := scenario(catalog, "convergence-ready")
 		hall.breakthroughs = catalog.dark_hall.shop_gate if id == "dark-hall-ready" else catalog.breakthrough.convergence_count

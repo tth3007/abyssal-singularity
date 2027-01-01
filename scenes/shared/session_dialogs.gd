@@ -9,6 +9,8 @@ var _game: GameManagerNode
 var _formation_gate: int
 var _dialog: PresentationDialog
 var _breakthrough_quote: BreakthroughQuote
+var _phantom_quote: PhantomQuote
+var _phantom_panel: PhantomPurchasePanel
 var _breakthrough_panel: BreakthroughPanel
 var _rebirth_quote: RebirthQuote
 var _requirements: RebirthRequirements
@@ -31,6 +33,9 @@ func bind(game: GameManagerNode, config: Dictionary) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_dialog = PresentationDialog.new()
 	add_child(_dialog)
+	_phantom_panel = PhantomPurchasePanel.new()
+	_dialog._extra.add_child(_phantom_panel)
+	_phantom_panel.minimum_size_changed.connect(_layout_phantom.call_deferred)
 	_breakthrough_panel = BreakthroughPanel.new()
 	_dialog._extra.add_child(_breakthrough_panel)
 	_breakthrough_panel.minimum_size_changed.connect(_layout_breakthrough.call_deferred)
@@ -114,6 +119,34 @@ func _layout_breakthrough() -> void:
 		_dialog._layout()
 
 
+func preview_phantom(quote: PhantomQuote) -> void:
+	if is_open() or quote == null or not quote.ok:
+		return
+	if not _game.phantoms.warning_enabled():
+		_game.phantoms.purchase(quote)
+		return
+	_phantom_quote = quote
+	_open("phantom")
+	_phantom_panel.warning.set_pressed_no_signal(false)
+	_render_phantom()
+
+
+func _render_phantom() -> void:
+	_phantom_quote = _game.phantoms.preview_purchase(_phantom_quote.id)
+	if _phantom_quote.before == null:
+		_close()
+		return
+	_phantom_panel.refresh(_phantom_quote, _game.phantoms)
+	_dialog.show_panel(tr("phantom." + _phantom_quote.id), PhantomScreen.ART[_phantom_quote.id], _error,
+		_phantom_panel, tr("action.confirm"), _phantom_quote.ok)
+	_layout_phantom.call_deferred()
+
+
+func _layout_phantom() -> void:
+	if _mode == "phantom" and _dialog.visible:
+		_dialog._layout()
+
+
 func preview_rebirth() -> void:
 	if is_open() or _game.is_catching_up():
 		return
@@ -158,6 +191,8 @@ func refresh() -> void:
 	if _busy:
 		return
 	match _mode:
+		"phantom":
+			_render_phantom()
 		"ascension":
 			_render_preview(ResetPreview.ascension(_game, _entry))
 		"rebirth":
@@ -220,12 +255,14 @@ func _render_preview(quote: Dictionary) -> void:
 func _confirm() -> void:
 	if _busy or _dialog._confirm.disabled or _game.is_catching_up():
 		return
-	if _mode not in ["ascension", "rebirth", "breakthrough", "respec"]:
+	if _mode not in ["ascension", "rebirth", "breakthrough", "respec", "phantom"]:
 		return
 	_busy = true
 	_dialog._confirm.disabled = true
 	var result: ProgressionResult
 	match _mode:
+		"phantom":
+			result = _game.phantoms.purchase(_phantom_quote, _phantom_panel.warning.button_pressed)
 		"ascension":
 			result = _game.ascend(_entry.id)
 		"rebirth":

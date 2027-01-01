@@ -2,6 +2,7 @@ class_name ConfigSchema
 extends RefCounted
 
 const OBJECTS := {
+	"progression/phantoms": {"cooldown_ticks": "positive_count", "phantoms": "array"},
 	"progression/dark_hall": {"shop_gate": "positive_count", "dark_upgrades": "array"},
 	"generators/purification": {"price_growth_tenths": "positive_count",
 		"output_per_second": "positive_big", "amplification_factor": "positive", "tiers": "array"},
@@ -21,6 +22,7 @@ const OBJECTS := {
 	"resonance/resonance": {"max_links": "positive_count", "pairs": "array"},
 }
 const COLLECTIONS := {
+	"progression/phantoms": "phantoms",
 	"progression/dark_hall": "dark_upgrades",
 	"generators/purification": "tiers",
 	"progression/breakthrough": "array_nodes",
@@ -31,6 +33,7 @@ const COLLECTIONS := {
 	"resonance/resonance": "pairs", "mastery/mastery": "milestones",
 }
 const RECORDS := {
+	"phantoms": {"id": "id", "gate": "positive_count", "cost": "positive_big"},
 	"dark_upgrades": {"id": "id", "gate": "positive_count", "step": "positive_count", "prices": "array"},
 	"tiers": {"id": "id", "base_cost": "positive_count"},
 	"array_nodes": {"id": "id", "stage": "positive_count", "factor": "positive"},

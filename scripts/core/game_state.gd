@@ -8,6 +8,7 @@ var rebirth_count: int = 0
 var breakthroughs := 0
 var dark_matter := 0
 var dark_hall_levels: Dictionary[String, int] = {}
+var phantoms := PhantomState.new()
 var matter_remainder := 0.0
 var secret_seals := 0
 var purification := PurificationState.new()
@@ -53,6 +54,7 @@ func snapshot() -> Dictionary:
 		result["singularity"] = singularity_snapshot()
 		result["purification"] = purification.snapshot()
 		result["dark_hall"] = dark_hall_levels.duplicate()
+		result["phantoms"] = phantoms.snapshot()
 	return result
 
 
@@ -80,6 +82,8 @@ func commit_progression(staged: GameState) -> void:
 	breakthroughs = staged.breakthroughs
 	dark_matter = staged.dark_matter
 	dark_hall_levels = staged.dark_hall_levels
+	phantoms = staged.phantoms
+	buy_mode = staged.buy_mode
 	matter_remainder = staged.matter_remainder
 	secret_seals = staged.secret_seals
 	purification = staged.purification
@@ -102,6 +106,7 @@ func simulation_copy() -> GameState:
 	staged.breakthroughs = breakthroughs
 	staged.dark_matter = dark_matter
 	staged.dark_hall_levels = dark_hall_levels.duplicate()
+	staged.phantoms = phantoms.copy()
 	staged.matter_remainder = matter_remainder
 	staged.secret_seals = secret_seals
 	staged.purification = purification.copy()

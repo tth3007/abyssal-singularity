@@ -103,6 +103,7 @@ func _save_compatibility() -> void:
 	var v7: Dictionary = JSON.parse_string(_codec.encode(state, NOW, 0.0))
 	v7.schema_version = 7
 	v7.erase("dark_hall")
+	v7.erase("phantoms")
 	var original := JSON.stringify(v7)
 	var decoded := _codec.decode(original)
 	_check(decoded.state != null and decoded.state.dark_hall_levels.is_empty()
