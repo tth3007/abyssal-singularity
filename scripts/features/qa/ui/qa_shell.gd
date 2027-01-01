@@ -83,7 +83,7 @@ func request(field: String, value := "", id := "", rank := "") -> void:
 	page.feedback(error)
 	if not error.is_empty():
 		return
-	_notice = ""
+	_notice_popup.dismiss_transient()
 	_refresh()
 	if field == "scenario":
 		_open("runes")

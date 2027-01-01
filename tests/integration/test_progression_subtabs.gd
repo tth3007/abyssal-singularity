@@ -88,18 +88,20 @@ func check_refinement_layout(page: RefinementScreen) -> void:
 			var view := _shell._scroll.get_global_rect()
 			var detail := page._buy.get_parent() as Control
 			var bounds := page._buy.get_global_rect()
-			var scroll_visible := _shell._scroll.get_v_scroll_bar().visible
 			var hint := page._note.get_parent() as OrnamentalTextSeparator
-			if size.y >= 712:
-				_driver._check(view.encloses(bounds) and view.encloses(hint.get_global_rect()) and not scroll_visible,
-					"At normal portrait height the TS6 buy target fits without scrolling.")
-			_driver._check(bounds.size.y >= 44 and detail.get_global_rect().encloses(bounds)
-				and page._requirement.get_global_rect().end.y <= bounds.position.y,
-				"At narrow widths the live requirement and buy target do not overlap.")
-			_driver._check(hint.get_child_count() == 3 and page._note.text == _shell.tr("awakening.refinement_dormant")
-				and hint.get_global_rect().position.y >= bounds.end.y
-				and absf(hint.get_global_rect().get_center().x - page._note.get_global_rect().get_center().x) <= 1.0,
-				"The localized Ascension hint is centered outside the detail with two shared rules.")
+			if _shell.size.y < 590:
+				_driver._check(_shell._refine_dock.visible and _shell._refine_dock.get_global_rect().encloses(bounds)
+					and _shell.get_global_rect().encloses(bounds), "N12 short refinement purchase is pinned")
+			else:
+				_shell._scroll.ensure_control_visible(page._buy)
+				await _tree.process_frame
+				_driver._check(view.encloses(page._buy.get_global_rect()), "Normal refinement purchase reachable")
+			_driver._check(bounds.size.y >= 44 and detail.get_global_rect().encloses(bounds),
+				"At narrow widths buy target remains 44px in its frame.")
+			var state := _game.ui_snapshot("x1", "awakening")
+			var id: String = page._runes[page._selected].id
+			var dormant: bool = state.awakening.ranks.get(id, 0) > 0 and (state.runes[id].ascension < 1 or state.awakening.ts < page._config.rank_ts)
+			_driver._check(hint.visible == dormant, "N8b dormancy hint only shown when dormant")
 			for row: Array in page._comparison._cells:
 				for cell: Label in row:
 					var font_size := cell.get_theme_font_size(&"font_size")

@@ -28,6 +28,9 @@ var _effect: Label
 var _comparison: ComparisonTable
 var _purchase: Button
 var _respec: Button
+var _purchase_parent: VBoxContainer
+var _purchase_index := 0
+var _dock: VBoxContainer
 
 
 func configure(game: GameManagerNode, nodes: Dictionary) -> void:
@@ -83,6 +86,10 @@ func _ready() -> void:
 	_columns.resized.connect(_fit_branch_titles)
 	_selected = _trees[0].first_id
 	_build_detail(body)
+	_dock = UiParts.stack(UiParts.compact_inset(UiParts.page_frame(page)), 2)
+	_dock.get_parent().get_parent().hide()
+	resized.connect(_update_dock)
+	_update_dock()
 
 
 func _build_detail(body: VBoxContainer) -> void:
@@ -105,6 +112,8 @@ func _build_detail(body: VBoxContainer) -> void:
 	_purchase.custom_minimum_size.y = 44
 	_purchase.pressed.connect(func() -> void: purchase_requested.emit(_purchase_quote))
 	detail.add_child(_purchase)
+	_purchase_parent = detail
+	_purchase_index = _purchase.get_index()
 	_points_hint = UiParts.wrapped("", 12)
 	_points_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_points_hint.modulate = Color("#ffd273")
@@ -189,3 +198,15 @@ func _effect_text(id: String) -> String:
 	if node.condition > 0 and node.branch in ["chronomancer", "necromancer"]:
 		return format % [percent, node.condition]
 	return format % percent
+
+
+func _update_dock() -> void:
+	if _dock == null:
+		return
+	var pin := size.y < 590.0
+	var target := _dock if pin else _purchase_parent
+	if _purchase.get_parent() != target:
+		_purchase.reparent(target, false)
+		if not pin:
+			_purchase_parent.move_child(_purchase, _purchase_index)
+	_dock.get_parent().get_parent().visible = pin

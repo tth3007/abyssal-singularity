@@ -116,6 +116,7 @@ func _refresh_detail(view: Dictionary, build: Dictionary, cap: int) -> void:
 	var note := tr("awakening.refinement_dormant" if dormant else "awakening.refinement_hint")
 	_comparison.display(rows, 0, {0: note})
 	_note.text = tr("awakening.refinement_dormant")
+	_note.get_parent().visible = dormant
 	_refresh_requirement(ascension, rank == cap)
 	_refresh_price(view.active, rank == cap)
 

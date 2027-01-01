@@ -21,6 +21,9 @@ var _pair_chips: RuneOrbitPairs
 var _active_pairs: Array[Vector2i] = []
 var _orbit: RuneOrbit
 var _orbit_title: Label
+var _control_header: VBoxContainer
+var _compact_controls: HBoxContainer
+var _buy_controls: HBoxContainer
 var _rebirth_ready := false
 var _compact := false
 var _short := false
@@ -99,6 +102,7 @@ func _build_controls(stack: VBoxContainer) -> void:
 	padding.add_theme_constant_override(&"margin_right", 4)
 	stack.add_child(padding)
 	var header := UiParts.stack(padding, 1)
+	_control_header = header
 	_orbit_title = UiParts.label("", 13)
 	_orbit_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_orbit_title.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -107,6 +111,7 @@ func _build_controls(stack: VBoxContainer) -> void:
 	_orbit_title.clip_text = true
 	header.add_child(_orbit_title)
 	var controls := UiParts.row(header, 3)
+	_buy_controls = controls
 	controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	_orbit_title.resized.connect(func() -> void: UiParts.fit_text(_orbit_title, _orbit_title.text, 13))
 	var group := ButtonGroup.new()
@@ -122,6 +127,8 @@ func _build_controls(stack: VBoxContainer) -> void:
 		button.pressed.connect(func() -> void: mode_changed.emit(mode))
 		controls.add_child(button)
 		_modes.append(button)
+	_compact_controls = UiParts.row(header, 4)
+	_compact_controls.hide()
 
 
 func refresh(view: Dictionary, mode: String, rebirth_ready: bool) -> void:
@@ -147,6 +154,14 @@ func set_compact(compact: bool, short: bool) -> void:
 	add_theme_constant_override(&"separation", 1 if compact else 3)
 	_card.set_compact(compact, short)
 	_orbit.custom_minimum_size.y = 218 if compact else 296
+	var target: Container = _compact_controls if short else _control_header
+	if _orbit_title.get_parent() != target:
+		_orbit_title.reparent(target, false)
+		_buy_controls.reparent(target, false)
+		if not short:
+			_control_header.move_child(_orbit_title, 0)
+			_control_header.move_child(_buy_controls, 1)
+	_compact_controls.visible = short
 
 
 func _select(index: int) -> void:

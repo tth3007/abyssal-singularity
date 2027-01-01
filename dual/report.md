@@ -14,11 +14,11 @@ Viết tắt thư mục: `shared/` là `scenes/shared/`, `features/` là `script
 |---|---|---|---|---|---|
 | L1, U1 | Ấn tối đa không mời Thăng Hoa, hiện bậc/giới hạn | `features/rune/ui/rune_card.gd`, `rune_overview_row.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
 | L2 | Thiên Phú, Tinh Thông không báo khóa sau Đột Phá | `features/rebirth/ui/rebirth_requirements.gd`, `shared/session_dialogs.gd` | A | Xong | PR #75 |
-| L3 | Nguồn Lũy Thừa có Linh Trận | `localization/*.po` | B | Chữ đúng; còn đưa vào popup ở P1 | PR #75 |
+| L3 | Nguồn Lũy Thừa có Linh Trận | `localization/*.po` | B | Xong (popup nguồn chỉ số cơ bản) | fixbugs/1.2.1-dual-ui-priority-b |
 | L4 | Sửa luật cũ trong tài liệu UI | `UI_DESIGN.md`, `UI_IMPLEMENTATION_SPEC.md` | B | Xong | PR #75 |
 | U2 | Giải thích thưởng Tái Sinh | `features/rebirth/ui/rebirth_requirements.gd` | A | Xong | PR #75 |
 | U4 | Giải thích điểm Thiên Phú, cảnh báo mất nút | `features/talent/ui/talent_screen.gd`, `features/singularity/ui/breakthrough_panel.gd` | B | Xong | PR #75 |
-| U3, P2, P3 | Bảng "Hiện tại → Sau Đột Phá" | `features/singularity/ui/breakthrough_panel.gd` | B | Đã hiện hệ số mốc từ quote; bảng so sánh chi tiết chưa làm | PR #75 (chú thích) |
+| U3, P2, P3 | Bảng "Hiện tại → Sau Đột Phá" | `features/singularity/ui/breakthrough_panel.gd` | B | Xong (bảng từ quote, không tính lại ở UI) | fixbugs/1.2.1-dual-ui-priority-b |
 | UI-RESET-2COL | Bố cục Đặt lại/Giữ lại 2 cột bằng nhau, line dọc/ngang, icon mới, từng node mất trong Đặt lại theo quote | `shared/reset_summary.gd`, `features/singularity/ui/breakthrough_panel.gd`, `UI_IMPLEMENTATION_SPEC.md` | A | Xong | PR #75 |
 | K1 | Test UI dùng đúng khung rộng 320 | `tests/integration/*.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
 | N1 | Popup Đột Phá và đặt lại Thiên Phú tự cập nhật báo giá | `shared/session_dialogs.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
@@ -28,12 +28,12 @@ Viết tắt thư mục: `shared/` là `scenes/shared/`, `features/` là `script
 | N5 | Ấn khóa báo đúng lý do | `features/rune/ui/rune_card.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
 | N6 | Lỗi Phân Thân hiện trong thẻ | `features/singularity/ui/phantom_screen.gd` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
 | N7 | Thiên Thực ghi "Sắp ra mắt" | `features/singularity/ui/singularity_screen.gd`, `shared/shell_navigation.gd`, `localization/*.po` | A | Xong | fixbugs/1.2.1-dual-ui-priority-a |
-| N8 | Chữ khớp logic (N8a–N8f) | Xem bảng N8 | B | Chưa làm, trừ N8e (Huy chốt giữ tên "Hợp Nhất") | |
-| N9 | Chữ bị cắt ở bề rộng 320 (N9a–N9g) | Xem bảng N9 | B | Chưa làm | |
-| N10 | Thông báo lỗi tự ẩn, nói rõ lý do | `shared/main_shell.gd` | B | Chưa làm | |
-| N11 | Thống nhất tên gọi | `localization/*.po` | B | Chưa làm | |
-| N12 | Bố cục màn hình thấp | Xem mục N12 | B | Chưa làm | |
-| P1 | Hiện nguồn chỉ số | `shared/stat_popover.gd` | Đề xuất | Chưa làm | |
+| N8 | Chữ khớp logic (N8a–N8f) | Xem bảng N8 | B | Xong; giữ tên Hợp Nhất theo Huy | fixbugs/1.2.1-dual-ui-priority-b |
+| N9 | Chữ bị cắt ở bề rộng 320 (N9a–N9g) | Xem bảng N9 | B | N9a–f Xong; N9g cỡ tối thiểu 10, ellipsis rõ + tooltip ở trường hợp ngoại lệ; chưa kiểm toàn bộ nhãn cực trị | fixbugs/1.2.1-dual-ui-priority-b |
+| N10 | Thông báo lỗi tự ẩn, nói rõ lý do | `shared/main_shell.gd` | B | Lỗi thường Xong; lỗi lưu giữ qua tab, xóa sau hành động lưu thành công đã biết; chờ tín hiệu autosave thành công | fixbugs/1.2.1-dual-ui-priority-b |
+| N11 | Thống nhất tên gọi | `localization/*.po` | B | Xong | fixbugs/1.2.1-dual-ui-priority-b |
+| N12 | Bố cục màn hình thấp | Xem mục N12 | B | Xong (tiêu đề gọn, ghim nút) | fixbugs/1.2.1-dual-ui-priority-b |
+| P1 | Hiện nguồn chỉ số | `shared/stat_popover.gd` | Đề xuất | Nguồn cơ bản Xong; hệ số chi tiết chờ duyệt | fixbugs/1.2.1-dual-ui-priority-b |
 | P4 | Chạm mục khóa thì nói điều kiện | `shared/footer_tab.gd`, `shell_navigation.gd`, `progression_tabs.gd` | Đề xuất | Chưa làm | |
 | P5 | Tên dưới biểu tượng thanh dưới | `shared/footer_tab.gd`, `shell_navigation.gd` | Đề xuất | Chưa làm | |
 | P6 | Chấm báo | `shared/footer_tab.gd`, `features/rune/ui/rune_orbit.gd` | Đề xuất | Chưa làm | |
@@ -51,3 +51,4 @@ Dữ liệu hoặc logic mà UI cần. ChatGPT thêm dòng khi thiếu, Claude l
 |---|---|---|---|
 | U3, P2, P3 | `BreakthroughQuote.now`, `.after`, `.gate_growth`, `.income_growth` | Xong | PR #76 |
 | P1 bản chi tiết | Từng thành phần của Khuếch Đại, Lũy Thừa, Tốc Độ | Chưa làm, chờ Huy yêu cầu | |
+| N10 | Tín hiệu/trạng thái công khai lưu thành công (kể cả autosave) để xóa cảnh báo lỗi lưu; không đổi cơ chế lưu | Chưa làm | fixbugs/1.2.1-dual-ui-priority-b |

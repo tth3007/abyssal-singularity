@@ -69,3 +69,5 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 	await suite._tap(shell._navigation.tabs[0])
 	await preload("res://tests/integration/test_balance_ui.gd").run(suite, shell)
 	await preload("res://tests/integration/test_dual_priority_ui.gd").run(suite, shell)
+
+	await preload("res://tests/integration/test_dual_priority_b.gd").run(suite, shell)

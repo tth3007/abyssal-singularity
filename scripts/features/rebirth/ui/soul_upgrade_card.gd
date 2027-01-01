@@ -104,7 +104,7 @@ func refresh(upgrade: Dictionary, enabled: bool) -> void:
 	_effect.accessibility_name = "%s · %s" % [tr("shop.effect_label"), _effect.text]
 	_price.text = "MAX" if upgrade.maxed else UiParts.localized_number(upgrade.cost)
 	_stone.visible = not upgrade.maxed
-	var minimum_price_width := UiParts.text_width(_price, 9) + 27.0
+	var minimum_price_width := UiParts.text_width(_price, 10) + 27.0
 	action.custom_minimum_size.x = maxf(PRICE_WIDTH, minimum_price_width)
 	UiParts.fit_inline([_price], [12], action.custom_minimum_size.x - 27.0)
 	action.disabled = not enabled or not upgrade.allowed or upgrade.maxed
@@ -114,7 +114,14 @@ func refresh(upgrade: Dictionary, enabled: bool) -> void:
 
 
 func _fit_heading() -> void:
-	UiParts.fit_inline([_title, _level], [14, 11], _heading.size.x - _heading.get_theme_constant(&"separation"))
+	var available := _heading.size.x - _heading.get_theme_constant(&"separation")
+	var full := tr("upgrade.%s" % upgrade_id)
+	_title.text = full
+	if upgrade_id == "ascension_gain" and UiParts.text_width(_title, 10) + UiParts.text_width(_level, 10) > available:
+		_title.text = tr("upgrade.ascension_gain_short")
+	_title.tooltip_text = full
+	_title.accessibility_name = full
+	UiParts.fit_inline([_title, _level], [14, 11], available)
 
 
 func _describe_purchase(upgrade: Dictionary, enabled: bool) -> void:
@@ -123,7 +130,7 @@ func _describe_purchase(upgrade: Dictionary, enabled: bool) -> void:
 		status = "status.maxed"
 	elif not upgrade.allowed and not upgrade.cost.is_empty():
 		status = "status.insufficient_soul_shards"
-	action.accessibility_name = "%s · %s" % [tr("action.upgrade"), _title.text]
+	action.accessibility_name = "%s · %s" % [tr("action.upgrade"), tr("upgrade.%s" % upgrade_id)]
 	var details := PackedStringArray([_level.text, _effect.accessibility_name])
 	if not upgrade.cost.is_empty():
 		details.append("%s %s" % [_price.text, tr("currency.soul_shards")])

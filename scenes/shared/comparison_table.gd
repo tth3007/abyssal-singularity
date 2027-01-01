@@ -13,6 +13,7 @@ var caption_ratio := 1.35
 # Optional icon-only captions; other comparison panels retain their text labels.
 var caption_icons: Array[Texture2D] = []
 var wrap_long_cells := false
+var new_heading_key := "comparison.new"
 var _row_notes: Dictionary[int, String] = {}
 
 
@@ -33,7 +34,7 @@ func display(rows: Array[Array], divider_after := 0, row_notes: Dictionary[int, 
 	_row_notes = row_notes.duplicate()
 	if _cells.size() != rows.size() + 1:
 		_build_rows(rows.size(), divider_after)
-	_update_row(_cells[0], ["", tr("comparison.current"), tr("comparison.new"), 0], true)
+	_update_row(_cells[0], ["", tr("comparison.current"), tr(new_heading_key), 0], true)
 	for index: int in rows.size():
 		_update_row(_cells[index + 1], rows[index], false, index)
 
@@ -81,7 +82,7 @@ func _fit_cell(label: Label, row_index: int) -> void:
 	UiParts.fit_text(label, label.text, 14)
 	if wrap_long_cells and label.size.x > 0:
 		var font_size := label.get_theme_font_size(&"font_size")
-		while font_size > 9 and UiParts.text_width(label, font_size) > label.size.x:
+		while font_size > 10 and UiParts.text_width(label, font_size) > label.size.x:
 			font_size -= 1
 		label.add_theme_font_size_override(&"font_size", font_size)
 		var needs_wrap := UiParts.text_width(label, font_size) > label.size.x
@@ -112,23 +113,27 @@ func _update_row(cells: Array, values: Array, header: bool, row_index := -1) -> 
 			_fit_cell(label, row_index if column == 0 else -1)
 		else:
 			var upward := direction > 0
-			var token := &"increase" if upward else &"decrease"
+			var adverse: bool = values.size() > 4 and values[4]
+			var token := &"increase" if upward != adverse else &"decrease"
 			label.add_theme_color_override(&"font_color", get_theme_color(token, &"ComparisonTokens"))
 			label.text = "%s %s" % ["↑" if upward else "↓", value]
 			label.accessibility_name = tr("comparison.increase" if upward else "comparison.decrease") % value
 			_fit_cell(label, -1)
 
 
-static func row(key: String, before: Variant, after: Variant = null, suffix := "", prefix := "") -> Array:
+static func row(key: String, before: Variant, after: Variant = null, suffix := "", prefix := "", adverse := false) -> Array:
 	var direction := 0
 	if before is BigNumber and after is BigNumber:
 		direction = after.compare(before)
 	elif (before is float and after is float) or (before is int and after is int):
 		direction = 1 if after > before else (-1 if after < before else 0)
-	return [
+	var result := [
 		String(TranslationServer.translate(key)), _value(before, suffix, prefix, key == "comparison.speed_per_second"),
 		_value(after, suffix, prefix, key == "comparison.speed_per_second"), direction,
 	]
+	if adverse:
+		result.append(true)
+	return result
 
 
 static func _value(value: Variant, suffix: String, prefix: String, rate: bool) -> String:

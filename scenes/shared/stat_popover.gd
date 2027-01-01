@@ -22,6 +22,7 @@ var _value: Label
 var _current_label: Label
 var _description: Label
 var _example: Label
+var _source: Label
 var _close: Button
 var _insets := Vector4.ZERO
 var _quit_on_back := true
@@ -58,8 +59,9 @@ func _ready() -> void:
 	values.add_child(_value)
 	_description = UiParts.wrapped("", 14)
 	_example = UiParts.wrapped("", 13)
+	_source = UiParts.wrapped("", 12, true)
 
-	for label: Label in [_description, _example]:
+	for label: Label in [_description, _example, _source]:
 		copy.add_child(label)
 	_wallet_rows = WalletInfoRows.new()
 	copy.add_child(_wallet_rows)
@@ -99,7 +101,7 @@ func open(index: int, anchor: Button, values: Array[String]) -> void:
 	_wallet_rows.hide()
 	_description.show()
 	_prepare(anchor, ICONS[index], ACCENTS[index])
-	for label: Label in [_value, _example]:
+	for label: Label in [_value, _example, _source]:
 		label.show()
 
 	refresh(values)
@@ -117,7 +119,7 @@ func open_effect(anchor: Button, title: String, effect: String, color: Color) ->
 	_prepare(anchor, anchor.get_meta(&"first_rune_icon"), color.lightened(0.43))
 	UiParts.fit_text(_name, title, 15)
 	_description.text = effect
-	for label: Label in [_value, _example]:
+	for label: Label in [_value, _example, _source]:
 		label.hide()
 	_layout()
 	_reveal()
@@ -131,7 +133,7 @@ func open_wallet(index: int, anchor: Button, currency: Dictionary) -> void:
 	_wallet_index = index
 	_wallet_key = currency.key
 	_prepare(anchor, currency.icon, currency.accent)
-	for label: Label in [_value, _example]:
+	for label: Label in [_value, _example, _source]:
 		label.hide()
 	_wallet_rows.show()
 	_description.hide()
@@ -179,6 +181,7 @@ func refresh(values: Array[String]) -> void:
 	_value.text = ["×", "^", ""][_index] + values[_index]
 	_description.text = tr(key + "_help")
 	_example.text = tr(key + "_example")
+	_source.text = tr("stat.source_format") % tr(key + "_source")
 
 	_close.accessibility_name = tr("action.close")
 	_layout()
@@ -233,7 +236,7 @@ func _content_height(width: float) -> float:
 	if _value.visible:
 		var row_width := maxf(1.0, (width - 6.0) * 0.5)
 		height += maxf(_text_height(_current_label, row_width), _text_height(_value, row_width)) + 10.0
-	for label: Label in [_description, _example]:
+	for label: Label in [_description, _example, _source]:
 		if label.visible:
 			height += _text_height(label, width) + 5.0
 	return height

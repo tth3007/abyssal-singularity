@@ -25,6 +25,7 @@ var _unlock_icon: TextureRect
 var _unlock_text: Label
 var _gift: Label
 var _growth: Label
+var _comparison: BreakthroughComparison
 
 
 func _ready() -> void:
@@ -59,6 +60,8 @@ func _ready() -> void:
 		_array = SingularityArray.new()
 		add_child(_array)
 		_build_unlock_preview()
+	_comparison = BreakthroughComparison.new()
+	add_child(_comparison)
 	_summary = UiParts.page_frame(self)
 	var summary := UiParts.stack(UiParts.compact_inset(_summary, Vector2(10, 8)), 4)
 	_reset_summary = ResetSummary.new()
@@ -164,6 +167,7 @@ func refresh(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> voi
 	_condition(0, "%d / %d" % [quote.ts, quote.required_ts], quote.ts >= quote.required_ts)
 	_condition(1, "%s / %s" % [UiParts.wallet_number(view.economy.essence),
 		UiParts.wallet_number(quote.threshold)], quote.fraction >= 1.0)
+	_comparison.refresh(quote, read_only)
 	var preserves := quote.is_final or quote.converged
 	_growth.visible = not preserves
 	_growth.text = tr("singularity.growth_exact") % UiParts.localized_number(quote.gate_growth) if not quote.gate_growth.is_empty() else tr("singularity.growth_hint")

@@ -388,7 +388,7 @@ msgid "resonance.effect.soul_reward_multiplier"
 msgstr "×%s Hồn Thạch khi Tái Sinh"
 
 msgid "resonance.effect.exponent_bonus"
-msgstr "+%s Số Mũ toàn cục"
+msgstr "+%s Lũy Thừa toàn cục"
 
 msgid "resonance.effect.upgrade_cost_multiplier"
 msgstr "×%s chi phí tăng cấp mọi Ấn"
@@ -502,7 +502,7 @@ msgid "comparison.ascension_title"
 msgstr "%s Thăng Hoa"
 
 msgid "comparison.speed_per_second"
-msgstr "Tốc độ / giây"
+msgstr "Tốc Độ / giây"
 
 msgid "comparison.ascension_keep"
 msgstr "Đặt lại tiến độ chu kỳ. Giữ Tinh Hoa và các Ấn đã mở."
@@ -562,7 +562,7 @@ msgid "awakening.gate"
 msgstr "Mở: Tái Sinh %d"
 
 msgid "awakening.pair_gate"
-msgstr "TS %d · %d Hồn Thạch"
+msgstr "Tái Sinh %d · %d Hồn Thạch"
 
 msgid "awakening.owned"
 msgstr "Đã sở hữu"
@@ -610,7 +610,7 @@ msgid "awakening.bonus.speed"
 msgstr "+%s%% Tốc Độ"
 
 msgid "awakening.bonus.exponent"
-msgstr "+%s Số Mũ toàn cục"
+msgstr "+%s Lũy Thừa toàn cục"
 
 msgid "awakening.formation_progress"
 msgstr "%d/%d đúng vị trí"
@@ -832,25 +832,25 @@ msgid "talent.node.thoi_luu"
 msgstr "Thời Lưu"
 
 msgid "talent.effect.thoi_luu"
-msgstr "Tốc độ Ấn +%d%%"
+msgstr "Tốc Độ Ấn +%d%%"
 
 msgid "talent.node.gia_toc"
 msgstr "Gia Tốc"
 
 msgid "talent.effect.gia_toc"
-msgstr "Tốc độ Ấn +%d%%"
+msgstr "Tốc Độ Ấn +%d%%"
 
 msgid "talent.node.thoi_vuc"
 msgstr "Thời Vực"
 
 msgid "talent.effect.thoi_vuc"
-msgstr "Tốc độ Ấn +%d%%"
+msgstr "Tốc Độ Ấn +%d%%"
 
 msgid "talent.node.vinh_hang"
 msgstr "Vĩnh Hằng"
 
 msgid "talent.effect.vinh_hang"
-msgstr "Tốc độ +%d%% nếu chu kỳ gốc ≥%d giây"
+msgstr "Tốc Độ +%d%% nếu chu kỳ gốc ≥%d giây"
 
 msgid "talent.node.tu_hon"
 msgstr "Tụ Hồn"
@@ -880,25 +880,25 @@ msgid "talent.node.khac_an"
 msgstr "Khắc Ấn"
 
 msgid "talent.effect.khac_an"
-msgstr "Số mũ +%s"
+msgstr "Lũy Thừa +%s"
 
 msgid "talent.node.hu_khong_phap"
 msgstr "Hư Không Pháp"
 
 msgid "talent.effect.hu_khong_phap"
-msgstr "Số mũ +%s"
+msgstr "Lũy Thừa +%s"
 
 msgid "talent.node.thien_luat"
 msgstr "Thiên Luật"
 
 msgid "talent.effect.thien_luat"
-msgstr "Số mũ +%s"
+msgstr "Lũy Thừa +%s"
 
 msgid "talent.node.thien_luat_vo_cuc"
 msgstr "Thiên Luật Vô Cực"
 
 msgid "talent.effect.thien_luat_vo_cuc"
-msgstr "Số mũ +%s mỗi cặp hiệu lực, tối đa +%s"
+msgstr "Lũy Thừa +%s mỗi cặp hiệu lực, tối đa +%s"
 
 msgid "gm.badge"
 msgstr "QA · V2"
@@ -955,7 +955,7 @@ msgid "gm.offline"
 msgstr "Ngoại tuyến"
 
 msgid "gm.speed"
-msgstr "Tốc độ test"
+msgstr "Tốc Độ test"
 
 msgid "gm.minutes"
 msgstr "5 phút"
@@ -1439,3 +1439,85 @@ msgstr "Cần đặt ngưỡng để bật."
 
 msgid "devour.qualified"
 msgstr "Đủ điều kiện Thiên Thực · Sắp ra mắt"
+
+msgid "singularity.after_breakthrough"
+msgstr "Sau Đột Phá"
+
+msgid "singularity.permanent_income"
+msgstr "Thu nhập vĩnh viễn"
+
+msgid "singularity.matter_factor"
+msgstr "Hệ số Dị Chất"
+
+msgid "singularity.rank_limit"
+msgstr "Giới hạn Thăng Hoa"
+
+msgid "singularity.gate_threshold"
+msgstr "Mốc Đột Phá"
+
+msgid "singularity.first_rebirth_gate"
+msgstr "Mốc Tái Sinh 1"
+
+msgid "reset.summary.dark_hall"
+msgstr "Ám Điện"
+
+msgid "reset.summary.phantoms"
+msgstr "Phân Thân"
+
+msgid "resonance.short.power_gain_multiplier"
+msgstr "×%s Sức Mạnh"
+
+msgid "resonance.short.speed_multiplier"
+msgstr "×%s Tốc Độ"
+
+msgid "resonance.short.soul_reward_multiplier"
+msgstr "×%s Hồn Thạch"
+
+msgid "resonance.short.exponent_bonus"
+msgstr "+%s Lũy Thừa"
+
+msgid "resonance.short.upgrade_cost_multiplier"
+msgstr "×%s giá nâng Ấn"
+
+msgid "tab.short.nav.soul_shop"
+msgstr "Hồn Điện"
+
+msgid "tab.short.feature.resonance"
+msgstr "Tổ Hợp"
+
+msgid "tab.short.feature.formation"
+msgstr "Linh Trận"
+
+msgid "tab.short.feature.refinement"
+msgstr "Tinh Luyện"
+
+msgid "tab.short.singularity.action"
+msgstr "Đột Phá"
+
+msgid "tab.short.nav.purification"
+msgstr "Tịnh Hóa"
+
+msgid "tab.short.nav.dark_hall"
+msgstr "Ám Điện"
+
+msgid "tab.short.nav.phantom"
+msgstr "Phân Thân"
+
+
+msgid "stat.source_format"
+msgstr "Nguồn: %s"
+
+msgid "awakening.pair_gate_short"
+msgstr "Tái Sinh %d · %d"
+
+msgid "status.insufficient_matter"
+msgstr "Không đủ Dị Chất"
+
+msgid "status.insufficient_energy"
+msgstr "Không đủ Nguyên Năng"
+
+msgid "status.below_threshold"
+msgstr "Chưa đủ điều kiện"
+
+msgid "upgrade.ascension_gain_short"
+msgstr "Lực Thăng Hoa"

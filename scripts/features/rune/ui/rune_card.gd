@@ -123,13 +123,15 @@ func _build_title_row(stack: VBoxContainer) -> void:
 	_title = UiParts.label("", 16)
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_title.clip_text = true
+	_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_title.theme_type_variation = &"GildedHeading"
 	_title_row = UiParts.row(stack, 6)
 	_title_row.custom_minimum_size.y = 24
 	_title_row.resized.connect(_fit_title)
 	_title_row.draw.connect(_draw_title_rule)
 	_title_row.add_child(_title)
-	_stat_row = UiParts.row(_title_row, 4)
+	_stat_row = UiParts.row(stack, 4)
+	_stat_row.resized.connect(_fit_title)
 	_level = _stat_chip(_stat_row, preload("res://assets/ui/icons/rune_detail_level.png"))
 	_ascension = _stat_chip(_stat_row, preload("res://assets/ui/icons/rune_detail_ascension.png"))
 	_mastery = UiParts.button("")
@@ -220,11 +222,11 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 
 
 func _fit_title() -> void:
-	var fixed_width := 50.0 # Two 18 px icons plus 6, 4 and two 2 px gaps.
+	UiParts.fit_text(_title, _title.text, 16)
+	var fixed_width := 44.0 # Two icons, internal gaps and gap between chips.
 	if _mastery.visible:
 		fixed_width += _mastery.custom_minimum_size.x + 4
-	UiParts.fit_inline([_title, _level, _ascension], [16, 12, 12], _title_row.size.x - fixed_width)
-
+	UiParts.fit_inline([_level, _ascension], [12, 12], _stat_row.size.x - fixed_width)
 
 func _fit_power() -> void:
 	UiParts.fit_text(_power, _power.text, 12 if theme_type_variation == &"ShortRunePanel" else 14)

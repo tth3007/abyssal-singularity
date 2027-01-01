@@ -20,6 +20,7 @@ var _dark_hall := DarkHallScreen.new()
 var _phantoms := PhantomScreen.new()
 var _game: GameManagerNode
 var _heading: Label
+var _title_frame: PanelContainer
 var _eclipse: Label
 var _unlock_frame: PanelContainer
 var _panel := BreakthroughPanel.new()
@@ -33,7 +34,8 @@ func _ready() -> void:
 	size_flags_vertical = SIZE_EXPAND_FILL
 	var outer := UiParts.stack(self, 4)
 	var heading := Control.new()
-	UiParts.page_frame(outer).add_child(heading)
+	_title_frame = UiParts.page_frame(outer)
+	_title_frame.add_child(heading)
 	_heading = UiParts.page_heading(heading, get_theme_icon(&"core", &"Singularity"))
 	outer.add_child(_tabs)
 	var body := VBoxContainer.new()
@@ -107,3 +109,8 @@ func refresh(view: Dictionary, quote: BreakthroughQuote) -> void:
 
 static func _amount(value: String) -> String:
 	return UiParts.wallet_number(BigNumber.parse(value).serialize())
+
+
+func set_short(short: bool) -> void:
+	_title_frame.visible = not short
+	_tabs.set_short(short, tr("layer.singularity"))

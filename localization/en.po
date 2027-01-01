@@ -433,7 +433,7 @@ msgid "stat.multiplier_example"
 msgstr "Example: 100 × 2 = 200."
 
 msgid "stat.multiplier_source"
-msgstr "Soul Hall and Origin Energy"
+msgstr "Soul Hall and Primal Energy"
 
 msgid "stat.exponent_help"
 msgstr "Applies to the amplified sum of Rune output."
@@ -544,7 +544,7 @@ msgid "currency.soul_shards_help"
 msgstr "Earned from Rebirth. Spend them in the Soul Hall."
 
 msgid "currency.dark_matter_help"
-msgstr "Earned from Breakthroughs. Spend it in Purification. After Convergence, Essence generates Dark Matter without being consumed."
+msgstr "Earned from Breakthroughs. Spend it in Purification. After Convergence, Essence generates Singular Matter without being consumed."
 
 msgid "nav.awakening"
 msgstr "Awakening"
@@ -655,7 +655,7 @@ msgid "awakening.requirement.open"
 msgstr "Open Runes"
 
 msgid "awakening.requirement.ascension"
-msgstr "Runes with Ascension ≥ %d"
+msgstr "Ascended ≥ %d"
 
 msgid "awakening.requirement.defaults"
 msgstr "Active default links"
@@ -856,25 +856,25 @@ msgid "talent.node.tu_hon"
 msgstr "Soul Gather"
 
 msgid "talent.effect.tu_hon"
-msgstr "Soul Shards +%d%%"
+msgstr "Soul Stones +%d%%"
 
 msgid "talent.node.nhiep_hon"
 msgstr "Soul Capture"
 
 msgid "talent.effect.nhiep_hon"
-msgstr "Soul Shards +%d%%"
+msgstr "Soul Stones +%d%%"
 
 msgid "talent.node.van_hon"
 msgstr "Myriad Souls"
 
 msgid "talent.effect.van_hon"
-msgstr "Soul Shards +%d%%"
+msgstr "Soul Stones +%d%%"
 
 msgid "talent.node.luan_hoi"
 msgstr "Samsara"
 
 msgid "talent.effect.luan_hoi"
-msgstr "Soul Shards +%d%% with ≥%d open Runes"
+msgstr "Soul Stones +%d%% with ≥%d open Runes"
 
 msgid "talent.node.khac_an"
 msgstr "Inscription"
@@ -1009,7 +1009,7 @@ msgid "rebirth.reset_short"
 msgstr "Reset: Essence, Runes, Ascension"
 
 msgid "rebirth.keep_short"
-msgstr "Keep: Soul Shards, upgrades, setups, Mastery, Talents"
+msgstr "Keep: Soul Stones, upgrades, setups, Mastery, Talents"
 
 msgid "talent.factor"
 msgstr "Factor"
@@ -1057,7 +1057,7 @@ msgid "singularity.reset"
 msgstr "Reset: Essence, Runes, Ascensions, cycle Rebirth, Soul Stones, Soul Hall, Combination, Formation and Refinement."
 
 msgid "singularity.keep"
-msgstr "Keep: Singularity, Singular Matter, Talents within budget, Mastery, Purification, Primordial Energy, lifetime progress, legacy rights, formation layout, settings."
+msgstr "Keep: Singularity, Singular Matter, Talents within budget, Mastery, Purification, Primal Energy, lifetime progress, legacy rights, formation layout, settings."
 
 msgid "nav.singularity_tree"
 msgstr "Singularity Array"
@@ -1123,7 +1123,7 @@ msgid "awakening.requirement.blood"
 msgstr "Blood Ascension"
 
 msgid "offline.energy"
-msgstr "Origin Energy +%s"
+msgstr "Primal Energy +%s"
 
 msgid "nav.rebirth"
 msgstr "Rebirth"
@@ -1156,10 +1156,10 @@ msgid "purification.unlock"
 msgstr "Breakthrough %d"
 
 msgid "purification.energy"
-msgstr "Primordial Energy"
+msgstr "Primal Energy"
 
 msgid "purification.amplification"
-msgstr "Amplification ×%s"
+msgstr "Multiplier ×%s"
 
 msgid "purification.owned"
 msgstr "Owned: %s"
@@ -1177,7 +1177,7 @@ msgid "purification.crystal"
 msgstr "Star Crystal"
 
 msgid "purification.help"
-msgstr "Primordial Energy boosts global Amplification"
+msgstr "Primal Energy boosts global Multiplier"
 
 msgid "nav.dark_hall"
 msgstr "Dark Hall"
@@ -1189,7 +1189,7 @@ msgid "singularity.transition"
 msgstr "Breakthrough %d → %d"
 
 msgid "singularity.milestones_button"
-msgstr "Singularity Array"
+msgstr "Array"
 
 msgid "singularity.reset_none"
 msgstr "Reset: None"
@@ -1252,7 +1252,7 @@ msgid "phantom.priority"
 msgstr "Priority"
 
 msgid "phantom.priority.multiplier"
-msgstr "Amplification"
+msgstr "Multiplier"
 
 msgid "phantom.priority.exponent"
 msgstr "Exponent"
@@ -1285,31 +1285,31 @@ msgid "phantom.ready"
 msgstr "Summoned"
 
 msgid "phantom.purchase_hint"
-msgstr "Summon with Primordial Energy"
+msgstr "Summon with Primal Energy"
 
 msgid "phantom.mode"
 msgstr "Mode: %s"
 
 msgid "phantom.purchase_warning"
-msgstr "Spending Primordial Energy reduces current Amplification."
+msgstr "Spending Primal Energy reduces current Multiplier."
 
 msgid "phantom.suppress_warning"
 msgstr "Do not show again"
 
 msgid "phantom.warning_setting"
-msgstr "Phantom purchase warning"
+msgstr "Echo purchase warning"
 
 msgid "phantom.invalid_setting"
 msgstr "Enter a positive whole Soul Stone threshold."
 
 msgid "gm.phantom_ready"
-msgstr "Phantoms · Breakthrough 3"
+msgstr "Echoes · Breakthrough 3"
 
 msgid "gm.phantom_all"
-msgstr "Phantoms · Breakthrough 7"
+msgstr "Echoes · Breakthrough 7"
 
 msgid "phantom.energy_amplification"
-msgstr "Amplification"
+msgstr "Multiplier"
 
 msgid "rune.rank_maxed"
 msgstr "Maxed"
@@ -1327,7 +1327,7 @@ msgid "rebirth.reward_next"
 msgstr "Next band: ×%s at %s Essence"
 
 msgid "singularity.growth_hint"
-msgstr "Breakthrough raises Rebirth and Breakthrough thresholds and Dark Matter rewards."
+msgstr "Breakthrough raises Rebirth and Breakthrough thresholds and Singular Matter rewards."
 
 msgid "singularity.talents_lost"
 msgstr "Talent nodes lost: %s"
@@ -1342,7 +1342,7 @@ msgid "singularity.reset_short"
 msgstr "Reset: Essence, Runes/Ascension, cycle Rebirths, Soul Stones, Soul Hall, Combinations, Formations, Refinement."
 
 msgid "singularity.keep_short"
-msgstr "Keep: Singularity/Dark Matter, Purification/Energy, Talents within budget, Mastery, rights/history/layout/settings."
+msgstr "Keep: Singularity/Singular Matter, Purification/Energy, Talents within budget, Mastery, rights/history/layout/settings."
 
 msgid "reset.summary.reset"
 msgstr "Reset:"
@@ -1372,7 +1372,7 @@ msgid "reset.summary.singularity"
 msgstr "Singularity and Singular Matter"
 
 msgid "reset.summary.purification"
-msgstr "Purification and Primordial Energy"
+msgstr "Purification and Primal Energy"
 
 msgid "reset.summary.talent_mastery"
 msgstr "Talents within remaining budget; Mastery"
@@ -1439,3 +1439,85 @@ msgstr "Set a threshold to enable."
 
 msgid "devour.qualified"
 msgstr "Eclipse qualified · Coming soon"
+
+msgid "singularity.after_breakthrough"
+msgstr "After"
+
+msgid "singularity.permanent_income"
+msgstr "Permanent income"
+
+msgid "singularity.matter_factor"
+msgstr "Matter factor"
+
+msgid "singularity.rank_limit"
+msgstr "Ascension limit"
+
+msgid "singularity.gate_threshold"
+msgstr "Breakthrough gate"
+
+msgid "singularity.first_rebirth_gate"
+msgstr "Rebirth 1 gate"
+
+msgid "reset.summary.dark_hall"
+msgstr "Dark Hall"
+
+msgid "reset.summary.phantoms"
+msgstr "Echoes"
+
+msgid "resonance.short.power_gain_multiplier"
+msgstr "×%s Power"
+
+msgid "resonance.short.speed_multiplier"
+msgstr "×%s Speed"
+
+msgid "resonance.short.soul_reward_multiplier"
+msgstr "×%s Soul Stones"
+
+msgid "resonance.short.exponent_bonus"
+msgstr "+%s Exponent"
+
+msgid "resonance.short.upgrade_cost_multiplier"
+msgstr "×%s upgrade cost"
+
+msgid "tab.short.nav.soul_shop"
+msgstr "Hall"
+
+msgid "tab.short.feature.resonance"
+msgstr "Combo"
+
+msgid "tab.short.feature.formation"
+msgstr "Array"
+
+msgid "tab.short.feature.refinement"
+msgstr "Refine"
+
+msgid "tab.short.singularity.action"
+msgstr "Break"
+
+msgid "tab.short.nav.purification"
+msgstr "Purify"
+
+msgid "tab.short.nav.dark_hall"
+msgstr "Dark Hall"
+
+msgid "tab.short.nav.phantom"
+msgstr "Echoes"
+
+
+msgid "stat.source_format"
+msgstr "Sources: %s"
+
+msgid "awakening.pair_gate_short"
+msgstr "Rebirth %d · %d"
+
+msgid "status.insufficient_matter"
+msgstr "Insufficient Singular Matter"
+
+msgid "status.insufficient_energy"
+msgstr "Insufficient Primal Energy"
+
+msgid "status.below_threshold"
+msgstr "Requirements not met"
+
+msgid "upgrade.ascension_gain_short"
+msgstr "Ascend Power"

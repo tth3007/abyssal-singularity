@@ -172,10 +172,11 @@ func refresh(active: bool) -> void:
 		row.extra.visible = item.owned and id in ["rebirth", "soul_shop", "talent"]
 		var status := tr("phantom.ready") if item.owned else tr("purification.unlock") % item.gate
 		if item.unlocked and not item.owned:
-			status = tr("phantom.purchase_hint")
+			status = ""
 		elif item.owned and id == "rune":
 			status = tr("phantom.mode") % ("MAX" if view.mode == "max" else view.mode)
 		UiParts.fit_text(row.status, status, 12)
+		row.status.visible = not status.is_empty()
 		row.status.modulate = Color("#a5f68a") if item.owned else Color("#aaa6c1")
 		row.action.visible = not item.owned
 		row.choices.visible = item.owned

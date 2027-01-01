@@ -10,7 +10,6 @@ var _dialog: PresentationDialog
 var _screen: AwakeningScreen
 var _failures := PackedStringArray()
 
-
 func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	_tree = tree
 	tree.root.size = Vector2i(360, 800)
@@ -39,7 +38,6 @@ func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	await subtabs.check_relock_after_refresh()
 	return _failures
 
-
 func _navigation_layout(unlocked: bool) -> void:
 	var navigation := _shell._navigation
 	var original_size := _tree.root.size
@@ -62,7 +60,6 @@ func _navigation_layout(unlocked: bool) -> void:
 	_shell._set_language(original_language)
 	await _tap(navigation.tabs[0])
 
-
 func _check_footer_tabs(navigation: ShellNavigation, unlocked: bool) -> void:
 	_check(navigation.tabs.size() == 5, "Five chapter navigation slots; settings is a separate shortcut.")
 	var awakening := navigation.tabs[1] as FooterTab
@@ -84,7 +81,6 @@ func _check_footer_tabs(navigation: ShellNavigation, unlocked: bool) -> void:
 		if not locked:
 			_check_corners(navigation, tab)
 
-
 func _check_corners(navigation: ShellNavigation, tab: FooterTab) -> void:
 	var bounds := Rect2(Vector2.ZERO, tab.size)
 	for side: Side in [SIDE_LEFT, SIDE_RIGHT]:
@@ -97,7 +93,6 @@ func _check_corners(navigation: ShellNavigation, tab: FooterTab) -> void:
 			_check(is_equal_approx(tab.position.x + top.position.x, 0.0), "Outer left corners align to the rail edge.")
 		elif tab.rail_edge == 1 and side == SIDE_RIGHT:
 			_check(is_equal_approx(tab.position.x + top.end.x, navigation.size.x), "Outer right corners align to the rail edge.")
-
 
 func _check_ornaments() -> void:
 	var page := _screen._resonance

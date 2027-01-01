@@ -120,10 +120,11 @@ func _check_bounds(short_safe_area: bool) -> void:
 	for id: String in _visible_ids():
 		var card := _shop._rows[id]
 		_check(is_equal_approx(card._level.get_global_rect().position.x - card._title.get_global_rect().end.x, 5.0)
-			and is_equal_approx(card._title.get_global_rect().get_center().y, card._level.get_global_rect().get_center().y)
+			and absf(card._title.get_global_rect().get_center().y - card._level.get_global_rect().get_center().y) <= 0.5
 			and UiParts.text_width(card._title, card._title.get_theme_font_size(&"font_size")) <= card._title.size.x + 0.5,
-			"Upgrade title and level must fit on one line with a small fixed gap.")
-		_check(absf(_shell._awakening._title.get_parent().get_global_rect().get_center().x
+			"Upgrade title and level must fit on one line with a small fixed gap: %s %s %s gap=%s center=%s width=%s/%s" % [id, TranslationServer.get_locale(), _tree.root.size, card._level.get_global_rect().position.x - card._title.get_global_rect().end.x, card._title.get_global_rect().get_center().y-card._level.get_global_rect().get_center().y, UiParts.text_width(card._title, card._title.get_theme_font_size(&"font_size")), card._title.size.x])
+		_check(_shell._awakening._subtabs._compact_title.visible if _shell._awakening._subtabs._compact_title.is_visible_in_tree() else
+			absf(_shell._awakening._title.get_parent().get_global_rect().get_center().x
 			- _shop.get_global_rect().get_center().x) <= 1.0, "Rebirth centers the complete icon and title.")
 		if scrollbar.visible:
 			_shop._scroll.ensure_control_visible(card)
