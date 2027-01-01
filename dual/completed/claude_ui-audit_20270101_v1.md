@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Người làm: ChatGPT
-- Trạng thái: Xong phần đã giao. PR #78 đang chờ Huy merge
+- Trạng thái: Xong phần đã giao. PR #78 đã merge
 - Dựa trên: `release2` commit `ad9322b`
 
 Claude chạy game thật bằng Godot 4.7.2 và chụp 44 màn hình mỗi lượt (VI và EN ở 9:20, VI ở 9:16 và máy tính bảng 3:4). Chưa thử trên điện thoại thật.
