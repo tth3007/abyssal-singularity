@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Mới, chờ Huy phân công
+- Trạng thái: Đang làm — Huy phân công 02-01 05:53 ICT; ChatGPT/Codex GPT-6.2 Sol Medium; nhánh `fixbugs/1.2.2-phantom-balanced-targets` từ release2 mới nhất. Claude review logic sau CI.
 - Dựa trên: `release2` commit `c4b33e0`
 - Request gốc: [gpt_phantom-balanced-targets_20270102_v1.md](../completed/gpt_phantom-balanced-targets_20270102_v1.md), Huy duyệt hướng A 05:38 ICT 02-01-2027 (P-AUTO1, P-AUTO2 trong [decision.md](../decision.md))
 
