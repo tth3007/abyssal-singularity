@@ -20,6 +20,7 @@ var _amounts: Array[Label] = []
 var _secondary: Array[Label] = []
 var _stats: Array[Button] = []
 var _compact := false
+var _converged := false
 var _reserved: Control
 var _gold_reserved: Control
 var stat_values: Array[String] = []
@@ -69,6 +70,7 @@ func _build_wallet(parent: Container, index: int) -> void:
 	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	row.offset_left = 6
 	row.offset_right = -6
+	row.resized.connect(_fit_wallets.call_deferred)
 	var image := UiParts.icon(ICONS[index], 24 if index == 0 else 20)
 	_crystals.append(image)
 	image.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -127,6 +129,8 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 	var converged: bool = singularity.get("converged", false)
 	wallets[2].visible = matter_visible
 	_reserved.visible = not matter_visible
+	_converged = converged
+	_gold_reserved.visible = not converged
 	wallet_values.append(UiParts.compact_number(matter.serialize(), true))
 	wallet_details.append(UiParts.wallet_number(rate.serialize()) if converged else "—")
 	_full_wallet_values.append(UiParts.wallet_number(matter.serialize()))
@@ -136,13 +140,14 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 		wallets[index].accessibility_description = tr(KEYS[index] + "_help")
 		wallets[index].tooltip_text = wallets[index].accessibility_name
 		_amounts[index].text = wallet_values[index]
-	_fit_amounts()
 	UiParts.fit_text(_secondary[0], tr("header.income_format") % income, SECONDARY_SIZE)
 	UiParts.fit_text(_secondary[1], "", SECONDARY_SIZE)
 	# The narrow Soul Stone wallet shows its balance only; the quote remains in the wallet popup.
 	_secondary[1].hide()
 	UiParts.fit_text(_secondary[2], tr("singularity.rate") % wallet_details[2] if converged else "", 10)
-	_secondary[2].visible = converged
+	if not converged:
+		_secondary[2].hide()
+	_fit_wallets.call_deferred()
 	var exponent := UiParts.coefficient_number(view.stats.exponent)
 	var speed := tr("header.speed_format") % UiParts.rate_number(view.stats.speed)
 	stat_values = ["×" + UiParts.compact_number(view.stats.multiplier), exponent, speed]
@@ -165,17 +170,32 @@ func _fit_stat(button: Button) -> void:
 	button.add_theme_font_size_override(&"font_size", clampi(fitted, 9, preferred))
 
 
+func _fit_wallets() -> void:
+	if _amounts.size() != 3:
+		return
+	var matter := _amounts[2]
+	var rate := _secondary[2]
+	var row := matter.get_parent() as HBoxContainer
+	var room := row.size.x - _crystals[2].size.x - row.get_theme_constant(&"separation") * 2
+	var amount_min := UiParts.text_width(matter, 9)
+	var rate_min := UiParts.text_width(rate, 9)
+	rate.visible = _converged and room >= amount_min + rate_min + 2
+	if rate.visible:
+		var rate_width := minf(UiParts.text_width(rate, 10), room - amount_min - 2)
+		rate.custom_minimum_size.x = maxf(rate_min, rate_width)
+		rate.size_flags_horizontal = SIZE_SHRINK_END
+	else:
+		rate.custom_minimum_size.x = 0
+	# Balance sizes are independent; never shrink all wallets because one is long.
+	_fit_amounts()
+	if rate.visible:
+		UiParts.fit_text(rate, rate.text, 10)
+
+
 func _fit_amounts() -> void:
-	var shared_size := 14 if _compact else AMOUNT_SIZE
 	for label: Label in _amounts:
-		if not label.is_visible_in_tree():
-			continue
-		var width := label.get_theme_font(&"font").get_string_size(label.text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, AMOUNT_SIZE).x
-		if width > 0.0 and label.size.x > 0.0:
-			shared_size = mini(shared_size, maxi(9, floori(AMOUNT_SIZE * label.size.x / width)))
-	for label: Label in _amounts:
-		label.add_theme_font_size_override(&"font_size", shared_size)
+		if label.is_visible_in_tree():
+			UiParts.fit_text(label, label.text, 14 if _compact else AMOUNT_SIZE)
 
 
 func _value(parent: Container, font_size: int, color: Color) -> Label:
@@ -186,6 +206,7 @@ func _value(parent: Container, font_size: int, color: Color) -> Label:
 	parent.add_child(label)
 	if font_size == AMOUNT_SIZE:
 		label.resized.connect(_fit_amounts)
+		label.resized.connect(_fit_wallets.call_deferred)
 	else:
 		label.resized.connect(func() -> void: UiParts.fit_text(label, label.text, font_size))
 	return label

@@ -50,6 +50,8 @@ func refresh(section: String, reduced_motion := false) -> void:
 		button.set_locked(locked, reduced_motion)
 		button.accessibility_name = tr("nav." + destination)
 		button.accessibility_description = tr(("awakening" if destination == "rebirth" else destination) + ".locked") if locked else ""
+		if locked and destination == "devour" and _access.get("eclipse", false):
+			button.accessibility_description = tr("devour.qualified")
 		if locked:
 			button.accessibility_description = tr("status.sealed") + " · " + button.accessibility_description
 		button.tooltip_text = button.accessibility_description if locked else button.accessibility_name

@@ -56,7 +56,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		shell._set_language(locale)
 		for portrait: Vector2i in LAYOUT_TEST.PORTRAITS:
 			tree.root.size = portrait
-			tree.root.content_scale_size = portrait
+			tree.root.content_scale_size = Vector2i(320, 568)
 			await tree.process_frame
 			await tree.process_frame
 			var heading_width := dialog._heading.get_theme_font(&"font").get_string_size(
@@ -64,7 +64,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 			driver._check(heading_width <= dialog._heading.size.x and dialog._offline_rewards.duration.label.get_line_count() == 1,
 				"Offline report title and duration fit at %s (%s)." % [portrait, locale])
 		tree.root.size = original_size
-		tree.root.content_scale_size = original_size
+		tree.root.content_scale_size = Vector2i(320, 568)
 		await tree.process_frame
 		driver._check(dialog._panel.size.y < 260.0 and not dialog._scroll.get_v_scroll_bar().visible
 			and not dialog._body.visible,

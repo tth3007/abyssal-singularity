@@ -19,7 +19,7 @@ var shop_priority: OptionButton
 var talent_priority: OptionButton
 var _energy: Label
 var _rate: Label
-var _notice: Label
+var _active := false
 var _last_threshold := ""
 
 
@@ -36,11 +36,12 @@ func _ready() -> void:
 	_rate.modulate = Color("#a5f68a")
 	for id: String in ART:
 		_build_card(id)
-	_notice = UiParts.wrapped("", 12)
-	_notice.modulate = Color("#f0a9b2")
-	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(_notice)
-	_notice.hide()
+	visibility_changed.connect(func() -> void:
+		if not is_visible_in_tree():
+			_clear_notices()
+		elif game != null and game.phantoms.available():
+			refresh.call_deferred(_active)
+	)
 
 
 func _build_card(id: String) -> void:
@@ -62,20 +63,43 @@ func _build_card(id: String) -> void:
 	action.add_theme_constant_override(&"icon_max_width", 16)
 	action.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(action)
+	var choices := UiParts.row(row, 3)
+	var group := ButtonGroup.new()
+	var on := _toggle(choices, group, id, true)
+	var off := _toggle(choices, group, id, false)
+	choices.hide()
+	var notice := UiParts.wrapped("", 12)
+	notice.modulate = Color("#f0a9b2")
+	card.add_child(notice)
+	notice.hide()
 	var extra := UiParts.stack(card, 3)
-	rows[id] = {"title": title, "status": status, "action": action, "extra": extra, "quote": null, "owned": false, "enabled": false}
+	rows[id] = {"title": title, "status": status, "action": action, "extra": extra, "quote": null,
+		"owned": false, "enabled": false, "choices": choices, "on": on, "off": off, "notice": notice}
 	action.pressed.connect(func() -> void:
-		if rows[id].owned:
-			_report(game.phantoms.set_enabled(id, not rows[id].enabled))
-		else:
-			var quote: PhantomQuote = rows[id].quote
-			if quote != null and quote.ok:
-				purchase_requested.emit(quote))
+		var quote: PhantomQuote = rows[id].quote
+		if not rows[id].owned and quote != null and quote.ok:
+			purchase_requested.emit(quote)
+	)
 	match id:
 		"rebirth": _build_threshold(extra)
 		"soul_shop": shop_priority = _build_priority(extra, id, game.phantoms.priority_options("soul_shop"))
 		"talent": talent_priority = _build_priority(extra, id, game.phantoms.priority_options("talent"))
 	extra.hide()
+
+
+func _toggle(parent: HBoxContainer, group: ButtonGroup, id: String, enabled: bool) -> Button:
+	var button := UiParts.button("")
+	button.theme_type_variation = &"SettingsToggle"
+	button.custom_minimum_size = Vector2(44, 44)
+	button.add_theme_font_size_override(&"font_size", 11)
+	button.toggle_mode = true
+	button.button_group = group
+	button.pressed.connect(func() -> void:
+		if rows[id].enabled != enabled:
+			_report(id, game.phantoms.set_enabled(id, enabled))
+	)
+	parent.add_child(button)
+	return button
 
 
 func _label(parent: Container, size: int) -> Label:
@@ -102,7 +126,7 @@ func _build_threshold(parent: VBoxContainer) -> void:
 	minimum_apply = UiParts.button("action.confirm")
 	minimum_apply.theme_type_variation = &"CompactAction"
 	minimum_apply.custom_minimum_size = Vector2(82, 44)
-	minimum_apply.pressed.connect(func() -> void: _report(game.phantoms.set_minimum(minimum.text)))
+	minimum_apply.pressed.connect(func() -> void: _report("rebirth", game.phantoms.set_minimum(minimum.text)))
 	row.add_child(minimum_apply)
 
 
@@ -119,7 +143,7 @@ func _build_priority(parent: VBoxContainer, kind: String, ids: Array) -> OptionB
 		option.set_item_metadata(option.item_count - 1, id)
 	row.add_child(option)
 	option.item_selected.connect(func(index: int) -> void:
-		_report(game.phantoms.set_priority(kind, option.get_item_metadata(index))))
+		_report(kind, game.phantoms.set_priority(kind, option.get_item_metadata(index))))
 	return option
 
 
@@ -133,6 +157,7 @@ func _refresh_priority(option: OptionButton, value: String, active: bool) -> voi
 
 
 func refresh(active: bool) -> void:
+	_active = active
 	var view := game.phantoms.view()
 	UiParts.fit_text(_energy, tr("purification.energy") + " " + UiParts.wallet_number(view.energy), 15)
 	UiParts.fit_text(_rate, tr("singularity.rate") % UiParts.wallet_number(view.energy_rate), 12)
@@ -152,14 +177,29 @@ func refresh(active: bool) -> void:
 			status = tr("phantom.mode") % ("MAX" if view.mode == "max" else view.mode)
 		UiParts.fit_text(row.status, status, 12)
 		row.status.modulate = Color("#a5f68a") if item.owned else Color("#aaa6c1")
-		row.action.text = tr("settings.effects_on" if item.enabled else "settings.effects_off") if item.owned \
-			else (UiParts.wallet_number(item.cost) if item.unlocked else tr("status.sealed"))
+		row.action.visible = not item.owned
+		row.choices.visible = item.owned
+		row.action.text = UiParts.wallet_number(item.cost) if item.unlocked else tr("status.sealed")
+		row.on.text = tr("settings.effects_on")
+		row.off.text = tr("settings.effects_off")
+		row.on.disabled = not active
+		row.off.disabled = not active
+		row.on.set_pressed_no_signal(item.enabled)
+		row.off.set_pressed_no_signal(not item.enabled)
 		row.action.icon = ENERGY if item.unlocked and not item.owned else null
 		row.action.disabled = not active or (not item.owned and not quote.ok)
 		row.action.modulate = Color("#a5f68a") if item.enabled else Color.WHITE
 		row.action.accessibility_name = tr("phantom." + id) + " · " + row.action.text
 	var threshold := BigNumber.deserialize(view.minimum_reward)
 	var current := _threshold_text(threshold)
+	var rebirth_row := rows["rebirth"]
+	if rebirth_row.owned and current == "0" and rebirth_row.notice.text.is_empty():
+		rebirth_row.notice.text = tr("phantom.threshold_required")
+		rebirth_row.notice.show()
+	elif rebirth_row.notice.text == tr("phantom.threshold_required"):
+		rebirth_row.notice.visible = rebirth_row.owned and current == "0"
+		if not rebirth_row.notice.visible:
+			rebirth_row.notice.text = ""
 	if current != _last_threshold and not minimum.has_focus():
 		minimum.text = "" if current == "0" else current
 		_last_threshold = current
@@ -179,7 +219,18 @@ func _threshold_text(number: BigNumber) -> String:
 	return str(raw.m) + "e" + str(raw.e)
 
 
-func _report(result: ProgressionResult) -> void:
-	_notice.text = "" if result.ok else tr("phantom.invalid_setting" if result.error_code == ProgressionResult.Code.INVALID_TARGET else ResetPreview.error_key(result))
-	_notice.visible = not result.ok
-	refresh(game._is_active())
+func _clear_notices() -> void:
+	for row: Dictionary in rows.values():
+		row.notice.text = ""
+		row.notice.hide()
+
+
+func _report(id: String, result: ProgressionResult) -> void:
+	_clear_notices()
+	var notice: Label = rows[id].notice
+	if not result.ok:
+		notice.text = tr("phantom.invalid_setting" if result.error_code == ProgressionResult.Code.INVALID_TARGET else ResetPreview.error_key(result))
+		notice.show()
+		if id == "rebirth" and result.error_code == ProgressionResult.Code.INVALID_TARGET:
+			minimum.grab_focus()
+	refresh(_active)

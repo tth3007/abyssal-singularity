@@ -51,7 +51,9 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 			suite._check(card._ascend.disabled == (kind != "ready") and
 				card._ascend.text == tr_key(locale, "rune.rank_maxed" if kind == "max" else "action.ascend"),
 				"Three Ascension button states")
+			suite._check(card._rank_reason.visible == (kind == "max"), "L1 rank limit reason visible on touch")
 			if kind == "max":
+				suite._check(card._rank_reason.text == RuneCard.rank_tooltip(quote) and UiParts.text_width(card._rank_reason, card._rank_reason.get_theme_font_size(&"font_size")) > 0, "L1 visible reason matches quote")
 				suite._check(row.action.disabled and row.action.text == card._ascend.text
 					and card._ascend.tooltip_text == RuneCard.rank_tooltip(quote)
 					and row.action.tooltip_text == card._ascend.tooltip_text, "Max rank tooltip and disabled overview")

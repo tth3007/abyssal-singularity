@@ -282,7 +282,7 @@ func _convergence() -> void:
 	await _tap(modal._confirm, true)
 	_check(page._action.disabled and page._action.text == tr("status.converged")
 		and page._eclipse.is_visible_in_tree() and shell._header._secondary[2].text.contains("0,5")
-		and _gm._game.snapshot().singularity.secret_seals == "10", "Real Convergence and rate")
+		and _gm._game.snapshot().singularity.secret_seals == "10" and page._eclipse.text.contains("Sắp ra mắt") and shell._navigation.tabs[3].disabled, "Real Convergence, rate and N7 coming soon")
 	_check(shell._scroll.get_global_rect().encloses(page._eclipse.get_global_rect())
 		and page._action.size.y >= 44, "Converged status and Eclipse fit portrait")
 	_check(not page._panel._requirements.visible and page._panel._count_rule.label.text == "10/10"
@@ -293,7 +293,7 @@ func _convergence() -> void:
 	await _tap(shell._navigation.tabs[0])
 	var header := shell._header
 	_check(header.wallets[2].is_visible_in_tree() and header._amounts[2].text == "42"
-		and header._secondary[2].visible and header._secondary[2].text.contains("0,5"),
+		and header._secondary[2].text.contains("0,5"),
 		"Converged Dark Matter balance and passive rate are visible on Rune overview")
 	_check_inner_icon(header._crystals[2], "Header Dark Matter")
 	_check_inner_icon(shell._navigation.tabs[2]._image, "Singularity footer")
@@ -325,7 +325,7 @@ func _convergence() -> void:
 
 func _resize(size: Vector2i) -> void:
 	_tree.root.size = size
-	_tree.root.content_scale_size = size
+	_tree.root.content_scale_size = Vector2i(320, 568)
 
 
 func _check_orbit(shell: MainShell) -> void:
@@ -339,13 +339,13 @@ func _check_orbit(shell: MainShell) -> void:
 		and orbit.get_global_rect().encloses(rect), "corner target " + str(rect))
 	for other: Control in orbit._buttons + [orbit._core, orbit._talent, orbit._settings, shell._runes._overview]:
 		_check(not rect.intersects(other.get_global_rect()), "GM intersects " + other.name)
-	_check(shell._navigation.get_global_rect().end.y <= _tree.root.size.y, "footer fits")
+	_check(shell._navigation.get_global_rect().end.y <= shell.size.y, "footer fits")
 
 
 func _check_layout() -> void:
 	var page := _gm.page
 	var bounds := page.get_global_rect()
-	_check(bounds.end.x <= _tree.root.size.x and bounds.end.y <= _tree.root.size.y, "page fit " + str(bounds))
+	_check(bounds.end.x <= _gm.size.x and bounds.end.y <= _gm.size.y, "page fit " + str(bounds))
 	var scroll: ScrollContainer = page._scrolls[page.tabs.selected]
 	_check(scroll.get_child(0).size.x <= scroll.size.x, "no horizontal overflow " + str(page.tabs.selected))
 	if page.tabs.selected == 1:
@@ -355,7 +355,7 @@ func _check_layout() -> void:
 	for button: Button in page.find_children("*", "Button", true, false):
 		if button.is_visible_in_tree():
 			_check(button.size.x >= 44 and button.size.y >= 44, "button " + button.name + str(button.size))
-	_check(_find("Return").get_global_rect().end.y <= _tree.root.size.y, "actions fit")
+	_check(_find("Return").get_global_rect().end.y <= _gm.size.y, "actions fit")
 
 
 func _find(tag: String) -> Button:

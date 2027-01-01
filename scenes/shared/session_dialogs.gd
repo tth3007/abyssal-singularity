@@ -77,7 +77,15 @@ func show_rune_detail(entry: Dictionary, card: RuneCard) -> void:
 		return
 	_entry = entry
 	_open("rune_detail")
+	if not card.minimum_size_changed.is_connected(_layout_rune_detail):
+		card.minimum_size_changed.connect(_layout_rune_detail, CONNECT_DEFERRED)
 	_dialog.show_panel(tr("rune.detail_title"), null, "", card)
+	_layout_rune_detail.call_deferred()
+
+
+func _layout_rune_detail() -> void:
+	if _mode == "rune_detail" and _dialog.visible:
+		_dialog._layout()
 
 
 func allows_rune_action(kind: String) -> bool:
@@ -198,6 +206,12 @@ func refresh() -> void:
 			_render_preview(ResetPreview.ascension(_game, _entry))
 		"rebirth":
 			_render_rebirth()
+		"breakthrough", "breakthrough_milestones":
+			_breakthrough_quote = _game.preview_breakthrough()
+			_render_breakthrough()
+		"respec":
+			_respec_quote = _game.preview_talent("respec")
+			_render_respec()
 		"formation":
 			if _formation_available():
 				_render_selector()

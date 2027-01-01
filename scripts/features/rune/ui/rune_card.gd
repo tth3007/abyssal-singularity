@@ -5,12 +5,14 @@ signal action_requested(id: String, kind: String)
 signal mastery_requested(entry: Dictionary)
 
 var entry: Dictionary
+var order: Array[Dictionary] = []
 var _kind := ""
 var _title: Label
 var _icon: RunePortrait
 var _level: Label
 var _ascension: Label
 var _status: Label
+var _rank_reason: Label
 var _power: Label
 var _cycle_bar: RuneCycleBar
 var _action: Button
@@ -56,6 +58,11 @@ func _ready() -> void:
 	_cycle_bar.remaining.reparent(_info, false)
 	_cycle_bar.remaining.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_build_actions()
+	_rank_reason = UiParts.wrapped("", 12)
+	_rank_reason.modulate = Color("#ffd273")
+	_rank_reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stack.add_child(_rank_reason)
+	_rank_reason.hide()
 
 
 func set_cycle_clock(read_remainder: Callable) -> void:
@@ -178,7 +185,7 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_power.text = tr("rune.power_format") % UiParts.localized_number(state.power)
 	_fit_power()
 	_power.visible = state.unlocked
-	_status.text = _status_text(state, quote, view.active)
+	_status.text = _status_text(state, quote, view.active, view.runes)
 	_status.visible = not state.unlocked
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if state.unlocked else HORIZONTAL_ALIGNMENT_LEFT
 	_info.visible = _power.visible or _status.visible
@@ -200,6 +207,8 @@ func refresh(rune: Dictionary, view: Dictionary) -> void:
 	_ascend.disabled = not quote.ascend_allowed or rank_maxed
 	_ascend.tooltip_text = rank_tooltip(quote) if rank_maxed else (tr("reset.below_cap") if _ascend.disabled else _ascend.text)
 	_ascend.accessibility_description = _ascend.tooltip_text
+	_rank_reason.visible = state.unlocked and rank_maxed
+	_rank_reason.text = rank_tooltip(quote) if rank_maxed else ""
 	var mastery: Dictionary = view.get("mastery_details", {}).get(entry.id, {})
 	_mastery.visible = not mastery.is_empty()
 	_mastery_icon.texture = MasteryBadges.TEXTURES.get(mastery.get("tier", ""), MasteryBadges.NEUTRAL)
@@ -239,12 +248,15 @@ func _refresh_stats(state: Dictionary, quote: Dictionary) -> void:
 	_ascension.accessibility_name = _ascension.tooltip_text
 
 
-func _status_text(state: Dictionary, quote: Dictionary, active: bool) -> String:
+func _status_text(state: Dictionary, quote: Dictionary, active: bool, runes: Dictionary) -> String:
 	if not active:
 		return tr("status.unavailable")
 	if not state.unlocked:
 		if quote.allowed:
 			return tr("status.unlock_ready")
+		for index: int in range(1, order.size()):
+			if order[index].id == entry.id and not runes[order[index - 1].id].unlocked:
+				return tr("rune.requires_previous") % UiParts.rune_name(order[index - 1])
 		return tr("rune.requires_format") % UiParts.localized_number(quote.cost)
 	if quote.maxed:
 		return tr("status.maxed")

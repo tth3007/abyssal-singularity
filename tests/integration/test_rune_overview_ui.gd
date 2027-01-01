@@ -31,7 +31,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		"Only the level, Ascension and production columns have header icons.")
 	var old_viewport := _tree.root.size
 	_tree.root.size = Vector2i(360, 800)
-	_tree.root.content_scale_size = Vector2i(360, 800)
+	_tree.root.content_scale_size = Vector2i(320, 568)
 	_shell._apply_insets(Vector4.ZERO)
 	runes._list_scroll.scroll_vertical = 0
 	for frame: int in 4:
@@ -39,7 +39,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	_driver._check(runes._list_scroll.get_global_rect().grow(0.5).encloses(runes._rows[4].get_global_rect()),
 		"At 360x800 the fifth Rune row fits without scrolling: %s vs %s." % [runes._list_scroll.get_global_rect(), runes._rows[4].get_global_rect()])
 	_tree.root.size = old_viewport
-	_tree.root.content_scale_size = old_viewport
+	_tree.root.content_scale_size = Vector2i(320, 568)
 	await _tree.process_frame
 	await _driver._drag_content()
 	await _driver._click(runes._rows[0].detail)
@@ -51,10 +51,14 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		await _driver._click(runes._orbit._buttons[index])
 		var id: String = runes.entries[index].id
 		_driver._check(_shell._dialog._mode == "rune_detail" and card.is_visible_in_tree() and card.entry.id == id, "Orbit tap did not select %s." % id)
+		if id == "flame":
+			_driver._check(_shell._dialog._dialog._panel.size.y < 300.0 and _shell._dialog._dialog._panel.get_global_rect().encloses(card.get_global_rect()),
+				"N4 first locked detail hugs its contents")
 		if id != "blood":
-			_driver._check(card._action.disabled and card._status.text.contains(
-				UiParts.localized_number(_game.ui_snapshot("x1", "runes").rune_actions[id].cost)),
-				"Locked %s must show its actual unlock requirement." % id)
+			var previous: Dictionary = runes.entries[index - 1]
+			var expected := _shell.tr("rune.requires_previous") % UiParts.rune_name(previous) if index > 1 else _shell.tr("rune.requires_format") % UiParts.localized_number(_game.ui_snapshot("x1", "runes").rune_actions[id].cost)
+			_driver._check(card._action.disabled and card._status.text == expected,
+				"Locked %s must show its actual prerequisite." % id)
 	await _driver._click(_shell._dialog._dialog._close)
 	await _driver._capture("runes-locked")
 	await SOUL_SHOP_UI_TEST.check_locked_tabs(_driver, _shell)

@@ -12,7 +12,6 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	_shop = shell._shop
 	var locale := TranslationServer.get_locale()
 	var viewport := tree.root.size
-	var scale := tree.root.content_scale_size
 	var wallet := game._state.economy.soul_shards
 	var levels := game._state.soul_upgrades.duplicate()
 	game._state.economy.soul_shards = BigNumber.parse("12")
@@ -34,7 +33,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	game._state.economy.soul_shards = wallet
 	game._state.soul_upgrades = levels
 	tree.root.size = viewport
-	tree.root.content_scale_size = scale
+	tree.root.content_scale_size = Vector2i(320, 568)
 	shell._apply_insets(Vector4.ZERO)
 	shell._set_language(locale)
 	await driver._click(shell._navigation.tabs[0])
@@ -106,7 +105,7 @@ func _capped(game: GameManagerNode) -> void:
 
 func _resize(viewport: Vector2i, insets: Vector4) -> void:
 	_tree.root.size = viewport
-	_tree.root.content_scale_size = viewport
+	_tree.root.content_scale_size = Vector2i(320, 568)
 	await _tree.process_frame
 	_shell._apply_insets(insets)
 	for frame: int in 4:

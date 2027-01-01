@@ -64,7 +64,7 @@ func _check_settings_controls(locale: String) -> void:
 	var original_size := _tree.root.size
 	for portrait: Vector2i in HOTFIX_LAYOUT.PORTRAITS:
 		_tree.root.size = portrait
-		_tree.root.content_scale_size = portrait
+		_tree.root.content_scale_size = Vector2i(320, 568)
 		await _tree.process_frame
 		await _tree.process_frame
 		var group := settings._title.get_parent() as Control
@@ -76,7 +76,7 @@ func _check_settings_controls(locale: String) -> void:
 			_check(control.size.y == 44 and rect.encloses(control.get_global_rect()),
 				"Settings touch controls fit at %s (%s)." % [portrait, locale])
 	_tree.root.size = original_size
-	_tree.root.content_scale_size = original_size
+	_tree.root.content_scale_size = Vector2i(320, 568)
 	await _tree.process_frame
 
 
@@ -245,7 +245,7 @@ func _check_reset_portraits(mode: String, icon: Texture2D, title_key: String, ru
 		_shell._set_language(locale)
 		for portrait: Vector2i in [Vector2i(320, 568), Vector2i(360, 800), Vector2i(412, 915)]:
 			_tree.root.size = portrait
-			_tree.root.content_scale_size = portrait
+			_tree.root.content_scale_size = Vector2i(320, 568)
 			await _tree.process_frame
 			await _tree.process_frame
 			await _tree.process_frame
@@ -259,7 +259,7 @@ func _check_reset_portraits(mode: String, icon: Texture2D, title_key: String, ru
 				and dialog._panel.get_global_rect().encloses(dialog._confirm.get_global_rect()),
 				"%s title, icon and action fit in %s at %s. Title: %s, width: %s, scrollbar: %s." % [mode, locale, portrait, dialog._heading.text, dialog._heading.size.x, dialog._scroll.get_v_scroll_bar().visible])
 	_tree.root.size = original
-	_tree.root.content_scale_size = original
+	_tree.root.content_scale_size = Vector2i(320, 568)
 	_shell._set_language(language)
 	await _tree.process_frame
 	await _tree.process_frame
@@ -324,7 +324,7 @@ func _swipe_from(point: Vector2) -> void:
 
 
 func _input_touch(event: InputEvent) -> void:
-	Input.parse_input_event(event)
+	Input.parse_input_event(event.xformed_by(_tree.root.get_stretch_transform()))
 	Input.flush_buffered_events()
 
 
@@ -334,7 +334,7 @@ func _fund(value: String) -> void:
 
 
 func _click(button: Button) -> void:
-	for scroll: ScrollContainer in [_shell._scroll, _shell._shop._scroll, _shell._runes._list_scroll]:
+	for scroll: ScrollContainer in [_shell._shop._scroll, _shell._runes._list_scroll, _shell._scroll]:
 		if scroll.is_ancestor_of(button):
 			scroll.ensure_control_visible(button)
 	await _tree.process_frame

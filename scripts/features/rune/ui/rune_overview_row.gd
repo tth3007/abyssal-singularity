@@ -17,6 +17,7 @@ var entry: Dictionary
 var detail: Button
 var action: Button
 var _kind := ""
+var _price_value: Dictionary = {}
 var _name: Label
 var _labels: Array[Label] = []
 var _seal: SealOverlay
@@ -152,6 +153,7 @@ func refresh(view: Dictionary) -> void:
 	var ascension := _kind == "ascend"
 	var rank_maxed: bool = quote.get("rank_maxed", false)
 	action.disabled = not view.active or rank_maxed or (not quote.ascend_allowed if ascension else not quote.allowed)
+	_price_value = {} if ascension else quote.cost
 	action.icon = null if ascension else ESSENCE
 	action.text = tr("rune.rank_maxed" if rank_maxed else "action.ascend") if ascension else UiParts.wallet_number(quote.cost)
 	action.tooltip_text = RuneCard.rank_tooltip(quote) if rank_maxed else (tr("action.ascend") if ascension else (tr("rune.buy_format") % [quote.count, action.text] if state.unlocked else tr("rune.unlock_format") % action.text))
@@ -165,10 +167,13 @@ func refresh(view: Dictionary) -> void:
 
 
 func _fit_action() -> void:
+	if not _price_value.is_empty():
+		PriceDisplay.fit(action, _price_value)
+		return
 	var font := action.get_theme_font(&"font")
-	var budget := action.size.x - 10 - (15 if action.icon != null else 0)
+	var budget := action.size.x - maxf(action.get_theme_stylebox(&"normal").get_minimum_size().x, action.get_theme_stylebox(&"disabled").get_minimum_size().x) - 2.0
 	var width := font.get_string_size(action.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	var fitted := 11 if width <= 0.0 or budget <= 0.0 else clampi(int(11 * budget / width), 9, 11)
+	var fitted := 11 if width <= 0.0 or budget <= 0.0 else clampi(int(11 * budget / width), 8, 11)
 	action.add_theme_font_size_override(&"font_size", fitted)
 
 

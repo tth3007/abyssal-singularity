@@ -14,7 +14,7 @@ var _failures := PackedStringArray()
 func run(tree: SceneTree, directory: String) -> PackedStringArray:
 	_tree = tree
 	tree.root.size = Vector2i(360, 800)
-	tree.root.content_scale_size = tree.root.size
+	tree.root.content_scale_size = Vector2i(320, 568)
 	TranslationServer.set_locale("vi")
 	if tree.change_scene_to_file(ProjectSettings.get_setting(MAIN)) != OK:
 		return ["AS-012B could not launch the configured scene."]
@@ -46,7 +46,7 @@ func _navigation_layout(unlocked: bool) -> void:
 	var original_language := TranslationServer.get_locale()
 	for width: int in [360, 320]:
 		_tree.root.size = Vector2i(width, 800 if width == 360 else 568)
-		_tree.root.content_scale_size = _tree.root.size
+		_tree.root.content_scale_size = Vector2i(320, 568)
 		for locale: String in ["vi", "en"]:
 			_shell._set_language(locale)
 			await _check_footer_tabs(navigation, unlocked)
@@ -58,7 +58,7 @@ func _navigation_layout(unlocked: bool) -> void:
 				await _tap(_screen._tabs[1])
 				_check_formation_header()
 	_tree.root.size = original_size
-	_tree.root.content_scale_size = original_size
+	_tree.root.content_scale_size = Vector2i(320, 568)
 	_shell._set_language(original_language)
 	await _tap(navigation.tabs[0])
 

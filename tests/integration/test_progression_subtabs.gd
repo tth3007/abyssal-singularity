@@ -23,7 +23,7 @@ func check_locked_tabs() -> void:
 	_game.state_changed.emit()
 	for size: Vector2i in [Vector2i(360, 800), Vector2i(320, 568)]:
 		_tree.root.size = size
-		_tree.root.content_scale_size = size
+		_tree.root.content_scale_size = Vector2i(320, 568)
 		for locale: String in ["en", "vi"]:
 			_shell._set_language(locale)
 			await _driver._tap(_shell._navigation.tabs[1])
@@ -48,7 +48,7 @@ func check_locked_tabs() -> void:
 			if size.x == 360 and locale == "vi":
 				await _driver._capture("soul-shop-formation-locked")
 	_tree.root.size = Vector2i(360, 800)
-	_tree.root.content_scale_size = _tree.root.size
+	_tree.root.content_scale_size = Vector2i(320, 568)
 	_game._state.rebirth_count = 1
 	_game.state_changed.emit()
 	await _driver._tap(_shell._navigation.tabs[1])
@@ -80,7 +80,7 @@ func _check_locked(tabs: ProgressionTabs, index: int) -> void:
 func check_refinement_layout(page: RefinementScreen) -> void:
 	for size: Vector2i in [Vector2i(320, 568), Vector2i(320, 712), Vector2i(360, 800)]:
 		_tree.root.size = size
-		_tree.root.content_scale_size = size
+		_tree.root.content_scale_size = Vector2i(320, 568)
 		for locale: String in ["en", "vi"]:
 			_shell._set_language(locale)
 			for frame: int in 4:
@@ -246,7 +246,7 @@ func _drag_formation_margin() -> void:
 		var touch := InputEventScreenTouch.new()
 		touch.pressed = true
 		touch.position = point
-		Input.parse_input_event(touch)
+		Input.parse_input_event(touch.xformed_by(_tree.root.get_stretch_transform()))
 		Input.flush_buffered_events()
 		var last := point
 		for delta: float in [12.0, 32.0, 60.0, 90.0]:
@@ -254,18 +254,18 @@ func _drag_formation_margin() -> void:
 			drag.position = point - Vector2(0, delta)
 			drag.relative = drag.position - last
 			last = drag.position
-			Input.parse_input_event(drag)
+			Input.parse_input_event(drag.xformed_by(_tree.root.get_stretch_transform()))
 			Input.flush_buffered_events()
 			await _tree.process_frame
 		var release := InputEventScreenTouch.new()
 		release.position = last
-		Input.parse_input_event(release)
+		Input.parse_input_event(release.xformed_by(_tree.root.get_stretch_transform()))
 		Input.flush_buffered_events()
 		await _tree.process_frame
 		_driver._check(scroll.scroll_vertical > 0, "Touch-drag of the outer content margin scrolls Linh Trận.")
 		Input.emulate_touch_from_mouse = original_touch
 		Input.emulate_mouse_from_touch = original_mouse
 	_tree.root.size = original_size
-	_tree.root.content_scale_size = original_size
+	_tree.root.content_scale_size = Vector2i(320, 568)
 	scroll.scroll_vertical = 0
 	await _tree.process_frame

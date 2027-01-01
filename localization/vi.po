@@ -1072,13 +1072,13 @@ msgid "currency.seal"
 msgstr "Mật Ấn"
 
 msgid "singularity.eclipse"
-msgstr "Đã mở Thiên Thực · %s Mật Ấn"
+msgstr "Đủ điều kiện Thiên Thực · Sắp ra mắt · %s Mật Ấn"
 
 msgid "singularity.passive"
 msgstr "Sinh Dị Chất không tiêu hao Tinh Hoa."
 
 msgid "singularity.final"
-msgstr "Giữ nguyên tiến trình, mở Thiên Thực và kết thúc Đột Phá."
+msgstr "Giữ nguyên tiến trình, đủ điều kiện Thiên Thực (sắp ra mắt) và kết thúc Đột Phá."
 
 msgid "singularity.preview"
 msgstr "+%d khi Đột Phá"
@@ -1111,7 +1111,7 @@ msgid "singularity.array.echo_talent"
 msgstr "Phân Thân Thiên Phú"
 
 msgid "singularity.array.convergence"
-msgstr "Hợp Nhất và Thiên Thực"
+msgstr "Hợp Nhất · Thiên Thực sắp ra mắt"
 
 msgid "rune.detail_title"
 msgstr "Chi tiết Ấn"
@@ -1135,7 +1135,7 @@ msgid "nav.eternity"
 msgstr "Vĩnh Hằng"
 
 msgid "devour.locked"
-msgstr "Chưa mở Thiên Thực."
+msgstr "Thiên Thực sắp ra mắt."
 
 msgid "eternity.locked"
 msgstr "Chưa mở Vĩnh Hằng."
@@ -1195,7 +1195,7 @@ msgid "singularity.reset_none"
 msgstr "Đặt lại: Không"
 
 msgid "singularity.keep_all"
-msgstr "Giữ: Toàn bộ tiến trình, mở Thiên Thực."
+msgstr "Giữ: Toàn bộ tiến trình, đủ điều kiện Thiên Thực (sắp ra mắt)."
 
 msgid "dark_hall.matter_reward"
 msgstr "Cường Hóa Dị Chất"
@@ -1430,3 +1430,12 @@ msgstr "Tiến trình còn lại"
 
 msgid "singularity.growth_exact"
 msgstr "Mọi mốc Đột Phá và Tái Sinh ×%s"
+
+msgid "rune.requires_previous"
+msgstr "Mở %s trước"
+
+msgid "phantom.threshold_required"
+msgstr "Cần đặt ngưỡng để bật."
+
+msgid "devour.qualified"
+msgstr "Đủ điều kiện Thiên Thực · Sắp ra mắt"

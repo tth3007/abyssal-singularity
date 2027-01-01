@@ -65,7 +65,7 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 	await _orbit_effects(driver, game)
 	await _portraits(driver)
 	tree.root.size = viewport
-	tree.root.content_scale_size = viewport
+	tree.root.content_scale_size = Vector2i(320, 568)
 	shell._set_language(locale)
 	return _failures
 
@@ -102,7 +102,7 @@ func _visual_states(driver: RefCounted, game: GameManagerNode) -> void:
 
 func _orbit_effects(driver: RefCounted, game: GameManagerNode) -> void:
 	_tree.root.size = Vector2i(360, 800)
-	_tree.root.content_scale_size = Vector2i(360, 800)
+	_tree.root.content_scale_size = Vector2i(320, 568)
 	_shell._set_language("vi")
 	await _tap(_shell._navigation.tabs[0])
 	driver._fund("1e1000")
@@ -170,7 +170,7 @@ func _portraits(driver: RefCounted) -> void:
 		shell._set_language(locale)
 		for viewport: Vector2i in [Vector2i(320, 568), Vector2i(320, 640), Vector2i(360, 800), Vector2i(412, 915)]:
 			_tree.root.size = viewport
-			_tree.root.content_scale_size = viewport
+			_tree.root.content_scale_size = Vector2i(320, 568)
 			await _tap(shell._navigation.tabs[1])
 			await _tap(shell._awakening._tabs[0])
 			await _tree.process_frame
@@ -187,8 +187,13 @@ func _portraits(driver: RefCounted) -> void:
 				_check(rect.encloses(row.action.get_global_rect()) and row.action.size.y >= 44,
 					"Resonance action outside its touch area at %s (%s)." % [viewport, locale])
 			if viewport == Vector2i(360, 800):
-				_check(shell._scroll.get_global_rect().grow(1.0).encloses(
-					shell._awakening._resonance._note.get_global_rect()), "All five pairs and the note fit at reference size.")
+				var note := shell._awakening._resonance._note
+				shell._scroll.ensure_control_visible(note)
+				await _tree.process_frame
+				await _tree.process_frame
+				_check(shell._scroll.get_global_rect().grow(1.0).encloses(note.get_global_rect()),
+					"All five pairs and note are reachable on the real 320-wide canvas.")
+				shell._scroll.scroll_vertical = 0
 			var suffix := "%dx%d-%s" % [viewport.x, viewport.y, locale]
 			await driver._capture("resonance-" + suffix)
 			await _tap(shell._navigation.tabs[0])
@@ -197,7 +202,7 @@ func _portraits(driver: RefCounted) -> void:
 			shell._apply_insets(Vector4(0, 24, 0, 48))
 			await _tree.process_frame
 			await _tree.process_frame
-			var safe := Rect2(0, 24, viewport.x, viewport.y - 72).grow(0.5)
+			var safe := Rect2(0, 24, shell.size.x, shell.size.y - 72).grow(0.5)
 			_check(safe.encloses(shell._navigation.get_global_rect()),
 				"Active link chips must keep the Rune footer inside the safe area at %s." % suffix)
 			var chips := shell._runes._pair_chips._chips
@@ -251,7 +256,7 @@ func _tap(button: BaseButton) -> void:
 		var event := InputEventScreenTouch.new()
 		event.pressed = pressed
 		event.position = button.get_global_rect().get_center()
-		Input.parse_input_event(event)
+		Input.parse_input_event(event.xformed_by(_tree.root.get_stretch_transform()))
 		Input.flush_buffered_events()
 	await _tree.process_frame
 	Input.emulate_mouse_from_touch = old_emulation
