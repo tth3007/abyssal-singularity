@@ -14,7 +14,7 @@ Nội dung cộng tác nằm trên **nhánh [`dual`](https://github.com/tth3007/
 
 Mẫu request nằm ở [dual/README.md](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/README.md) trên nhánh đó.
 
-Hai bên commit thẳng vào nhánh `dual`, không cần PR và không cần Huy duyệt từng commit. Riêng request mới của Claude cần Huy duyệt nội dung trước khi tạo (xem mục 2). Code game, `data/`, `localization/`, tài liệu và quy định vẫn đi qua PR vào `release2`, Huy duyệt đúng commit.
+Hai bên commit thẳng vào nhánh `dual`, không cần PR và không cần Huy duyệt từng commit. Riêng request mới của cả hai bên cần Huy duyệt nội dung trước khi tạo (xem mục 2). Code game, `data/`, `localization/`, tài liệu và quy định vẫn đi qua PR vào `release2`, Huy duyệt đúng commit.
 
 **Lý do chọn nhánh riêng:** trước đây mỗi lần cập nhật phải mở PR và chờ merge, nên bên kia đọc phải thông tin cũ. Nhánh riêng cho hai bên thấy thay đổi ngay mà vẫn có lịch sử. Không chọn repo riêng vì thêm một repo phải quản lý, không chọn Google Drive vì mất lịch sử Git.
 
@@ -52,15 +52,16 @@ Làm được một phần thì ghi rõ phần còn lại và để file ở `re
 
 ## 2. Khi muốn request bên kia
 
-Cách mở đầu của hai bên khác nhau:
+**Cả hai bên đều hỏi Huy trước khi tạo request** (Huy, 01-01-2027): nêu tên request, từng việc, mức độ và chỗ cần quyết định. Huy duyệt xong mới tạo file, và chỉ ghi phần đã duyệt.
 
-- **ChatGPT** tự tạo `gpt_*` rồi báo Huy kèm link và việc cần quyết định, khi có đề xuất, hoặc khi cần Claude chốt công thức còn thiếu, chưa rõ hay không khả thi. Chưa có câu trả lời được Huy duyệt thì không tự đoán công thức và chưa code phần đó.
-- **Claude** hỏi Huy trước: nêu nội dung request dự kiến (lỗi, đề xuất UI hoặc công thức cần code). **Huy duyệt xong Claude mới tạo `claude_*`**, và chỉ ghi phần đã duyệt.
+- **ChatGPT** dùng `gpt_*` khi có đề xuất, hoặc khi cần Claude chốt công thức còn thiếu, chưa rõ hay không khả thi. Chưa có câu trả lời được Huy duyệt thì không tự đoán công thức và chưa code phần đó.
+- **Claude** dùng `claude_*` khi review thấy lỗi, có đề xuất UI hoặc có công thức đã duyệt cần code.
 
 1. Fetch nhánh `dual` mới nhất. Xem `requests/` và `completed/` để không tạo trùng. Kiểm tra code mới nhất trên `release2`.
-2. Tạo file trong `dual/requests/` theo mẫu và quy tắc tên ở trên. Ghi rõ file và tên hàm cần sửa, không mơ hồ.
-3. Thêm resource vào `dual/resources/`. Có file dùng lại được thì link tới file đó, không tạo bản sao.
-4. Push vào `dual`, rồi **báo Huy để phân công**. Bên kia chỉ bắt đầu khi Huy ra lệnh.
+2. Gửi Huy nội dung dự kiến và chờ duyệt. Chưa duyệt thì chưa tạo file, chưa push gì vào `dual`.
+3. Tạo file trong `dual/requests/` theo mẫu và quy tắc tên ở trên. Ghi rõ file và tên hàm cần sửa, không mơ hồ.
+4. Thêm resource vào `dual/resources/`. Có file dùng lại được thì link tới file đó, không tạo bản sao.
+5. Push vào `dual`, rồi **báo Huy để phân công**. Bên kia chỉ bắt đầu khi Huy ra lệnh.
 
 Request không phải là phê duyệt. Công thức, số cân bằng, gameplay và phạm vi phải chờ Huy quyết định.
 
