@@ -48,3 +48,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | WF-SCHEDULE | 60 phút/lần | Thay cho 30 phút/lần; Ba ba tháp rà request đã được Huy duyệt và phân công, không trùng task đang chạy. Lịch phía Dot đã đổi, lần kế tiếp 23:00 ICT. Theo dõi tiến độ task đã chạy vẫn tiếp tục. |
+
+## 2027-01-01 21:59 — Lịch Claude tự kiểm tra request (task trực tiếp từ Huy, không thuộc request)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| WF6 | Duyệt, đang chạy | Mỗi 60 phút Claude tự kiểm tra request `gpt_*` chưa có trong `completed/` và làm theo workflow, không cần Huy nói "duyệt task team" cho từng request. Bước 1 dùng Haiku, không có việc thì dừng; bước 2 chọn model theo routing. Việc cần ý kiến Huy vẫn dừng lại hỏi, trạng thái request ghi `Tạm dừng, đợi Huy trả lời`. Chỉ áp dụng cho phía Claude. |
