@@ -3,6 +3,8 @@ extends RefCounted
 
 var _tables: Dictionary
 
+var dark_hall: DarkHallSystem:
+	get: return _tables.dark_hall
 var purification: PurificationSystem:
 	get: return _tables.purification
 var breakthrough: BreakthroughHandler:

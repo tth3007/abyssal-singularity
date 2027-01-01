@@ -6,7 +6,7 @@ const TIERS := PurificationState.TIERS
 const WALLET_LIMIT := int(BigNumber.EXACT_FLOAT_LIMIT) - 1
 const DECIMAL_BASE := 10
 
-var _prices: Dictionary[String, PackedInt64Array] = {}
+var _prices: Dictionary[String, Array] = {}
 var _rate: BigNumber
 var _amplification_factor: float
 var _one := BigNumber.parse("1")
@@ -17,10 +17,13 @@ func _init(tiers: Dictionary, growth_tenths: int, rate: BigNumber, amplification
 	_rate = rate
 	_amplification_factor = amplification_factor
 	for id: String in TIERS:
-		_prices[id] = _price_table(tiers[id].base_cost, growth_tenths)
+		var by_discount: Array[PackedInt64Array] = []
+		for discount: int in range(4):
+			by_discount.append(_price_table(tiers[id].base_cost, growth_tenths, discount))
+		_prices[id] = by_discount
 
 
-func preview(state: PurificationState, unlocked: bool, id: String, balance: int, revision: int) -> PurificationQuote:
+func preview(state: PurificationState, unlocked: bool, id: String, balance: int, revision: int, discount_tenths := 0) -> PurificationQuote:
 	var quote := PurificationQuote.new(CODE.INVALID_TARGET)
 	quote.tier_id = id
 	quote.balance = balance
@@ -29,7 +32,10 @@ func preview(state: PurificationState, unlocked: bool, id: String, balance: int,
 		return quote
 	var index := TIERS.find(id)
 	quote.bought = state.bought[index]
-	var prices := _prices[id]
+	if discount_tenths not in range(4):
+		quote.error_code = CODE.NUMERIC_LIMIT
+		return quote
+	var prices: PackedInt64Array = _prices[id][discount_tenths]
 	if quote.bought >= 0 and quote.bought < prices.size():
 		quote.cost = prices[quote.bought]
 	if not unlocked:
@@ -54,7 +60,7 @@ func after_purchase(state: PurificationState, id: String) -> PurificationState:
 	return next
 
 
-func after_tick(state: PurificationState, seconds: float) -> PurificationState:
+func after_tick(state: PurificationState, seconds: float, energy_factor := 1.0) -> PurificationState:
 	var scale := _rate.mul(BigNumber.parse(str(seconds)))
 	var next := state.copy()
 	for index: int in TIERS.size():
@@ -63,7 +69,10 @@ func after_tick(state: PurificationState, seconds: float) -> PurificationState:
 			continue
 		var target := index + 1
 		var before := state.energy if target == TIERS.size() else state.owned[target]
-		var after := _add(before, producer.mul(scale))
+		var output := producer.mul(scale)
+		if target == TIERS.size() and energy_factor != 1.0:
+			output = output.mul(BigNumber.from_factor(energy_factor)) if output != null else null
+		var after := _add(before, output)
 		if after == null:
 			return null
 		if target == TIERS.size():
@@ -79,32 +88,37 @@ func amplification(energy: BigNumber) -> float:
 	return 1.0 + _amplification_factor * _one.add(energy).log10()
 
 
-func view(state: PurificationState, unlocked: bool) -> Dictionary:
+func view(state: PurificationState, unlocked: bool, energy_factor := 1.0) -> Dictionary:
 	var result := state.snapshot()
 	result["unlocked"] = unlocked
 	result["amplification"] = amplification(state.energy)
 	for index: int in TIERS.size():
 		var output := state.owned[index].mul(_rate)
+		if index == TIERS.size() - 1 and energy_factor != 1.0 and output != null:
+			output = output.mul(BigNumber.from_factor(energy_factor))
 		result.tiers[TIERS[index]]["output_per_second"] = output.serialize() if output != null else {}
 	return result
 
 
 func _add(balance: BigNumber, delta: BigNumber) -> BigNumber:
+	if delta == null:
+		return null
 	var total := balance.add(delta)
 	# Commit at save precision so a reload cannot change the next chain step.
 	return BigNumber.deserialize(total.serialize()) if total != null else null
 
 
-func _price_table(base_cost: int, growth_tenths: int) -> PackedInt64Array:
+func _price_table(base_cost: int, growth_tenths: int, discount_tenths: int) -> PackedInt64Array:
 	var prices := PackedInt64Array()
 	var digits := str(base_cost)
 	var decimals := 0
 	while true:
-		var split := digits.length() - decimals
-		var whole := digits.left(split)
+		var discounted := _multiply_digits(digits, 10 - discount_tenths)
+		var split := maxi(0, discounted.length() - decimals - 1)
+		var whole := discounted.left(split)
 		if whole.length() > str(WALLET_LIMIT).length():
 			break
-		var fraction := digits.substr(split)
+		var fraction := discounted.substr(split)
 		var cost := whole.to_int() + int(not fraction.lstrip("0").is_empty())
 		if cost > WALLET_LIMIT:
 			break

@@ -1196,3 +1196,36 @@ msgstr "Đặt lại: Không"
 
 msgid "singularity.keep_all"
 msgstr "Giữ: Toàn bộ tiến trình, mở Thiên Thực."
+
+msgid "dark_hall.matter_reward"
+msgstr "Cường Hóa Dị Chất"
+
+msgid "dark_hall.purification_discount"
+msgstr "Tinh Lọc"
+
+msgid "dark_hall.energy_yield"
+msgstr "Dẫn Năng"
+
+msgid "dark_hall.convergence_yield"
+msgstr "Hợp Nhất"
+
+msgid "dark_hall.level"
+msgstr "Cấp %d/%d"
+
+msgid "dark_hall.effect.matter_reward"
+msgstr "%s Dị Chất/lần"
+
+msgid "dark_hall.effect.purification_discount"
+msgstr "%s%% giá"
+
+msgid "dark_hall.effect.energy_yield"
+msgstr "%s%% Nguyên Năng"
+
+msgid "dark_hall.effect.convergence_yield"
+msgstr "%s%% Dị Chất/giây"
+
+msgid "gm.dark_hall"
+msgstr "Ám Điện · Đột Phá 2"
+
+msgid "gm.dark_hall_converged"
+msgstr "Ám Điện · Hợp Nhất"

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "shop_gate": 2,
+  "dark_upgrades": [
+    {"id": "matter_reward", "gate": 2, "step": 1, "prices": [2, 5, 12]},
+    {"id": "purification_discount", "gate": 2, "step": 1, "prices": [3, 7, 15]},
+    {"id": "energy_yield", "gate": 2, "step": 1, "prices": [5, 12, 30]},
+    {"id": "convergence_yield", "gate": 10, "step": 1, "prices": [5, 12, 30]}
+  ]
+}

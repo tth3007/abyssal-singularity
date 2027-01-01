@@ -2,7 +2,8 @@ class_name SaveCodec
 extends RefCounted
 
 # Independent of ConfigService.VERSION and the application version.
-const SCHEMA_VERSION := 7
+const SCHEMA_VERSION := 8
+const LEGACY_CORE_V2_SCHEMA := 7
 const RULES := "core_v2"
 var _awakening: AwakeningCodec
 const FIELDS := [
@@ -50,6 +51,7 @@ func encode(state: GameState, saved_at_unix: int, remainder: float) -> String:
 		data["talents"] = state.talents
 		data["singularity"] = state.singularity_snapshot()
 		data["purification"] = state.purification.snapshot()
+		data["dark_hall"] = state.dark_hall_levels.duplicate()
 	return JSON.stringify(data, "", true, true)
 
 
@@ -64,12 +66,14 @@ func decode(text: String) -> SaveResult:
 		return invalid
 	if version > SCHEMA_VERSION:
 		return SaveResult.new(SaveResult.Code.FUTURE_VERSION)
-	if version != SCHEMA_VERSION or data.get("economy_rules") != RULES:
+	if (version != LEGACY_CORE_V2_SCHEMA and version != SCHEMA_VERSION) or data.get("economy_rules") != RULES:
 		return SaveResult.new(SaveResult.Code.INCOMPATIBLE)
 	var token_status := _check_tokens(text, data)
 	if token_status != SaveResult.Code.LOADED:
 		return SaveResult.new(token_status)
 	var fields := FIELDS if _awakening == null else FIELDS + ["awakening", "talents", "singularity", "purification"]
+	if _awakening != null and version == SCHEMA_VERSION:
+		fields = fields + ["dark_hall"]
 	if not _shape(data, fields) or not _count(data.saved_at_unix) \
 			or not _fraction(data.simulation_remainder, _catalog.game.tick_seconds):
 		return invalid
@@ -125,6 +129,11 @@ func _state(data: Dictionary) -> GameState:
 			return null
 		if not _restore_purification(state, data.purification):
 			return null
+		var hall: Variant = data.get("dark_hall", {})
+		if not _catalog.dark_hall.valid_levels(hall, state.breakthroughs):
+			return null
+		for id: String in hall:
+			state.dark_hall_levels[id] = int(hall[id])
 		var allocations: Variant = data.talents
 		if not _catalog.talents.valid_allocations(state.awakening.ts, allocations):
 			return null

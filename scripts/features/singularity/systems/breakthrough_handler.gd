@@ -52,11 +52,11 @@ func milestones(count: int) -> Array[Dictionary]:
 	return rows
 
 
-func passive_rate(count: int, essence: BigNumber) -> float:
+func passive_rate(count: int, essence: BigNumber, bonus_factor := 1.0) -> float:
 	if count != convergence_count or essence.compare(_threshold) < 0:
 		return 0.0
 	var input := essence.log10() - _offset
-	return _passive_factor * sqrt(input) if is_finite(input) and input >= 1.0 else 0.0
+	return _passive_factor * sqrt(input) * bonus_factor if is_finite(input) and input >= 1.0 else 0.0
 
 
 class Credit:
@@ -64,8 +64,8 @@ class Credit:
 	var remainder: float
 
 
-func passive_credit(count: int, essence: BigNumber, seconds: float, balance: int, remainder: float) -> Credit:
-	var delta := passive_rate(count, essence) * seconds
+func passive_credit(count: int, essence: BigNumber, seconds: float, balance: int, remainder: float, bonus_factor := 1.0) -> Credit:
+	var delta := passive_rate(count, essence, bonus_factor) * seconds
 	if not is_finite(delta) or delta < 0 or delta >= BigNumber.EXACT_FLOAT_LIMIT \
 			or not is_finite(remainder) or remainder < 0 or remainder >= 1 or balance < 0 or balance > LIMIT:
 		return null
@@ -88,7 +88,7 @@ func passive_credit(count: int, essence: BigNumber, seconds: float, balance: int
 
 
 func preview(ts: int, essence: BigNumber, count: int, balance: int, revision: int,
-		seals: int = 0) -> BreakthroughQuote:
+		seals: int = 0, reward_bonus := 0) -> BreakthroughQuote:
 	var quote := BreakthroughQuote.new(CODE.LOCKED)
 	quote.ts = ts
 	quote.required_ts = required_ts
@@ -111,6 +111,10 @@ func preview(ts: int, essence: BigNumber, count: int, balance: int, revision: in
 		quote.error_code = CODE.BELOW_THRESHOLD
 		return quote
 	var reward := _reward(essence)
+	if reward_bonus < 0 or reward < 1 or reward > LIMIT - reward_bonus:
+		quote.error_code = CODE.NUMERIC_LIMIT
+		return quote
+	reward += reward_bonus
 	if count < 0 or balance < 0 or revision < 0 or revision >= LIMIT or reward < 1 or balance > LIMIT - reward:
 		quote.error_code = CODE.NUMERIC_LIMIT
 		return quote

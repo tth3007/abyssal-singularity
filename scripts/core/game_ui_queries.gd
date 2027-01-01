@@ -19,7 +19,7 @@ static func catalog(source: ConfigCatalog) -> Dictionary:
 		"runes": runes, "rebirth_threshold": threshold.serialize(),
 		"resonance_pairs": pairs, "max_resonance_links": source.max_resonance_links,
 		"mastery_milestones": milestones, "awakening": _awakening_catalog(source.awakening),
-		"talents": source.talents.catalog(),
+		"talents": source.talents.catalog(), "dark_hall_gate": source.dark_hall.shop_gate,
 	}
 
 
@@ -35,7 +35,8 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 	result.access["eclipse"] = source.breakthrough.unlocked(state.breakthroughs, "convergence")
 	# Shared wallet is visible across normal pages, not only the Singularity screen.
 	if result.has("singularity"):
-		result.singularity["rate"] = source.breakthrough.passive_rate(state.breakthroughs, state.economy.essence)
+		result.singularity["rate"] = source.breakthrough.passive_rate(state.breakthroughs, state.economy.essence,
+			source.dark_hall.passive_factor(state.dark_hall_levels))
 		result.singularity["converged"] = state.breakthroughs >= source.breakthrough.convergence_count
 	if section in ["runes", "awakening", "rebirth"] and runtime.resonance != null:
 		result["pair_states"] = runtime.resonance.pair_states(
@@ -45,7 +46,9 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 			if state.awakening == null:
 				return result
 			result.singularity["milestones"] = source.breakthrough.milestones(state.breakthroughs)
-			result["purification"] = source.purification.view(state.purification, state.breakthroughs > 0)
+			result["purification"] = source.purification.view(state.purification, state.breakthroughs > 0,
+				source.dark_hall.energy_factor(state.dark_hall_levels))
+			result["dark_hall"] = source.dark_hall.view(state.dark_hall_levels, state.breakthroughs)
 		"runes":
 			var actions := rune_actions(source, state, purchases, mode, runtime.level_cost_factor())
 			for id: String in actions:

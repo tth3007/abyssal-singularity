@@ -102,7 +102,7 @@ static func create_runtime(
 		production, SoulUpgradeEffects.new(catalog.upgrades()),
 		ResonanceHandler.new(catalog.resonance_pairs(), catalog.max_resonance_links, catalog.awakening if catalog.awakening_enabled else null),
 		catalog.talents, catalog.mastery_milestones(), catalog.breakthrough,
-		catalog.purification if catalog.awakening_enabled else null
+		catalog.purification if catalog.awakening_enabled else null, catalog.dark_hall
 	)
 
 

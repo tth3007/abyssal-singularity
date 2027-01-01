@@ -3,7 +3,7 @@ extends PanelContainer
 
 signal requested
 signal milestones_requested
-signal purification_requested(quote: PurificationQuote)
+signal matter_purchase_requested(quote: MatterPurchaseQuote)
 
 const TAB_ART: Array[Texture2D] = [
 	preload("res://assets/ui/icons/mvp2/purification/array.png"),
@@ -15,6 +15,7 @@ const TAB_ART: Array[Texture2D] = [
 var _tabs := ProgressionTabs.new()
 var _milestones_button: Button
 var _purification := PurificationScreen.new()
+var _dark_hall := DarkHallScreen.new()
 var _game: GameManagerNode
 var _heading: Label
 var _eclipse: Label
@@ -37,9 +38,10 @@ func _ready() -> void:
 	body.mouse_filter = MOUSE_FILTER_PASS
 	body.add_theme_constant_override(&"separation", 4)
 	_tabs.build(["singularity.action", "nav.purification", "nav.dark_hall", "nav.phantom"],
-		[body, _purification, Control.new(), Control.new()], [0, 1, 0, 0], TAB_ART, [2, 3],
+		[body, _purification, _dark_hall, Control.new()], [0, 1, int(_game.ui_catalog().dark_hall_gate), 0], TAB_ART, [3],
 		"purification.unlock")
-	_purification.purchase_requested.connect(purification_requested.emit)
+	_purification.purchase_requested.connect(matter_purchase_requested.emit)
+	_dark_hall.purchase_requested.connect(matter_purchase_requested.emit)
 	_panel.page_mode = true
 	body.add_child(_panel)
 	var actions := UiParts.row(body, 6)
@@ -81,6 +83,8 @@ func refresh(view: Dictionary, quote: BreakthroughQuote) -> void:
 	_tabs.refresh(quote.count, view.reduced_motion)
 	if view.purification.unlocked:
 		_purification.refresh(view.purification, _game, view.active)
+	if view.dark_hall.unlocked:
+		_dark_hall.refresh(view.dark_hall, _game, view.active)
 	_milestones_button.disabled = not view.active
 	_milestones_button.text = tr("singularity.milestones_button")
 	_heading.text = tr("layer.singularity")

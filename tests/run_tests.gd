@@ -1,5 +1,6 @@
 extends SceneTree
 
+const DARK_HALL_TEST = preload("res://tests/integration/test_dark_hall.gd")
 const CORE_V2_TEST = preload("res://tests/integration/test_core_v2.gd")
 const PURIFICATION_TEST = preload("res://tests/integration/test_purification.gd")
 const BREAKTHROUGH_TEST = preload("res://tests/integration/test_breakthrough.gd")
@@ -42,6 +43,8 @@ func _run() -> void:
 		failures = CORE_V2_TEST.new().run()
 		failures.append_array(OFFLINE_TEST.new().run(directory))
 		failures.append_array(SAVE_SERVICE_TEST.new().run(directory))
+	elif "--dark-hall" in flags:
+		failures = DARK_HALL_TEST.new().run(directory)
 	elif "--purification" in flags:
 		failures = PURIFICATION_TEST.new().run(directory)
 		failures.append_array(CONFIG_TEST.new().run())
@@ -89,6 +92,7 @@ func _run() -> void:
 			failures.append_array(CORE_V2_TEST.new().run())
 			failures.append_array(BREAKTHROUGH_TEST.new().run(directory))
 			failures.append_array(PURIFICATION_TEST.new().run(directory))
+			failures.append_array(DARK_HALL_TEST.new().run(directory))
 			failures.append_array(TRANSCENDENCE_TEST.new().run(directory))
 			failures.append_array(AWAKENING_TEST.new().run())
 			failures.append_array(AWAKENING_SAVE_TEST.new().run(directory))

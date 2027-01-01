@@ -55,7 +55,7 @@ func _round_trip() -> void:
 func _version_guard() -> void:
 	var current := _codec.encode(GameBootstrap.create_state(_catalog), 42, 0.0)
 	var data: Dictionary = JSON.parse_string(current)
-	if data.schema_version != 7 or data.economy_rules != "core_v2" or data.runes.blood.has("power"):
+	if data.schema_version != SaveCodec.SCHEMA_VERSION or data.economy_rules != "core_v2" or data.runes.blood.has("power"):
 		_failures.append("Expected V2 only, with derived Power.")
 	for version: int in 7:
 		data.schema_version = version
