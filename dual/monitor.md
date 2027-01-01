@@ -6,6 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
+| Quy tắc dời request gốc vào `completed/` sau khi review (PR [#87](https://github.com/tth3007/abyssal-singularity/pull/87)) | Claude | Đã ghi vào WORKFLOW.md, AGENTS.md, CLAUDE.md; chưa merge | CI và Huy duyệt merge |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.2 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú | UI xong |
