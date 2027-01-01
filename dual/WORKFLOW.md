@@ -52,6 +52,8 @@ Vì vậy request `claude_*` thường là: công thức đã duyệt cần code
 6. Khi làm xong và CI đạt (nếu có PR): ghi kết quả và số PR vào request, rồi **chuyển file từ `requests/` sang `completed/`** (`git mv`, giữ nguyên tên), sửa link tương đối nếu cần, push vào `dual`.
 7. Cập nhật `dual/monitor.md` (mục 3). PR không quan trọng thì tự merge theo mục 4, PR còn lại thì báo Huy duyệt. Nếu Huy từ chối hoặc cần sửa thêm, chuyển file về lại `requests/`.
 
+**Kiểm lại khi review xong (Huy, 02-01-2027):** bên làm vẫn là bên chuyển file ở bước 6, không đợi merge. Mỗi lần review xong một việc, kể cả kiểm duyệt UI, bên review kiểm tra request gốc đã nằm trong `completed/` chưa. Chưa thì chuyển luôn trong cùng lượt và sửa link. Request gốc còn việc chưa làm hoặc CI chưa đạt thì vẫn để ở `requests/`.
+
 Làm được một phần thì ghi rõ phần còn lại và để file ở `requests/`. Mục "Cần Huy quyết định" chưa có câu trả lời thì chưa làm phần đó. Không làm được thì ghi lý do ở mục "Trả lời".
 
 ## 2. Khi muốn request bên kia
