@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đã code N9g/P6–P8; chờ CI và duyệt PR #83 (f7fdf55). P4/P5 giữ nguyên; P1 hoãn theo Huy.
+- Trạng thái: Đã code N9g/P6–P8; chờ CI và duyệt PR #83 (c83a48a). P4/P5 giữ nguyên; P1 hoãn theo Huy.
 - Dựa trên: `release2` commit `4290636` và PR #78. Cần PR #78 merge trước
 
 ## Mục đích
@@ -57,3 +57,5 @@ Vùng chạm cao 26–30, dưới chuẩn 44 của dự án. Nếu là ngoại l
 PR #78 đã merge `release2` 3c69270, CI 2/2; bắt đầu rà N9g theo lệnh Huy, phạm vi chỉ UI. Huy đã duyệt P6/P7/P8, giữ nguyên P4/P5, P1 hoãn theo Huy. Xem [decision.md](../decision.md); không request lại P4/P5. N9g test GM/UI đạt; đang triển khai P6–P8.
 
 PR #83 (`f7fdf55`): sửa bốn nhóm nhãn cực trị, chấm báo theo quote, Back đóng popup rồi về Ấn Đồ, nới hitbox trong khoảng trống header. U5 kiểm các giá trị đã duyệt, không sửa công thức. Godot local full/UI/GM 0 lỗi; CI và ảnh thực tế đang chờ. CLAUDE.md/AGENTS.md/workflow bổ sung quy tắc decision.md. Chưa merge.
+
+CI đầu `f7fdf55` 2/2, nhưng ảnh thật cột sản lượng Ấn ở 999,99QaDc còn ellipsis. Sửa tại `c83a48a`: giảm số thập phân vừa đủ để giữ nguyên suffix; giá trị đầy đủ trong tooltip/accessibility, min font 10. GM 0 lỗi có assert suffix/no trimming. Chờ CI ảnh mới; chưa gửi duyệt merge.
