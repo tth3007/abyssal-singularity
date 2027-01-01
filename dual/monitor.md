@@ -6,7 +6,6 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Quy tắc dời request gốc vào `completed/` sau khi review (PR [#87](https://github.com/tth3007/abyssal-singularity/pull/87)) | Claude | Đã ghi vào WORKFLOW.md, AGENTS.md, CLAUDE.md; chưa merge | CI đạt ở `57bc8a5`; chờ Huy duyệt merge |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.2 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú | UI xong |
@@ -17,6 +16,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| [#87](https://github.com/tth3007/abyssal-singularity/pull/87) | Claude | Merge `c4b33e0`, Huy duyệt: sau mỗi lần review, bên review kiểm tra và dời request gốc vào `completed/` |
 | [#86](https://github.com/tth3007/abyssal-singularity/pull/86) | ChatGPT | QA 1.2.2/vc16 đã giao Huy (39,987,103 bytes), release2 `3787542`, CI 2/2, QA cert/SHA đúng. Chờ Huy QA trên máy thật. |
 | không có PR | Claude | Dời 3 request đã xong sang `completed/` (Huy duyệt): cải tiến UI đợt 2, tín hiệu lưu thành công, tín hiệu lưu mọi đường. Cập nhật trạng thái và link |
 | [#85](https://github.com/tth3007/abyssal-singularity/pull/85) | ChatGPT | Merge `a91cba2`, Huy duyệt: cảnh báo lưu lỗi tự mất ở mọi đường lưu, kể cả Phân Thân và offline |

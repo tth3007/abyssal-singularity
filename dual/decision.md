@@ -78,4 +78,4 @@ PR #78 đã merge release2 `3c69270`.
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
-| WF7 | Duyệt | Bên làm vẫn dời request sang `completed/` khi việc xong và CI đạt, không đợi merge. Mỗi lần review xong, bên review kiểm tra request gốc đã ở `completed/` chưa, chưa thì dời luôn. Ghi vào `release2` qua PR [#87](https://github.com/tth3007/abyssal-singularity/pull/87), chờ Huy duyệt merge. |
+| WF7 | Duyệt | Bên làm vẫn dời request sang `completed/` khi việc xong và CI đạt, không đợi merge. Mỗi lần review xong, bên review kiểm tra request gốc đã ở `completed/` chưa, chưa thì dời luôn. Ghi vào `release2` qua PR [#87](https://github.com/tth3007/abyssal-singularity/pull/87), Huy duyệt merge, đã merge `c4b33e0`. |
