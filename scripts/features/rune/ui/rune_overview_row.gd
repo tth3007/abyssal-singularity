@@ -18,6 +18,7 @@ var detail: Button
 var action: Button
 var _kind := ""
 var _price_value: Dictionary = {}
+var _income_value: Dictionary = {}
 var _name: Label
 var _labels: Array[Label] = []
 var _seal: SealOverlay
@@ -103,7 +104,10 @@ func build(rune: Dictionary) -> void:
 		cell.add_child(value)
 		value.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		value.offset_bottom = -4
-		value.resized.connect(func() -> void: UiParts.fit_text(value, value.text, 11))
+		if i == 3:
+			value.resized.connect(_fit_income)
+		else:
+			value.resized.connect(func() -> void: UiParts.fit_text(value, value.text, 11))
 		_labels.append(value)
 	var action_cell := _cell(4)
 	action = UiParts.button("")
@@ -147,8 +151,8 @@ func refresh(view: Dictionary) -> void:
 	UiParts.fit_text(_labels[0], "%d/%d" % [state.level, quote.cap] if state.unlocked else "—", 11)
 	var rank_text := "%d/%d" % [state.ascension, quote.rank_cap] if quote.has("rank_cap") else str(state.ascension)
 	UiParts.fit_text(_labels[1], rank_text if state.unlocked else "—", 11)
-	var rate: Dictionary = view.get("rune_income", {}).get(entry.id, {})
-	UiParts.fit_text(_labels[2], UiParts.wallet_number(rate) if state.unlocked and not rate.is_empty() else "—", 11)
+	_income_value = view.get("rune_income", {}).get(entry.id, {}) if state.unlocked else {}
+	_fit_income()
 	_kind = "ascend" if quote.maxed else ("buy" if state.unlocked else "unlock")
 	var ascension := _kind == "ascend"
 	var rank_maxed: bool = quote.get("rank_maxed", false)
@@ -164,6 +168,15 @@ func refresh(view: Dictionary) -> void:
 		elif action.has_theme_stylebox_override(style):
 			action.remove_theme_stylebox_override(style)
 	_fit_action()
+
+
+func _fit_income() -> void:
+	if _labels.size() < 3:
+		return
+	if _income_value.is_empty():
+		UiParts.fit_text(_labels[2], "—", 11)
+	else:
+		PriceDisplay.fit_amount_label(_labels[2], _income_value)
 
 
 func _fit_action() -> void:
