@@ -2,17 +2,18 @@ class_name SingularityScreen
 extends PanelContainer
 
 signal requested
+signal milestones_requested
 signal purification_requested(quote: PurificationQuote)
 
 const TAB_ART: Array[Texture2D] = [
 	preload("res://assets/ui/icons/mvp2/singularity.png"),
-	preload("res://assets/ui/icons/mvp2/purification/array.png"),
 	preload("res://assets/ui/icons/mvp2/purification/purification.png"),
+	preload("res://assets/ui/icons/nav_soul_hall.png"),
 	preload("res://assets/ui/icons/mvp2/purification/phantom.png"),
 ]
 
 var _tabs := ProgressionTabs.new()
-var _array := SingularityArray.new()
+var _milestones_button: Button
 var _purification := PurificationScreen.new()
 var _game: GameManagerNode
 var _heading: Label
@@ -44,8 +45,8 @@ func _ready() -> void:
 	var body := VBoxContainer.new()
 	body.mouse_filter = MOUSE_FILTER_PASS
 	body.add_theme_constant_override(&"separation", 4)
-	_tabs.build(["singularity.action", "nav.singularity_tree", "nav.purification", "nav.phantom"],
-		[body, _array, _purification, Control.new()], [0, 0, 1, 0], TAB_ART, [3],
+	_tabs.build(["singularity.action", "nav.purification", "nav.dark_hall", "nav.phantom"],
+		[body, _purification, Control.new(), Control.new()], [0, 1, 0, 0], TAB_ART, [2, 3],
 		"purification.unlock")
 	_purification.purchase_requested.connect(purification_requested.emit)
 	_build_core(body)
@@ -53,9 +54,20 @@ func _ready() -> void:
 	_build_reward(body)
 	_action = UiParts.button("")
 	_action.theme_type_variation = &"RuneDetailAction"
-	_action.add_theme_font_size_override(&"font_size", 18)
+	_action.add_theme_font_size_override(&"font_size", 15)
 	_action.pressed.connect(requested.emit)
-	body.add_child(_action)
+	var actions := UiParts.row(body, 6)
+	_action.size_flags_horizontal = SIZE_EXPAND_FILL
+	_action.clip_text = true
+	actions.add_child(_action)
+	_milestones_button = UiParts.button("singularity.milestones_button")
+	_milestones_button.theme_type_variation = &"CompactAction"
+	_milestones_button.custom_minimum_size.y = 44
+	_milestones_button.size_flags_horizontal = SIZE_EXPAND_FILL
+	_milestones_button.clip_text = true
+	_milestones_button.add_theme_font_size_override(&"font_size", 12)
+	_milestones_button.pressed.connect(milestones_requested.emit)
+	actions.add_child(_milestones_button)
 	var note := OrnamentalTextSeparator.new()
 	note.font_size = 13
 	body.add_child(note)
@@ -159,7 +171,8 @@ func refresh(view: Dictionary, quote: BreakthroughQuote) -> void:
 	_tabs.refresh(quote.count, view.reduced_motion)
 	if view.purification.unlocked:
 		_purification.refresh(view.purification, _game, view.active)
-	_array.refresh(view.singularity.milestones, quote)
+	_milestones_button.disabled = not view.active
+	_milestones_button.text = tr("singularity.milestones_button")
 	_heading.text = tr("layer.singularity")
 	_title.text = tr("feature.convergence" if quote.converged else "singularity.action")
 	_echo.visible = quote.converged
@@ -191,20 +204,3 @@ func refresh(view: Dictionary, quote: BreakthroughQuote) -> void:
 
 static func _amount(value: String) -> String:
 	return UiParts.wallet_number(BigNumber.parse(value).serialize())
-
-
-static func comparison(quote: BreakthroughQuote, icon: Texture2D) -> Dictionary:
-	var rows: Array[Array] = [
-		ComparisonTable.row("layer.singularity", quote.count, quote.count + 1),
-		ComparisonTable.row("currency.dark_matter", quote.balance, quote.balance + quote.reward),
-		ComparisonTable.row("singularity.cycle", quote.ts, quote.ts if quote.is_final else 0),
-	]
-	var summary := [TranslationServer.translate("singularity.reset"), TranslationServer.translate("singularity.keep")]
-	if quote.is_final:
-		rows.append(ComparisonTable.row("currency.seal", quote.seals, quote.seals + quote.seal_gift))
-		summary = [TranslationServer.translate("singularity.final"), TranslationServer.translate("singularity.passive")]
-	var title := "feature.convergence" if quote.is_final else "singularity.action"
-	return {"title": TranslationServer.translate(title), "icon": icon, "rows": rows,
-		"action": "singularity.action", "ready": quote.ok, "divider_after": 2,
-		"body": TranslationServer.translate("singularity.reward") % ("+" + str(quote.reward)),
-		"summary": summary}

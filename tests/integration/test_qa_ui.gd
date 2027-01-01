@@ -171,8 +171,12 @@ func _breakthrough() -> void:
 	await _tap(tabs[2])
 	_check(page.is_visible_in_tree() and page._action.disabled and shell._header.visible and not shell._header.wallets[2].visible,
 		"TS10 opens Singularity with shared header; Dark Matter remains hidden before first Breakthrough")
-	_check(page._tabs.buttons.size() == 4 and page._tabs.buttons[2].disabled and page._tabs.buttons[3].disabled,
-		"Purification and unimplemented Echoes remain sealed before Breakthrough")
+	_check(page._tabs.buttons.size() == 4 and page._tabs.buttons[1].disabled and page._tabs.buttons[2].disabled and page._tabs.buttons[3].disabled,
+		"Purification and unimplemented Dark Hall/Echoes remain sealed before Breakthrough")
+	await _tap(page._milestones_button)
+	_check(shell._dialog._mode == "breakthrough_milestones" and not shell._dialog._dialog._confirm.visible
+		and shell._dialog._breakthrough_panel._array._rows.size() == 7, "Locked breakthrough allows read-only milestone preview")
+	await _tap(shell._dialog._dialog._close)
 	await _tap(tabs[0])
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(shell.page.tabs.buttons[1])
@@ -190,7 +194,8 @@ func _breakthrough() -> void:
 	await _capture("as014-ready-vi")
 	await _tap(page._action)
 	var modal := shell._dialog._dialog
-	_check(modal.visible and modal._summary.visible and modal._table.visible, "Reset, keep and comparison")
+	_check(modal.visible and shell._dialog._breakthrough_panel._summary.visible
+		and shell._dialog._breakthrough_panel._requirements.visible and modal._confirm.visible, "Reset, keep and comparison")
 	await _capture("as014-confirm-vi")
 	await _tap(modal._cancel)
 	_check(_gm._game.snapshot().singularity.count == 0, "Cancel leaves wallet intact")
@@ -240,30 +245,32 @@ func _convergence() -> void:
 		"Before Convergence, Dark Matter occupies the middle third without a passive rate")
 	await _capture("as014a-wallet-before-vi")
 	await _tap(shell._navigation.tabs[2])
-	await _tap(page._tabs.buttons[1])
-	_check(page._tabs.buttons[3].disabled, "Echoes remain sealed even after milestone until implemented")
-	_check(page._array.is_visible_in_tree() and page._array._rows.size() == 7
-		and page._array._rows.back().status.text == tr("mastery.state.next"), "Array shows final gate")
+	await _tap(page._milestones_button)
+	var array := shell._dialog._breakthrough_panel._array
+	_check(page._tabs.buttons[2].disabled and page._tabs.buttons[3].disabled, "Dark Hall and Echoes remain sealed until implemented")
+	_check(array.is_visible_in_tree() and array._rows.size() == 7
+		and array._rows.back().status.text == tr("mastery.state.next"), "Milestone preview shows final gate")
 	_check(page.size.x <= shell._scroll.size.x and shell._header.is_visible_in_tree(),
-		"Array fits width and uses the shared resource header.")
-	for row: Dictionary in page._array._rows:
+		"Milestone preview fits width and uses the shared resource header.")
+	for row: Dictionary in array._rows:
 		_check_card_inset(row.caption, 10, 8, "Milestone caption")
-		_check_card_inset(row.status, 10, 8, "Milestone status")
-	_check_inner_icon(page._array._rows.back().art, "Final milestone")
+	_check_inner_icon(array._rows.back().art, "Final milestone")
 	await _capture("as014a-array-vi")
 	var header_rect := shell._header.get_global_rect()
 	var footer_rect := shell._navigation.get_global_rect()
-	shell._scroll.ensure_control_visible(page._array._rows.back().art)
+	modal._scroll.ensure_control_visible(array._rows.back().art)
 	await _settle()
-	_check(shell._scroll.get_global_rect().encloses(page._array._rows.back().art.get_global_rect())
+	_check(modal._scroll.get_global_rect().encloses(array._rows.back().art.get_global_rect())
 		and shell._header.get_global_rect() == header_rect
 		and shell._navigation.get_global_rect() == footer_rect,
-		"Final milestone remains reachable in the scrolling body; header and footer stay fixed.")
+		"Final milestone remains reachable in the modal; header and footer stay fixed.")
 	await _capture("as014a-array-bottom-vi")
-	await _tap(page._tabs.buttons[0])
+	await _tap(modal._close)
 	await _tap(page._action)
-	_check(modal._summary_rows[0].text == tr("singularity.final") and modal._table._cells.size() >= 4,
-		"Final comparison includes gift and preserved build")
+	var panel := shell._dialog._breakthrough_panel
+	_check(panel._reset.text == tr("singularity.final") and panel._keep.text.contains("+10")
+		and panel._array._rows.size() == 7 and modal._confirm.visible,
+		"Final confirmation includes gift, preserved build and all milestones")
 	await _capture("as014a-confirm-vi")
 	await _tap(modal._cancel)
 	_check(_gm._game.snapshot().singularity.secret_seals == "0", "Final cancel grants nothing")
@@ -301,14 +308,14 @@ func _convergence() -> void:
 		and page._eclipse.text.contains("10") and _gm._game == active,
 		"English Convergence retains access, same game manager")
 	await _capture("as014a-converged-en")
-	await _tap(page._tabs.buttons[1])
-	_check(page._array._rows.back().status.text.contains(tr("mastery.state.reached")), "Final milestone granted")
+	await _tap(page._milestones_button)
+	_check(array._rows.back().status.text == "✓" and not modal._confirm.visible, "Final milestone granted and still viewable after Convergence")
 	await _capture("as014a-array-en")
 	_resize(Vector2i(320, 568))
 	await _settle()
 	_check(page.size.x <= shell._scroll.size.x and page._tabs.buttons[1].size.y >= 44,
-		"Narrow English Array fits without horizontal scrolling")
-	await _tap(page._tabs.buttons[0])
+		"Narrow English milestones fit without horizontal scrolling")
+	await _tap(modal._close)
 	await _tap(shell._navigation.tabs[0])
 
 

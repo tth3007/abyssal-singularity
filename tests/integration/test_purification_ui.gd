@@ -2,8 +2,8 @@ extends RefCounted
 
 
 static func run(suite: RefCounted, page: SingularityScreen, shell: MainShell, active: GameManagerNode) -> void:
-	suite._check(not page._tabs.buttons[2].disabled and page._tabs.buttons[3].disabled, "Purification opens after Breakthrough; Echoes remain sealed")
-	await suite._tap(page._tabs.buttons[2])
+	suite._check(not page._tabs.buttons[1].disabled and page._tabs.buttons[2].disabled and page._tabs.buttons[3].disabled, "Purification opens after Breakthrough; Echoes remain sealed")
+	await suite._tap(page._tabs.buttons[1])
 	var tier := page._purification._rows["star_realm"]
 	suite._check(page._purification.visible and tier.quote.ok and tier.quote.cost == 1 and not tier.price.disabled,
 		"Purification uses the live affordable quote")

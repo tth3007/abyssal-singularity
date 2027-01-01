@@ -133,6 +133,7 @@ func _build_pages(visuals: Dictionary) -> void:
 			_show_action_failure(_game.buy_purification(quote))
 			_refresh())
 	_singularity.requested.connect(func() -> void: _dialog.preview_breakthrough())
+	_singularity.milestones_requested.connect(func() -> void: _dialog.preview_breakthrough(true))
 	pages.add_child(_singularity)
 	_singularity._tabs.selection_changed.connect(func(_index: int) -> void:
 		_scroll.set_deferred("scroll_vertical", 0))
