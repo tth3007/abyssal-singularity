@@ -108,6 +108,14 @@ Huy đã cho phép push thẳng vào nhánh `dual` (01-01-2027). Quyền này ch
 3. Làm phần thuộc vai trò Claude: concept, công thức, phân tích, đánh giá hoặc review. Ghi kết quả vào mục "Trả lời". Cần đổi contract hay tài liệu thì tạo nhánh mới từ `origin/release2` và mở PR. Request nhờ viết code game thì hỏi Huy trước.
 4. Xong (và CI đạt nếu có PR) thì chuyển file sang `dual/completed/`, cập nhật `dual/monitor.md`, báo Huy.
 
+### Khi có request kiểm duyệt UI (`gpt_review-*`)
+
+ChatGPT không gửi ảnh cho Huy nữa, Claude kiểm duyệt thay (Huy, 01-01-2027). Các bước ở [dual/WORKFLOW.md §5](dual/WORKFLOW.md#5-kiểm-duyệt-ui).
+
+1. Mở xem **từng ảnh** trong `dual/resources/`, đối chiếu request gốc, `dual/decision.md` và `UI_IMPLEMENTATION_SPEC.md`. Ảnh phải khớp commit cuối của PR.
+2. Đạt hết thì chuyển sang `completed/`, ghi `monitor.md`, báo Huy. Có lỗi thì tự tạo request `claude_*` cho ChatGPT sửa tiếp, rồi báo Huy.
+3. Cần đổi quyết định đã chốt thì hỏi Huy. Đạt kiểm duyệt không phải là duyệt merge.
+
 ### Khi muốn request ChatGPT, hoặc Huy cần rà soát lỗi và đề xuất UI
 
 Claude viết request, không tự sửa code trừ khi Huy yêu cầu. Xong task nào, kể cả task không qua request, cũng cập nhật `dual/monitor.md` trên nhánh `dual`.

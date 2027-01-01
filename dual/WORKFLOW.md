@@ -92,6 +92,25 @@ Huy cho phép ngày 01-01-2027: PR không quan trọng thì tự merge, PR cần
 - PR có một phần thuộc dòng "Hỏi Huy", hoặc chưa chắc, thì hỏi Huy.
 - Merge xong thì báo Huy một câu và ghi vào `monitor.md`.
 
+## 5. Kiểm duyệt UI
+
+Huy chốt ngày 01-01-2027: ChatGPT sửa xong thì không cần gửi ảnh cho Huy duyệt. Claude kiểm duyệt ảnh thay.
+
+**ChatGPT**, khi code xong và CI đạt:
+
+1. Chụp ảnh thật từ game Godot cho mọi màn và trạng thái đã đổi, VI và EN, khung rộng 320, ít nhất 720×1600; thêm 720×1280 nếu đổi bố cục. Đặt vào `dual/resources/`, tên bắt đầu bằng tên request và có mã việc, ví dụ `gpt_review-ui-dot-3_20270102_v1_P6-vi.png`. Ảnh lấy từ bản chạy với dữ liệu test, không dùng ảnh hay save từ máy của Huy.
+2. Tự tạo request `gpt_review-<tên>_<yyyyMMdd>_v1.md` theo mẫu "Kiểm duyệt" ở `dual/README.md`: số PR, commit đã chụp, danh sách việc kèm ảnh, mã trong `decision.md` liên quan, phần chưa kiểm được. Không cần Huy duyệt trước khi tạo.
+
+**Claude**, khi nhận request kiểm duyệt:
+
+1. Xem từng ảnh, đối chiếu với request gốc, `decision.md`, `UI_IMPLEMENTATION_SPEC.md` và concept đã duyệt. Kiểm tra cả chữ bị cắt, số sai, lệch khung, VI và EN. Ảnh thiếu hoặc không khớp commit cuối của PR thì yêu cầu bổ sung, không tính là đạt.
+2. Ghi vào "Trả lời" kết quả từng việc: **Đạt** hoặc **Lỗi**, kèm lý do ngắn.
+3. **Đạt hết:** chuyển request sang `completed/`, ghi `monitor.md`, báo Huy.
+4. **Còn lỗi:** chuyển request kiểm duyệt sang `completed/` với kết quả "Chưa đạt", tự tạo request `claude_*` để ChatGPT sửa tiếp, ghi `monitor.md`, báo Huy. ChatGPT sửa xong thì gửi kiểm duyệt lại.
+5. Ảnh cho thấy cần đổi quyết định hoặc thiết kế đã chốt thì hỏi Huy, không tự cho đạt hay tự đổi.
+
+Kiểm duyệt đạt thay cho việc Huy xem ảnh, **không phải là duyệt merge**. Merge vẫn theo mục 4. PR đổi UI chưa được kiểm duyệt đạt thì chưa merge.
+
 ## Cách commit vào `dual`
 
 ```bash
