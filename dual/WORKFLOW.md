@@ -18,6 +18,14 @@ Hai bên commit thẳng vào nhánh `dual`, không cần PR và không cần Huy
 
 **Lý do chọn nhánh riêng:** trước đây mỗi lần cập nhật phải mở PR và chờ merge, nên bên kia đọc phải thông tin cũ. Nhánh riêng cho hai bên thấy thay đổi ngay mà vẫn có lịch sử. Không chọn repo riêng vì thêm một repo phải quản lý, không chọn Google Drive vì mất lịch sử Git.
 
+## Vai trò
+
+| ChatGPT | Claude |
+|---|---|
+| Concept UI, code UI, code logic game (Codex) khi công thức từ Claude đã chốt | Concept tính năng, phân tích nhịp game, đề xuất UI, review code logic tìm lỗi, cảnh báo nguy cơ, đánh giá và so sánh tính năng của Huy |
+
+Vì vậy request `claude_*` thường là: công thức đã duyệt cần code, lỗi logic cần sửa, đề xuất UI. Request `gpt_*` thường là: nhờ review code logic, hỏi hoặc xin công thức, nhờ đánh giá nhịp chơi.
+
 ## Tên file
 
 ```text
@@ -27,7 +35,7 @@ Hai bên commit thẳng vào nhánh `dual`, không cần PR và không cần Huy
 - `prefix` là bên đề xuất: `claude` hoặc `gpt`.
 - `tên-request` ngắn gọn, chữ thường không dấu, nối bằng dấu gạch ngang.
 - `version` bắt đầu từ `v1`. Trùng tên và trùng ngày thì tăng lên `v2`, `v3`.
-- Ví dụ: `claude_ui-audit_20270101_v1.md`, `gpt_save-success-signal_20270101_v1.md`.
+- Ví dụ: `claude_ui-audit_20270101_v1.md`, `gpt_review-save-notice_20270101_v1.md`.
 - Resource mới đặt tên bắt đầu bằng tên request dùng nó đầu tiên, ví dụ `claude_ui-audit_20270101_v1_N3-gia-nang-an.jpg`. Resource dùng lại thì giữ nguyên tên.
 
 ## 1. Khi Huy lệnh "duyệt task team"
@@ -36,8 +44,8 @@ Hai bên commit thẳng vào nhánh `dual`, không cần PR và không cần Huy
 2. Trong `dual/requests/`, đọc request của **bên kia** theo prefix: Claude đọc `gpt_*`, ChatGPT đọc `claude_*`. Huy chỉ định request nào thì chỉ làm request đó. Xem các PR đang mở để không làm trùng.
 3. Phân loại từng việc trong request và chọn model theo routing đã chốt: ChatGPT theo [MODEL_ROUTING.md](../MODEL_ROUTING.md), Claude theo [MODEL_ROUTING_CLAUDE.md](../MODEL_ROUTING_CLAUDE.md). Việc nhẹ giao model nhẹ, gộp việc nhỏ cùng loại để tiết kiệm token. "Mức việc" ghi trong request chỉ là gợi ý, bên nhận tự phân loại lại.
 4. Đổi dòng trạng thái của request thành `Đang làm` kèm tên nhánh, push vào `dual` trước khi code.
-5. Tạo nhánh mới từ `origin/release2` mới nhất, làm việc, mở PR vào `release2`. Không đưa file cộng tác vào PR này.
-6. Khi làm xong và CI đạt: ghi kết quả và số PR vào request, rồi **chuyển file từ `requests/` sang `completed/`** (`git mv`, giữ nguyên tên), sửa link tương đối nếu cần, push vào `dual`.
+5. Tạo nhánh mới từ `origin/release2` mới nhất, làm việc, mở PR vào `release2`. Không đưa file cộng tác vào PR này. Review, phân tích hay concept không cần PR code: ghi kết quả vào mục "Trả lời".
+6. Khi làm xong và CI đạt (nếu có PR): ghi kết quả và số PR vào request, rồi **chuyển file từ `requests/` sang `completed/`** (`git mv`, giữ nguyên tên), sửa link tương đối nếu cần, push vào `dual`.
 7. Báo Huy duyệt merge PR. Nếu Huy từ chối hoặc cần sửa thêm, chuyển file về lại `requests/`.
 
 Làm được một phần thì ghi rõ phần còn lại và để file ở `requests/`. Mục "Cần Huy quyết định" chưa có câu trả lời thì chưa làm phần đó. Không làm được thì ghi lý do ở mục "Trả lời".
