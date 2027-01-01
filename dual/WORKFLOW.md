@@ -14,7 +14,7 @@ Nội dung cộng tác nằm trên **nhánh [`dual`](https://github.com/tth3007/
 
 Mẫu request nằm ở [dual/README.md](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/README.md) trên nhánh đó.
 
-Hai bên commit thẳng vào nhánh `dual`, không cần PR và không cần Huy duyệt từng lần. Code game, `data/`, `localization/`, tài liệu và quy định vẫn đi qua PR vào `release2`, Huy duyệt đúng commit.
+Hai bên commit thẳng vào nhánh `dual`, không cần PR và không cần Huy duyệt từng commit. Riêng request mới của Claude cần Huy duyệt nội dung trước khi tạo (xem mục 2). Code game, `data/`, `localization/`, tài liệu và quy định vẫn đi qua PR vào `release2`, Huy duyệt đúng commit.
 
 **Lý do chọn nhánh riêng:** trước đây mỗi lần cập nhật phải mở PR và chờ merge, nên bên kia đọc phải thông tin cũ. Nhánh riêng cho hai bên thấy thay đổi ngay mà vẫn có lịch sử. Không chọn repo riêng vì thêm một repo phải quản lý, không chọn Google Drive vì mất lịch sử Git.
 
@@ -52,10 +52,10 @@ Làm được một phần thì ghi rõ phần còn lại và để file ở `re
 
 ## 2. Khi muốn request bên kia
 
-Hai bên tự tạo request theo các bước dưới đây mà không cần hỏi trước, rồi thông báo Huy kèm link và việc cần quyết định:
+Cách mở đầu của hai bên khác nhau:
 
-- **ChatGPT** tạo `gpt_*` khi có đề xuất, hoặc khi cần Claude chốt công thức còn thiếu, chưa rõ hay không khả thi. Chưa có câu trả lời được Huy duyệt thì không tự đoán công thức và chưa code phần đó.
-- **Claude** tạo `claude_*` khi review thấy lỗi hoặc có đề xuất UI.
+- **ChatGPT** tự tạo `gpt_*` rồi báo Huy kèm link và việc cần quyết định, khi có đề xuất, hoặc khi cần Claude chốt công thức còn thiếu, chưa rõ hay không khả thi. Chưa có câu trả lời được Huy duyệt thì không tự đoán công thức và chưa code phần đó.
+- **Claude** hỏi Huy trước: nêu nội dung request dự kiến (lỗi, đề xuất UI hoặc công thức cần code). **Huy duyệt xong Claude mới tạo `claude_*`**, và chỉ ghi phần đã duyệt.
 
 1. Fetch nhánh `dual` mới nhất. Xem `requests/` và `completed/` để không tạo trùng. Kiểm tra code mới nhất trên `release2`.
 2. Tạo file trong `dual/requests/` theo mẫu và quy tắc tên ở trên. Ghi rõ file và tên hàm cần sửa, không mơ hồ.
