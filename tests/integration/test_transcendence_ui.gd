@@ -128,8 +128,8 @@ func _check_mastery(capture: bool) -> void:
 		and card._title.size.x >= UiParts.text_width(card._title, card._title.get_theme_font_size(&"font_size")),
 		"Mastery has a full touch target by level and Ascension, inside the Rune detail")
 	await _tap(button)
-	_check(sheet.is_visible_in_tree() and sheet._bonus.text.contains("+1%")
-		and sheet._progress_text.text.contains("10K"), "Mastery uses highest earned tier and next progress")
+	_check(sheet.is_visible_in_tree() and sheet._bonus.text.contains("+5%")
+		and sheet._progress_text.text.contains("5K"), "Mastery uses highest earned tier and next progress")
 	var panel := _shell._dialog._dialog._panel
 	_check(panel.size.y <= 410 and panel.size.y >= 320
 		and panel.get_global_rect().encloses(sheet._close.get_global_rect())
@@ -137,9 +137,9 @@ func _check_mastery(capture: bool) -> void:
 		"Mastery is compact and keeps its close controls in view")
 	var expected := [
 		[_shell.tr("mastery.milestone"), _shell.tr("mastery.bonus"), _shell.tr("mastery.status")],
-		["100", "+1%", _shell.tr("mastery.state.reached")],
-		["10K", "+3%", _shell.tr("mastery.state.next")],
-		["1M", "+5%", _shell.tr("mastery.state.locked")],
+		["500", "+5%", _shell.tr("mastery.state.reached")],
+		["5K", "+10%", _shell.tr("mastery.state.next")],
+		["50K", "+20%", _shell.tr("mastery.state.locked")],
 	]
 	for index: int in expected.size():
 		if index > 0:
@@ -182,7 +182,7 @@ func _check_talent_transactions() -> void:
 			"as013-talent-creation-vi"][index])
 	_check(total == 16, "All four columns show exactly 16 nodes simultaneously.")
 	await _tap(talent._trees[3]._buttons.thien_luat_vo_cuc)
-	_check(talent._effect.text.contains("0,005") and talent._effect.text.contains("0,01"),
+	_check(talent._effect.text.contains("0,002") and talent._effect.text.contains("0,004"),
 		"The longest capstone description uses real localized values")
 	var destruction: TalentTree = talent._trees[0]
 	await _tap(destruction._buttons.cuong_nang)

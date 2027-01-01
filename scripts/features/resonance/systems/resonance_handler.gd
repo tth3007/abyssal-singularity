@@ -15,7 +15,6 @@ class Effects:
 	var active: Array[String] = []
 	var form := ""
 	var form_speed := 1.0
-	var form_reward := 1.0
 	var income := 1.0
 
 	func speed(id: String, soul: float) -> float:
@@ -83,7 +82,7 @@ func effects(links: Array[String], unlocked: Dictionary[String, bool], rebirth_c
 			match form.effect:
 				"income": result.income += form.bonus
 				"speed": result.form_speed += form.bonus
-				"reward": result.form_reward += form.bonus
+				"exponent": result.exponent += form.bonus
 	if links.is_empty() or validate(links, rebirth_count) != ProgressionResult.Code.OK:
 		return result
 	for id: String in links:

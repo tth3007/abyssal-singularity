@@ -185,7 +185,7 @@ func _breakthrough() -> void:
 	await _tap(tabs[2])
 	_check(shell._header.visible and page._heading.text == tr("layer.singularity") and page._panel._count_rule.label.text == "0/10"
 		and page._action.theme_type_variation == &"CompactAction" and page._action.theme_type_variation == page._milestones_button.theme_type_variation
-		and page._panel._reward.text.contains("+5") and page._panel._reward.get_theme_font_size("font_size") == 14 and not page._action.disabled, "Ready quote and compact rows")
+		and page._panel._reward.text.contains("+10") and page._panel._reward.get_theme_font_size("font_size") == 14 and not page._action.disabled, "Ready quote and compact rows")
 	_check(page._panel._condition_rows.size() == 2
 		and page._panel._condition_rows[0].status.text == "✓" and page._panel._condition_rows[1].status.text == "✓"
 		and page._panel._summary.visible and page._panel._keep.text.begins_with("Giữ:")
@@ -210,13 +210,13 @@ func _breakthrough() -> void:
 		and page._action.size.y >= 44, "Narrow English layout and action")
 	await _tap(page._action)
 	await _tap(modal._confirm, true)
-	_check(not modal.visible and page.is_visible_in_tree() and shell._header._amounts[2].text == "5" and shell._header.wallets[2].visible
+	_check(not modal.visible and page.is_visible_in_tree() and shell._header._amounts[2].text == "10" and shell._header.wallets[2].visible
 		and page._action.disabled and tabs[1].disabled and not tabs[2].disabled and tabs[3].disabled and tabs[4].disabled
 		and not shell._badge.is_visible_in_tree(), "Reset relocks cycle features and keeps header clear")
 	await _capture("as014-reset-en")
 	await preload("res://tests/integration/test_purification_ui.gd").run(self, page, shell, active)
 	await _tap(shell._header.wallets[2])
-	_check(shell._stat_popover._wallet_index == 2 and shell._stat_popover._wallet_rows.values[0].text == "4",
+	_check(shell._stat_popover._wallet_index == 2 and shell._stat_popover._wallet_rows.values[0].text == "9",
 		"Shared Dark Matter wallet details after Breakthrough")
 	await _tap(shell._stat_popover._close)
 	await _tap(tabs[0])
@@ -292,7 +292,7 @@ func _convergence() -> void:
 	await _capture("as014a-converged-vi")
 	await _tap(shell._navigation.tabs[0])
 	var header := shell._header
-	_check(header.wallets[2].is_visible_in_tree() and header._amounts[2].text == "14"
+	_check(header.wallets[2].is_visible_in_tree() and header._amounts[2].text == "42"
 		and header._secondary[2].visible and header._secondary[2].text.contains("0,5"),
 		"Converged Dark Matter balance and passive rate are visible on Rune overview")
 	_check_inner_icon(header._crystals[2], "Header Dark Matter")

@@ -6,7 +6,7 @@
       "ts": 3,
       "price": 0,
       "effect": "income",
-      "bonus": 0.15,
+      "bonus": 0.2,
       "slots": [
         "blood",
         "flame",
@@ -23,9 +23,9 @@
     {
       "id": "luan_chuyen",
       "ts": 5,
-      "price": 3,
+      "price": 6,
       "effect": "speed",
-      "bonus": 0.1,
+      "bonus": 0.35,
       "slots": [
         "blood",
         "light",
@@ -42,9 +42,9 @@
     {
       "id": "ngung_hon",
       "ts": 8,
-      "price": 6,
-      "effect": "reward",
-      "bonus": 0.2,
+      "price": 14,
+      "effect": "exponent",
+      "bonus": 0.008,
       "slots": [
         "blood",
         "light",

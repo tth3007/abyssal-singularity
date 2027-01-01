@@ -155,11 +155,11 @@ func _rebirth(directory: String, visual_checks: RefCounted) -> void:
 	var quote := _game.preview_rebirth()
 	_check(_shell._dialog._mode == "rebirth" and quote.ok and not _dialog._offline_rewards.visible,
 		"At the exact threshold the core opens the same milestone modal with a single reward.")
-	_game._state.economy.essence = BigNumber.parse("1e12")
+	_game._state.economy.essence = BigNumber.parse("1e13")
 	await _tap(_dialog._confirm)
 	_check(_dialog._body.text == _shell.tr("awakening.stale_quote") and _game.snapshot().rebirth_count == 0,
 		"A stale displayed quote cannot execute, and exposes the refreshed quote.")
-	_check(requirements._reward.text == "+2 " + _shell.tr("currency.soul_shards"), "Updated comparison shows the new reward band.")
+	_check(requirements._reward.text == "+4 " + _shell.tr("currency.soul_shards"), "Updated comparison shows the new reward band.")
 	_check(_game.save_game() == SaveResult.Code.SAVED, "Fresh real entry writes the staged v2 fixture.")
 	var path := directory.path_join(SaveService.MAIN)
 	var original := FileAccess.get_file_as_string(path)
@@ -177,7 +177,7 @@ func _rebirth(directory: String, visual_checks: RefCounted) -> void:
 	_dialog.confirmed.emit()
 	var view := _game.snapshot()
 	_check(not _dialog.visible and view.awakening.ts == 1 and view.rebirth_count == 1
-		and view.runes.blood.level == 1 and view.economy.soul_shards == BigNumber.parse("2").serialize(),
+		and view.runes.blood.level == 1 and view.economy.soul_shards == BigNumber.parse("4").serialize(),
 		"Retry resets Blood to level 1 and commits the quote once.")
 	visual_checks.check_core_cleared()
 	_check(FileAccess.get_file_as_string(directory.path_join(SaveService.BACKUP)) == original,

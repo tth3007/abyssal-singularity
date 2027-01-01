@@ -18,7 +18,8 @@ func _init(level_cap: Callable) -> void:
 	_level_cap = level_cap
 
 
-func preview(unlocked: bool, level: int, ascension: int, speed: Callable, power: Callable) -> Preview:
+func preview(unlocked: bool, level: int, ascension: int, max_rank: int,
+		speed: Callable, power: Callable) -> Preview:
 	if not unlocked:
 		return Preview.new(ProgressionResult.Code.LOCKED, "Rune is locked.")
 	var cap: int = _level_cap.call(ascension)
@@ -26,6 +27,8 @@ func preview(unlocked: bool, level: int, ascension: int, speed: Callable, power:
 		return _numeric_limit()
 	if level < cap:
 		return Preview.new(ProgressionResult.Code.BELOW_CAP, "Rune must reach its level cap.")
+	if ascension >= max_rank:
+		return Preview.new(ProgressionResult.Code.ASCENSION_CAP, "Rune is at its highest Ascension rank.")
 	var next_cap: int = _level_cap.call(ascension + 1)
 	if next_cap == 0:
 		return _numeric_limit()

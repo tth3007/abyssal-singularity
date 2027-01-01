@@ -135,7 +135,7 @@ func check_formation_prices() -> void:
 	_shell._shop._scroll.ensure_control_visible(price)
 	await _tree.process_frame
 	await _driver._tap(price)
-	_driver._check(price.disabled and price.text == "3" and later.disabled and later.text == "6"
+	_driver._check(price.disabled and price.text == "6" and later.disabled and later.text == "14"
 		and _game.snapshot() == ts3 and not _dialog.visible,
 		"Opening the TS3 shop tab keeps each paid form gated with its own price.")
 	_driver._checkpoint(5)
@@ -146,7 +146,7 @@ func check_formation_prices() -> void:
 	await _driver._tap(price)
 	_driver._check(later.disabled and not _dialog.visible
 		and _game.snapshot().awakening.purchased_forms == ["luan_chuyen"]
-		and _game._state.economy.soul_shards.compare(balance.sub(BigNumber.parse("3"))) == 0,
+		and _game._state.economy.soul_shards.compare(balance.sub(BigNumber.parse("6"))) == 0,
 		"Luân Chuyển charges its exact TS5 price while Ngưng Hồn stays gated.")
 
 
@@ -170,7 +170,7 @@ func check_refinement_requirement(page: RefinementScreen, current: int, next: in
 func check_rebirth_core() -> void:
 	var energy := _shell._runes._orbit._energy
 	var core := _shell._runes._orbit._core
-	_driver._fund("1e11")
+	_driver._fund("1e12")
 	_driver._check(not _game.preview_rebirth().ok and energy._core_texture() == RuneOrbitEnergy.CORE
 		and core.accessibility_name == _shell.tr("layer.rebirth"),
 		"Enough Essence alone keeps the crystal intact when another MVP2 Rebirth requirement is missing.")
@@ -187,7 +187,7 @@ func check_rebirth_core() -> void:
 	_game._state.reduced_motion = false
 	_driver._fund("1")
 	check_core_cleared()
-	_driver._fund("1e11")
+	_driver._fund("1e12")
 
 
 func check_core_cleared() -> void:
@@ -206,7 +206,7 @@ func check_later_gates() -> void:
 	await _driver._tap(_dialog._close)
 	_driver._checkpoint(3)
 	await _driver._tap(_shell._runes._orbit._core)
-	_driver._check(rows[3].caption.text == _shell.tr("awakening.requirement.form"),
+	_driver._check(rows[4].caption.text == _shell.tr("awakening.requirement.form"),
 		"Fourth Rebirth shows a formation condition from its live quote.")
 	await _driver._tap(_dialog._close)
 

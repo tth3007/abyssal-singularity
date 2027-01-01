@@ -7,8 +7,10 @@ const LIMIT := int(BigNumber.EXACT_FLOAT_LIMIT) - 1
 const FRACTION_SCALE := 1_000_000_000_000_000
 var required_ts: int
 var convergence_count: int
-var _threshold: BigNumber
-var _offset: int
+# Indexed by completed Breakthroughs. Every entry is an exact power of ten.
+var _thresholds: Array[BigNumber] = []
+var _matter_base: int
+var _matter_per_stage: int
 var _nodes: Dictionary
 var _income_growth: float
 var _passive_factor: float
@@ -22,8 +24,23 @@ func _init(settings: Dictionary, nodes: Dictionary, transcendence_ts: int) -> vo
 	_gift = settings.seal_gift
 	required_ts = transcendence_ts
 	convergence_count = settings.convergence_count
-	_threshold = settings.threshold
-	_offset = _threshold.decimal_exponent() - 1
+	_matter_base = settings.matter_base
+	_matter_per_stage = settings.matter_per_stage
+	for stage: int in convergence_count:
+		_thresholds.append(settings.threshold.mul(settings.threshold_growth.pow(float(stage))))
+
+
+# A converged build keeps showing the last gate that it passed.
+func threshold(count: int) -> BigNumber:
+	return _thresholds[clampi(count, 0, _thresholds.size() - 1)]
+
+
+func matter_factor(count: int) -> int:
+	return _matter_base + _matter_per_stage * clampi(count, 0, convergence_count)
+
+
+static func _offset(gate: BigNumber) -> int:
+	return gate.decimal_exponent() - 1
 
 
 # The monotonically increasing count is the permanent claim ledger.
@@ -52,10 +69,11 @@ func milestones(count: int) -> Array[Dictionary]:
 	return rows
 
 
+# Passive Matter measures Essence from the unscaled base gate.
 func passive_rate(count: int, essence: BigNumber, bonus_factor := 1.0) -> float:
-	if count != convergence_count or essence.compare(_threshold) < 0:
+	if count != convergence_count or essence.compare(_thresholds[0]) < 0:
 		return 0.0
-	var input := essence.log10() - _offset
+	var input := essence.log10() - _offset(_thresholds[0])
 	return _passive_factor * sqrt(input) * bonus_factor if is_finite(input) and input >= 1.0 else 0.0
 
 
@@ -95,22 +113,23 @@ func preview(ts: int, essence: BigNumber, count: int, balance: int, revision: in
 	quote.count = count
 	quote.balance = balance
 	quote.revision = revision
-	quote.threshold = _threshold.serialize()
+	var gate := threshold(count)
+	quote.threshold = gate.serialize()
 	quote.final_stage = convergence_count
 	quote.converged = count >= convergence_count
 	quote.is_final = count == convergence_count - 1
 	quote.seals = seals
-	var enough := essence.compare(_threshold) >= 0
+	var enough := essence.compare(gate) >= 0
 	if enough:
 		quote.fraction = 1.0
 	elif essence.compare(BigNumber.new()) > 0:
-		quote.fraction = minf(0.999, pow(10.0, essence.log10() - _threshold.log10()))
+		quote.fraction = minf(0.999, pow(10.0, essence.log10() - gate.log10()))
 	if quote.converged or ts < required_ts:
 		return quote
 	if not enough:
 		quote.error_code = CODE.BELOW_THRESHOLD
 		return quote
-	var reward := _reward(essence)
+	var reward := _reward(essence, gate) * matter_factor(count)
 	if reward_bonus < 0 or reward < 1 or reward > LIMIT - reward_bonus:
 		quote.error_code = CODE.NUMERIC_LIMIT
 		return quote
@@ -128,15 +147,16 @@ func preview(ts: int, essence: BigNumber, count: int, balance: int, revision: in
 	return quote
 
 
-func _reward(essence: BigNumber) -> int:
-	var input := essence.log10() - _offset
+func _reward(essence: BigNumber, gate: BigNumber) -> int:
+	var offset := _offset(gate)
+	var input := essence.log10() - offset
 	if not is_finite(input) or input < 1.0:
 		return 0
 	var estimate := floori(sqrt(input))
 	# log10 can round up just below a perfect square. Its integer part is
 	# exactly the decimal exponent. Certify adjacent bands without squaring
 	# a candidate that could overflow int64 at MAX_EXP.
-	var whole := essence.decimal_exponent() - _offset
+	var whole := essence.decimal_exponent() - offset
 	@warning_ignore("integer_division")
 	if estimate > whole / estimate:
 		return estimate - 1

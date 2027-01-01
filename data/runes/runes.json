@@ -13,8 +13,8 @@
     {
       "id": "flame",
       "name": "Flame Rune",
-      "unlock_cost": "100",
-      "base_upgrade_cost": "12",
+      "unlock_cost": "60",
+      "base_upgrade_cost": "7",
       "base_period": 15,
       "base_power": "7.5",
       "visual_id": "flame_visual"
@@ -22,10 +22,10 @@
     {
       "id": "light",
       "name": "Light Rune",
-      "unlock_cost": "1e3",
-      "base_upgrade_cost": "120",
+      "unlock_cost": "700",
+      "base_upgrade_cost": "85",
       "base_period": 20,
-      "base_power": "100",
+      "base_power": "110",
       "visual_id": "light_visual"
     },
     {
@@ -34,7 +34,7 @@
       "unlock_cost": "1e4",
       "base_upgrade_cost": "1200",
       "base_period": 30,
-      "base_power": "1500",
+      "base_power": "1800",
       "visual_id": "nature_visual"
     },
     {
@@ -43,7 +43,7 @@
       "unlock_cost": "1e5",
       "base_upgrade_cost": "12000",
       "base_period": 40,
-      "base_power": "20000",
+      "base_power": "27000",
       "visual_id": "frost_visual"
     },
     {
@@ -52,7 +52,7 @@
       "unlock_cost": "1e6",
       "base_upgrade_cost": "120000",
       "base_period": 50,
-      "base_power": "250000",
+      "base_power": "360000",
       "visual_id": "storm_visual"
     },
     {
@@ -61,7 +61,7 @@
       "unlock_cost": "1e7",
       "base_upgrade_cost": "1.2e6",
       "base_period": 65,
-      "base_power": "3.25e6",
+      "base_power": "5.2e6",
       "visual_id": "shadow_visual"
     },
     {
@@ -70,7 +70,7 @@
       "unlock_cost": "1e8",
       "base_upgrade_cost": "1.2e7",
       "base_period": 80,
-      "base_power": "4e7",
+      "base_power": "7e7",
       "visual_id": "soul_visual"
     },
     {
@@ -79,7 +79,7 @@
       "unlock_cost": "1e9",
       "base_upgrade_cost": "1.2e8",
       "base_period": 100,
-      "base_power": "5e8",
+      "base_power": "9.7e8",
       "visual_id": "time_visual"
     },
     {
@@ -88,7 +88,7 @@
       "unlock_cost": "1e10",
       "base_upgrade_cost": "1.2e9",
       "base_period": 120,
-      "base_power": "6e9",
+      "base_power": "1.3e10",
       "visual_id": "void_visual"
     }
   ]

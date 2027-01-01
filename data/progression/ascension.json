@@ -2,6 +2,9 @@
   "schema_version": 1,
   "max_level": 100,
   "ascension_level_bonus": 25,
+  "base_max_rank": 4,
+  "rank_interval": 3,
+  "rank_limit": 7,
   "ascension_gain_factor": "2",
   "ascension_cost_factor": "1.5"
 }

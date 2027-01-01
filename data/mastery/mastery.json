@@ -3,18 +3,18 @@
   "milestones": [
     {
       "id": "cycles_100",
-      "threshold": "100",
-      "bonus": 0.01
+      "threshold": "500",
+      "bonus": 0.05
     },
     {
       "id": "cycles_10k",
-      "threshold": "1e4",
-      "bonus": 0.03
+      "threshold": "5000",
+      "bonus": 0.1
     },
     {
       "id": "cycles_1m",
-      "threshold": "1e6",
-      "bonus": 0.05
+      "threshold": "50000",
+      "bonus": 0.2
     }
   ]
 }

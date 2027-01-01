@@ -73,9 +73,11 @@ func _decode(documents: Dictionary, enable_awakening: bool) -> ConfigCatalog:
 	_check_references(records)
 	var reset: Dictionary = objects["progression/breakthrough"]
 	var threshold: BigNumber = reset.threshold
-	if reset.income_growth != 1.5 or threshold.compare(BigNumber.parse("1e40")) != 0 \
+	if reset.income_growth != 1.5 or threshold.compare(BigNumber.parse("1e38")) != 0 \
+			or reset.threshold_growth.compare(BigNumber.parse("100")) != 0 \
+			or reset.matter_base != 2 or reset.matter_per_stage != 1 \
 			or reset.convergence_count != 10 or objects["talents/talents"].unlock_ts != records.gates.size():
-		_errors.append("breakthrough: expected 1e40, the Transcendence gate and ten stages")
+		_errors.append("breakthrough: expected 1e38 x100 per stage, matter 2 + 1, the Transcendence gate and ten stages")
 	var nodes: Dictionary = records.array_nodes
 	var stages := {"income": 1, "level_cost": 2, "echo_core": 3, "soul": 4,
 		"echo_shop": 5, "echo_talent": 7, "convergence": reset.convergence_count}
@@ -91,6 +93,9 @@ func _decode(documents: Dictionary, enable_awakening: bool) -> ConfigCatalog:
 				valid = factor < 1.0
 			if nodes[id].stage != stages[id] or not valid:
 				_errors.append("breakthrough: invalid stage or factor for " + id)
+	var ranks: Dictionary = objects["progression/ascension"]
+	if ranks.rank_limit < ranks.base_max_rank:
+		_errors.append("ascension: rank limit is below the base rank")
 	AwakeningSchema.validate(objects, records, _errors)
 	TalentSchema.validate(objects["talents/talents"], records.talents, _errors)
 	if not _errors.is_empty():
@@ -168,7 +173,8 @@ func _build_catalog(objects: Dictionary, records: Dictionary, enable_awakening: 
 			records.array_nodes, objects["talents/talents"].unlock_ts),
 		"talents": TalentSystem.new(objects["talents/talents"], records.talents),
 		"awakening": AwakeningConfig.new(records.permissions, records.forms, objects["thuc_tinh/refinement"]),
-		"cycle_gates": CycleGates.new(records.gates, objects["progression/cycle_rebirth"].reward_step),
+		"cycle_gates": CycleGates.new(records.gates, objects["progression/cycle_rebirth"],
+			objects["progression/breakthrough"].threshold_growth, objects["progression/breakthrough"].convergence_count),
 		"game": GameConfig.new(objects["config/game_config"]),
 		"offline": OfflineConfig.new(objects["config/offline"]),
 		"economy": EconomyConfig.new(objects["config/economy"]),

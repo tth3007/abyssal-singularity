@@ -1,0 +1,137 @@
+extends RefCounted
+## Owner-approved 2027-01-01 rules: Ascension rank cap, kept layers and older saves.
+
+const CODE := ProgressionResult.Code
+const FIXTURES := preload("res://scripts/core/qa/qa_fixtures.gd")
+
+var _catalog := ConfigService.new().load_catalog("res://data", true)
+var _codec := SaveCodec.new(_catalog, GameBootstrap.create_pricing(_catalog))
+var _failures := PackedStringArray()
+
+
+func run() -> PackedStringArray:
+	_rank_cap()
+	_gates_fit_rank_cap()
+	_reward_rounding()
+	_talent_points_after_reset()
+	_older_saves()
+	return _failures
+
+
+func _rank_cap() -> void:
+	var caps := [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7]
+	var pricing := GameBootstrap.create_pricing(_catalog)
+	for count: int in caps.size():
+		var cap: int = caps[count]
+		_check(_catalog.ascension.rank_cap(count) == cap, "Rank cap after %d Breakthroughs" % count)
+		var state := GameBootstrap.create_state(_catalog)
+		state.breakthroughs = count
+		var game := _start(state)
+		state.runes.blood.ascension = cap - 1
+		state.runes.blood.level = pricing.level_cap(cap - 1)
+		_check(game.ascend("blood").ok and state.runes.blood.ascension == cap, "Reach rank %d" % cap)
+		_check(not game.ui_snapshot("x1", "runes").rune_actions.blood.rank_maxed
+			and game.preview_ascension("blood").error_code == CODE.BELOW_CAP, "Levels continue at the last rank")
+		state.runes.blood.level = pricing.level_cap(cap)
+		state.economy.essence = BigNumber.parse("1e200")
+		var before := game.snapshot()
+		var row: Dictionary = game.ui_snapshot("max", "runes").rune_actions.blood
+		_check(row.maxed and row.rank_maxed and row.rank_cap == cap and not row.ascend_allowed
+			and game.ascend("blood").error_code == CODE.ASCENSION_CAP
+			and game.buy_levels("blood", "max").error_code == PurchaseResult.Code.LEVEL_CAP
+			and game.snapshot() == before, "A finished Rune stops at rank %d" % cap)
+		game.free()
+
+
+func _gates_fit_rank_cap() -> void:
+	for ts: int in 10:
+		var gate := _catalog.cycle_gates.next(ts, 0)
+		_check(maxi(gate.all_ascended, gate.subset_ascended) <= _catalog.ascension.rank_cap(0),
+			"Rebirth %d needs no rank above the first cap" % (ts + 1))
+
+
+# 6 × 2 × 1.4 × 1.25 is 21 but evaluates to 20.999999999999996 in floats.
+func _reward_rounding() -> void:
+	var source := CycleRebirth.Inputs.new()
+	source.ts = 4
+	source.lifetime = 4
+	source.essence = BigNumber.parse("1e26")
+	source.balance = BigNumber.new()
+	source.rune_count = 10
+	for index: int in 10:
+		source.ascensions.append(2)
+	source.pair_reward = 1.0
+	source.talent_reward = 1.0 + 0.15 + 0.25
+	source.array_reward = 1.25
+	var quote := CycleRebirth.new(_catalog.cycle_gates).preview(source)
+	_check(quote.ok and quote.reward.compare(BigNumber.parse("21")) == 0
+		and quote.base_reward == 6 and quote.band_factor == 2.0, "Whole rewards survive fractional factors")
+	source.talent_reward = 1.0
+	source.array_reward = 1.0
+	source.ts = 3
+	source.form_active = true
+	source.essence = BigNumber.parse("1e24")
+	quote = CycleRebirth.new(_catalog.cycle_gates).preview(source)
+	_check(quote.ok and quote.reward.compare(BigNumber.parse("7")) == 0, "5 × 1.5 floors to 7")
+
+
+func _talent_points_after_reset() -> void:
+	var state := FIXTURES.scenario(_catalog, "ts10-transcendence")
+	state.awakening.ts = 20
+	state.rebirth_count = 20
+	state.economy.essence = BigNumber.parse("1e40")
+	state.talents = ["huyet_no", "cuong_nang", "thoi_luu", "thien_pha", "gia_toc"]
+	var game := _start(state)
+	_check(game.breakthrough(game.preview_breakthrough()).ok, "Breakthrough with five points at cycle 20")
+	_check(state.talents == ["huyet_no", "cuong_nang", "thoi_luu", "thien_pha"]
+		and _catalog.talents.valid_allocations(0, 1, state.talents),
+		"Points from extra cycles return, newest node first")
+	_check(_codec.decode(_codec.encode(state, 1, 0.0)).state != null, "Kept Talents load at cycle 0")
+	_check(game.ui_snapshot("x1", "runes").access.talent and game.confirm_talent(game.preview_talent("respec")).ok
+		and game.ui_snapshot("x1", "talent").talent.available == 4, "Talents stay usable below cycle 10")
+	game.free()
+
+
+func _older_saves() -> void:
+	var state := GameBootstrap.create_state(_catalog)
+	state.breakthroughs = 1
+	state.dark_matter = 3
+	state.rebirth_count = 15
+	state.awakening.ts = 5
+	state.awakening.purchased_pairs = ["frost_storm", "shadow_soul"]
+	state.awakening.purchased_forms = ["luan_chuyen"]
+	state.economy.soul_shards = BigNumber.parse("37")
+	for rune: RuneState in state.runes.values():
+		rune.unlocked = true
+	state.runes.blood.ascension = 6
+	state.runes.blood.level = 30
+	state.runes.blood.mastery = BigNumber.parse("40")
+	state.runes.blood.mastery_lifetime = BigNumber.parse("5200")
+	var loaded := _codec.decode(_codec.encode(state, 1, 0.0)).state
+	_check(loaded != null and loaded.economy.soul_shards.compare(BigNumber.parse("37")) == 0
+		and loaded.awakening.purchased_pairs == state.awakening.purchased_pairs
+		and loaded.awakening.purchased_forms == state.awakening.purchased_forms,
+		"Older saves keep Soul Stones, pairs and forms")
+	if loaded == null:
+		return
+	var game := _start(loaded)
+	_check(loaded.runes.blood.mastery.compare(BigNumber.parse("5200")) == 0
+		and game.mastery_detail("blood").bonus == 0.1, "Mastery cleared by an older Breakthrough returns")
+	_check(loaded.runes.blood.ascension == 6 and game.buy_levels("blood", "x1").error_code \
+		== PurchaseResult.Code.INSUFFICIENT_ESSENCE, "A rank above the cap stays and can still level")
+	loaded.runes.blood.level = GameBootstrap.create_pricing(_catalog).level_cap(6)
+	_check(game.ascend("blood").error_code == CODE.ASCENSION_CAP, "It cannot Ascend further")
+	_check(game.preview_rebirth().requirements[0].required == BigNumber.parse("1e27").serialize(),
+		"The running cycle uses the scaled gate")
+	game.free()
+
+
+func _start(state: GameState) -> GameManagerNode:
+	var game := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(game, _catalog, state)
+	return game
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("Balance rules: " + message)

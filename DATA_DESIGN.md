@@ -138,3 +138,8 @@ Validate unlocked pool membership, unique stable relic IDs, nonnegative integer 
 ### AS-015A — Ám Điện
 
 Data progression/dark_hall.json: shop gate và bốn ID với gate, step và ba giá nguyên tăng dần. Save schema 8 chứa dark_hall dictionary chỉ có rank dương hợp lệ. Giữ các state Core V2 trước đó, backup/rollback tiêu chuẩn; không ghi vào V1. Xem CORE_V2_CONTRACT.md §9.
+
+
+### Cân bằng 1.0 (Huy duyệt 01-01-2027)
+
+Field mới: `cycle_rebirth.gates[].reward`, `cycle_rebirth.second_factor/third_factor`, `breakthrough.threshold_growth/matter_base/matter_per_stage`, `talents.points_per_breakthrough`, `ascension.base_max_rank/rank_interval/rank_limit`. Form `ngung_hon` dùng effect `exponent`. Giá trị và công thức ở CORE_V2_CONTRACT.md §10, thay cho các số cũ trong tài liệu này.

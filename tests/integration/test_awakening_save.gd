@@ -100,9 +100,9 @@ func _transactions() -> void:
 func _parity(rank: AwakeningQuote) -> void:
 	var saved := _codec.decode(_read(SaveService.MAIN))
 	var online := GameBootstrap.create_runtime(_catalog, saved.state, saved.remainder)
-	_check(online.resonance_bonuses().speed("frost", 1.0) == 2.2, "Speed stacking")
+	_check(online.resonance_bonuses().speed("frost", 1.0) == 5.0 * 1.35, "Speed stacking")
 	online.advance(1.0)
-	_check(is_equal_approx(online.gain_factor("blood", 4, online.soul_bonuses(), online.resonance_bonuses(), TalentSystem.Effects.new()), 3.15), "Gain x3 x1.05 once")
+	_check(is_equal_approx(online.gain_factor("blood", 4, online.soul_bonuses(), online.resonance_bonuses(), TalentSystem.Effects.new()), 4.4), "Gain x4 x1.1 once")
 	_now += 1
 	var game := _boot()
 	_check(game.is_catching_up() and not game.preview_rebirth().ok and not game.confirm_awakening(rank).ok,
@@ -120,7 +120,7 @@ func _parity(rank: AwakeningQuote) -> void:
 		and after.awakening.ts == 9 and after.rebirth_count == 13 and after.awakening.ranks.blood == 1
 		and after.awakening.slots == saved.state.awakening.slots and after.resonance_links == saved.state.resonance_links
 		and after.runes.blood.mastery == saved.state.runes.blood.mastery.serialize()
-		and after.economy.soul_shards == BigNumber.parse("32").serialize(), "Exactly one rank and payout across reload")
+		and after.economy.soul_shards == BigNumber.parse("67").serialize(), "Exactly one rank and payout across reload")
 	game.free()
 
 

@@ -33,7 +33,7 @@ static func scenario(catalog: ConfigCatalog, id: String) -> GameState:
 	state.awakening.ts = cycle
 	state.rebirth_count = cycle + 20 if cycle > 0 else 0
 	state.economy.soul_shards = BigNumber.parse("100")
-	var gate := catalog.cycle_gates.next(cycle)
+	var gate := catalog.cycle_gates.next(cycle, 0)
 	state.economy.essence = gate.threshold
 	for rune: RuneState in state.runes.values():
 		rune.unlocked = true

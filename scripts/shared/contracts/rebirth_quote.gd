@@ -3,6 +3,8 @@ extends ProgressionResult
 
 var reward: BigNumber
 var balance_after: BigNumber
+var base_reward := 0
+var band_factor := 1.0
 var revision := -1
 var cycle := -1
 var requirements: Array[Dictionary] = []

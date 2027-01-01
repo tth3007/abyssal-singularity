@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "ts": 6,
-  "gain_per_rank": 0.05,
+  "gain_per_rank": 0.1,
   "prices": [
     1,
     2,

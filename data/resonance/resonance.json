@@ -9,7 +9,7 @@
         "flame"
       ],
       "effect_type": "power_gain_multiplier",
-      "value": 3
+      "value": 4
     },
     {
       "id": "frost_storm",
@@ -18,7 +18,7 @@
         "storm"
       ],
       "effect_type": "speed_multiplier",
-      "value": 2
+      "value": 5
     },
     {
       "id": "shadow_soul",
@@ -26,8 +26,8 @@
         "shadow",
         "soul"
       ],
-      "effect_type": "soul_reward_multiplier",
-      "value": 4
+      "effect_type": "power_gain_multiplier",
+      "value": 6
     },
     {
       "id": "time_void",
@@ -36,7 +36,7 @@
         "void"
       ],
       "effect_type": "exponent_bonus",
-      "value": 0.03
+      "value": 0.01
     },
     {
       "id": "light_nature",
@@ -45,7 +45,7 @@
         "nature"
       ],
       "effect_type": "upgrade_cost_multiplier",
-      "value": 0.85
+      "value": 0.7
     }
   ]
 }

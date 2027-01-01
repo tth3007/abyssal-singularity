@@ -97,7 +97,7 @@ func refresh(view: Dictionary, current: int, rebirth_ready: bool, pairs: Array[V
 	_core.tooltip_text = _core.accessibility_name
 	_core.visible = true
 	_core.disabled = not view.active
-	var sealed: bool = view.get("awakening", {}).get("ts", 0) < talent_gate
+	var sealed: bool = not view.get("access", {}).get("talent", false)
 	_talent.disabled = sealed or not view.active
 	_talent.accessibility_name = tr("nav.talent")
 	_settings.accessibility_name = tr("nav.settings")

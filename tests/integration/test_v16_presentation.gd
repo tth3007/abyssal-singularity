@@ -170,12 +170,12 @@ func _selection_and_speed() -> void:
 	_check(_game.rebirth(_game.preview_rebirth()).ok and is_equal_approx(_bar.bar.value, 0.0125),
 		"Rebirth displays the restored Blood phase and live remainder.")
 	# Fixture reaches the display threshold without a broad progression simulation.
-	_game._state.soul_upgrades["speed"] = 90
+	_game._state.soul_upgrades["speed"] = 45
 	_game.state_changed.emit()
 	_advance_frame(0.05)
 	_check(is_equal_approx(_bar._period, 1.0) and _bar.bar.value == 1.0
 		and _bar.remaining.text == "0,9 giây", "At one second the fill stays full with a live countdown.")
-	_game._state.soul_upgrades["speed"] = 100
+	_game._state.soul_upgrades["speed"] = 50
 	_game.state_changed.emit()
 	_advance_frame(0.025)
 	_check(_bar._period < 1.0 and _bar.bar.value == 1.0,

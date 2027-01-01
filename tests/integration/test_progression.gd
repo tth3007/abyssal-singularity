@@ -39,7 +39,7 @@ func _ascension() -> void:
 	_check(is_equal_approx(quote.speed_before, 0.298) and quote.speed_after == quote.speed_before, "Ascension speed preview")
 	var comparison := manager.ascension_comparison("blood")
 	var ratio := BigNumber.deserialize(comparison.after.cost).div(BigNumber.deserialize(comparison.before.cost))
-	_number(ratio, "1.5", "Cost continuity at cap")
+	_check(is_equal_approx(ratio.log10(), log(1.5) / log(10.0)), "Cost continuity at cap")
 	_number(quote.power_after.div(quote.power_before), "2", "Power doubles at cap")
 	_check(state.snapshot() == before and manager.ascend("blood").ok, "Ascension preview and command")
 	var after := manager.snapshot()
@@ -85,8 +85,8 @@ func _rebirth_quotes() -> void:
 func _shop() -> void:
 	var state := GameBootstrap.create_state(_catalog)
 	var manager := _start(state)
-	var base_prices := {"multiplier": "1", "exponent": "10", "speed": "3", "ascension_gain": "5"}
-	var second_prices := {"multiplier": "2", "exponent": "30", "speed": "6", "ascension_gain": "10"}
+	var base_prices := {"multiplier": "1", "exponent": "8", "speed": "2", "ascension_gain": "2"}
+	var second_prices := {"multiplier": "2", "exponent": "24", "speed": "4", "ascension_gain": "4"}
 	_check(manager.buy_soul_upgrade("missing").error_code == CODE.UNKNOWN_UPGRADE, "Unknown Soul upgrade")
 	for id: String in base_prices:
 		var cost := BigNumber.parse(base_prices[id])
@@ -102,7 +102,7 @@ func _shop() -> void:
 		_number(manager.preview_soul_upgrade(id).cost, second_prices[id], id + " next price")
 		_check(not manager.buy_soul_upgrade(id).ok, id + " repeated purchase depleted wallet")
 	state.soul_upgrades.exponent = 19
-	state.economy.soul_shards = BigNumber.parse("11622614670")
+	state.economy.soul_shards = BigNumber.parse("9298091736")
 	_check(manager.buy_soul_upgrade("exponent").ok and state.soul_upgrades.exponent == 20, "Exponent final level")
 	_check(manager.buy_soul_upgrade("exponent").error_code == CODE.LEVEL_CAP, "Exponent cap")
 	state.soul_upgrades.multiplier = 1100
@@ -121,14 +121,14 @@ func _effects() -> void:
 	var manager := _start(state)
 	state.runes.blood.ascension = 1
 	state.runes.blood.phase = 0.975
-	state.economy.soul_shards = BigNumber.parse("19")
+	state.economy.soul_shards = BigNumber.parse("13")
 	for id: String in ["multiplier", "exponent", "speed", "ascension_gain"]:
 		_check(manager.buy_soul_upgrade(id).ok, "Effect purchase " + id)
 	manager._process(0.25)
-	var power := 1.085 ** 99 * 2.0 * 1.2
-	var expected := (power * 0.298 * 1.1 * 6.0) ** 1.01 * 0.25
+	var power := 1.085 ** 99 * 2.0 * 1.3
+	var expected := (power * 0.298 * 1.2 * 10.5) ** 1.01 * 0.25
 	_check(absf(state.economy.essence.log10() - log(expected) / log(10.0)) < 1e-12, "Start-of-tick effects")
-	_check(is_equal_approx(state.runes.blood.phase, 0.05695), "Speed affects phase")
+	_check(is_equal_approx(state.runes.blood.phase, 0.0644), "Speed affects phase")
 	_number(state.runes.blood.mastery, "1", "Boosted cycle retains mastery tracking")
 	_check(manager.preview_rebirth().error_code == CODE.BELOW_THRESHOLD, "Soul effects do not alter Rebirth gate")
 	manager.free()

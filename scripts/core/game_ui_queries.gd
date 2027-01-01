@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func catalog(source: ConfigCatalog) -> Dictionary:
-	var threshold := source.cycle_gates.next(0).threshold if source.awakening_enabled else source.rebirth.threshold
+	var threshold := source.cycle_gates.next(0, 0).threshold if source.awakening_enabled else source.rebirth.threshold
 	var runes: Array[Dictionary] = []
 	for id: String in source.rune_ids():
 		var rune := source.rune(id)
@@ -32,6 +32,7 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 	var awakened := state.awakening != null and state.awakening.ts > 0
 	result["access"] = {"awakening": awakened, "singularity": runtime.transcended() or state.breakthroughs > 0,
 		"soul_shop": awakened or (state.breakthroughs == 0 and state.rebirth_count > 0)}
+	result.access["talent"] = runtime.transcended()
 	result.access["eclipse"] = source.breakthrough.unlocked(state.breakthroughs, "convergence")
 	# Shared wallet is visible across normal pages, not only the Singularity screen.
 	if result.has("singularity"):
@@ -88,7 +89,9 @@ static func rune_actions(
 		var rune := state.runes[id]
 		var config := catalog_data.rune(id)
 		var cap := purchases.level_cap(rune.ascension)
-		var row := {"cap": cap, "count": 0}
+		var rank_cap := catalog_data.ascension.rank_cap(state.breakthroughs)
+		var row := {"cap": cap, "count": 0, "rank_cap": rank_cap,
+			"rank_maxed": rune.ascension >= rank_cap and rune.level == cap}
 		if rune.unlocked:
 			var quote := purchases.quote_levels(
 				mode, rune.level, rune.ascension, config.base_upgrade_cost, state.economy.essence, cost_factor
@@ -183,8 +186,7 @@ static func mastery_detail(source: ConfigCatalog, rune: RuneState, bonus: float)
 
 
 static func talent_view(system: TalentSystem, state: GameState, runtime: GameRuntime) -> Dictionary:
-	var ts := state.awakening.ts
-	var budget := system.budget(ts)
+	var budget := system.budget(state.awakening.ts, state.breakthroughs)
 	var links := runtime.resonance_bonuses()
 	var current := runtime.talent_bonuses(links)
 	var nodes: Dictionary = system.catalog().nodes
@@ -194,7 +196,7 @@ static func talent_view(system: TalentSystem, state: GameState, runtime: GameRun
 		var build := state.talents.duplicate()
 		if id not in build:
 			build.append(id)
-		var after := system.effects(ts, build, open_count, links.active.size())
+		var after := system.effects(build, open_count, links.active.size())
 		comparisons[id] = [_talent_stat(nodes[id], current),
 			_talent_stat(nodes[id], after)]
 	return {"budget": budget, "available": budget - state.talents.size(),

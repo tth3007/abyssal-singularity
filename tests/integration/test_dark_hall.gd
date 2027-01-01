@@ -44,17 +44,17 @@ func _purchase_and_reset() -> void:
 	_check(state.dark_matter == 81 and state.dark_hall_levels.matter_reward == 3,
 		"All ranks and precise wallet")
 	_check(game.preview_dark_hall("matter_reward").error_code == CODE.LEVEL_CAP, "MAX")
-	state.economy.essence = BigNumber.parse("1e40")
+	state.economy.essence = BigNumber.parse("1e42")
 	var quote := game.preview_breakthrough()
-	_check(quote.ok and quote.reward == 4 and game.breakthrough(quote).ok and state.dark_matter == 85
+	_check(quote.ok and quote.reward == 7 and game.breakthrough(quote).ok and state.dark_matter == 88
 		and state.dark_hall_levels.matter_reward == 3, "Bonus and ranks preserved through lower reset")
 	state.breakthroughs = 9
 	state.awakening.ts = 10
 	state.rebirth_count = 100
-	state.economy.essence = BigNumber.parse("1e40")
+	state.economy.essence = BigNumber.parse("1e56")
 	var final := game.preview_breakthrough()
-	_check(final.ok and final.reward == 4 and game.breakthrough(final).ok and state.breakthroughs == 10
-		and state.dark_matter == 89 and state.secret_seals == 10 and state.dark_hall_levels.matter_reward == 3,
+	_check(final.ok and final.reward == 14 and game.breakthrough(final).ok and state.breakthroughs == 10
+		and state.dark_matter == 102 and state.secret_seals == 10 and state.dark_hall_levels.matter_reward == 3,
 		"Final reward bonus once and permanent levels survive Hợp Nhất")
 	var view := game.ui_snapshot("x1", "singularity")
 	view.dark_hall.rows[0].level = 99
@@ -66,7 +66,7 @@ func _discount_and_production() -> void:
 	var state := FIXTURES.scenario(_catalog, "dark-hall-converged")
 	state.purification.owned[3] = BigNumber.parse("10")
 	state.purification.bought[3] = 10
-	state.economy.essence = BigNumber.parse("1e40")
+	state.economy.essence = BigNumber.parse("1e38")
 	var game := GameManagerNode.new()
 	GameBootstrap.start_with_catalog(game, _catalog, state)
 	var stale := game.preview_purification("star_realm")
@@ -74,26 +74,26 @@ func _discount_and_production() -> void:
 	_check(game.buy_purification(stale).error_code == CODE.STALE_QUOTE, "Old tier quote invalid after discount purchase")
 	state.purification.bought[1] = 1
 	state.purification.owned[1] = BigNumber.parse("1")
-	_check(game.preview_purification("nebula").cost == 5, "ceil(3 * 1.6 * 0.9) exactly once")
+	_check(game.preview_purification("nebula").cost == 8, "ceil(5 * 1.6 * 0.9) exactly once")
 	for index: int in 2:
 		_check(game.buy_matter_upgrade(game.preview_dark_hall("purification_discount")).ok, "Discount cap ranks")
-	_check(game.preview_purification("nebula").cost == 4, "ceil(4.8 * 0.7), not floor")
+	_check(game.preview_purification("nebula").cost == 6, "ceil(8 * 0.7), not floor")
 	# Exact boundary that distinguishes final rounding from discounting an already-rounded price.
 	state.purification.bought[0] = 2
 	state.purification.owned[0] = BigNumber.parse("2")
-	_check(game.preview_purification("star_realm").cost == 2, "ceil(2.56 * 0.7) = 2")
+	_check(game.preview_purification("star_realm").cost == 18, "ceil(25.6 * 0.7) = 18")
 	_check(game.buy_matter_upgrade(game.preview_dark_hall("energy_yield")).ok
 		and game.buy_matter_upgrade(game.preview_dark_hall("convergence_yield")).ok, "Buy both yield upgrades")
 	var ui := game.ui_snapshot("x1", "singularity")
-	_check(BigNumber.deserialize(ui.purification.tiers.crystal.output_per_second).compare(BigNumber.parse("0.55")) == 0
+	_check(BigNumber.deserialize(ui.purification.tiers.crystal.output_per_second).compare(BigNumber.parse("0.011")) == 0
 		and is_equal_approx(ui.singularity.rate, 0.11), "UI rates use actual factors")
 	var staged := state.simulation_copy()
 	var fork := game._runtime.fork_for_elapsed(staged, 100)
-	_check(not fork.has_failed() and staged.purification.energy.compare(BigNumber.parse("55")) == 0
+	_check(not fork.has_failed() and staged.purification.energy.compare(BigNumber.parse("1.1")) == 0
 		and staged.dark_matter == state.dark_matter + 11,
 		"Offline uses one start snapshot; bonuses act once, not cascading")
 	game._runtime.advance(0.25)
-	_check(state.purification.energy.compare(BigNumber.parse("0.1375")) == 0
+	_check(state.purification.energy.compare(BigNumber.parse("0.00275")) == 0
 		and is_equal_approx(state.matter_remainder, 0.0275), "Online uses matching production modifier")
 	game.free()
 

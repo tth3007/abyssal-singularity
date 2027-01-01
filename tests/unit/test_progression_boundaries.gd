@@ -52,7 +52,7 @@ func _sweep_prices() -> void:
 	var shop := SoulShopHandler.new()
 	var cases := 0
 	for upgrade: UpgradeConfig in _catalog.upgrades():
-		var cost := {"multiplier": 1, "speed": 3, "ascension_gain": 5, "exponent": 10}
+		var cost := {"multiplier": 1, "speed": 2, "ascension_gain": 2, "exponent": 8}
 		var expected: int = cost[upgrade.id]
 		var growth := 3 if upgrade.id == "exponent" else 2
 		var level := 0
@@ -66,14 +66,14 @@ func _sweep_prices() -> void:
 			level += 1
 			expected *= growth
 			cases += 1
-	if cases != 167:
-		_failures.append("Expected 167 integral Soul Shop prices below 1e15.")
+	if cases != 168:
+		_failures.append("Expected 168 integral Soul Shop prices below 1e15.")
 
 
 func _boosted_cycles() -> void:
 	var state := GameBootstrap.create_state(_catalog)
 	state.runes.blood.level = 26
-	state.soul_upgrades.speed = 2
+	state.soul_upgrades.speed = 1
 	var runtime := GameBootstrap.create_runtime(_catalog, state)
 	runtime.advance(49.75)
 	var blood := state.runes.blood
@@ -89,8 +89,8 @@ func _boosted_cycles() -> void:
 	runtime.advance(0.75)
 	if runtime.snapshot() != offline.snapshot():
 		_failures.append("Boosted cycle boundary changed after save/load and offline catch-up.")
-	state.soul_upgrades.speed = 7
-	if runtime.soul_bonuses().speed != 1.7:
+	state.soul_upgrades.speed = 3
+	if runtime.soul_bonuses().speed != 1.6:
 		_failures.append("Exact decimal speed factors should stay on the microsecond grid.")
 	var production := runtime.production("blood")
 	var rune := RuneState.new(BigNumber.parse("1"), 0.955)

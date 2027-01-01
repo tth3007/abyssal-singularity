@@ -1,5 +1,7 @@
 # Abyssal Singularity — Core V2: hợp đồng kinh tế và tiến trình
 
+> **Cân bằng 1.0 · Huy duyệt 01-01-2027** — [§10](#10-cân-bằng-10-huy-duyệt-01-01-2027) thay thế các con số và công thức tương ứng ở §2–§6. Chỗ khác nhau thì theo §10. Chưa nghiệm thu nhịp chơi trên máy thật.
+
 > **Core V2 QA · Huy, 31-12-2026** — Quy định này thay thế hướng dẫn GM cũ bên dưới. Bản QA chơi và dùng GM trên cùng một MainShell, GameManager và save `user://core_v2/qa`. Giữ màn chơi GM vc13, hiển thị QA và tốc độ. Đóng công cụ trở về chính phiên đó. Reset phải xác nhận, đưa về game mới ×1. Đo pacing từ đầu ở ×1, không dùng lệnh GM. Bản thường tắt GM và chỉ dùng `user://core_v2/real`. Hai bản không dùng chung save, không đụng dữ liệu V1.
 
 > **AS-CORE2-A** triển khai logic và save schema 7 trong namespace Core V2. Huy đã duyệt `versionName = 1.2.0` cho APK V2 đầu tiên. Giữ version nội bộ và versionCode hiện tại ở A. Chỉ đổi cấu hình build và xuất APK trong đợt QA/export được duyệt. UI giữ nguyên asset, khung, layout và padding, chỉ cập nhật số liệu và nhãn cần thiết.
@@ -188,3 +190,73 @@ Acceptance logic tối thiểu: n tại cap và sau TH bất biến; Power×2, S
 Mỗi item tối đa 3 cấp. Bonus cộng theo cấp, không lũy thừa. Thưởng Đột Phá = thưởng cơ sở đã làm tròn nguyên + cấp Cường Hóa, áp dụng trước guard ví, không hồi tố, không ảnh hưởng passive. Giá Tịnh Hóa = max(1, ceil(c × 1.6^n × (10-L)/10)); tính thập phân chính xác, làm tròn một lần cuối, không giảm giá các lần mua đã commit. Dẫn Năng chỉ nhân output cuối từ Tinh Thể sang Nguyên Năng, không tăng các tầng trung gian. Hợp Nhất nhân passive rate cũ với (1 + 0.1L), không thay gate hoặc tiêu Tinh Hoa. Online và offline đều đọc cấp ở snapshot đầu, không tự mua item offline và không sinh cascade. Giá/level/balance/revision từ quote live, revalidate, stage, ghi save rồi mới publish; stale, vượt trần, thiếu ví/mốc hoặc lỗi save không debit/cấp rank.
 
 Schema 8 của Core V2 thêm dictionary `dark_hall` theo ID/rank nguyên 1..3; giá trị 0 không lưu. Load schema 7 hợp lệ (chỉ `economy_rules=core_v2`) mặc định cấp 0, không thay số dư hoặc progression, ghi v8 ở lần save tiếp theo và giữ cơ chế backup/rollback. Không chuyển đổi V1, không thay namespace. Unknown ID, rank không nguyên, vượt cap hay rank chưa đạt gate bị từ chối. Giữ cấp qua Thăng Hoa, Tái Sinh, Đột Phá 1–9 và Hợp Nhất; GM Reset QA mới xóa. GM có fixture ĐP2 và Hợp Nhất, không chạy pacing bằng fixture. Mọi sửa giá/mốc/hiệu ứng sau đây cần Huy duyệt; chưa nghiệm thu pacing thật.
+
+
+## 10. Cân bằng 1.0 (Huy duyệt 01-01-2027)
+
+Giữ nguyên tính năng và lối chơi. Số liệu nằm trong `data/`, bảng dưới chỉ ghi phần khác với §2–§6.
+
+### 10.1. Ấn và công thức nền
+
+Giá một cấp = C0 × 1.105^n × 1.5^A × giảm giá. K gốc 7. Power growth 1.085, tốc độ 0.02 mỗi cấp, chu kỳ gốc giữ nguyên.
+
+| ID | Giá mở | Giá cấp đầu | Power gốc |
+|---|---:|---:|---:|
+| blood | 0 | 6 | 1 |
+| flame | 60 | 7 | 7.5 |
+| light | 700 | 85 | 110 |
+| nature | 1e4 | 1200 | 1800 |
+| frost | 1e5 | 1.2e4 | 2.7e4 |
+| storm | 1e6 | 1.2e5 | 3.6e5 |
+| shadow | 1e7 | 1.2e6 | 5.2e6 |
+| soul | 1e8 | 1.2e7 | 7e7 |
+| time | 1e9 | 1.2e8 | 9.7e8 |
+| void | 1e10 | 1.2e9 | 1.3e10 |
+
+**Giới hạn Thăng Hoa:** bậc tối đa = min(7, 4 + floor(số Đột Phá / 3)). Ấn ở bậc tối đa vẫn nâng cấp tới 100 + 25A rồi dừng, lệnh Thăng Hoa trả `ASCENSION_CAP`. Save cũ có bậc cao hơn thì giữ bậc đó, không Thăng Hoa thêm.
+
+### 10.2. Tái Sinh
+
+| TS | Tinh Hoa T | Điều kiện Thăng Hoa | Điều kiện riêng | Hồn Thạch gốc |
+|---:|---:|---|---|---:|
+| 1 | 1e12 | không | Huyết bậc 1 | 3 |
+| 2 | 1e20 | 10 Ấn bậc 1 | | 3 |
+| 3 | 1e21 | 5 Ấn bậc 2 | 2 cặp mặc định | 4 |
+| 4 | 1e23 | 10 Ấn bậc 1, 5 Ấn bậc 2 | Linh Trận | 5 |
+| 5 | 1e24 | 10 Ấn bậc 1, 8 Ấn bậc 2 | | 6 |
+| 6 | 1e25 | 10 Ấn bậc 2 | | 8 |
+| 7 | 1e26 | 10 Ấn bậc 2, 5 Ấn bậc 3 | | 11 |
+| 8 | 1e27 | 10 Ấn bậc 2, 8 Ấn bậc 3 | | 14 |
+| 9 | 1e28 | 10 Ấn bậc 3 | | 18 |
+| 10+ | 1e29 | 10 Ấn bậc 3, 5 Ấn bậc 4 | | 22 |
+
+Mọi T nhân 100^(số Đột Phá đã có), kể cả sau Hợp Nhất. Hồn Thạch = floor(gốc × hệ số chờ × Hồn Sư × Đồ Trận mốc 4). Hệ số chờ là 1 tại T, 1.5 tại 10T, 2 tại 100T. Cộng 1e-9 trước floor để sai số float không làm mất 1 Hồn Thạch (ví dụ 6 × 2 × 1.4 × 1.25 = 21).
+
+### 10.3. Hồn Điện, Tổ Hợp, Linh Trận, Tinh Luyện
+
+- Giá cấp L: Khuếch Đại 1 × 2^L (+0.5), Lũy Thừa 8 × 3^L (+0.01, tối đa 20), Tốc Độ 2 × 2^L (+0.2), Sức Mạnh Thăng Hoa 2 × 2^L (+0.3).
+- Huyết–Viêm Power ×4. Quang–Mộc giá ×0.7. Băng–Lôi Speed ×5. **Nguyệt–Nhật Power ×6, không còn nhân Hồn Thạch.** Tuế–Hư Không số mũ +0.01. Giá và mốc mở giữ nguyên.
+- Tụ Linh thu nhập +20%, giá 0. Luân Chuyển Speed +35%, giá 6. **Ngưng Hồn số mũ +0.008, giá 14, không còn thưởng Hồn Thạch.**
+- Tinh Luyện +10% mỗi bậc.
+
+### 10.4. Thiên Phú và Tinh Thông
+
+- Thiên Phú và Tinh Thông được **giữ qua Đột Phá** và có hiệu lực khi TS vòng ≥ 10 hoặc đã Đột Phá ít nhất một lần.
+- Điểm = min(12, 3 + số Đột Phá + floor(max(0, TS − 10) / 5)). Đột Phá đưa TS về 0 nên điểm từ Tái Sinh phụ trội mất đi. Nếu số nút vượt số điểm mới thì bỏ các nút học sau cùng, không bao giờ hỏng thứ tự tiên quyết.
+- Phá Diệt .15/.20/.25/.25, Thời Không .10/.15/.20/.25, Hồn Sư .15/.25/.35/.25, Sáng Thế .002/.003/.004/.002.
+- Tinh Thông 500 / 5000 / 50000 chu kỳ cho +5% / +10% / +20% Power. ID mốc giữ nguyên (`cycles_100`, `cycles_10k`, `cycles_1m`).
+
+### 10.5. Dị Điểm và Tịnh Hóa
+
+- Mốc Đột Phá B = 1e38 × 100^(số Đột Phá đã có), cần TS vòng ≥ 10.
+- Dị Chất = (2 + số Đột Phá đã có) × floor(sqrt(1 + log10(E/B))) + cấp Cường Hóa Dị Chất (§9).
+- Dị Chất thụ động sau Hợp Nhất dùng mốc nền 1e38, không nhân 100.
+- Giá đầu: Tinh Giới 10, Tinh Vân 5, Tinh Cầu 2, Tinh Thể 1. Mỗi đơn vị sinh 0.001 mỗi giây. Tăng giá ×1.6 và hệ số Nguyên Năng giữ nguyên.
+
+### 10.6. Save
+
+Không đổi schema. Save đang chơi giữ Hồn Thạch, cặp, trận và bậc Ấn đã có, vòng đang dở dùng mốc mới. Khi load, Tinh Thông lấy theo `mastery_lifetime`, nên chu kỳ bị xóa ở các lần Đột Phá trước được trả lại. Thiên Phú đã mất ở Đột Phá trước không tự khôi phục, nhưng điểm mở lại ngay.
+
+### 10.7. Giới hạn kiểm chứng
+
+Mô phỏng chỉ tính online: thong thả khoảng 19,9 giờ, tối ưu 15 giây khoảng 10,7 giờ đến Hợp Nhất. Chưa tính offline, Phân Thân và chưa chơi trên máy thật. Ám Điện mới được ước lượng bằng cách cộng thêm 1–2 Dị Chất mỗi Đột Phá, tổng thời gian đổi dưới 0,4 giờ.

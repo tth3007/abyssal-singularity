@@ -25,7 +25,7 @@ static func form_name(id: String) -> String:
 
 
 static func form_bonus(form: Dictionary) -> String:
-	return format("awakening.bonus." + form.effect, [percent(form.bonus)])
+	return format("awakening.bonus." + form.effect, [UiParts.coefficient_number(form.bonus) if form.effect == "exponent" else percent(form.bonus)])
 
 
 static func percent(value: float) -> String:

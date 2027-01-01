@@ -29,7 +29,7 @@ func preview_ascension(state: GameState, runtime: GameRuntime, id: String) -> As
 	var links := runtime.resonance_bonuses()
 	var talents := runtime.talent_bonuses(links)
 	return ascension.preview(
-		rune.unlocked, rune.level, rune.ascension,
+		rune.unlocked, rune.level, rune.ascension, _catalog.ascension.rank_cap(state.breakthroughs),
 		func(level: int, count: int) -> float:
 			return production.speed(level, runtime.speed_factor(id, effects, links, talents), count),
 		func(level: int, count: int) -> BigNumber:
@@ -69,6 +69,7 @@ func preview_rebirth(state: GameState, runtime: GameRuntime) -> RebirthQuote:
 		return rebirth.preview(state.economy.essence, state.economy.soul_shards, state.rebirth_count, links.soul_reward)
 	var source := CycleRebirth.Inputs.new()
 	source.ts = state.awakening.ts
+	source.breakthroughs = state.breakthroughs
 	source.revision = state.awakening.revision
 	source.lifetime = state.rebirth_count
 	source.balance = state.economy.soul_shards
@@ -84,7 +85,6 @@ func preview_rebirth(state: GameState, runtime: GameRuntime) -> RebirthQuote:
 			source.defaults_active += 1
 	source.form_active = not links.form.is_empty()
 	source.pair_reward = links.soul_reward
-	source.form_reward = links.form_reward
 	source.talent_reward = runtime.talent_bonuses(links).soul
 	source.array_reward = _catalog.breakthrough.factor(state.breakthroughs, "soul")
 	return cycle.preview(source)
@@ -97,15 +97,15 @@ func preview_breakthrough(state: GameState) -> BreakthroughQuote:
 
 
 func stage_breakthrough(state: GameState, quote: BreakthroughQuote) -> GameState:
-	var staged := state.progression_copy() if quote.is_final else _restart_runes(state, true)
+	var staged := state.progression_copy() if quote.is_final else _restart_runes(state)
 	if quote.is_final:
 		staged.secret_seals += quote.seal_gift
 	else:
 		staged.economy.soul_shards = BigNumber.new()
 		staged.soul_upgrades.clear()
 		staged.awakening.reset_lower_cycle(staged.resonance_links)
-		staged.talents.clear()
 	staged.breakthroughs += 1
+	staged.talents = _catalog.talents.retained(staged.awakening.ts, staged.breakthroughs, staged.talents)
 	staged.dark_matter += quote.reward
 	return staged
 
@@ -151,12 +151,11 @@ func stage_purification(state: GameState, quote: PurificationQuote) -> GameState
 	return staged
 
 
-func _restart_runes(state: GameState, reset_mastery: bool) -> GameState:
+func _restart_runes(state: GameState) -> GameState:
 	var staged := state.progression_copy()
 	for id: String in state.runes:
 		var initial := RuneState.initial(_catalog.rune(id))
-		if not reset_mastery:
-			initial.mastery = state.runes[id].mastery
+		initial.mastery = state.runes[id].mastery
 		initial.mastery_lifetime = state.runes[id].mastery_lifetime
 		staged.runes[id] = initial
 	staged.economy.essence = BigNumber.new()
@@ -164,7 +163,7 @@ func _restart_runes(state: GameState, reset_mastery: bool) -> GameState:
 
 
 func stage_rebirth(state: GameState, quote: RebirthQuote) -> GameState:
-	var staged := _restart_runes(state, false)
+	var staged := _restart_runes(state)
 	staged.economy.soul_shards = quote.balance_after
 	staged.rebirth_count += 1
 	if staged.awakening != null:
