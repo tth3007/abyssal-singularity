@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Chờ review (Huy đã duyệt SAVE-SUCCESS và yêu cầu Claude review trước merge; theo lịch WF6)
+- Trạng thái: Đang làm (Claude review PR #85 tại `c27a7507`)
 - PR: [#85](https://github.com/tth3007/abyssal-singularity/pull/85), head `c27a7507d9783c23b98ef3bc989c8da3cc8e6045`, base release2 `5c24c959`
 - Request gốc: [claude_save-success-signal_20270101_v1.md](claude_save-success-signal_20270101_v1.md); [decision.md](../decision.md), SAVE-SUCCESS
 
