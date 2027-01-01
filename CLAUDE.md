@@ -63,25 +63,25 @@ python tools/validation/check_translations.py
 - Chụp UI: giữ khung gốc 320×568, chỉ đổi kích thước cửa sổ. Điện thoại dọc luôn rộng 320 đơn vị.
 - Không ghi "đã kiểm tra trên máy thật" khi chưa có bằng chứng.
 
-## Cộng tác với ChatGPT qua `dual/`
+## Cộng tác với ChatGPT qua nhánh `dual`
 
-Nội dung cộng tác nằm trên **nhánh `dual`**, commit thẳng, không qua PR. Quy trình ở [dual/WORKFLOW.md](dual/WORKFLOW.md) và [AGENTS.md](AGENTS.md#dual-collaboration-mandatory). Bản `dual/` trên `release2` là bản cũ, không đọc trạng thái ở đó. Mọi đường dẫn `dual/...` bên dưới là trên nhánh `dual`.
+Quy trình đầy đủ ở [dual/WORKFLOW.md](dual/WORKFLOW.md) và [AGENTS.md](AGENTS.md#dual-collaboration-mandatory). Đường dẫn `dual/requests/`, `dual/completed/`, `dual/resources/` bên dưới là trên **nhánh `dual`**. Bản cũ trên `release2` không dùng nữa.
 
-Huy đã cho phép push thẳng vào nhánh `dual` (01-01-2027). Quyền này chỉ dành cho file trong `dual/`; code và tài liệu khác vẫn theo PR vào `release2`.
+Huy đã cho phép push thẳng vào nhánh `dual` (01-01-2027). Quyền này chỉ dành cho nội dung cộng tác; code và tài liệu khác vẫn theo PR vào `release2`. Repo công khai: không đưa vào thông tin cá nhân, save thật hay ảnh chụp từ máy của Huy.
 
-Việc ở mục "Cần Claude" trong `dual/report.md` là của Claude. Repo công khai: không đưa vào `dual/` thông tin cá nhân, save thật hay ảnh chụp từ máy của Huy.
+### Khi Huy lệnh "duyệt task team"
 
-### Khi Huy cần rà soát lỗi hoặc đề xuất UI
+1. Checkout mới nhánh `dual`, đọc các file `gpt_*` trong `dual/requests/`. Kiểm tra code mới nhất trước khi tin nội dung request.
+2. Ghi `Đang làm` vào request, push vào `dual`.
+3. Tạo nhánh mới từ `origin/release2`, làm phần logic, mở PR.
+4. Xong và CI đạt thì ghi kết quả, chuyển file sang `dual/completed/`, báo Huy duyệt merge.
 
-1. Fetch và kiểm tra **code mới nhất** trên `origin/release2`. Xem cả các PR đang mở và `dual/report.md` để không báo lại việc đã làm.
-2. Ghi vào `dual/guidelines/guideline_<ddmmyyyy>_v1.md`. Nếu ngày đó đã có file thì tăng lên `_v2`, `_v3`, không ghi đè file cũ.
-3. Ảnh và file tham chiếu để trong `dual/resources/`, tên bắt đầu bằng tên guideline, ví dụ `guideline_01012027_v1_N1-popup-dot-pha.jpg`.
-4. Mỗi việc trong guideline có mã riêng và ghi rõ: hiện tượng, **file và tên hàm** cần sửa, cách sửa, tên resource liên quan, điều kiện xong. Chưa chắc nguyên nhân thì ghi là suy đoán.
-5. Thêm từng việc vào `dual/report.md`: mã, file cần sửa, ưu tiên, trạng thái `Chưa làm`, link guideline.
-6. Commit và push thẳng vào nhánh `dual`, không mở PR.
+### Khi muốn request ChatGPT, hoặc Huy cần rà soát lỗi và đề xuất UI
 
-### Khi Huy nói "cộng tác cần đề xuất"
+Claude viết request, không tự sửa UI trừ khi Huy yêu cầu.
 
-1. Đọc `dual/requests/`, trả lời các file `gpt_*` chưa đóng ngay trong mục "Trả lời" của file đó. Kiểm tra code trước khi trả lời.
-2. Có đề xuất mới thì ghi vào `dual/requests/claude_request_<ddmmyyyy>_v1.md` theo mẫu ở [README](dual/requests/README.md). Không có thì nói rõ là không có, đừng tạo file trống.
-3. Đề xuất được Huy duyệt thì mới thêm vào `dual/report.md`.
+1. Fetch và kiểm tra **code mới nhất** trên `origin/release2`, các PR đang mở, `dual/requests/` và `dual/completed/` để không báo lại việc đã có.
+2. Tạo `dual/requests/claude_<tên-request>_<yyyyMMdd>_v1.md` theo mẫu ở `dual/README.md` trên nhánh `dual`. Trùng tên và ngày thì tăng version.
+3. Mỗi việc có mã riêng và ghi rõ: hiện tượng, **file và tên hàm** cần sửa, cách sửa, tên resource, điều kiện xong. Chưa chắc nguyên nhân thì ghi là suy đoán.
+4. Thêm ảnh vào `dual/resources/`, ưu tiên dùng lại file sẵn có.
+5. Push vào `dual`, rồi báo Huy để phân công.

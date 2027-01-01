@@ -1,6 +1,6 @@
 # Report cộng tác Claude và ChatGPT
 
-> **Bản cũ, không cập nhật nữa.** Report đang dùng nằm trên [nhánh `dual`](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/report.md). Quy trình: [WORKFLOW.md](WORKFLOW.md).
+> **Bản cũ, không cập nhật nữa.** Việc đang mở nằm ở [dual/requests trên nhánh `dual`](https://github.com/tth3007/abyssal-singularity/tree/dual/dual/requests). Quy trình: [WORKFLOW.md](WORKFLOW.md).
 
 File này là danh sách việc chung. Quy trình nằm ở [AGENTS.md](../AGENTS.md#dual-collaboration-mandatory). Chi tiết từng việc nằm trong `guidelines/`, ảnh và file tham chiếu nằm trong `resources/`, đề xuất giữa hai bên nằm trong [requests/](requests/README.md).
 
