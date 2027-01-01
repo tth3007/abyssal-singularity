@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| QA122-UI ([#88](https://github.com/tth3007/abyssal-singularity/pull/88)) | ChatGPT/Claude | CI 2/2 head `a3a53ba`, 35 ảnh thật đã đưa [review UI](requests/gpt_review-qa122-ui_20270102_v1.md) | Claude kiểm duyệt, rồi Huy duyệt merge |
+| QA122-UI ([#88](https://github.com/tth3007/abyssal-singularity/pull/88)) | ChatGPT | Kiểm duyệt chưa đạt: Cài đặt, Tịnh Hóa đạt; còn [làm tròn số](requests/claude_qa122-rounding_20270102_v1.md) R1, R2 | Huy phân công R1, trả lời R2; sửa xong kiểm duyệt lại rồi Huy duyệt merge |
 | P-AUTO1/P-AUTO2 ([request code](requests/claude_phantom-balanced-targets_20270102_v1.md)) | ChatGPT/Codex | Huy duyệt team, Sol Medium chạy nhánh `fixbugs/1.2.2-phantom-balanced-targets`, T1–T9 | Code, CI, Claude review |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.2 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
@@ -18,6 +18,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| không có PR | Claude | [Kiểm duyệt UI PR #88](completed/gpt_review-qa122-ui_20270102_v1.md) tại `a3a53ba`: xem 35 ảnh, chưa đạt vì làm tròn số không thống nhất; tạo request sửa tiếp |
 | không có PR | Claude | [Kiểm tra đặc tả Auto cân bằng các Ấn](completed/gpt_phantom-balanced-targets_20270102_v1.md): hướng A làm được, không đổi giá/save; mô phỏng ĐP4 với Auto MAX từ 265 còn 40 phút; tạo request code cho ChatGPT |
 | [#87](https://github.com/tth3007/abyssal-singularity/pull/87) | Claude | Merge `c4b33e0`, Huy duyệt: sau mỗi lần review, bên review kiểm tra và dời request gốc vào `completed/` |
 | [#86](https://github.com/tth3007/abyssal-singularity/pull/86) | ChatGPT | QA 1.2.2/vc16 đã giao Huy (39,987,103 bytes), release2 `3787542`, CI 2/2, QA cert/SHA đúng. Chờ Huy QA trên máy thật. |
