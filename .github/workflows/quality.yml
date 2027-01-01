@@ -91,7 +91,7 @@ jobs:
           xvfb-run -a godot --audio-driver Dummy --path . --resolution 360x800 --script res://tests/run_gm.gd -- \
             --qa-gm --gm-ui --capture-gm-dir="$RUNNER_TEMP/playtest-screenshots" 2>&1 | tee "$RUNNER_TEMP/gm.log"
           if grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$RUNNER_TEMP/gm.log"; then exit 1; fi
-          for capture in gm-entry gm-scenarios gm-resources gm-runes gm-runes-selected gm-test-orbit rebirth-requirements rebirth-core-ready awakening-resonance awakening-formation-selector awakening-formation awakening-refinement awakening-formation-locked awakening-refinement-locked soul-shop-formation-locked soul-shop-basic soul-shop-resonance soul-shop-formation as013-talent-locked-vi as013-talent-entry-vi as013-talent-vi as013-talent-time-vi as013-talent-soul-vi as013-talent-creation-vi as013-rebirth-ready-vi as013-mastery-vi; do
+          for capture in gm-entry gm-scenarios gm-resources gm-runes gm-runes-selected gm-test-orbit gm-purification-vi gm-purification-purchased-vi gm-as014-ready-vi gm-as014a-array-vi rebirth-requirements rebirth-core-ready awakening-resonance awakening-formation-selector awakening-formation awakening-refinement awakening-formation-locked awakening-refinement-locked soul-shop-formation-locked soul-shop-basic soul-shop-resonance soul-shop-formation as013-talent-locked-vi as013-talent-entry-vi as013-talent-vi as013-talent-time-vi as013-talent-soul-vi as013-talent-creation-vi as013-rebirth-ready-vi as013-mastery-vi; do
             test -s "$RUNNER_TEMP/playtest-screenshots/$capture.png"
           done
       - name: Upload playtest screenshots

@@ -1145,3 +1145,36 @@ msgstr "Unlock Resonance"
 
 msgid "shop.unlock_forms"
 msgstr "Unlock Formations"
+
+msgid "nav.purification"
+msgstr "Purification"
+
+msgid "nav.phantom"
+msgstr "Echoes"
+
+msgid "purification.unlock"
+msgstr "Breakthrough %d"
+
+msgid "purification.energy"
+msgstr "Primordial Energy"
+
+msgid "purification.amplification"
+msgstr "Amplification ×%s"
+
+msgid "purification.owned"
+msgstr "Owned: %s"
+
+msgid "purification.star_realm"
+msgstr "Star Realm"
+
+msgid "purification.nebula"
+msgstr "Nebula"
+
+msgid "purification.star_orb"
+msgstr "Star Orb"
+
+msgid "purification.crystal"
+msgstr "Star Crystal"
+
+msgid "purification.help"
+msgstr "Primordial Energy boosts global Amplification"

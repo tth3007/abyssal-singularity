@@ -127,6 +127,11 @@ func _build_pages(visuals: Dictionary) -> void:
 	_talent.respec_requested.connect(func(quote: TalentQuote) -> void: _dialog.preview_respec(quote))
 	_shop.awakening_requested.connect(_confirm_awakening)
 	_singularity = SingularityScreen.new()
+	_singularity._game = _game
+	_singularity.purification_requested.connect(func(quote: PurificationQuote) -> void:
+		if not _dialog.is_open():
+			_show_action_failure(_game.buy_purification(quote))
+			_refresh())
 	_singularity.requested.connect(func() -> void: _dialog.preview_breakthrough())
 	pages.add_child(_singularity)
 	_singularity._tabs.selection_changed.connect(func(_index: int) -> void:

@@ -1145,3 +1145,36 @@ msgstr "Mở Cộng Hưởng"
 
 msgid "shop.unlock_forms"
 msgstr "Mở Linh Trận"
+
+msgid "nav.purification"
+msgstr "Tịnh Hóa"
+
+msgid "nav.phantom"
+msgstr "Phân Thân"
+
+msgid "purification.unlock"
+msgstr "Đột Phá lần %d"
+
+msgid "purification.energy"
+msgstr "Nguyên Năng"
+
+msgid "purification.amplification"
+msgstr "Khuếch Đại ×%s"
+
+msgid "purification.owned"
+msgstr "Sở hữu: %s"
+
+msgid "purification.star_realm"
+msgstr "Tinh Giới"
+
+msgid "purification.nebula"
+msgstr "Tinh Vân"
+
+msgid "purification.star_orb"
+msgstr "Tinh Cầu"
+
+msgid "purification.crystal"
+msgstr "Tinh Thể"
+
+msgid "purification.help"
+msgstr "Nguyên Năng tăng Khuếch Đại toàn cục"

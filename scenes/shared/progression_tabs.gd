@@ -14,14 +14,19 @@ var _pages: Array[Control] = []
 var _keys: PackedStringArray
 var _gates: PackedInt32Array
 var _cycle := 0
+var _permanently_locked := PackedInt32Array()
+var _gate_label := "awakening.unlock_cycle"
 var _artwork: Array[Texture2D] = []
 
 
-func build(keys: PackedStringArray, pages: Array[Control], gates: PackedInt32Array, artwork: Array[Texture2D] = []) -> void:
+func build(keys: PackedStringArray, pages: Array[Control], gates: PackedInt32Array, artwork: Array[Texture2D] = [],
+		permanently_locked := PackedInt32Array(), gate_label := "awakening.unlock_cycle") -> void:
 	_keys = keys
 	_pages = pages
 	_gates = gates
 	_artwork = artwork
+	_permanently_locked = permanently_locked
+	_gate_label = gate_label
 	size_flags_vertical = SIZE_EXPAND_FILL
 	add_theme_constant_override(&"separation", 4)
 	var row := UiParts.row(self, 3)
@@ -72,7 +77,7 @@ func _add_button(row: HBoxContainer, index: int) -> void:
 	buttons.append(button)
 	_captions.append(caption)
 	var seal := SealOverlay.new()
-	seal.visible = _gates[index] > 0
+	seal.visible = is_locked(index)
 	button.add_child(seal)
 	seal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	seal.offset_top = 5 if not _artwork.is_empty() else 9
@@ -108,11 +113,13 @@ func refresh(cycle: int, reduced_motion: bool) -> void:
 
 
 func is_locked(index: int) -> bool:
-	return _cycle < _gates[index]
+	return index in _permanently_locked or _cycle < _gates[index]
 
 
 func _requirement_text(index: int) -> String:
-	return tr("awakening.unlock_requirement") + "\n" + tr("awakening.unlock_cycle") % _gates[index]
+	if index in _permanently_locked:
+		return tr("status.unavailable")
+	return tr("awakening.unlock_requirement") + "\n" + tr(_gate_label) % _gates[index]
 
 
 func _select(index: int) -> void:
