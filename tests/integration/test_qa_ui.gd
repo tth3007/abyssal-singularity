@@ -120,6 +120,7 @@ func run(tree: SceneTree) -> PackedStringArray:
 	await _breakthrough()
 	await _convergence()
 	await preload("res://tests/integration/test_dark_hall_ui.gd").run(self, shell)
+	await preload("res://tests/integration/test_phantom_ui.gd").run(self, shell)
 	_resize(Vector2i(320, 568))
 	await _settle()
 	_check_orbit(shell)
@@ -142,7 +143,6 @@ func run(tree: SceneTree) -> PackedStringArray:
 		and shell._badge.text.ends_with("×1"), "close GM restores same game at x1")
 	_check_orbit(_gm)
 	return _failures
-
 func _check_card_inset(control: Control, horizontal: float, vertical: float, context: String) -> void:
 	var parent := control.get_parent()
 	while parent != null and not parent is PanelContainer:
@@ -251,7 +251,7 @@ func _convergence() -> void:
 	await _tap(shell._navigation.tabs[2])
 	await _tap(page._milestones_button)
 	var array := shell._dialog._breakthrough_panel._array
-	_check(not page._tabs.buttons[2].disabled and page._tabs.buttons[3].disabled, "Dark Hall opens after DP2; Echoes remain sealed")
+	_check(not page._tabs.buttons[2].disabled and not page._tabs.buttons[3].disabled, "Dark Hall and Phantoms open after their gates")
 	_check(array.is_visible_in_tree() and array._rows.size() == 7
 		and array._rows.back().status.text == tr("mastery.state.next"), "Milestone preview shows final gate")
 	_check(page.size.x <= shell._scroll.size.x and shell._header.is_visible_in_tree(),

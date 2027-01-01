@@ -1229,3 +1229,84 @@ msgstr "Dark Hall · Breakthrough 2"
 
 msgid "gm.dark_hall_converged"
 msgstr "Dark Hall · Convergence"
+
+msgid "phantom.rune"
+msgstr "Rune Training"
+
+msgid "phantom.ascension"
+msgstr "Ascension"
+
+msgid "phantom.rebirth"
+msgstr "Rebirth"
+
+msgid "phantom.soul_shop"
+msgstr "Soul Hall"
+
+msgid "phantom.talent"
+msgstr "Talents"
+
+msgid "phantom.minimum"
+msgstr "Minimum Soul Stones"
+
+msgid "phantom.priority"
+msgstr "Priority"
+
+msgid "phantom.priority.multiplier"
+msgstr "Amplification"
+
+msgid "phantom.priority.exponent"
+msgstr "Exponent"
+
+msgid "phantom.priority.speed"
+msgstr "Speed"
+
+msgid "phantom.priority.ascension_gain"
+msgstr "Ascension"
+
+msgid "phantom.priority.pairs"
+msgstr "Combination"
+
+msgid "phantom.priority.forms"
+msgstr "Formation"
+
+msgid "phantom.priority.destruction"
+msgstr "Destruction"
+
+msgid "phantom.priority.chronomancer"
+msgstr "Time"
+
+msgid "phantom.priority.necromancer"
+msgstr "Soul"
+
+msgid "phantom.priority.architect"
+msgstr "Creation"
+
+msgid "phantom.ready"
+msgstr "Summoned"
+
+msgid "phantom.purchase_hint"
+msgstr "Summon with Primordial Energy"
+
+msgid "phantom.mode"
+msgstr "Mode: %s"
+
+msgid "phantom.purchase_warning"
+msgstr "Spending Primordial Energy reduces current Amplification."
+
+msgid "phantom.suppress_warning"
+msgstr "Do not show again"
+
+msgid "phantom.warning_setting"
+msgstr "Phantom purchase warning"
+
+msgid "phantom.invalid_setting"
+msgstr "Enter a positive whole Soul Stone threshold."
+
+msgid "gm.phantom_ready"
+msgstr "Phantoms · Breakthrough 3"
+
+msgid "gm.phantom_all"
+msgstr "Phantoms · Breakthrough 7"
+
+msgid "phantom.energy_amplification"
+msgstr "Energy Amplification"

@@ -3,6 +3,8 @@ extends RefCounted
 
 var _tables: Dictionary
 
+var phantoms: PhantomSystem:
+	get: return _tables.phantoms
 var dark_hall: DarkHallSystem:
 	get: return _tables.dark_hall
 var purification: PurificationSystem:

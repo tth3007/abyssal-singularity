@@ -1,0 +1,52 @@
+extends RefCounted
+
+
+static func run(suite: RefCounted, shell: MainShell) -> void:
+	suite._resize(Vector2i(360, 800))
+	shell._set_language("vi")
+	await suite._tap(shell.find_child("GmEntry", true, false))
+	await suite._tap(shell.page.tabs.buttons[0])
+	await suite._tap(suite._find("phantom-ready"))
+	var page := shell._singularity
+	await suite._tap(shell._navigation.tabs[2])
+	await suite._tap(page._tabs.buttons[3])
+	var screen := page._phantoms
+	var rows := screen.rows
+	suite._check(screen.visible and rows["rune"].quote.cost.compare(BigNumber.parse("30")) == 0
+		and rows["soul_shop"].action.disabled and rows["talent"].action.disabled, "DP3 Phantom screen correct gates")
+	await suite._capture("phantom-vi")
+	await suite._tap(rows["rune"].action)
+	var modal := shell._dialog._dialog
+	suite._check(modal.visible and shell._dialog._phantom_panel._table._rows.size() == 2
+		and not shell._dialog._phantom_panel.warning.button_pressed, "Three-column Energy and Amplification warning")
+	await suite._capture("phantom-warning-vi")
+	await suite._tap(shell._dialog._phantom_panel.warning)
+	await suite._tap(modal._cancel)
+	suite._check(shell._game._state.phantoms.owned.is_empty() and shell._game.phantoms.warning_enabled(), "Cancel summon spends nothing and does not suppress future warning")
+	await suite._tap(rows["rune"].action)
+	await suite._tap(modal._confirm)
+	suite._check(rows["rune"].owned and rows["rune"].enabled and shell._game._state.purification.energy.compare(BigNumber.parse("19970")) == 0,
+		"Purchase and default Rune on in actual UI")
+	await suite._tap(rows["rune"].action)
+	suite._check(not rows["rune"].enabled, "Toggle off")
+	await suite._tap(rows["rebirth"].action)
+	await suite._tap(modal._confirm)
+	suite._check(rows["rebirth"].owned and not rows["rebirth"].enabled and screen.minimum.visible, "Rebirth starts off")
+	screen.minimum.text = "2"
+	await suite._tap(screen.minimum_apply)
+	await suite._tap(rows["rebirth"].action)
+	suite._check(rows["rebirth"].enabled and shell._game._state.phantoms.minimum_reward.compare(BigNumber.parse("2")) == 0, "Confirm positive threshold then enable")
+	await suite._capture("phantom-purchased-vi")
+	await suite._tap(shell._navigation.tabs[0])
+	await suite._tap(shell.find_child("GmEntry", true, false))
+	await suite._tap(shell.page.tabs.buttons[0])
+	await suite._tap(suite._find("phantom-all"))
+	await suite._tap(shell._navigation.tabs[2])
+	await suite._tap(page._tabs.buttons[3])
+	suite._check(not rows["soul_shop"].action.disabled and not rows["talent"].action.disabled, "DP7 all skills open")
+	await suite._capture("phantom-all-vi")
+	suite._resize(Vector2i(320, 568))
+	shell._set_language("en")
+	await suite._settle()
+	suite._check(page.size.x <= shell._scroll.size.x and rows["talent"].action.size.y >= 44, "Narrow EN no horizontal overflow")
+	await suite._tap(shell._navigation.tabs[0])

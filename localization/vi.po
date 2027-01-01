@@ -1229,3 +1229,84 @@ msgstr "Ám Điện · Đột Phá 2"
 
 msgid "gm.dark_hall_converged"
 msgstr "Ám Điện · Hợp Nhất"
+
+msgid "phantom.rune"
+msgstr "Luyện Ấn"
+
+msgid "phantom.ascension"
+msgstr "Thăng Hoa"
+
+msgid "phantom.rebirth"
+msgstr "Tái Sinh"
+
+msgid "phantom.soul_shop"
+msgstr "Hồn Điện"
+
+msgid "phantom.talent"
+msgstr "Thiên Phú"
+
+msgid "phantom.minimum"
+msgstr "Hồn Thạch tối thiểu"
+
+msgid "phantom.priority"
+msgstr "Ưu tiên"
+
+msgid "phantom.priority.multiplier"
+msgstr "Khuếch Đại"
+
+msgid "phantom.priority.exponent"
+msgstr "Lũy Thừa"
+
+msgid "phantom.priority.speed"
+msgstr "Tốc Độ"
+
+msgid "phantom.priority.ascension_gain"
+msgstr "Thăng Hoa"
+
+msgid "phantom.priority.pairs"
+msgstr "Tổ Hợp"
+
+msgid "phantom.priority.forms"
+msgstr "Linh Trận"
+
+msgid "phantom.priority.destruction"
+msgstr "Phá Diệt"
+
+msgid "phantom.priority.chronomancer"
+msgstr "Thời Không"
+
+msgid "phantom.priority.necromancer"
+msgstr "Hồn Sư"
+
+msgid "phantom.priority.architect"
+msgstr "Sáng Thế"
+
+msgid "phantom.ready"
+msgstr "Đã triệu hồi"
+
+msgid "phantom.purchase_hint"
+msgstr "Triệu hồi bằng Nguyên Năng"
+
+msgid "phantom.mode"
+msgstr "Chế độ: %s"
+
+msgid "phantom.purchase_warning"
+msgstr "Tiêu Nguyên Năng sẽ giảm Khuếch Đại hiện tại."
+
+msgid "phantom.suppress_warning"
+msgstr "Không hiện lại"
+
+msgid "phantom.warning_setting"
+msgstr "Cảnh báo mua Phân Thân"
+
+msgid "phantom.invalid_setting"
+msgstr "Nhập ngưỡng Hồn Thạch nguyên dương."
+
+msgid "gm.phantom_ready"
+msgstr "Phân Thân · Đột Phá 3"
+
+msgid "gm.phantom_all"
+msgstr "Phân Thân · Đột Phá 7"
+
+msgid "phantom.energy_amplification"
+msgstr "Khuếch Đại từ Nguyên Năng"
