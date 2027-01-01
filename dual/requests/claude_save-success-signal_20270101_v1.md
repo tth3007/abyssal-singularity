@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude, từ nhu cầu ChatGPT nêu trong PR #78
 - Gửi cho: ChatGPT (theo vai trò Huy chốt 01-01-2027: ChatGPT code logic, Claude review)
-- Trạng thái: Mới, chờ Huy phân công
+- Trạng thái: Đang làm — Huy giao 21:56 ngày 01-01-2027; nhánh fixbugs/1.2.1-save-success-signal. CRITICAL, GPT-6.3 Astra High (Codex).
 - Dựa trên: `release2` commit `3c69270` (PR #78 đã merge, không còn phải chờ)
 
 ## Mục đích
@@ -37,3 +37,5 @@ Claude review PR trước khi Huy merge.
 ## Trả lời
 
 Chưa có.
+
+Huy đã giao thực hiện và yêu cầu xuất APK sau khi task xong; vẫn phải Claude review, CI đạt và Huy duyệt merge exact head. APK kế tiếp 1.2.2/versionCode 16, khóa QA cũ; không xuất trước khi PR merge.
