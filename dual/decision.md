@@ -54,3 +54,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | WF6 | Duyệt, đang chạy | Mỗi 60 phút Claude tự kiểm tra request `gpt_*` chưa có trong `completed/` và làm theo workflow, không cần Huy nói "duyệt task team" cho từng request. Bước 1 chỉ kiểm tra danh sách, không có việc thì dừng; bước 2 giao việc đúng model theo routing. Lịch chạy bằng model mặc định của dự án, không đặt Haiku riêng được. Việc cần ý kiến Huy vẫn dừng lại hỏi, trạng thái request ghi `Tạm dừng, đợi Huy trả lời`. Chỉ áp dụng cho phía Claude. |
+
+## 2027-01-02 03:30 — [claude_save-signal-all-paths_20270101_v1.md](requests/claude_save-signal-all-paths_20270101_v1.md), PR #85
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| R1–R3 | Duyệt làm | Phủ tín hiệu lưu thành công cho Phân Thân/progression và offline; test lỗi và phục hồi. Không thêm lần lưu, không đổi schema/cơ chế hoặc formula. Tiếp PR #85 bằng Codex Astra High, giữ giới hạn kiến trúc. Claude review lại exact head, CI đạt, Huy duyệt merge, xuất APK 1.2.2/vc16 theo quyết định trước. |
