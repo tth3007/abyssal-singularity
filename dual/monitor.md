@@ -6,6 +6,8 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
+| QA122-UI (Huy test 1.2.2) | ChatGPT | Cài đặt, Tịnh Hóa, format số 1 thập phân, toàn UI | Đang sửa/test, sau CI Claude review |
+| P-AUTO1/P-AUTO2 ([request](requests/gpt_phantom-balanced-targets_20270102_v1.md)) | Claude → ChatGPT | Huy duyệt Auto cân bằng; cần chốt tiêu chí và test | Claude phân tích đặc tả trước code |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.2 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú | UI xong |
