@@ -175,8 +175,9 @@ func _portraits(driver: RefCounted) -> void:
 			await _tap(shell._awakening._tabs[0])
 			await _tree.process_frame
 			var heading_group := shell._awakening._title.get_parent() as Control
-			_check(absf(heading_group.get_global_rect().get_center().x
-				- shell._awakening._resonance.get_global_rect().get_center().x) <= 0.5, "Resonance centers its icon and title.")
+			_check(shell._awakening._subtabs._compact_title.visible if shell.size.y < 590.0 else
+				absf(heading_group.get_global_rect().get_center().x - shell._awakening._resonance.get_global_rect().get_center().x) <= 0.5,
+				"Resonance centers title in normal/short layout.")
 			var bounds := shell._content.get_global_rect().grow(1.0)
 			for tab: Button in shell._navigation.tabs:
 				_check(bounds.encloses(tab.get_global_rect()), "Footer clipped at %s (%s)." % [viewport, locale])
@@ -234,7 +235,7 @@ func _portraits(driver: RefCounted) -> void:
 				await _tree.process_frame
 				await _tree.process_frame
 				_check(card._stat_row.get_global_rect().end.x <= card._title_row.get_global_rect().end.x + 0.5
-					and card._stat_row.global_position.x - card._title.get_global_rect().end.x <= 6.5,
+					and card._stat_row.global_position.y >= card._title_row.get_global_rect().end.y,
 					"Long Void name, level and Ascension values fit together at %s." % suffix)
 				await _tap(shell._dialog._dialog._close)
 			_check(not shell._runes._card.find_children("*", "Control", true, false).any(

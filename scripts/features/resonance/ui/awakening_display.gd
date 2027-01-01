@@ -29,7 +29,7 @@ static func form_bonus(form: Dictionary) -> String:
 
 
 static func percent(value: float) -> String:
-	return UiParts.localized_decimal(String.num(value * 100.0, 2))
+	return UiParts.localized_decimal(String.num(value * 100.0, 2).trim_suffix(".0"))
 
 
 static func framed(color: Color, base: StyleBox) -> StyleBox:

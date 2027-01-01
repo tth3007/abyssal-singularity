@@ -17,6 +17,12 @@ var _cycle := 0
 var _permanently_locked := PackedInt32Array()
 var _gate_label := "awakening.unlock_cycle"
 var _artwork: Array[Texture2D] = []
+var _compact_title: Label
+var _compact_heading: HBoxContainer
+var _compact_icon: TextureRect
+var _compact_source: Texture2D
+var _emblems: Array[TextureRect] = []
+var _contents: Array[VBoxContainer] = []
 
 
 func build(keys: PackedStringArray, pages: Array[Control], gates: PackedInt32Array, artwork: Array[Texture2D] = [],
@@ -29,6 +35,18 @@ func build(keys: PackedStringArray, pages: Array[Control], gates: PackedInt32Arr
 	_gate_label = gate_label
 	size_flags_vertical = SIZE_EXPAND_FILL
 	add_theme_constant_override(&"separation", 4)
+	_compact_heading = UiParts.row(self, 5)
+	_compact_heading.alignment = BoxContainer.ALIGNMENT_CENTER
+	_compact_heading.mouse_filter = MOUSE_FILTER_IGNORE
+	_compact_icon = UiParts.icon(null, 20)
+	_compact_heading.add_child(_compact_icon)
+	_compact_title = UiParts.label("", 13)
+	_compact_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_compact_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_compact_title.theme_type_variation = &"GildedHeading"
+	_compact_heading.add_child(_compact_title)
+	_compact_heading.hide()
+	_compact_title.hide()
 	var row := UiParts.row(self, 3)
 	for index: int in keys.size():
 		_add_button(row, index)
@@ -55,14 +73,14 @@ func _add_button(row: HBoxContainer, index: int) -> void:
 	content.offset_top = 8 if not _artwork.is_empty() else 4
 	content.offset_bottom = -8 if not _artwork.is_empty() else -4
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	_contents.append(content)
 	if not _artwork.is_empty():
 		var emblem := UiParts.icon(_artwork[index], 31)
 		emblem.size_flags_horizontal = SIZE_SHRINK_CENTER
 		content.add_child(emblem)
+		_emblems.append(emblem)
 	var title_row := UiParts.row(content, 2)
 	title_row.mouse_filter = MOUSE_FILTER_IGNORE
-	if not _artwork.is_empty():
-		title_row.add_child(_caption_line())
 	var caption := UiParts.label("", 14)
 	caption.mouse_filter = MOUSE_FILTER_IGNORE
 	caption.clip_text = true
@@ -72,8 +90,6 @@ func _add_button(row: HBoxContainer, index: int) -> void:
 	var font_size := 14 if _artwork.is_empty() else 12
 	caption.resized.connect(func() -> void: UiParts.fit_text(caption, caption.text, font_size))
 	title_row.add_child(caption)
-	if not _artwork.is_empty():
-		title_row.add_child(_caption_line())
 	buttons.append(button)
 	_captions.append(caption)
 	var seal := SealOverlay.new()
@@ -85,15 +101,6 @@ func _add_button(row: HBoxContainer, index: int) -> void:
 	_seals.append(seal)
 
 
-func _caption_line() -> Control:
-	var line := ColorRect.new()
-	line.color = Color("#9475aa")
-	line.custom_minimum_size = Vector2(5, 1)
-	line.size_flags_vertical = SIZE_SHRINK_CENTER
-	line.mouse_filter = MOUSE_FILTER_IGNORE
-	return line
-
-
 func refresh(cycle: int, reduced_motion: bool) -> void:
 	_cycle = cycle
 	for index: int in buttons.size():
@@ -103,7 +110,11 @@ func refresh(cycle: int, reduced_motion: bool) -> void:
 		button.accessibility_name = title
 		button.accessibility_description = _requirement_text(index) if locked else ""
 		button.tooltip_text = button.accessibility_description
-		UiParts.fit_text(_captions[index], title, 14 if _artwork.is_empty() else 12)
+		var caption := title
+		var short_key := "tab.short." + _keys[index]
+		if not _artwork.is_empty() and not TranslationServer.get_locale().begins_with("vi") and tr(short_key) != short_key:
+			caption = tr(short_key)
+		UiParts.fit_text(_captions[index], caption, 14 if _artwork.is_empty() else 12)
 		button.disabled = locked
 		_seals[index].display(SealOverlay.State.SEALED if locked else SealOverlay.State.OPEN, reduced_motion)
 		_captions[index].theme_type_variation = &"MutedLabel" if locked else &""
@@ -154,3 +165,19 @@ func _apply_icon_tab_frame(button: Button) -> void:
 		frame.expand_margin_top = -2
 		frame.expand_margin_bottom = -2
 		button.add_theme_stylebox_override(state, frame)
+
+
+func set_short(short: bool, chapter: String, chapter_icon: Texture2D) -> void:
+	_compact_heading.visible = short
+	_compact_title.visible = short
+	if _compact_source != chapter_icon:
+		_compact_source = chapter_icon
+		UiParts.set_icon_art(_compact_icon, chapter_icon)
+	_compact_title.text = chapter
+	if _artwork.is_empty():
+		return
+	for i: int in buttons.size():
+		buttons[i].custom_minimum_size.y = 56 if short else 65
+		_emblems[i].custom_minimum_size = Vector2.ONE * (22 if short else 31)
+		_contents[i].offset_top = 8
+		_contents[i].offset_bottom = -8

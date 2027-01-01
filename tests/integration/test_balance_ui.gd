@@ -113,7 +113,8 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 		await suite._tap(shell._navigation.tabs[1])
 		await suite._tap(shell._awakening._subtabs.buttons[1])
 		var pair_text := shell._awakening._resonance._rows["shadow_soul"]._effect.text
-		suite._check(pair_text == tr_key(locale, "resonance.effect.power_gain_multiplier") % UiParts.coefficient_number(6.0),
+		suite._check(pair_text == tr_key(locale, "resonance.short.power_gain_multiplier") % UiParts.coefficient_number(6.0)
+			and shell._awakening._resonance._rows["shadow_soul"].action.accessibility_description.contains(tr_key(locale, "resonance.effect.power_gain_multiplier") % UiParts.coefficient_number(6.0)),
 			"Nguyệt–Nhật shows both runes' ×6 Power")
 		await suite._tap(shell._awakening._subtabs.buttons[2])
 		await suite._tap(shell._awakening._formation._selector)
@@ -135,7 +136,7 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 			"Breakthrough popup includes reset/keep and all lost talent nodes")
 		await suite._capture("balance-breakthrough-confirm-" + locale)
 		var summary_dp := confirm._reset_summary
-		suite._check(summary_dp.reset_labels.size() == 4 + dp.talents_lost.size() and summary_dp.keep_labels.size() == 5
+		suite._check(summary_dp.reset_labels.size() == 4 + dp.talents_lost.size() and summary_dp.keep_labels.size() == 7
 			and absf(summary_dp.reset_column.size.x - summary_dp.keep_column.size.x) <= 1.0,
 			"Breakthrough table: rows %s/%s, widths %s/%s" % [summary_dp.reset_labels.size(), summary_dp.keep_labels.size(), summary_dp.reset_column.size.x, summary_dp.keep_column.size.x])
 		await suite._tap(summary_dp.reset_column)

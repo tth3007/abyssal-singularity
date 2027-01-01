@@ -103,6 +103,16 @@ jobs:
               done
             done
           done
+          for height in 1600 1280; do
+            for locale in vi en; do
+              for count in 0 2 9; do
+                test -s "$RUNNER_TEMP/playtest-screenshots/gm-dual-b-dp$count-$height-$locale.png"
+              done
+            done
+          done
+          for screen in refinement-short talent-short notice notice-tall insufficient; do
+            test -s "$RUNNER_TEMP/playtest-screenshots/gm-dual-b-$screen-vi.png"
+          done
           for locale in vi en; do
             for screen in rank-low rank-ready rank-max overview ts4 dp1-rebirth talent-empty breakthrough breakthrough-confirm reset-detail; do
               test -s "$RUNNER_TEMP/playtest-screenshots/gm-balance-$screen-$locale.png"

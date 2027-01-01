@@ -19,41 +19,15 @@ static func wrapped(value: String = "", font_size: int = 14, muted: bool = false
 
 
 static func fit_text(node: Label, value: String, preferred_size: int) -> void:
-	node.text = value
-	node.tooltip_text = value
-	node.accessibility_name = value
-	var font := node.get_theme_font(&"font")
-	var width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, preferred_size).x
-	if width > 0.0 and node.size.x > 0.0:
-		var fitted := int(preferred_size * node.size.x / width)
-		node.add_theme_font_size_override(&"font_size", clampi(fitted, 9, preferred_size))
+	TextFit.fit_text(node, value, preferred_size)
 
 
 static func text_width(node: Label, font_size: int) -> float:
-	return ceilf(node.get_theme_font(&"font").get_string_size(
-		node.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	return TextFit.text_width(node, font_size)
 
 
 static func fit_inline(labels: Array[Label], sizes: Array[int], available: float) -> void:
-	if available <= 0.0:
-		return
-	# The parent assigns the row's width. Only the labels share its text budget.
-	var reduction := 0
-	var widths := PackedFloat32Array()
-	widths.resize(labels.size())
-	while true:
-		var total := 0.0
-		for index: int in labels.size():
-			widths[index] = text_width(labels[index], maxi(8, sizes[index] - reduction))
-			total += widths[index]
-		if total <= available or reduction >= sizes.max() - 8:
-			break
-		reduction += 1
-	for index: int in labels.size():
-		var caption := labels[index]
-		caption.add_theme_font_size_override(&"font_size", maxi(8, sizes[index] - reduction))
-		caption.custom_minimum_size.x = widths[index]
-
+	TextFit.fit_inline(labels, sizes, available)
 
 static func close_button() -> Button:
 	var node := Button.new()

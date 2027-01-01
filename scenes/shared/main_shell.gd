@@ -8,7 +8,8 @@ var _mode := "x1"
 var _navigation_dirty := true
 var _chapter_sync := false
 var _singularity: SingularityScreen
-var _notice := ""
+var _notice_popup: ShellNotice
+var _refine_dock: CompactRefinementDock
 var _banner: Label
 var _header: ResourceHeader
 var _stat_popover: StatPopover
@@ -53,12 +54,14 @@ func bind(game: GameManagerNode, catalog: Dictionary, visuals: Dictionary, prefe
 	_preferences = preferences
 	TranslationServer.set_locale(_preferences.locale())
 	_stack = UiParts.stack(_content, 3)
-	_banner = UiParts.wrapped("", 13, true)
-	_stack.add_child(_banner)
+	_notice_popup = ShellNotice.new()
+	add_child(_notice_popup)
+	_banner = _notice_popup.label
 	if not game.is_started():
-		_banner.text = tr("status.start_failed")
+		_notice_popup.show_key("status.start_failed", true)
 		return
 	_build_pages(visuals)
+	_notice_popup.bind_header(_header)
 	_stat_popover = StatPopover.new()
 	add_child(_stat_popover)
 	_header.stat_requested.connect(_open_stat)
@@ -146,6 +149,7 @@ func _build_pages(visuals: Dictionary) -> void:
 	_settings.warning_selected.connect(func(enabled: bool) -> void: _show_action_failure(_game.phantoms.set_warning(enabled)))
 	_settings.closed.connect(_open.bind("runes"))
 	pages.add_child(_settings)
+	_refine_dock = _awakening._refinement._dock
 	_navigation = ShellNavigation.new()
 	_stack.add_child(_navigation)
 	_navigation.section_requested.connect(_open)
@@ -172,11 +176,9 @@ func _refresh() -> void:
 	_header.refresh(view, rebirth_quote)
 	_stat_popover.refresh(_header.full_stat_values)
 	_stat_popover.refresh_wallet(_header._full_wallet_values, _header._full_wallet_details)
-	_banner.visible = not _game.is_catching_up() and (not _notice.is_empty() or not view.active)
-	_banner.text = tr(_notice if not _notice.is_empty() else "status.unavailable")
+	_notice_popup.refresh(view.active, _game.is_catching_up())
 	_runes.visible = _section == "runes"
 	_scroll.visible = _section in ["awakening", "soul_shop", "settings", "singularity"]
-	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _section == "soul_shop" else ScrollContainer.SCROLL_MODE_AUTO
 	_singularity.visible = _section == "singularity"
 	_header.show()
 	if _singularity.visible:
@@ -189,10 +191,10 @@ func _refresh() -> void:
 		_chapter_sync = true
 		_awakening.refresh(view)
 		_section = "soul_shop" if _awakening._subtabs.selected == 0 else "awakening"
-		_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _section == "soul_shop" else ScrollContainer.SCROLL_MODE_AUTO
 		_chapter_sync = false
 	if _settings.visible:
 		_settings.refresh(view.reduced_motion, view.active, _game.phantoms.warning_enabled(), _game.phantoms.available())
+	ShellResponsive.pages(self, size.y - _insets.y - _insets.w < 590.0)
 	if _navigation_dirty:
 		_navigation.refresh(_section, view.reduced_motion)
 		_navigation_dirty = false
@@ -229,19 +231,25 @@ func _rune_action(id: String, kind: String) -> void:
 					_dialog.preview_ascension(entry)
 					return
 		"unlock":
-			if not _game.buy_rune(id).ok:
-				_show_notice("status.unavailable")
+			_show_purchase_failure(_game.buy_rune(id))
 		"buy":
-			if not _game.buy_levels(id, _mode).ok:
-				_show_notice("status.unavailable")
+			_show_purchase_failure(_game.buy_levels(id, _mode))
 
 func _buy_soul(id: String) -> void:
 	if _dialog.is_open() or _game.is_catching_up():
 		return
 	var result := _game.buy_soul_upgrade(id)
+	if result.ok: _notice_popup.saved()
+	_show_action_failure(result)
+
+func _show_purchase_failure(result: Variant) -> void:
 	if not result.ok:
-		_notice = "status.save_failed" if result.error_code == ProgressionResult.Code.SAVE_FAILED 			else "status.unavailable"
-		_refresh()
+		var key := ResetPreview.purchase_error_key(result)
+		if key == "status.insufficient_essence":
+			_refresh()
+			return
+		_show_notice(key)
+
 func _set_mode(mode: String) -> void:
 	_mode = _game.phantoms.choose_mode(mode)
 	_refresh()
@@ -258,7 +266,7 @@ func _open(section: String) -> void:
 		_chapter_sync = true
 		_awakening.open_section(_game.ui_snapshot(_mode, section), section)
 		_chapter_sync = false
-	_notice = ""
+	_notice_popup.dismiss_transient()
 	_navigation_dirty = true
 	_refresh()
 	_scroll.set_deferred("scroll_vertical", 0)
@@ -268,14 +276,15 @@ func _chapter_tab_changed(index: int) -> void:
 	if _chapter_sync or not _awakening.visible or _dialog.is_open():
 		return
 	_section = "soul_shop" if index == 0 else "awakening"
-	_notice = ""
+	_notice_popup.dismiss_transient()
 	_navigation_dirty = true
 	_refresh()
 
 func _confirm_awakening(quote: AwakeningQuote) -> void:
 	if not _dialog.is_open() and quote != null:
-		_notice = ""
+		_notice_popup.dismiss_transient()
 		var result := _game.confirm_awakening(quote) if quote.ok else quote
+		if result.ok: _notice_popup.saved()
 		if not result.ok:
 			_show_notice(ResetPreview.error_key(result))
 
@@ -320,8 +329,7 @@ func _set_reduced_motion(enabled: bool) -> void:
 
 func _show_action_failure(result: ProgressionResult) -> void:
 	if not result.ok:
-		_show_notice("status.save_failed" if result.error_code == ProgressionResult.Code.SAVE_FAILED
-			else "status.unavailable")
+		_show_notice(ResetPreview.error_key(result))
 
 func _choose_language(locale: String) -> void:
 	if _preferences.save_locale(locale) != OK:
@@ -345,8 +353,7 @@ func _save_failed(_code: int) -> void:
 	_show_notice("status.save_failed")
 
 func _show_notice(message: String) -> void:
-	_notice = message
-	_refresh()
+	_notice_popup.show_key(message)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and OS.has_feature("android"):
@@ -365,24 +372,7 @@ func _refresh_safe_area() -> void:
 	_apply_insets(ShellSafeArea.android_insets(get_window(), size))
 
 func _apply_insets(insets: Vector4) -> void:
-	if _runes != null:
-		var available := size.y - insets.y - insets.w
-		_runes.set_compact(available < 740.0, available < 590.0)
-		_navigation.set_compact(available < 590.0)
-		_header.set_compact(available <= 540.0)
-		_stack.add_theme_constant_override(&"separation", 1 if available <= 540.0 else 3)
-	if _insets.is_equal_approx(insets):
-		return
-	_insets = insets
-	var padding: int = get_theme_constant(&"spacing_8", &"ShellTokens")
-	_content.add_theme_constant_override(&"margin_left", padding + ceili(insets.x))
-	_content.add_theme_constant_override(&"margin_top", 6 + ceili(insets.y))
-	_content.add_theme_constant_override(&"margin_right", padding + ceili(insets.z))
-	_content.add_theme_constant_override(&"margin_bottom", padding + ceili(insets.w))
-	if _dialog != null:
-		_dialog.set_insets(insets)
-	if _stat_popover != null:
-		_stat_popover.set_insets(insets)
+	ShellResponsive.apply(self, insets)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventMouseButton:

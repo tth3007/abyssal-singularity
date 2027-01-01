@@ -15,7 +15,7 @@ static func ascension(game: GameManagerNode, entry: Dictionary) -> Dictionary:
 		ComparisonTable.row("layer.ascension", current.get("ascension"), next.get("ascension")),
 		ComparisonTable.row("stat.power", _amount(current, "power"), _amount(next, "power")),
 		ComparisonTable.row("comparison.speed_per_second", current.get("speed"), next.get("speed")),
-		ComparisonTable.row("stat.level_cost", _amount(current, "cost"), _amount(next, "cost")),
+		ComparisonTable.row("stat.level_cost", _amount(current, "cost"), _amount(next, "cost"), "", "", true),
 	]
 	var body: String = TranslationServer.translate("comparison.ascension_keep") if view.ok else error_text(ProgressionResult.new(view.error_code))
 	return {
@@ -51,6 +51,16 @@ static func error_key(result: ProgressionResult) -> String:
 			return "status.save_failed"
 		ProgressionResult.Code.INSUFFICIENT_SHARDS:
 			return "status.insufficient_soul_shards"
+		ProgressionResult.Code.INSUFFICIENT_MATTER:
+			return "status.insufficient_matter"
+		ProgressionResult.Code.INSUFFICIENT_ENERGY:
+			return "status.insufficient_energy"
+		ProgressionResult.Code.INSUFFICIENT_POINTS:
+			return "talent.no_points"
+		ProgressionResult.Code.BELOW_THRESHOLD:
+			return "status.below_threshold"
+		ProgressionResult.Code.RESONANCE_CAPACITY:
+			return "resonance.no_slot"
 		ProgressionResult.Code.LEVEL_CAP, ProgressionResult.Code.ASCENSION_CAP:
 			return "status.maxed"
 		ProgressionResult.Code.STALE_QUOTE:
@@ -61,5 +71,21 @@ static func error_key(result: ProgressionResult) -> String:
 			return "awakening.owned"
 		ProgressionResult.Code.LOCKED:
 			return "status.sealed"
+		_:
+			return "status.unavailable"
+
+
+static func purchase_error_key(result: Variant) -> String:
+	match result.error_code:
+		result.Code.INSUFFICIENT_ESSENCE:
+			return "status.insufficient_essence"
+		result.Code.LOCKED:
+			return "status.locked"
+		result.Code.LEVEL_CAP:
+			return "status.maxed"
+		result.Code.ALREADY_UNLOCKED:
+			return "status.unlocked"
+		result.Code.NUMERIC_LIMIT:
+			return "awakening.numeric_limit"
 		_:
 			return "status.unavailable"

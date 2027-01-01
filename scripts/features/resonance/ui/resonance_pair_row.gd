@@ -117,7 +117,7 @@ func _fit_details() -> void:
 			heights[index] = ceilf(label.get_combined_minimum_size().y)
 			total += heights[index]
 			var font_size := label.get_theme_font_size(&"font_size")
-			if font_size > 8 and font_size > largest:
+			if font_size > 10 and font_size > largest:
 				candidate = index
 				largest = font_size
 		if total <= DETAIL_HEIGHT or candidate == -1:
@@ -132,7 +132,8 @@ func _fit_details() -> void:
 
 func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dictionary) -> void:
 	_names.text = "%s · %s" % [tr("rune.%s.short" % first.id), tr("rune.%s.short" % second.id)]
-	_effect.text = tr("resonance.effect." + pair.effect) % UiParts.coefficient_number(pair.value)
+	var full_effect := tr("resonance.effect." + pair.effect) % UiParts.coefficient_number(pair.value)
+	_effect.text = tr("resonance.short." + pair.effect) % UiParts.coefficient_number(pair.value)
 	_linked = view.linked
 	var active: bool = view.linked and view.ready
 	var accent: Color = second.color.lightened(0.26)
@@ -141,7 +142,7 @@ func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dicti
 	if not view.replace.is_empty():
 		_status.text = tr("awakening.replace_preference")
 	elif not view.allowed and pair.has("ts"):
-		_status.text = AwakeningDisplay.gate(pair.ts) if view.owned else tr("awakening.pair_gate") % [pair.ts, pair.price]
+		_status.text = AwakeningDisplay.gate(pair.ts) if view.owned else tr("awakening.pair_gate_short") % [pair.ts, pair.price]
 	_fit_details()
 	for index: int in _seals.size():
 		var unlocked: bool = runes[pair.rune_ids[index]].unlocked
@@ -151,7 +152,8 @@ func refresh(view: Dictionary, enabled: bool, reduced_motion: bool, runes: Dicti
 	var verb := tr("action.disconnect" if view.linked else "action.connect")
 	action.disabled = not enabled or not view.available or not view.ready
 	action.accessibility_name = "%s · %s" % [verb, _names.text]
-	action.accessibility_description = "%s · %s" % [_effect.text, _status.text]
+	var full_status := tr("awakening.pair_gate") % [pair.ts, pair.price] if not view.allowed and pair.has("ts") and not view.owned else _status.text
+	action.accessibility_description = "%s · %s" % [full_effect, full_status]
 	action.tooltip_text = action.accessibility_description
 	action.queue_redraw()
 	_refresh_link(active, reduced_motion)

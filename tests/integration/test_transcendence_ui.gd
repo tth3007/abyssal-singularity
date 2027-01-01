@@ -260,10 +260,8 @@ func _check_talent_layout(expect_no_scroll: bool) -> void:
 		_check(not talent._scroll.get_v_scroll_bar().visible and viewport.encloses(talent._purchase.get_global_rect())
 			and viewport.encloses(talent._respec.get_global_rect()), "360×800 shows the tree, respec and purchase together")
 	else:
-		talent._scroll.ensure_control_visible(talent._purchase)
-		await _settle()
-		_check(viewport.grow(1).encloses(talent._purchase.get_global_rect())
-			and area.encloses(talent._close.get_global_rect()), "Short portrait scroll reaches purchase and keeps X visible")
+		_check(talent._purchase.get_parent() == talent._dock and area.encloses(talent._purchase.get_global_rect())
+			and area.encloses(talent._close.get_global_rect()), "Short portrait purchase pinned and X visible")
 
 
 func _check_portraits() -> void:

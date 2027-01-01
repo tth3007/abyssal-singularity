@@ -14,6 +14,7 @@ const ARTWORK: Array[Texture2D] = [preload("res://assets/ui/icons/nav_soul_hall.
 var _tabs: Array[Button] = []
 var _pages: Array[Control] = []
 var _title: Label
+var _title_frame: PanelContainer
 var _subtabs: ProgressionTabs
 var _gates: PackedInt32Array
 var _shop: SoulShopScreen
@@ -44,7 +45,8 @@ func _ready() -> void:
 	size_flags_vertical = SIZE_EXPAND_FILL
 	var body := UiParts.stack(self, 4)
 	var heading := Control.new()
-	UiParts.page_frame(body).add_child(heading)
+	_title_frame = UiParts.page_frame(body)
+	_title_frame.add_child(heading)
 	_title = UiParts.page_heading(heading, ICON)
 	_subtabs = ProgressionTabs.new()
 	body.add_child(_subtabs)
@@ -71,3 +73,8 @@ func refresh(view: Dictionary) -> void:
 func open_section(view: Dictionary, section: String) -> void:
 	_subtabs.refresh(view.awakening.ts, view.reduced_motion)
 	_subtabs._select(0 if section == "soul_shop" else 1)
+
+
+func set_short(short: bool) -> void:
+	_title_frame.visible = not short
+	_subtabs.set_short(short, tr("layer.rebirth"), ICON)

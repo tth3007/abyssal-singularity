@@ -78,9 +78,9 @@ func refresh(view: Dictionary, game: GameManagerNode, active: bool) -> void:
 		UiParts.fit_text(row.level, tr("dark_hall.level") % [item.level, item.cap], 12)
 		var factor := 1 if id == "matter_reward" else 10
 		var sign_text := "−" if id == "purification_discount" else "+"
-		var value := "%s%d" % [sign_text, item.before * factor]
+		var value := "%s%d" % [sign_text if item.before != 0 else "", item.before * factor]
 		if item.level < item.cap:
-			value += " → %s%d" % [sign_text, item.after * factor]
+			value += " → %s%d" % [sign_text if item.after != 0 else "", item.after * factor]
 		var effect := tr("dark_hall.effect." + id) % value
 		UiParts.fit_text(row.effect, effect if item.unlocked else tr("purification.unlock") % item.gate, 12)
 		row.effect.modulate = Color("#a5f68a") if item.unlocked else Color("#aaa6c1")
