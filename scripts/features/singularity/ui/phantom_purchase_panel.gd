@@ -9,6 +9,11 @@ func _ready() -> void:
 	add_theme_constant_override(&"separation", 5)
 	add_child(UiParts.thin_rule())
 	var inset := UiParts.compact_inset(UiParts.page_frame(self), Vector2(10, 8))
+	_table.caption_ratio = 0.55
+	_table.caption_icons.assign([
+		preload("res://assets/ui/icons/mvp2/purification/energy.png"),
+		preload("res://assets/ui/concept/multiplier.png"),
+	])
 	inset.add_child(_table)
 	var note := UiParts.wrapped("phantom.purchase_warning", 13)
 	add_child(note)

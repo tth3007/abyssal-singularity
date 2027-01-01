@@ -10,6 +10,8 @@ var _bold: FontVariation
 var _cells: Array[Array] = []
 var column_gap := 4
 var caption_ratio := 1.35
+# Optional icon-only captions; other comparison panels retain their text labels.
+var caption_icons: Array[Texture2D] = []
 var wrap_long_cells := false
 var _row_notes: Dictionary[int, String] = {}
 
@@ -60,6 +62,11 @@ func _build_rows(count: int, divider_after: int) -> void:
 				label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			container.add_child(label)
 			var row_index := index - 1
+			if column == 0 and row_index >= 0 and row_index < caption_icons.size() and caption_icons[row_index] != null:
+				var art := UiParts.icon(caption_icons[row_index], 20)
+				label.add_child(art)
+				art.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+				label.self_modulate.a = 0.0
 			label.resized.connect(func() -> void: _fit_cell(label, row_index if column == 0 else -1))
 			row_cells.append(label)
 		_cells.append(row_cells)
@@ -80,7 +87,7 @@ func _fit_cell(label: Label, row_index: int) -> void:
 		var note: String = _row_notes.get(row_index, "")
 		label.tooltip_text = " · ".join([label.text, note]) if not note.is_empty() else label.text
 		label.accessibility_description = note
-		label.mouse_filter = MOUSE_FILTER_PASS if not note.is_empty() else MOUSE_FILTER_IGNORE
+		label.mouse_filter = MOUSE_FILTER_PASS if not note.is_empty() or label.get_child_count() > 0 else MOUSE_FILTER_IGNORE
 	elif not name.is_empty():
 		label.accessibility_name = name
 

@@ -19,6 +19,12 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 	var modal := shell._dialog._dialog
 	suite._check(modal.visible and shell._dialog._phantom_panel._table._rows.size() == 2
 		and not shell._dialog._phantom_panel.warning.button_pressed, "Three-column Energy and Amplification warning")
+	var table := shell._dialog._phantom_panel._table
+	for i: int in range(1, 3):
+		var caption: Label = table._cells[i][0]
+		suite._check(caption.get_child_count() == 1 and caption.get_child(0) is TextureRect
+			and caption.self_modulate.a == 0.0 and not caption.accessibility_name.is_empty()
+			and caption.get_child(0).texture == table.caption_icons[i - 1], "Icon-only accessible warning caption")
 	await suite._capture("phantom-warning-vi")
 	await suite._tap(shell._dialog._phantom_panel.warning)
 	await suite._tap(modal._cancel)
