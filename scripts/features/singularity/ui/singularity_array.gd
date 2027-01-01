@@ -14,6 +14,7 @@ const ICONS := {
 var _heading := UiParts.label("", 18)
 var _progress := CosmicProgress.new()
 var _rows: Array[Dictionary] = []
+var _list: VBoxContainer
 
 
 func _ready() -> void:
@@ -29,10 +30,13 @@ func _ready() -> void:
 	var note := UiParts.wrapped("singularity.permanent", 13)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(note)
+	_list = UiParts.stack(UiParts.compact_inset(UiParts.page_frame(self, true), Vector2(10, 8)), 3)
 
 
 func _build_row(id: String) -> void:
-	var row := UiParts.row(self, 6)
+	if not _rows.is_empty():
+		_list.add_child(UiParts.diamond_rule(3))
+	var row := UiParts.row(_list, 6)
 	row.custom_minimum_size.y = 56
 	row.size_flags_vertical = SIZE_EXPAND_FILL
 	var stage := UiParts.label("", 16)
@@ -42,9 +46,8 @@ func _build_row(id: String) -> void:
 	row.add_child(stage)
 	var art := UiParts.icon(ICONS[id], 48)
 	row.add_child(art)
-	var frame := UiParts.page_frame(row)
-	frame.size_flags_horizontal = SIZE_EXPAND_FILL
-	var body := UiParts.stack(UiParts.compact_inset(frame, Vector2(10, 8)), 0)
+	var body := UiParts.stack(row, 1)
+	body.size_flags_horizontal = SIZE_EXPAND_FILL
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
 	var caption := UiParts.wrapped("", 14)
 	var status := UiParts.label("", 13)

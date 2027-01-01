@@ -2,9 +2,19 @@ class_name SingularityScreen
 extends PanelContainer
 
 signal requested
+signal purification_requested(quote: PurificationQuote)
+
+const TAB_ART: Array[Texture2D] = [
+	preload("res://assets/ui/icons/mvp2/singularity.png"),
+	preload("res://assets/ui/icons/mvp2/purification/array.png"),
+	preload("res://assets/ui/icons/mvp2/purification/purification.png"),
+	preload("res://assets/ui/icons/mvp2/purification/phantom.png"),
+]
 
 var _tabs := ProgressionTabs.new()
 var _array := SingularityArray.new()
+var _purification := PurificationScreen.new()
+var _game: GameManagerNode
 var _heading: Label
 var _echo: TextureRect
 var _eclipse: Label
@@ -34,7 +44,10 @@ func _ready() -> void:
 	var body := VBoxContainer.new()
 	body.mouse_filter = MOUSE_FILTER_PASS
 	body.add_theme_constant_override(&"separation", 4)
-	_tabs.build(["layer.singularity", "nav.singularity_tree"], [body, _array], [0, 0])
+	_tabs.build(["singularity.action", "nav.singularity_tree", "nav.purification", "nav.phantom"],
+		[body, _array, _purification, Control.new()], [0, 0, 1, 0], TAB_ART, [3],
+		"purification.unlock")
+	_purification.purchase_requested.connect(purification_requested.emit)
 	_build_core(body)
 	_build_gates(body)
 	_build_reward(body)
@@ -143,10 +156,12 @@ func refresh(view: Dictionary, quote: BreakthroughQuote) -> void:
 	if quote.threshold.is_empty():
 		_hint.text = tr("status.unavailable")
 		return
-	_tabs.refresh(0, view.reduced_motion)
+	_tabs.refresh(quote.count, view.reduced_motion)
+	if view.purification.unlocked:
+		_purification.refresh(view.purification, _game, view.active)
 	_array.refresh(view.singularity.milestones, quote)
 	_heading.text = tr("layer.singularity")
-	_title.text = tr("feature.convergence" if quote.converged else "layer.singularity")
+	_title.text = tr("feature.convergence" if quote.converged else "singularity.action")
 	_echo.visible = quote.converged
 	_unlock_frame.visible = view.access.eclipse
 	_eclipse.text = tr("singularity.eclipse") % view.singularity.secret_seals

@@ -171,6 +171,8 @@ func _breakthrough() -> void:
 	await _tap(tabs[2])
 	_check(page.is_visible_in_tree() and page._action.disabled and shell._header.visible and not shell._header.wallets[2].visible,
 		"TS10 opens Singularity with shared header; Dark Matter remains hidden before first Breakthrough")
+	_check(page._tabs.buttons.size() == 4 and page._tabs.buttons[2].disabled and page._tabs.buttons[3].disabled,
+		"Purification and unimplemented Echoes remain sealed before Breakthrough")
 	await _tap(tabs[0])
 	await _tap(shell.find_child("GmEntry", true, false))
 	await _tap(shell.page.tabs.buttons[1])
@@ -203,8 +205,9 @@ func _breakthrough() -> void:
 		and page._action.disabled and tabs[1].disabled and not tabs[2].disabled and tabs[3].disabled and tabs[4].disabled
 		and not shell._badge.is_visible_in_tree(), "Reset relocks cycle features and keeps header clear")
 	await _capture("as014-reset-en")
+	await preload("res://tests/integration/test_purification_ui.gd").run(self, page, shell, active)
 	await _tap(shell._header.wallets[2])
-	_check(shell._stat_popover._wallet_index == 2 and shell._stat_popover._wallet_rows.values[0].text == "5",
+	_check(shell._stat_popover._wallet_index == 2 and shell._stat_popover._wallet_rows.values[0].text == "4",
 		"Shared Dark Matter wallet details after Breakthrough")
 	await _tap(shell._stat_popover._close)
 	await _tap(tabs[0])
@@ -238,6 +241,7 @@ func _convergence() -> void:
 	await _capture("as014a-wallet-before-vi")
 	await _tap(shell._navigation.tabs[2])
 	await _tap(page._tabs.buttons[1])
+	_check(page._tabs.buttons[3].disabled, "Echoes remain sealed even after milestone until implemented")
 	_check(page._array.is_visible_in_tree() and page._array._rows.size() == 7
 		and page._array._rows.back().status.text == tr("mastery.state.next"), "Array shows final gate")
 	_check(page.size.x <= shell._scroll.size.x and shell._header.is_visible_in_tree(),

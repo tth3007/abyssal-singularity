@@ -23,8 +23,6 @@ var _milestones: VBoxContainer
 var _reset: Label
 var _keep: Label
 var _milestone_rows: Array[Dictionary] = []
-var _progress: Label
-var _bar: CosmicProgress
 var _conditions: VBoxContainer
 var _rows: Array[Dictionary] = []
 
@@ -32,10 +30,13 @@ var _rows: Array[Dictionary] = []
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 5)
 	add_child(UiParts.thin_rule())
-	var status := UiParts.row(self, 5)
+	var reward_box := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(self)), 2)
+	var status := UiParts.row(reward_box, 5)
 	status.alignment = BoxContainer.ALIGNMENT_CENTER
 	_cycle = UiParts.label("", 14)
-	status.add_child(_cycle)
+	_cycle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	reward_box.add_child(_cycle)
+	reward_box.move_child(_cycle, 0)
 	_reward_icon = UiParts.icon(SHARD, 19)
 	status.add_child(_reward_icon)
 	_reward = UiParts.label("", 14)
@@ -45,12 +46,6 @@ func _ready() -> void:
 	_conditions_title = UiParts.label("", 15)
 	_conditions_title.theme_type_variation = &"GildedHeading"
 	_conditions.add_child(_conditions_title)
-	_progress = UiParts.label("", 12)
-	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(_progress)
-	_bar = CosmicProgress.new()
-	_bar.custom_minimum_size.y = 8
-	add_child(_bar)
 	_milestone_title = OrnamentalTextSeparator.new()
 	_milestone_title.font_size = 15
 	add_child(_milestone_title)
@@ -60,9 +55,11 @@ func _ready() -> void:
 	_keep = UiParts.label("", 12)
 	for line: Label in [_reset, _keep]:
 		line.clip_text = true
-		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		line.resized.connect(func() -> void: UiParts.fit_text(line, line.text, 12))
 		summary.add_child(line)
+	_reset.modulate = Color("#f0a9b2")
+	_keep.modulate = NEXT
 
 
 func configure(config: Dictionary, talent_gate: int) -> void:
@@ -78,8 +75,9 @@ func configure(config: Dictionary, talent_gate: int) -> void:
 			_milestones.add_child(UiParts.thin_rule())
 		var row := UiParts.row(_milestones, 4)
 		row.custom_minimum_size.y = 23
-		var cycle := UiParts.label("TS %d" % milestone[0], 12)
-		cycle.custom_minimum_size.x = 37
+		var cycle := UiParts.label(str(milestone[0]), 12)
+		cycle.custom_minimum_size.x = 24
+		cycle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		row.add_child(cycle)
 		var label := UiParts.label("", 13)
 		label.clip_text = true
@@ -91,7 +89,7 @@ func configure(config: Dictionary, talent_gate: int) -> void:
 		var lock := UiParts.padlock()
 		lock.size_flags_vertical = SIZE_SHRINK_CENTER
 		row.add_child(lock)
-		_milestone_rows.append({"ts": milestone[0], "key": milestone[1], "label": label, "status": status, "lock": lock})
+		_milestone_rows.append({"ts": milestone[0], "number": cycle, "key": milestone[1], "label": label, "status": status, "lock": lock})
 
 
 func _refresh_milestones(cycle: int) -> void:
@@ -124,19 +122,12 @@ func refresh(quote: RebirthQuote) -> void:
 	var count := quote.requirements.size()
 	while _rows.size() < count:
 		_add_row()
-	var met := 0
 	for index: int in _rows.size():
 		_rows[index].row.visible = index < count
 		_rows[index].rule.visible = index < count
 		if index < count:
 			var item := quote.requirements[index]
 			_display_row(_rows[index], item)
-			met += int(item.met)
-	_progress.text = tr("awakening.requirement_progress") % [met, count] if count > 0 else ""
-	_bar.visible = count > 0
-	if count > 0:
-		_bar.display_fraction(float(met) / count)
-		_bar.accessibility_name = _progress.text
 
 
 func _add_row() -> void:
