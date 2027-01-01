@@ -95,7 +95,7 @@ jobs:
             test -s "$RUNNER_TEMP/playtest-screenshots/$capture.png"
           done
           for locale in vi en; do
-            for screen in rank-low rank-ready rank-max overview ts4 dp1-rebirth talent-empty breakthrough breakthrough-confirm; do
+            for screen in rank-low rank-ready rank-max overview ts4 dp1-rebirth talent-empty breakthrough breakthrough-confirm reset-detail; do
               test -s "$RUNNER_TEMP/playtest-screenshots/gm-balance-$screen-$locale.png"
             done
           done

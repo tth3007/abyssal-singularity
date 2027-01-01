@@ -22,15 +22,14 @@ var _next_band: Label
 var _conditions_title: Label
 var _milestone_title: OrnamentalTextSeparator
 var _milestones: VBoxContainer
-var _reset: Label
-var _keep: Label
+var _reset_summary: ResetSummary
 var _milestone_rows: Array[Dictionary] = []
 var _conditions: VBoxContainer
 var _rows: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	add_theme_constant_override(&"separation", 4)
+	add_theme_constant_override(&"separation", 2)
 	add_child(UiParts.thin_rule())
 	var reward_box := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(self)), 2)
 	var status := UiParts.row(reward_box, 5)
@@ -59,16 +58,8 @@ func _ready() -> void:
 	_milestone_title.font_size = 15
 	add_child(_milestone_title)
 	_milestones = UiParts.stack(UiParts.compact_inset(UiParts.page_frame(self)), 0)
-	var summary := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(self)), 0)
-	_reset = UiParts.label("", 12)
-	_keep = UiParts.label("", 12)
-	for line: Label in [_reset, _keep]:
-		line.clip_text = true
-		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		line.resized.connect(func() -> void: UiParts.fit_text(line, line.text, 12))
-		summary.add_child(line)
-	_reset.modulate = Color("#f0a9b2")
-	_keep.modulate = NEXT
+	_reset_summary = ResetSummary.new()
+	UiParts.compact_inset(UiParts.page_frame(self)).add_child(_reset_summary)
 
 
 func configure(config: Dictionary, talent_gate: int) -> void:
@@ -83,7 +74,7 @@ func configure(config: Dictionary, talent_gate: int) -> void:
 		if not _milestone_rows.is_empty():
 			_milestones.add_child(UiParts.thin_rule())
 		var row := UiParts.row(_milestones, 4)
-		row.custom_minimum_size.y = 23
+		row.custom_minimum_size.y = 19
 		var cycle := UiParts.label(str(milestone[0]), 12)
 		cycle.custom_minimum_size.x = 24
 		cycle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -135,8 +126,7 @@ func refresh(quote: RebirthQuote, talent_unlocked: bool) -> void:
 			break
 	_conditions_title.text = tr("rebirth.conditions")
 	_milestone_title.label.text = tr("rebirth.milestones")
-	UiParts.fit_text(_reset, tr("rebirth.reset_short"), 12)
-	UiParts.fit_text(_keep, tr("rebirth.keep_short"), 12)
+	_reset_summary.refresh("rebirth")
 	_refresh_milestones(quote.cycle, talent_unlocked)
 	var count := quote.requirements.size()
 	while _rows.size() < count:
@@ -153,7 +143,7 @@ func _add_row() -> void:
 	var rule := UiParts.thin_rule()
 	_conditions.add_child(rule)
 	var row := UiParts.row(_conditions, 4)
-	row.custom_minimum_size.y = 27
+	row.custom_minimum_size.y = 22
 	var icon := UiParts.icon(null, 21)
 	row.add_child(icon)
 	var caption := UiParts.label("", 12)

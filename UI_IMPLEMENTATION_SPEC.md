@@ -167,3 +167,7 @@ Tab Phân Thân mở ĐP3 với 5 thẻ theo concept, icon rời, chung header/f
 ### Cân bằng 1.0 — đồng bộ hiển thị (CORE_V2_CONTRACT.md §11)
 
 Ấn hiện bậc/giới hạn Thăng Hoa từ rune_actions; nếu đã đạt cả giới hạn bậc và cấp, nút Tối đa không tương tác, tooltip mốc Đột Phá tiếp theo hoặc đạt giới hạn cuối. Giá trị legacy vượt cap vẫn hiển thị. Tái Sinh hiện thưởng gốc, hệ số chờ khi đủ điều kiện, tổng từ quote và mốc chờ kế tiếp từ bands; Siêu Việt được đánh dấu đạt theo access.talent, không dời mốc TS kế tiếp. Giữ bố cục scroll safe-area. Đột Phá hiển thị Đặt lại/Giữ trong popup, cảnh báo danh sách tài năng sẽ mất theo quote, chú thích mốc và thưởng tăng; không tự tính hệ số khi catalog UI chưa cung cấp. Thiên Phú khi hết điểm giải thích nguồn điểm; tổng lấy từ budget. Mọi công thức và dữ liệu cân bằng giữ nguyên.
+
+
+### Compact reset/keep summaries (Balance 1.0)
+Use the shared two-row reset/keep icon summary in Tái Sinh and Đột Phá (page and confirmation), with muted red and mint captions, original frame-free icon art, 44 px tap targets and a thin divider. Closely related resources/features share a tap target; touching a group expands its localized complete meaning inline, touching again collapses it. Never omit reset matrix details. Keep exact lost-node warning visible in gold, growth explanation and final Hợp Nhất preservation/gift explicit. No quote, balance, reset or save changes.

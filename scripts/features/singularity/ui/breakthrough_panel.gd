@@ -16,8 +16,8 @@ var _requirements: PanelContainer
 var _conditions_title: Label
 var _condition_rows: Array[Dictionary] = []
 var _summary: PanelContainer
-var _reset: Label
-var _keep: Label
+var _reset_summary: ResetSummary
+var _preserve_note: Label
 var _array: SingularityArray
 var _unlock_box: PanelContainer
 var _unlock_title: Label
@@ -62,15 +62,14 @@ func _ready() -> void:
 		_build_unlock_preview()
 	_summary = UiParts.page_frame(self)
 	var summary := UiParts.stack(UiParts.compact_inset(_summary, Vector2(10, 8)), 4)
-	_reset = _line(summary, 12, false)
-	_reset.modulate = UNMET
-	summary.add_child(UiParts.thin_rule())
-	_keep = _line(summary, 12, false)
-	_keep.modulate = NEXT
+	_reset_summary = ResetSummary.new()
+	summary.add_child(_reset_summary)
+	_preserve_note = _line(summary, 12, false)
+	_preserve_note.modulate = NEXT
 	_growth = _line(summary, 12, false)
 	_growth.modulate = NEXT
 	_talents_lost = _line(summary, 12, false)
-	_talents_lost.modulate = UNMET
+	_talents_lost.modulate = NEXT
 
 
 func _build_unlock_preview() -> void:
@@ -176,12 +175,11 @@ func refresh(quote: BreakthroughQuote, view: Dictionary, read_only: bool) -> voi
 	for id: String in quote.talents_lost:
 		names.append(tr("talent.node." + id))
 	_talents_lost.text = tr("singularity.talents_lost") % ", ".join(names)
-	_reset.text = tr("singularity.reset_none" if preserves else ("singularity.reset" if page_mode else "singularity.reset_short"))
-	_keep.text = tr("singularity.keep_all" if preserves else ("singularity.keep" if page_mode else "singularity.keep_short"))
-	if preserves:
-		_keep.text += "\n" + tr("singularity.passive")
+	_reset_summary.refresh("convergence" if preserves else "breakthrough")
+	_preserve_note.visible = preserves
+	_preserve_note.text = tr("singularity.passive") if quote.converged else tr("singularity.final") + "\n" + tr("singularity.passive")
 	if quote.is_final and quote.ok:
-		_keep.text += "\n+%d %s" % [quote.seal_gift, tr("currency.seal")]
+		_preserve_note.text += "\n+%d %s" % [quote.seal_gift, tr("currency.seal")]
 	if not page_mode:
 		_array.visible = read_only
 		if read_only:

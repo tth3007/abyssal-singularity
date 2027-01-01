@@ -1343,3 +1343,51 @@ msgstr "Đặt lại: Tinh Hoa, Ấn/Thăng Hoa, Tái Sinh vòng, Hồn Thạch,
 
 msgid "singularity.keep_short"
 msgstr "Giữ: Dị Điểm/Dị Chất, Tịnh Hóa/Nguyên Năng, Thiên Phú theo điểm còn lại, Tinh Thông, quyền/lịch sử/bố trí/cài đặt."
+
+msgid "reset.summary.reset"
+msgstr "Đặt lại:"
+
+msgid "reset.summary.keep"
+msgstr "Giữ:"
+
+msgid "reset.summary.none"
+msgstr "Không"
+
+msgid "reset.summary.all"
+msgstr "Toàn bộ tiến trình"
+
+msgid "reset.summary.essence"
+msgstr "Tinh Hoa"
+
+msgid "reset.summary.runes"
+msgstr "Ấn, cấp Ấn và Thăng Hoa"
+
+msgid "reset.summary.cycle_hall"
+msgstr "Tái Sinh vòng và Hồn Thạch"
+
+msgid "reset.summary.awakening_reset"
+msgstr "Hồn Điện, Tổ Hợp, Linh Trận, Tinh Luyện"
+
+msgid "reset.summary.singularity"
+msgstr "Dị Điểm và Dị Chất"
+
+msgid "reset.summary.purification"
+msgstr "Tịnh Hóa và Nguyên Năng"
+
+msgid "reset.summary.talent_mastery"
+msgstr "Thiên Phú theo điểm còn lại; Tinh Thông"
+
+msgid "reset.summary.rights"
+msgstr "Lịch sử, quyền kế thừa, bố trí Linh Trận và cài đặt"
+
+msgid "reset.summary.shards"
+msgstr "Hồn Thạch"
+
+msgid "reset.summary.upgrades"
+msgstr "Hồn Điện, nâng cấp và thiết lập"
+
+msgid "reset.summary.mastery"
+msgstr "Tinh Thông"
+
+msgid "reset.summary.talents"
+msgstr "Thiên Phú"

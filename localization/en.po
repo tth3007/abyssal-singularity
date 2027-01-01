@@ -1343,3 +1343,51 @@ msgstr "Reset: Essence, Runes/Ascension, cycle Rebirths, Soul Stones, Soul Hall,
 
 msgid "singularity.keep_short"
 msgstr "Keep: Singularity/Dark Matter, Purification/Energy, Talents within budget, Mastery, rights/history/layout/settings."
+
+msgid "reset.summary.reset"
+msgstr "Reset:"
+
+msgid "reset.summary.keep"
+msgstr "Keep:"
+
+msgid "reset.summary.none"
+msgstr "None"
+
+msgid "reset.summary.all"
+msgstr "Entire build"
+
+msgid "reset.summary.essence"
+msgstr "Essence"
+
+msgid "reset.summary.runes"
+msgstr "Runes, levels and Ascension"
+
+msgid "reset.summary.cycle_hall"
+msgstr "Cycle Rebirths and Soul Stones"
+
+msgid "reset.summary.awakening_reset"
+msgstr "Soul Hall, Combinations, Formations, Refinement"
+
+msgid "reset.summary.singularity"
+msgstr "Singularity and Singular Matter"
+
+msgid "reset.summary.purification"
+msgstr "Purification and Primordial Energy"
+
+msgid "reset.summary.talent_mastery"
+msgstr "Talents within remaining budget; Mastery"
+
+msgid "reset.summary.rights"
+msgstr "Lifetime progress, legacy rights, formation layout and settings"
+
+msgid "reset.summary.shards"
+msgstr "Soul Stones"
+
+msgid "reset.summary.upgrades"
+msgstr "Soul Hall, upgrades and setups"
+
+msgid "reset.summary.mastery"
+msgstr "Mastery"
+
+msgid "reset.summary.talents"
+msgstr "Talents"

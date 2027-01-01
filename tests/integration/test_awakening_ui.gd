@@ -147,7 +147,7 @@ func _rebirth(directory: String, visual_checks: RefCounted) -> void:
 	_check(requirements._milestone_rows.map(func(row: Dictionary) -> int: return row.ts) == [1, 2, 3, 4, 5, 6, 7, 8, 10],
 		"Milestones list only actual feature gates.")
 	_check(requirements._milestone_rows.all(func(row: Dictionary) -> bool: return row.number.text == str(row.ts))
-		and requirements._reset.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT,
+		and requirements._reset_summary.reset_title.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT,
 		"Milestone numbers omit TS and reset text is left aligned.")
 	await _tap(_dialog._close)
 	await visual_checks.check_rebirth_core()
