@@ -1,6 +1,6 @@
 # Core V3 — Contract
 
-**Trạng thái:** Phần 1 Linh Ấn đã được Huy duyệt ngày 02-01-2027 (mã V3-LA; bổ sung 1.10 đến 1.12 theo mã V3-P1-HD1, có hiệu lực khi PR bổ sung được Huy duyệt merge, trong [decision.md](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/decision.md)). Phần 2 Tái Sinh, Phần 3 Dị Điểm, Phần 4 Thiên Thực vẫn PENDING, chưa được code.
+**Trạng thái:** Phần 1 Linh Ấn đã được Huy duyệt ngày 02-01-2027 (mã V3-LA; bổ sung 1.10 đến 1.12 theo mã V3-P1-HD1, 1.13 đến 1.15 theo mã V3-P1-HD2; mỗi phần bổ sung có hiệu lực khi PR của nó được Huy duyệt merge, trong [decision.md](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/decision.md)). Phần 2 Tái Sinh, Phần 3 Dị Điểm, Phần 4 Thiên Thực vẫn PENDING, chưa được code.
 
 ## Quy tắc chung
 - Nhánh `release3` độc lập; thiết kế lại toàn bộ tính năng, loại bỏ gameplay/runtime UI V2. Giữ concept, khung viền, sizing, padding, icon/art, font và theme visual V2.
@@ -33,7 +33,7 @@ Game mới: Kim Ấn cấp 1, chưa Thăng Hoa, 10 Tinh Hoa, mọi Thạch bằn
 `L` là cấp, `A` là số lần Thăng Hoa (0 đến 10).
 
 - **Cấp tối đa:** `Lmax = 50 + 25 × A`, cao nhất 300.
-- **Thạch mỗi lượt:** `Q(L) = L × 2^floor(L / 25)`, số nguyên. Trả khi chu kỳ đầy, theo cấp tại lúc đó.
+- **Thạch mỗi lượt:** `Q(L) = L × 2^floor(L / 25)`, số nguyên, là sản lượng gốc. Số Thạch nhận thật cộng thêm thưởng Cửu Cung, xem 1.13. Trả khi chu kỳ đầy, theo cấp tại lúc đó.
 - **Giá từ cấp L lên L+1:** `P(L) = ceil(C × 1,1^(L−1))`, chỉ trả bằng Tinh Hoa. Mua nhiều cấp thì cộng giá đã làm tròn của từng cấp.
 - **Mở Ấn n:** phải mở theo thứ tự. Trả `U(n)` Tinh Hoa và `S(n)` viên của **mỗi** loại Thạch thuộc các Ấn trước nó. Ấn mới có cấp 1, `A = 0`, chu kỳ bắt đầu từ 0.
 - **Phá phong:** giá Tinh Hoa `U(n)` trả theo 3 phong, xem 1.10. Tổng giá không đổi.
@@ -54,7 +54,7 @@ x1, x10, x100 mua đúng số đó, hoặc số cấp còn lại tới `Lmax` n�
 
 ### 1.6 Thời gian và offline
 - Chu kỳ tính theo thời gian thật. Không cộng Thạch từng phần khi chu kỳ chưa đầy.
-- Offline tính một lần cho mỗi Ấn: `t = clamp(thời gian vắng, 0, 28.800 giây)`; `lượt = floor((tiến độ + t) / T)`; cộng `lượt × Q(L)`; tiến độ mới là phần dư.
+- Offline tính một lần cho mỗi Ấn: `t = clamp(thời gian vắng, 0, 28.800 giây)`; `lượt = floor((tiến độ + t) / T)`; cộng `lượt × Q(L)`; tiến độ mới là phần dư. Khi có Cửu Cung và Tụ Linh thì dùng công thức ở 1.13 và 1.14.
 - Không tự mua, đổi, mở hay Thăng Hoa. Kết quả phải bằng chạy online cùng thời gian khi không thao tác.
 - Đồng hồ máy bị chỉnh lùi thì thời gian vắng là 0 và lấy giờ hiện tại làm mốc mới.
 
@@ -122,6 +122,46 @@ Huy chọn làm ngày 02-01-2027 (V3-P1-HD1). Mỗi Ấn có 6 mốc, làm theo 
 - Công cụ GM QA phải đặt lại hai trường mới khi chỉnh cấp, Thăng Hoa hoặc reset, để không tạo save sai.
 - **UI:** Linh Lệnh thay dòng tiêu đề "Linh Ấn (4/9)", vùng chạm 44, gồm tên mục tiêu, tiến độ, thưởng và nút Nhận; số Ấn đã mở cần chỗ hiện khác hoặc bỏ. Hàng Ấn kế tiếp có 3 dấu phong, giá phong hiện tại và nút Phá phong; ở phong 3 hiện cả Tinh Hoa và Thạch, nút thành Mở Ấn. Hàng vẫn cao 56. Hiệu ứng nứt phong ngắn, không chặn thao tác. Đây là thay đổi bố cục đã chốt nên cần ChatGPT vẽ concept và Huy duyệt trước khi code UI.
 - **Nhịp mô phỏng (bật giữ, luôn đổi 25% / 50% / 100%, nhận thưởng ngay):** mở đủ 9 Ấn sau 111 / 108 / 106 phút. Thay cho số ở 1.9 khi hai tính năng này có trong code.
+
+### 1.13 Cửu Cung
+Huy chọn làm ngày 02-01-2027 (V3-P1-HD2). Số trong 1.13 và 1.14 chưa mô phỏng nhịp, sẽ cân bằng sau APK 1.3.0 (V3-NHIP-SAU-APK).
+
+Chín Ấn xếp theo lưới 3x3 của header, tạo 8 đường:
+
+| Đường | Ấn |
+|---|---|
+| Ngang 1, 2, 3 | Kim, Mộc, Thủy · Hỏa, Thổ, Nhật · Nguyệt, Tinh, Thời Không |
+| Dọc 1, 2, 3 | Kim, Hỏa, Nguyệt · Mộc, Thổ, Tinh · Thủy, Nhật, Thời Không |
+| Chéo 1, 2 | Kim, Thổ, Thời Không · Thủy, Thổ, Nguyệt |
+
+- **Bậc của một đường:** số mốc trong 25, 50, 100, 200 mà Ấn thấp cấp nhất trên đường đã đạt, từ 0 đến 4. Ấn chưa mở tính là cấp 0.
+- `B` là tổng bậc của 8 đường, từ 0 đến 32.
+- **Thạch nhận mỗi lượt:** `Qt(L) = floor(Q(L) × (100 + 5 × B) / 100)`, tính bằng số nguyên, áp dụng cho mọi Ấn đã mở. Cộng dồn, không nhân dồn; tối đa thêm 160%.
+- Tự có hiệu lực ngay khi cấp đổi, không tốn tài nguyên, không cần nhận. Áp dụng cả online và offline.
+- **Vẫn dùng sản lượng gốc `Q`:** giá Thạch khi Thăng Hoa và phần Giữ Thạch ở 1.4. Thưởng Linh Lệnh là số cố định. Tỉ lệ đổi không đổi.
+
+Ví dụ: Kim 52, Mộc 50, Thủy 50, chưa mở Ấn khác thì `B = 2`; Kim nhận `floor(208 × 110 / 100) = 228`, Mộc nhận 220.
+
+### 1.14 Tụ Linh
+Huy chọn làm ngày 02-01-2027 (V3-P1-HD2).
+
+- Luôn có đúng một Ấn được Tụ Linh, chạy nhanh hơn 50%. Mặc định là Kim Ấn. Chỉ chọn được Ấn đã mở.
+- Đổi miễn phí, không có thời gian chờ. Thời gian trước lúc đổi tính theo Ấn cũ; mọi Ấn giữ nguyên tiến độ chu kỳ.
+- Mở Ấn mới hay Thăng Hoa không tự đổi Ấn đang Tụ Linh.
+- **Tiến độ lưu theo nửa mili giây** để không mất phần lẻ khi nhân 1,5. Một chu kỳ dài `2.000 × T` đơn vị. Mỗi mili giây thật cộng 3 đơn vị cho Ấn Tụ Linh, 2 đơn vị cho Ấn khác.
+- **Lượt:** `floor((tiến độ + k × t) / (2.000 × T))`, với `t` là mili giây và `k` là 3 hoặc 2; tiến độ mới là phần dư. Dùng chung cho online và offline. Giới hạn offline vẫn là 8 giờ thật.
+
+Ví dụ: Kim đang Tụ Linh, tiến độ 0, sau 20 giây chạy đúng 3 lượt. Thời Không đang Tụ Linh, tiến độ 0, vắng 8 giờ chạy 480 lượt (không Tụ Linh là 320).
+
+### 1.15 Save và UI của 1.13, 1.14
+- **Save schema 3**, sau schema 2 ở 1.12: thêm ID Ấn đang Tụ Linh và đổi tiến độ chu kỳ sang nửa mili giây. Bậc Cửu Cung không lưu, luôn tính từ cấp.
+- **Chuyển từ schema cũ:** đọc đúng luật schema cũ, tiến độ nhân 2, Tụ Linh là Kim, giữ nguyên mọi giá trị khác. Schema 1 chuyển qua 2 rồi 3. Bản sao schema cũ cũng phải đọc được. Thời gian vắng trước lúc chuyển tính theo luật mới.
+- ID Tụ Linh không có trong 9 Ấn hoặc là Ấn chưa mở thì là dữ liệu sai theo 1.7. Đổi Tụ Linh là giao dịch theo 1.7; lưu lỗi thì giữ Ấn cũ.
+- Mốc cấp, 5% mỗi bậc và hệ số Tụ Linh nằm trong config có kiểm schema, để cân bằng sau APK không phải sửa logic.
+- GM QA: chỉnh cấp thì bậc tự tính lại; reset đưa Tụ Linh về Kim.
+- **UI Tụ Linh:** chạm icon Ấn trong hàng để chọn, vùng chạm 44, viền sáng ở Ấn đang chọn. Chu kỳ trên hàng hiện thời gian thật sau khi tăng tốc. Kéo danh sách không được đổi Tụ Linh.
+- **UI Cửu Cung:** thêm tab trong bảng Đổi Thạch, gồm lưới 3x3, bậc từng đường, tổng thưởng và đường gần sáng nhất còn thiếu bao nhiêu cấp. Khi có đường lên bậc thì lưới header lóe một lần, không chặn thao tác. Header không thêm nút.
+- Thạch mỗi lượt trên hàng Ấn hiện `Qt`, không hiện `Q`. Cần ChatGPT vẽ concept và Huy duyệt trước khi code UI.
 
 ## CI đã chốt
 - CI R1 đã merge; Huy duyệt V3-CI-R2 mở một lần cho code/scene/test và JSON trong các thư mục đã định, giữ asset manifest/cây asset và kiểm runtime. Mọi thay đổi CI vẫn cần duyệt chính xác.
