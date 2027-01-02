@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | Claude / ChatGPT | Huy đã giao [request](requests/claude_v3-linh-an_20270102_v1.md). R5: 9 Ấn + 9 Thạch, 3 concept màn, đã gửi Huy; chưa code | Huy duyệt H3; R1–R4/R7 chưa bắt đầu |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | Claude / ChatGPT | Huy đã giao [request](requests/claude_v3-linh-an_20270102_v1.md). R5: 9 Ấn + 9 Thạch, concept v2 icon-only header, bảng đổi gọn; VI-only; chưa code | Huy duyệt H3; R1–R4/R7 chưa bắt đầu |
 | [Kiểm duyệt cỡ chữ màn chính](requests/gpt_review-main-ui-font-size_20270102_v1.md) | Claude | PR #94 head `ca27437`: CI xanh 2/2, 12 ảnh thật, code R1–R4 hoàn tất | Claude review exact head |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
