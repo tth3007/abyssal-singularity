@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Code + CI xong PR #112, Claude review đạt, chờ merge
+- Trạng thái: Code + CI xong PR #112, Claude review đạt, đã merge release3 `e3e3e95`
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `628f4d9` (đã gồm PR [#111](https://github.com/tth3007/abyssal-singularity/pull/111)); lỗi có từ trước, tái hiện được ở `117ede7`
 

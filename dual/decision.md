@@ -571,3 +571,9 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-H4-ASSIGN | Huy nói “Duyệt task đi bạn” | Nhận H4 sau CT4 #111 merge release3 `628f4d91462c1dda171cc1b2a259284fd3f57c23`. Dot PR nhỏ nhánh `fixbugs/v3-popup-close-double-tap` từ latest release3: chặn giao dịch/mở bảng 350ms sau đóng bằng nút, Back và đóng nội bộ không guard; test chạm thật tất cả bảng và 1–9 Ấn VI 720×1280/1600, sau guard thao tác bình thường. Giữ layout, logic, giá, save/CI; không APK/pacing. CI exact head và gửi Claude review. |
+
+## 2027-01-02 19:36 — Merge PR #112, H4 ([review](completed/gpt_review-v3-h4-popup-close_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-112 | Huy: "pass thì merge luôn" (19:05) | Nhánh đích `release3`. PR [#112](https://github.com/tth3007/abyssal-singularity/pull/112) head `f05ac2d`, đã merge `e3e3e95`. Chặn chạm đúp đóng bảng mua nhầm. Chưa xuất APK. |
