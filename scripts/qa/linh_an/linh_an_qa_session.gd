@@ -56,6 +56,8 @@ func set_progress(id: String, level: int, ascensions: int) -> bool:
 		var row: LinhAnState.Sigil = candidate.state.sigils.get(id)
 		if row == null or level < 1:
 			return false
+		candidate.state.broken_seals = 0
+		row.claimed = 0
 		row.level = level
 		row.ascensions = ascensions
 		return true
@@ -70,6 +72,7 @@ func set_progress(id: String, level: int, ascensions: int) -> bool:
 ## current domain quote; existing higher balances and other rows are retained.
 func open_all_sigils() -> bool:
 	var result := _qa_commit(func(candidate: LinhAnGame) -> bool:
+		candidate.state.broken_seals = 0
 		for row: LinhAnState.Sigil in candidate.state.sigils.values():
 			if row.level == 0:
 				row.level = 1
@@ -85,6 +88,8 @@ func prepare_kim_ascension() -> bool:
 		var row := candidate.state.sigils[_config.initial_sigil]
 		if row.ascensions >= LinhAnState.MAX_ASCENSIONS:
 			return false
+		candidate.state.broken_seals = 0
+		row.claimed = 0
 		row.level = row.cap()
 		var quote := candidate.quote_ascension(row.id)
 		if quote == null:
@@ -123,7 +128,7 @@ func simulate_offline_ms(elapsed: int) -> bool:
 	return _activate(candidate, now - elapsed, now)
 
 
-## The UI must confirm the reset. No deletion: write the same schema-1 initial
+## The UI must confirm the reset. No deletion: write the same schema-2 initial
 ## state through the store's atomic commit and retain the usual backup.
 func reset_qa() -> bool:
 	var result := _qa_commit(func(candidate: LinhAnGame) -> bool:

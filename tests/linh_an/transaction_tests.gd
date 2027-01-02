@@ -28,10 +28,10 @@ func _definitions() -> Array:
 
 func _snapshot(game: LinhAnGame) -> Array:
 	var state := game.state
-	var data := [state.essence.serialize(), state.percent, state.keep]
+	var data := [state.essence.serialize(), state.percent, state.keep, state.broken_seals]
 	for id in state.sigils:
 		var row := state.sigils[id]
-		data.append([id, row.id, row.level, row.ascensions, row.phase_ms,
+		data.append([id, row.id, row.level, row.ascensions, row.phase_ms, row.claimed,
 			row.stones.serialize() if row.stones != null else "<null>"])
 	return data
 
@@ -52,13 +52,15 @@ func _initial() -> bool:
 			and row.stones.serialize() == "0", "initial " + id)
 	_reject(game, game.apply_exchange_all, "empty wallet")
 	_reject(game, game.apply_ascension.bind("kim"), "not at cap")
-	_reject(game, game.apply_unlock.bind("kim"), "already unlocked")
-	_reject(game, game.apply_unlock.bind("thuy"), "out of sequence")
+	_reject(game, game.apply_unlock.bind("kim", 1), "already unlocked")
+	_reject(game, game.apply_unlock.bind("thuy", 1), "out of sequence")
+	# Mộc's first seal now costs 8, within the starting 10 (§1.10).
+	game.state.essence = BigDecimal.parse("7")
 	for id: String in ["", "unknown", "moc"]:
 		_reject(game, game.apply_upgrade.bind(id, 1), "upgrade " + id)
 		_reject(game, game.apply_ascension.bind(id), "ascend " + id)
 		_reject(game, game.apply_exchange.bind(id), "exchange " + id)
-		_reject(game, game.apply_unlock.bind(id), "unlock " + id)
+		_reject(game, game.apply_unlock.bind(id, 1), "unlock " + id)
 	for mode: int in [-2, 0, 2, 25, 101]:
 		_reject(game, game.apply_upgrade.bind("kim", mode), "buy mode " + str(mode))
 	for percent: int in [-1, 0, 1, 49, 50, 101]:
@@ -141,30 +143,66 @@ func _upgrade() -> bool:
 
 func _unlock() -> bool:
 	var game := LinhAnGame.new(_config)
+	var costs := [
+		[8, 12, 20], [60, 90, 150], [360, 540, 900], [2160, 3240, 5400],
+		[12960, 19440, 32400], [77760, 116640, 194400], [466560, 699840, 1166400],
+		[2799360, 4199040, 6998400]
+	]
 	for i in range(1, 9):
 		var d := _config.sigils[i]
+		var total := BigDecimal.new()
 		for j in i:
 			var prior := game.state.sigils[_config.sigils[j].id]
-			prior.stones = d.unlock_stones_each_prior.add(BigDecimal.parse("1"))
+			prior.stones = BigDecimal.new()
 			prior.phase_ms = 123
-		game.state.essence = d.unlock_essence.subtract(BigDecimal.parse("0.5"))
-		_reject(game, game.apply_unlock.bind(d.id), "missing essence " + d.id)
-		game.state.essence = d.unlock_essence
+		for seal in range(1, 4):
+			var quote := game.quote_unlock(d.id)
+			_check.call(quote.seal == seal and quote.cost.serialize() == str(costs[i - 1][seal - 1]),
+				"contract seal price " + d.id)
+			total = total.add(quote.cost)
+			for delta: String in ["1", "0.5"]:
+				game.state.essence = quote.cost.subtract(BigDecimal.parse(delta))
+				_reject(game, game.apply_unlock.bind(d.id, seal), "missing essence " + d.id)
+			game.state.essence = quote.cost
+			var exchange := game.quote_exchange_all()
+			for id in exchange.reserves:
+				_check.call(exchange.reserves[id].compare(d.unlock_stones_each_prior) == 0,
+					"reserve from first seal " + id)
+			if seal < 3:
+				_check.call(quote.stones.is_empty() and game.apply_unlock(d.id, seal)
+					and game.state.broken_seals == seal and game.state.sigils[d.id].level == 0
+					and game.state.essence.serialize() == "0", "pure essence seal " + d.id)
+				game.state.essence = d.unlock_essence
+				_reject(game, game.apply_unlock.bind(d.id, seal), "stale seal " + d.id)
+				for id in exchange.reserves:
+					_check.call(game.state.sigils[id].stones.serialize() == "0", "no stone change")
+		_check.call(total.compare(d.unlock_essence) == 0, "unchanged total " + d.id)
+		for j in i:
+			game.state.sigils[_config.sigils[j].id].stones = d.unlock_stones_each_prior.add(BigDecimal.parse("1"))
 		var quote := game.quote_unlock(d.id)
 		_check.call(quote.can_apply and quote.stones.size() == i, "all prior types " + d.id)
+		for id in quote.stones:
+			var prior := game.state.sigils[id]
+			var before := prior.stones
+			prior.stones = d.unlock_stones_each_prior.subtract(BigDecimal.parse("1"))
+			_reject(game, game.apply_unlock.bind(d.id, 3), "prior stone missing " + id)
+			prior.stones = before
 		var last := game.state.sigils[_config.sigils[i - 1].id]
-		last.stones = d.unlock_stones_each_prior.subtract(BigDecimal.parse("1"))
-		_reject(game, game.apply_unlock.bind(d.id), "last prior stone missing " + d.id)
 		last.stones = d.unlock_stones_each_prior
+		for delta: String in ["1", "0.5"]:
+			game.state.essence = quote.cost.subtract(BigDecimal.parse(delta))
+			_reject(game, game.apply_unlock.bind(d.id, 3), "final essence short " + d.id)
+		game.state.essence = quote.cost
 		var fresh := game.state.sigils[d.id]
-		_check.call(game.apply_unlock(d.id) and game.state.essence.serialize() == "0" \
+		_check.call(game.apply_unlock(d.id, 3) and game.state.broken_seals == 0
+			and game.state.essence.serialize() == "0"
 			and fresh.level == 1 and fresh.ascensions == 0 and fresh.phase_ms == 0 \
 			and fresh.stones.serialize() == "0", "open " + d.id)
 		for j in i:
 			var prior := game.state.sigils[_config.sigils[j].id]
 			_check.call(prior.stones.serialize() == str(int(prior != last)) and prior.phase_ms == 123,
 				"charge S for " + prior.id)
-		_reject(game, game.apply_unlock.bind(d.id), "repeat " + d.id)
+		_reject(game, game.apply_unlock.bind(d.id, 1), "repeat " + d.id)
 	var all := game.quote_exchange_all()
 	for id in game.state.sigils:
 		_check.call(all.reserves[id].serialize() == "0", "no next reserve " + id)

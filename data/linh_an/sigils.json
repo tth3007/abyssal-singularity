@@ -2,6 +2,15 @@
   "schema_version": 1,
   "initial_sigil": "kim",
   "initial_essence": "10",
+  "seal_percentages": [20, 30, 50],
+  "milestones": [
+    {"level": 10, "reward": "10"},
+    {"level": 25, "reward": "100"},
+    {"level": 50, "reward": "600"},
+    {"ascensions": 1, "reward": "1000"},
+    {"level": 75, "reward": "3000"},
+    {"level": 100, "reward": "8000"}
+  ],
   "sigils": [
     {
       "id": "kim",

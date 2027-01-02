@@ -15,7 +15,10 @@ func _fresh() -> bool:
 	detached.essence._digits[0] = 9
 	check.call(encode(game.snapshot()) == encode(player()), "no snapshot aliases")
 	var before := bytes()
-	check.call(not game.upgrade("moc") and not game.unlock("moc") and not game.exchange_all() \
+	# Seal 1 now fits the starting wallet. Seal 2 is premature and claims are unearned.
+	check.call(not game.unlock("moc", 2) and not game.claim("kim", 1) and bytes() == before,
+		"fresh session rejects wrong seal and unearned milestone")
+	check.call(not game.upgrade("moc") and not game.unlock("thuy", 1) and not game.exchange_all() \
 		and not game.ascend("kim") and not game.set_buy_mode(2) and bytes() == before, "reject no-op")
 	check.call(game.set_percent(25) and game.set_keep(false) and game.set_buy_mode(10), "preferences")
 	var reload := session()
@@ -41,6 +44,7 @@ func _economic() -> bool:
 	initial.sigils.kim.phase_ms = 234
 	initial.sigils.kim.stones = BigDecimal.parse("1999")
 	initial.sigils.moc.level = 1
+	initial.broken_seals = 2 # Only seal 3 requires each prior stone (§1.10).
 	initial.sigils.moc.stones = BigDecimal.parse("29")
 	if not seed_save(initial):
 		return false
@@ -48,7 +52,7 @@ func _economic() -> bool:
 	if not game.start():
 		return false
 	var before := bytes()
-	check.call(not game.ascend("kim") and not game.unlock("thuy") and bytes() == before,
+	check.call(not game.ascend("kim") and not game.unlock("thuy", 3) and bytes() == before,
 		"one stone short, no partial debit")
 	initial.sigils.kim.stones = BigDecimal.parse("2081")
 	initial.sigils.moc.stones = BigDecimal.parse("80")
@@ -61,7 +65,7 @@ func _economic() -> bool:
 	expected.state = initial
 	check.call(game.ascend("kim") and expected.apply_ascension("kim") \
 		and encode(committed().state) == encode(expected.state), "durable ascension")
-	check.call(game.unlock("thuy") and expected.apply_unlock("thuy") \
+	check.call(game.unlock("thuy", 3) and expected.apply_unlock("thuy", 3) \
 		and encode(committed().state) == encode(expected.state), "durable unlock")
 	if not game.set_keep(false) or not expected.set_keep(false):
 		return false

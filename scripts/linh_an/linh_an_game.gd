@@ -5,6 +5,7 @@ extends RefCounted
 var state: LinhAnState
 var _config: LinhAnConfig
 var _prices: Dictionary[String, LinhAnPrices] = {}
+var _visible_target := "" # Session-only, copied across staged commits.
 var _one := BigDecimal.parse("1")
 var _half := BigDecimal.parse("0.5")
 var _fractions := {25: BigDecimal.parse("0.25"), 50: _half, 100: _one}
@@ -76,19 +77,94 @@ func quote_unlock(id: String) -> LinhAnQuote:
 	if next == null or next.id != id:
 		return null
 	var quote := LinhAnQuote.new()
-	quote.cost = next.unlock_essence
-	for definition in _config.sigils:
-		if definition.id == id:
-			break
-		quote.stones[definition.id] = next.unlock_stones_each_prior
+	quote.sigil_id = id
+	quote.seal = state.broken_seals + 1
+	quote.cost = BigDecimal.parse(next.seal_costs[state.broken_seals].serialize())
+	if quote.seal == next.seal_costs.size():
+		for definition in _config.sigils:
+			if definition.id == id:
+				break
+			quote.stones[definition.id] = BigDecimal.parse(next.unlock_stones_each_prior.serialize())
 	quote.can_apply = quote.has_funds(state)
 	return quote
 
 
-func apply_unlock(id: String) -> bool:
-	if not _commit(quote_unlock(id)):
+func apply_unlock(id: String, expected_seal: int) -> bool:
+	var quote := quote_unlock(id)
+	if quote == null or quote.seal != expected_seal or not _commit(quote):
 		return false
-	state.sigils[id].level = 1
+	if quote.seal == _config.find_sigil(id).seal_costs.size():
+		state.sigils[id].level = 1
+		state.broken_seals = 0
+	else:
+		state.broken_seals = quote.seal
+	return true
+
+
+## The first earned milestone wins in config order. Otherwise keep the displayed
+## target until claimed, choosing the largest fraction only on first selection.
+func quote_claim() -> LinhAnQuote:
+	var selected := _select_target()
+	_visible_target = selected.sigil_id if selected != null else ""
+	return selected
+
+
+func _select_target() -> LinhAnQuote:
+	if not state.is_valid(_config):
+		return null
+	var best: LinhAnQuote
+	var visible: LinhAnQuote
+	for definition in _config.sigils:
+		var row := state.sigils[definition.id]
+		if row.level == 0:
+			break
+		if row.claimed == _config.milestones.size():
+			continue
+		var candidate := _milestone_quote(row, _config.milestones[row.claimed])
+		if candidate.can_apply:
+			return candidate
+		if row.id == _visible_target:
+			visible = candidate
+		if best == null or candidate.further_than(best):
+			best = candidate
+	return visible if visible != null else best
+
+
+func _milestone_quote(row: LinhAnState.Sigil, milestone: LinhAnConfig.Milestone) -> LinhAnQuote:
+	var quote := LinhAnQuote.new()
+	quote.sigil_id = row.id
+	quote.milestone = row.claimed + 1
+	quote.reward = BigDecimal.parse(milestone.reward.serialize())
+	quote.can_apply = milestone.reached(row.level, row.ascensions)
+	if not milestone.requires_ascension:
+		quote.goal = BigDecimal.parse(str(milestone.target))
+		quote.progress = BigDecimal.parse(str(row.level))
+	elif quote.can_apply:
+		quote.progress = BigDecimal.parse("1")
+		quote.goal = quote.progress
+	else:
+		# After milestone 3 and before first ascension the row must be at cap.
+		# Having both resources is 100% progress, not an earned ascension.
+		var cost := _prices[row.id].ascension(row.level)
+		var stones := row.ascension_stones()
+		var paid := state.essence if state.essence.compare(cost) < 0 else cost
+		if row.stones.multiply(cost).compare(paid.multiply(stones)) < 0:
+			quote.goal = stones
+			quote.progress = BigDecimal.parse(row.stones.serialize())
+		else:
+			quote.goal = BigDecimal.parse(cost.serialize())
+			quote.progress = BigDecimal.parse(paid.serialize())
+	return quote
+
+
+func apply_claim(id: String, expected_milestone: int) -> bool:
+	var quote := _select_target()
+	if not can(quote) or quote.sigil_id != id or quote.milestone != expected_milestone:
+		return false
+	var row := state.sigils[id]
+	row.stones = row.stones.add(quote.reward)
+	row.claimed = quote.milestone
+	_visible_target = ""
 	return true
 
 
@@ -211,6 +287,7 @@ func staged_copy() -> LinhAnGame:
 	var copy := LinhAnGame.new(_config)
 	copy.state = state.snapshot(_config)
 	copy._prices = _prices
+	copy._visible_target = _visible_target
 	return copy
 
 

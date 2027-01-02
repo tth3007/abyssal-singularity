@@ -4,7 +4,12 @@ extends RefCounted
 const DEFAULT_PATH := "res://data/linh_an/sigils.json"
 const SCHEMA_VERSION := 1
 const ORDER := ["kim", "moc", "thuy", "hoa", "tho", "nhat", "nguyet", "tinh", "thoi_khong"]
-const ROOT_KEYS := ["schema_version", "initial_sigil", "initial_essence", "sigils"]
+const ROOT_KEYS := ["schema_version", "initial_sigil", "initial_essence", "sigils",
+	"seal_percentages", "milestones"]
+# Approved schema constraints (§1.10–11). Never substitute defaults for missing data.
+const SEAL_PERCENTAGES := [20, 30, 50]
+const MILESTONE_TARGETS := [10, 25, 50, 1, 75, 100]
+const REWARDS := ["10", "100", "600", "1000", "3000", "8000"]
 const ROW_KEYS := [
 	"id", "name_vi", "stone_name_vi", "stone_short_vi", "cycle_seconds", "exchange_rate",
 	"unlock_essence", "unlock_stones_each_prior", "base_upgrade_cost"
@@ -30,7 +35,22 @@ static func parse_text(source: String) -> Result:
 		return _failure("Invalid JSON at line %d: %s" % [
 			parser.get_error_line(), parser.get_error_message()
 		])
-	return validate(parser.data)
+	var result := validate(parser.data)
+	if result.config != null and not _strict_tokens(source, parser.data):
+		return _failure("Duplicate keys or non-canonical JSON tokens")
+	return result
+
+
+## Godot accepts duplicate keys, trailing commas and numeric tokens that round
+## to integers. Compare structure and integer tokens after masking JSON strings
+## (including escaped quotes). Keep key order and allow JSON's 10.0 spelling.
+static func _strict_tokens(source: String, parsed: Dictionary) -> bool:
+	var strings := RegEx.create_from_string(r'"(?:[^"\\\x00-\x1f]|\\.)*"')
+	var whitespace := RegEx.create_from_string(r'[ \t\r\n]+')
+	var decimals := RegEx.create_from_string(r'\.0+(?=[,}\]])')
+	var tokens := whitespace.sub(strings.sub(source, "_", true), "", true)
+	var canonical := strings.sub(JSON.stringify(parsed, "", false), "_", true)
+	return decimals.sub(tokens, "", true) == decimals.sub(canonical, "", true)
 
 
 static func validate(value: Variant) -> Result:
@@ -56,16 +76,55 @@ static func validate(value: Variant) -> Result:
 	config.schema_version = SCHEMA_VERSION
 	config.initial_sigil = String(root["initial_sigil"])
 	config.initial_essence = initial
+	var ratios := _seal_ratios(root.seal_percentages)
+	if ratios.is_empty() or not _load_milestones(root.milestones, config):
+		return _failure("Invalid seal percentages or Linh Lenh milestones")
 	for index in rows.size():
 		var result := _parse_row(rows[index], index)
 		if result == null:
 			return _failure("sigils[%d] (%s) has invalid fields, order, names or amounts" % [
 				index, ORDER[index]
 			])
+		for ratio in ratios:
+			var price := result.unlock_essence.multiply(ratio)
+			if price.serialize().contains("."):
+				return _failure("Non-integral seal price: " + result.id)
+			result.seal_costs.append(price)
 		config.sigils.append(result)
 	var success := Result.new()
 	success.config = config
 	return success
+
+
+static func _seal_ratios(value: Variant) -> Array[BigDecimal]:
+	var ratios: Array[BigDecimal] = []
+	if not value is Array or value.size() != SEAL_PERCENTAGES.size():
+		return []
+	for i in SEAL_PERCENTAGES.size():
+		var expected: int = SEAL_PERCENTAGES[i]
+		if not _whole_number(value[i], expected, expected):
+			return []
+		ratios.append(BigDecimal.parse(str(int(value[i]))).multiply(BigDecimal.parse("0.01")))
+	return ratios
+
+
+static func _load_milestones(value: Variant, config: LinhAnConfig) -> bool:
+	if not value is Array or value.size() != MILESTONE_TARGETS.size():
+		return false
+	for i in MILESTONE_TARGETS.size():
+		var entry: Variant = value[i]
+		var field := "ascensions" if i == 3 else "level"
+		var expected: int = MILESTONE_TARGETS[i]
+		if not entry is Dictionary or not _exact_keys(entry, [field, "reward"]) \
+				or not _whole_number(entry[field], expected, expected) \
+				or not entry.reward is String or entry.reward != REWARDS[i]:
+			return false
+		var milestone := LinhAnConfig.Milestone.new()
+		milestone.requires_ascension = field == "ascensions"
+		milestone.target = int(entry[field])
+		milestone.reward = BigDecimal.parse(entry.reward)
+		config.milestones.append(milestone)
+	return true
 
 
 static func _parse_row(value: Variant, index: int) -> SigilDefinition:

@@ -21,11 +21,11 @@ func _schema() -> bool:
 	var decoded := LinhAnSave.decode(config, "real", text)
 	check.call(decoded.saved_utc_ms == clock.wall and decoded.state.essence.serialize() == huge + ".5" \
 		and decoded.state.sigils.kim.stones.serialize() == huge, "exact save amounts")
-	check.call(text.contains('"language":"vi"') and encode(decoded.state) == text, "VI schema 1")
+	check.call(text.contains('"language":"vi"') and encode(decoded.state) == text, "VI schema 2")
 	check.call(LinhAnSave.decode(config, "qa", text) == null, "foreign profile")
 	for pair: Array in [
-		['"schema_version":1', '"schema_version":2'], ['"schema_version":1', '"schema_version":true'],
-		['"schema_version":1', '"schema_version":1.0'], ['"language":"vi"', '"language":"en"'],
+		['"schema_version":2', '"schema_version":3'], ['"schema_version":2', '"schema_version":true'],
+		['"schema_version":2', '"schema_version":1.0'], ['"language":"vi"', '"language":"en"'],
 		['"keep":true', '"keep":1'], ['"keep":true,', ''], ['"keep":true', '"keep":true,"x":0'],
 		['"percent":50', '"percent":51'], ['"percent":50', '"percent":50,"percent":50'],
 		['"buy_mode":-1', '"buy_mode":0'], ['"buy_mode":-1', '"buy_mode":"1"'],

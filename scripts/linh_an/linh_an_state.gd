@@ -14,6 +14,7 @@ class Sigil extends RefCounted:
 	var level := 0 # Locked until level 1.
 	var ascensions := 0
 	var phase_ms := 0
+	var claimed := 0
 	var stones := BigDecimal.new()
 
 	func cap() -> int:
@@ -35,6 +36,7 @@ var essence: BigDecimal
 var percent := 50
 var keep := true
 var buy_mode := 1
+var broken_seals := 0
 
 
 func _init(config: LinhAnConfig) -> void:
@@ -55,12 +57,19 @@ func is_valid(config: LinhAnConfig) -> bool:
 	var amount := essence.serialize()
 	if amount.contains(".") and not amount.ends_with(".5"):
 		return false
+	if broken_seals < 0 or broken_seals >= config.sigils[0].seal_costs.size():
+		return false
 	var locked := false
 	for definition in config.sigils:
 		var row: Sigil = sigils.get(definition.id)
 		if row == null or row.id != definition.id or row.stones == null:
 			return false
 		if row.ascensions < 0 or row.ascensions > MAX_ASCENSIONS:
+			return false
+		# Valid levels/ascensions imply earlier milestones if the last claimed one is met.
+		if row.claimed < 0 or row.claimed > config.milestones.size() \
+				or (row.claimed > 0 and not config.milestones[row.claimed - 1].reached(
+					row.level, row.ascensions)):
 			return false
 		if row.level == 0:
 			locked = true
@@ -75,7 +84,7 @@ func is_valid(config: LinhAnConfig) -> bool:
 		if row.phase_ms < 0 or row.phase_ms >= definition.cycle_seconds * 1000 \
 				or row.stones.serialize().contains("."):
 			return false
-	return true
+	return locked or broken_seals == 0
 
 
 ## Detached snapshot for staging transactions and for readers outside the session.
@@ -87,10 +96,12 @@ func snapshot(config: LinhAnConfig) -> LinhAnState:
 	copy.percent = percent
 	copy.keep = keep
 	copy.buy_mode = buy_mode
+	copy.broken_seals = broken_seals
 	for id in sigils:
 		var source := sigils[id]
 		var target := copy.sigils[id]
 		target.level = source.level
+		target.claimed = source.claimed
 		target.ascensions = source.ascensions
 		target.phase_ms = source.phase_ms
 		target.stones = BigDecimal.parse(source.stones.serialize())
