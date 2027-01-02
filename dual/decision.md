@@ -494,3 +494,10 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 |---|---|---|
 | V3-P1-HD1-COMPACT4 | Huy chỉnh bố cục Ấn Lệnh | Bỏ nội dung mục tiêu/tiến độ/thưởng Ấn Lệnh ở UI chính; chỉ icon Ấn Lệnh căn trái chung hàng với x1/x10/x100/MAX thu nhỏ căn phải, chấm vàng ngoài icon khi có mốc đạt chờ nhận. Đề xuất chuyển mục tiêu và nút Nhận vào popup, không đổi công thức hay luật chọn/nhận 1 mốc. Huy duyệt concept trước HD4. |
 | V3-P1-HD1-LOCK-ALL | Huy chốt đồng bộ phong ấn A | Cả Ấn kế tiếp (đang phá) và Ấn sau nữa chưa mở có dấu phong ấn A trên icon; vẫn ba ổ khóa/tick ở hàng kế tiếp, mở xong bỏ phong và dấu. Footer 4 chapter khóa dùng A thay xích chéo, icon tab mở/selected giữ nguyên. |
+
+
+## 2027-01-02 17:35 — HD1 chốt cuối ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-HD1-UI-FINAL | Huy chọn A – Chốt UI vòng 4 | Duyệt [concept VI 1600](resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v4-board-1600-VI.jpg) / [1280](resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v4-board-1280-VI.jpg). Main title Linh Ấn, Ấn Lệnh icon trái + chấm vàng khi có mốc đủ; x1/x10/x100/MAX nhỏ căn phải. Popup có mục tiêu duy nhất + thưởng/nhận, danh sách 9×6 read-only, giữ luật chọn/nhận một mốc (cả 54/54 vẫn xem), Back/Đóng. Vòng phong ấn A cho Ấn kế/Ấn sau và footer khóa; 3 ổ khóa → tick xanh sau durable commit, mở Ẩn 3 dấu và vòng. Giữ header, hàng 56, modal/scroll/touch ≥44, theme/asset V3; VI only. Duyệt **HD4 UI và N1–N3 GM** triển khai bằng Dot sau #108 HD2–HD3 review/merge; cập nhật tên hiển thị Ấn Lệnh, UI spec và §1.12 UI trong PR; không đổi công thức/giá/schema, không asset/CI ngoài yêu cầu ảnh đã duyệt (nếu cần đổi CI trình Huy), không APK/pacing/CT. |
