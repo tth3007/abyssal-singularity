@@ -7,3 +7,6 @@ extends RefCounted
 
 ## Unix time in whole UTC seconds. May jump forwards or backwards.
 @abstract func utc_seconds() -> int
+
+## UTC boundary for saves, independent from foreground ticks.
+@abstract func utc_ms() -> int

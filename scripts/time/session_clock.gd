@@ -16,3 +16,7 @@ func elapsed_ms() -> int:
 
 func utc_seconds() -> int:
 	return _source.utc_seconds()
+
+
+func utc_ms() -> int:
+	return _source.utc_ms()

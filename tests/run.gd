@@ -10,16 +10,24 @@ class FakeTimeSource extends TimeSource:
 	func utc_seconds() -> int:
 		return utc
 
+	func utc_ms() -> int:
+		return utc * 1000
+
 
 var _checks := 0
 var _failures := 0
 
 
 func _initialize() -> void:
+	# Lifecycle tests add the actual main scene to a ready SceneTree.
+	_run.call_deferred()
+
+
+func _run() -> void:
 	# A script error can abort a function without terminating Godot.
 	# Only report success after all suites return their completion flag.
 	var suites := [_serialization, _arithmetic, _rounding, _time, _resources, _config,
-		_fixtures, _transactions]
+		_fixtures, _transactions, _storage, _offline, _persistence]
 	for suite: Callable in suites:
 		if suite.call() != true:
 			printerr("Incomplete suite: ", suite.get_method())
@@ -145,3 +153,15 @@ func _fixtures() -> bool:
 
 func _transactions() -> bool:
 	return LinhAnTransactionTests.new().run(_check)
+
+
+func _storage() -> bool:
+	return StoreTests.new().run(_check)
+
+
+func _offline() -> bool:
+	return OfflineTests.new().run(_check)
+
+
+func _persistence() -> bool:
+	return PersistenceTests.new().run(_check)
