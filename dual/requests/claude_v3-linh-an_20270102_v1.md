@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R1/R2/R3/R5 merge; R4 CI xanh + R6 UI độc lập code/test xong, gom code review C6/R6; chờ R4 merge rồi R6 tích hợp/ảnh/CI/C7; R7 chưa làm
+- Trạng thái: R1/R2/R3/R4/R5 đã merge; R6 sửa F1–F5 và tích hợp đang làm; R7 chưa làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -111,3 +111,5 @@ R6 độc lập hoàn tất code/harness, [branch](https://github.com/tth3007/ab
 Claude review C6: R4 đạt tại `e1f1e65`, PR #103 chờ Huy duyệt merge. Code UI R6 `a1cd847` chưa đạt; làm F1–F5 trong [request sửa](claude_linh-an-ui-r6-fixes_20270102_v1.md) cùng bước tích hợp, rồi gửi C7.
 
 16:10 Huy duyệt merge PR #103, release3 `6378fa2`. Tích hợp R6 từ commit này, kèm F1–F5, khi Huy phân công.
+
+16:10 C6 đạt, Huy duyệt PR #103 merge và sửa F1–F5, release3 `6378fa2`. [Request F1–F5](claude_linh-an-ui-r6-fixes_20270102_v1.md) đang làm cùng R6 trên PR #104; tích hợp save/runtime và review C7. R7 chưa làm.
