@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Mới, chờ Huy phân công
+- Trạng thái: Đang làm — features/new-v3-an-lenh-hd4, PR #109
 - Nhánh đích: `release3`
 - Dựa trên: PR [#109](https://github.com/tth3007/abyssal-singularity/pull/109) head `278c060`, làm tiếp trên cùng nhánh
 
@@ -31,3 +31,5 @@ Không có.
 Không đổi công thức, giá hay save nên không chạy lại mô phỏng nhịp.
 
 ## Trả lời
+ 
+18:11 Huy chọn A – Sửa H2b bằng Dot; V3-P1-HD4-H2B.
