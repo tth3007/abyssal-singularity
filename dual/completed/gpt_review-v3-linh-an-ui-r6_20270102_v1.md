@@ -30,7 +30,7 @@ Review C7-1–4 từng ảnh và source theo concept, F1–F5 + session, CI exac
 |---|---|---|
 | C7-1 | Ảnh **đạt**, F1 và F2 **đạt** | Khớp concept vòng 2; giá Kim 2,97K. Nút bị liệt sau khi quay lại game: lỗi G2 |
 | C7-2 | Ảnh **đạt**, F1 và F3 **đạt** | Đủ 9 loại với số lớn vẫn không cắt chữ ở cả hai cỡ màn. Bảng mất khi quay lại game: lỗi G2 |
-| C7-3 | Ảnh **đạt**, phần session F4 **đạt**, popup **lỗi** | Văng khi bấm "Nhận thưởng" mà còn phần thưởng chờ: G1. Popup hiện cả khi vắng vài giây: G4, chờ Huy |
+| C7-3 | Ảnh **đạt**, phần session F4 **đạt**, popup **lỗi** | Văng khi bấm "Nhận thưởng" mà còn phần thưởng chờ: G1. Popup hiện cả khi vắng vài giây: G4, Huy đã chọn (V3-LA-OFFLINE-60) |
 | C7-4 | Ảnh **đạt**, F5 **lỗi** | Văng khi bấm "Thử lại" lúc vẫn chưa lưu được: G1. Tiêu đề sai tình huống: G3 |
 
 **Session/save:** đạt. Thưởng chỉ công bố sau khi ghi save thành công, lấy được một lần, bấm nhận không cộng thêm; báo giá không đổi trạng thái; save hỏng không bị ghi đè.

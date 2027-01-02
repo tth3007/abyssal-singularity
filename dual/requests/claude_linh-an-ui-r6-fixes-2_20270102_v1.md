@@ -16,11 +16,12 @@ C7 ([kết quả](../completed/gpt_review-v3-linh-an-ui-r6_20270102_v1.md)): ả
 | G1 | nặng, **phải sửa** | Game văng (signal 11) ở hai chỗ: bấm "Thử lại" khi vẫn chưa lưu được, và bấm "Nhận thưởng" khi còn một phần thưởng nữa đang chờ (rời game hai lần mà chưa nhận). Không phải lần nào cũng văng | `linh_an_status_view.gd`: `_reset()` gọi `_panel.free()` trong lúc nút con của panel đó đang phát `pressed`, nên Godot dùng lại vùng nhớ đã xóa. Nối `pressed` của cả ba nút bằng `CONNECT_DEFERRED` |
 | G2 | nặng, **phải sửa** | Đang mở Đổi Thạch hoặc Cài đặt, rời game vài giây rồi quay lại mà chưa có Thạch mới: bảng biến mất, bấm mua và đổi nấc không có tác dụng. Phải bấm Back một lần, hoặc mở rồi đóng lại bảng, mới hết | `linh_an_view.gd` `set_blocking_overlay(false)` ẩn `_overlay` nhưng `_exchange.visible` / `_settings.visible` vẫn là true, nên `_dispatch` từ chối mọi lệnh. Giữ `_overlay` hiện khi còn bảng đang mở |
 | G3 | nhẹ | Lỗi khi quay lại game hoặc khi thoát vẫn hiện tiêu đề "Không thể mở game" | `show_recovery`: nhận tiêu đề theo tình huống. Đề xuất "Không thể mở game" khi khởi động, "Không thể lưu game" khi quay lại hoặc thoát |
+| G4 | vừa | Rời game vài giây cũng có thể hiện popup "Thưởng offline" | `main.gd` `_show_game`: `receipt.elapsed_ms` dưới 60.000 thì không đưa vào hàng chờ popup. Thạch vẫn cộng và lưu như cũ; không sửa `LinhAnSession`. Đúng 60.000 thì hiện. Thêm một dòng luật này vào `CORE_V3_CONTRACT.md` §1.8 trong cùng PR |
 
 [Bản sửa gợi ý cho G1, G2](../resources/claude_linh-an-ui-r6-fixes-2_20270102_v1_goi-y.patch.txt) (4 dòng). Claude đã chạy thử: script G1, G2 và script "Thử lại" mỗi cái 3 lần đều hết văng, bảng giữ nguyên sau khi quay lại. Chưa chạy bộ test đầy đủ với bản sửa này.
 
 ## Cần Huy quyết định
-G4: rời game chưa tới 10 giây cũng có thể hiện popup "Thưởng offline" và bắt bấm nhận, vì Kim cứ 10 giây ra Thạch một lần. Đề xuất: vắng dưới 60 giây thì vẫn cộng Thạch nhưng không hiện popup. **Chưa làm G4 cho đến khi Huy chọn** (kết quả ghi ở [decision.md](../decision.md)).
+Không còn. G4 Huy đã chọn lúc 16:32, mã V3-LA-OFFLINE-60 trong [decision.md](../decision.md).
 
 ## Resource
 - [Script tái hiện G1 (nhận thưởng), G2](../resources/claude_linh-an-ui-r6-fixes-2_20270102_v1_repro-g1-g2.gd.txt)
@@ -30,9 +31,10 @@ G4: rời game chưa tới 10 giây cũng có thể hiện popup "Thưởng offl
 
 ## Điều kiện xong
 1. G1: test bấm nút bằng sự kiện chạm thật, không gọi hàm trực tiếp. "Thử lại" 5 lần liên tiếp khi lưu lỗi rồi 1 lần khi lưu được; "Nhận thưởng" khi có 2 phần thưởng chờ. Log không có ERROR.
-2. G2: với từng bảng Đổi Thạch và Cài đặt: mở, pause, resume sau 2 giây không có thưởng: bảng còn mở, Back đóng đúng một lớp, sau đó mua được. Resume có thưởng thì bảng đóng, hiện popup thưởng như hiện tại.
-3. Giữ nguyên các test F1–F5. CI xanh đúng head.
-4. Chụp lại ảnh lỗi save VI cho hai tiêu đề của G3. Ba màn còn lại không đổi thì không cần chụp lại. Gửi Claude kiểm lại đúng head mới.
+2. G2: với từng bảng Đổi Thạch và Cài đặt: mở, pause, resume sau 2 giây không có thưởng: bảng còn mở, Back đóng đúng một lớp, sau đó mua được. Resume sau 60 giây trở lên có thưởng thì bảng đóng, hiện popup thưởng.
+3. G4: vắng 59.999 ms có thưởng: không popup, bảng đang mở vẫn mở, số dư và save đã cộng đúng một lần. Vắng 60.000 ms: có popup. Popup cũ đang chờ thì vắng ngắn không làm mất và không thêm popup mới. Áp dụng cho cả mở lại app và quay lại từ nền.
+4. Giữ các test F1–F5. Test F5 nào đang dùng mốc vắng 10 giây để chờ popup thì tăng lên ít nhất 60 giây, không bỏ kiểm tra. CI xanh đúng head.
+5. Chụp lại ảnh lỗi save VI cho hai tiêu đề của G3. Ba màn còn lại không đổi thì không cần chụp lại. Gửi Claude kiểm lại đúng head mới.
 
 Không đổi công thức, giá hay save schema, nên không chạy lại mô phỏng nhịp (V3-PACING-GATE).
 

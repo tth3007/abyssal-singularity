@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R1/R2/R3/R4/R5 merge; R6 chưa đạt C7, chờ sửa G1–G3; R7 QA độc lập đang làm
+- Trạng thái: R1/R2/R3/R4/R5 merge; R6 chưa đạt C7, chờ sửa G1–G4; R7 QA độc lập đang làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 

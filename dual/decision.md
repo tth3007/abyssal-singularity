@@ -396,3 +396,9 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-LA-GM-UI | Huy chọn A – Chốt GM 3 tab | Giữ concept khung/viền/font/padding V2, VI only. 3 tab: **Kịch bản** (preset QA hợp lệ), **Tài nguyên** (Tinh Hoa + 9 Thạch, input trống không số placeholder), **Ấn & thời gian** (chọn Ấn, cấp và Thăng Hoa, tua 5 phút/1 giờ/8 giờ). Reset QA có xác nhận và Đóng GM ghim cuối body. Icon GM nhỏ trong Cài đặt, chỉ QA V3, không xuất hiện ở public/real; một save QA đang chơi, không switch save. Kéo dọc đúng chuẩn, không đụng header/footer. Cho phép code UI GM theo mẫu này; R7 độc lập, nối sau R6 merge. |
+
+## 2027-01-02 16:32 — Popup thưởng offline khi vắng ngắn (request [claude_linh-an-ui-r6-fixes-2_20270102_v1.md](requests/claude_linh-an-ui-r6-fixes-2_20270102_v1.md), G4)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-OFFLINE-60 | Chọn "Không hiện, vẫn cộng Thạch" | Nhánh đích `release3`. Vắng dưới 60 giây: Thạch vẫn cộng và lưu như thường, không hiện popup Thưởng offline. Từ 60 giây trở lên hiện popup như mẫu. Không đổi công thức offline hay save. |
