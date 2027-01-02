@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R7 đã merge; chưa xuất APK | Huy chốt đóng gói 1.3.0 |
-| Phá Phong Ấn và Linh Lệnh ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept vòng 2 Ấn Lệnh + 2 phương án khóa đã gửi; HD2–HD3 Codex Astra High | HD1 duyệt trước HD4, logic/save code và CI |
+| Phá Phong Ấn và Linh Lệnh ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 chốt khóa A, concept Ấn Lệnh gọn vòng 3 đã gửi; HD2–HD3 Codex Astra High | HD1 duyệt trước HD4, logic/save code và CI |
 | Cửu Cung và Tụ Linh ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md)) | ChatGPT | Chưa bắt đầu: CT1 concept, CT2–CT3 logic và save schema 3, CT4 UI. Nhánh đích release3 | Huy phân công; CT2 chờ HD2–HD3 merge |
 
 ## Đã dừng (V2)
