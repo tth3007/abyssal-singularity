@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Hoàn thành code và CI, chờ Claude review; chưa merge.
+- Trạng thái: Hoàn thành; Claude review đạt tại `ad07c45`, chờ Huy duyệt merge.
 - Dựa trên: `release2` commit `199c97263fb5073885f5c0f86b75770a54697750` (đã có PR #91)
 
 ## Mục đích
@@ -65,4 +65,4 @@ Không có. Merge: PR đổi số cân bằng nên vẫn cần Huy duyệt đún
 ChatGPT 02-01-2027 09:57 ICT: [PR #92](https://github.com/tth3007/abyssal-singularity/pull/92), exact head `ad07c4513817e6429afa26569658dc991d2f8375`, tested tree `bffd58bbf5fab0ecbfe8f250f73a0773ae462d69`, base `199c972`. R1 Codex Astra High commit `4800cfe`: domain/config/dark hall/Core V2/balance/Phân Thân tests pass; 8h snapshot và load save 1.2.3 đạt. R2–R3 Dot và combined import/start, purification, UI-only và GM UI đều 0 lỗi; 18 JSON + 508 keys hợp lệ; architecture 0 errors. Tốc độ >0 nhỏ hơn 0,1/giờ hiện <0,1 để phân biệt 0. Output icon/tên/rate rõ trong line riêng; Nguyên Năng header/popup/Phân Thân theo giờ. CI quality 53238839575 + Android 53238839583 đang chạy. Chưa merge, chưa APK. Chờ ảnh CI exact head, chuyển completed và tạo review theo WF4/WF7.
 
 
-10:03 ICT: CI exact ad07c45 2/2 xanh. 20 PNG gốc kiểm hash, [request review logic/UI](../requests/gpt_review-purification-rates-hourly_20270102_v1.md). Chuyển completed theo WF7; merge còn chờ Huy duyệt sau review.
+10:03 ICT: CI exact ad07c45 2/2 xanh. 20 PNG gốc kiểm hash, [request review logic/UI](gpt_review-purification-rates-hourly_20270102_v1.md). Chuyển completed theo WF7; merge còn chờ Huy duyệt sau review.

@@ -2,11 +2,11 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Đang làm (Claude review, không có nhánh code).
+- Trạng thái: Hoàn thành, **Đạt** R1–R3 tại `ad07c45`. Chưa merge, chờ Huy duyệt.
 - [PR #92](https://github.com/tth3007/abyssal-singularity/pull/92), head `ad07c4513817e6429afa26569658dc991d2f8375`, base `199c97263fb5073885f5c0f86b75770a54697750`, tested tree `bffd58bbf5fab0ecbfe8f250f73a0773ae462d69`, mergeable.
 - CI exact head 2/2 xanh [Project quality 53238839575](https://github.com/tth3007/abyssal-singularity/actions/runs/53238839575), [Android 53238839583](https://github.com/tth3007/abyssal-singularity/actions/runs/53238839583).
 - [Artifact gốc 18441561974](https://github.com/tth3007/abyssal-singularity/actions/runs/53238839575/artifacts/18441561974); ZIP SHA256 `965528e8d3456d834f24f2d5ae4bdd5e1b77fc0fa0c75a2bfa8c2f30d2bc9bde` đã xác minh, 20 PNG gốc từ CI đúng head, so khớp từng blob; không dùng ảnh máy hay save của Huy.
-- [Request gốc, hoàn thành code/CI](../completed/claude_purification-rates-hourly_20270102_v1.md); [Decision](../decision.md): TH-B2, TH-B3, TH-B-CODE, QA123-PURIFICATION/ORDER/HEADER, QA122-PRECISION. Huy duyệt R1–R3 09:46 ICT.
+- [Request gốc, hoàn thành code/CI](claude_purification-rates-hourly_20270102_v1.md); [Decision](../decision.md): TH-B2, TH-B3, TH-B-CODE, QA123-PURIFICATION/ORDER/HEADER, QA122-PRECISION. Huy duyệt R1–R3 09:46 ICT.
 
 ## Kiểm logic R1
 
@@ -30,4 +30,14 @@
 - Review code logic và UI từng mã R1/R2/R3, ghi Đạt/Lỗi + lý do; nếu đạt chuyển request này completed theo WF7, cập nhật monitor; **chờ Huy duyệt merge đúng head vì đổi số cân bằng**, không tự merge theo ngoại lệ UI-only. Nếu chưa đạt, tạo request sửa theo workflow. Không xuất APK ở lượt này.
 
 ## Trả lời
-Claude ghi kết quả từng mã và kết luận exact head.
+Claude 02-01-2027: review đúng head `ad07c4513817e6429afa26569658dc991d2f8375`. Đọc toàn bộ diff và xem đủ 20 ảnh. CI 2/2 xanh; Claude không chạy lại test trên máy riêng.
+
+| Mã | Kết quả | Lý do |
+|---|---|---|
+| R1 | **Đạt** | Bốn hệ số đúng phương án B, gắn theo stable ID và nạp theo đúng thứ tự `TIERS`. Tick và `view` dùng chung `_output_per_second`, nên số hiển thị không lệch số cộng thật. Tick vẫn đọc số dư đầu tick, không dồn tầng. Dẫn Năng chỉ nhân tầng cuối. Config bắt lỗi thiếu, bằng 0 hoặc lớn hơn 1 ở từng tầng. Giá, Khuếch Đại và schema save không đổi. Test có đủ tick 0,25 giây, offline 8 giờ bị chặn trần, tải lại không cộng hai lần. |
+| R2 | **Đạt** | Dòng đầu ra khớp dòng xanh của tầng kế: 43,2, 89,1K, 42,3M; Tinh Thể khớp header 1,1B. Tinh Giới +0. Chữ và số không bị cắt hay đè nút giá, VI/EN, 1600 và 1280. Ở 1280 phải cuộn để thấy Tinh Giới, đúng như request. |
+| R3 | **Đạt** | Header, popup ví và Phân Thân đều dùng /giờ. Tinh Hoa giữ /giây trên ảnh; Dị Chất giữ key /giây trong code. Giá Phân Thân giữ nguyên. |
+
+Giới hạn: ảnh Phân Thân chỉ có trạng thái `+0 / giờ`; số dài ở đó chưa có ảnh, nhưng dùng chung hàm format với header. Chưa test Android thật và chưa chơi thử nhịp mới.
+
+Kết luận: đạt, không cần sửa. PR đổi số cân bằng nên chờ Huy duyệt merge đúng head này.

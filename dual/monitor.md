@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Tịnh Hóa: hệ số phương án B và hiển thị /giờ | Claude review | [PR #92](https://github.com/tth3007/abyssal-singularity/pull/92) CI 2/2; [request kiểm duyệt](requests/gpt_review-purification-rates-hourly_20270102_v1.md) | Claude review logic/UI, Huy duyệt merge |
+| Tịnh Hóa: hệ số phương án B và hiển thị /giờ | Claude | [PR #92](https://github.com/tth3007/abyssal-singularity/pull/92) head `ad07c45` CI 2/2, [review đạt](completed/gpt_review-purification-rates-hourly_20270102_v1.md); chưa merge | Huy duyệt merge (đổi số cân bằng) |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |
@@ -17,6 +17,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| không có PR | Claude | [Review logic và UI PR #92](completed/gpt_review-purification-rates-hourly_20270102_v1.md) tại `ad07c45`: R1–R3 đạt, 20 ảnh, không cần sửa |
 | [#92](https://github.com/tth3007/abyssal-singularity/pull/92) | ChatGPT | [R1–R3 code + CI xong](completed/claude_purification-rates-hourly_20270102_v1.md), head `ad07c45`: Astra High R1 và Dot UI, 20 ảnh; chưa merge và APK. |
 | không có PR | Claude | [Phân tích cân bằng Tịnh Hóa](completed/gpt_purification-balance-audit_20270102_v1.md): `3e-3` do đơn vị hiển thị; online thì Phân Thân Thiên Phú không mua kịp trước Hợp Nhất; đề xuất hệ số 0,004/0,003/0,002/0,001. Chưa đổi data |
 | [#91](https://github.com/tth3007/abyssal-singularity/pull/91) | ChatGPT | [Claude kiểm duyệt đạt](completed/gpt_review-qa123-offline-purification_20270102_v1.md) tại `af93af0`, tự merge `199c972`: line thưởng offline, thứ tự và tốc độ Tịnh Hóa, Nguyên Năng lên header. Chưa xuất APK |
