@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Chờ kiểm duyệt, Huy phân công
+- Trạng thái: Đang làm (Claude review, không có nhánh code)
 - Nhánh đích: `release3`
 - PR: [#100](https://github.com/tth3007/abyssal-singularity/pull/100)
 - Head đã chạy CI: `d8dfe548b37537ab13e38252cbbf8b43d7a8bc0d`, base `b6bf6f6958480d2fe26733056341f4f3ad9dbf0a` (R5 đã merge).

@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Chờ kiểm duyệt
+- Trạng thái: Đang làm (Claude kiểm duyệt, không có nhánh code)
 - PR và commit đã chụp: [#94](https://github.com/tth3007/abyssal-singularity/pull/94), `ca274373bc3915f5c2b78bc545c810a80a82360d`, base release2 `70652d018a0b4aa55c028dd2803b36c89e52e385`
 - Request gốc: [claude_main-ui-font-size_20270102_v1.md](../completed/claude_main-ui-font-size_20270102_v1.md)
 
