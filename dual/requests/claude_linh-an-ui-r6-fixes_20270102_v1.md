@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Mới, chờ Huy phân công
+- Trạng thái: Đang làm (Huy duyệt toàn bộ F1–F5 16:10; ChatGPT/Dot)
 - Nhánh đích: `release3`
 - Dựa trên: PR [#104](https://github.com/tth3007/abyssal-singularity/pull/104), code UI `a1cd847` (head `05bf1ee` chỉ thêm CI)
 
@@ -33,3 +33,5 @@ Không có. Cách tái hiện F1: bật `Input.emulate_touch_from_mouse`, gửi 
 5. Chụp lại ảnh VI 720×1600, 720×1280, CI xanh đúng head, rồi gửi C7.
 
 ## Trả lời
+
+16:10 Huy chọn A – Merge R4, sửa F1–F5. C6 PR #103 đã merge release3 `6378fa22d8c178ddc4abf1de0d20b82e91c35f5b`. Tiếp tục R6 trên branch features/new-v3-linh-an-ui-r6, draft PR #104 exact head `05bf1ee9f315b557c00a35703723c5e31713f77f`, đồng bộ latest release3 bằng merge thường, không force. Dot làm toàn bộ F1–F5 và nối Main/session; dùng UI test input thực, test save và CI exact head; V3-LA-CI-CAPTURE chụp ảnh VI thật, EN pending; C7 và review session trước Huy duyệt merge. Không R7/APK, không pacing lại.
