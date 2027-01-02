@@ -125,3 +125,9 @@ PR #78 đã merge release2 `3c69270`.
 |---|---|---|
 | QA123-ORDER | Duyệt A | Chỉ đảo thứ tự hiển thị các hàng Tịnh Hóa: Tinh Thể → Tinh Cầu → Tinh Vân → Tinh Giới. Giữ tên, stable ID, thứ tự domain, giá, công thức, rate incoming theo QA123-PURIFICATION. |
 | QA123-HEADER | Duyệt chỉnh | Chuyển Nguyên Năng lên header chung, chia hàng Tinh Hoa thành hai ô bằng nhau với line dọc; bên trái Tinh Hoa, bên phải Nguyên Năng, số dư và rate. Trước unlock Tịnh Hóa giữ full-width Tinh Hoa. Giữ 3 hệ số và hàng ví Hồn Thạch/Dị Chất; bỏ số Nguyên Năng lặp ở Tịnh Hóa, giữ hệ số Khuếch Đại. Không đổi logic; kiểm khung nhỏ VI/EN. |
+
+## 2027-01-02 08:58 — [gpt_purification-balance-audit_20270102_v1.md](requests/gpt_purification-balance-audit_20270102_v1.md)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| TH-B-AUDIT | Yêu cầu rà và đề xuất | Huy yêu cầu rà lại số Tinh Vân/Tinh Cầu và nguồn sản xuất, cân số liệu tránh 3e-3. Phân tích chuỗi và đánh giá nhịp, chưa chốt hệ số/giá mới hay thêm sản xuất mới; giữ quyết định PR #91, trình Huy chọn phương án sau mô phỏng. |
