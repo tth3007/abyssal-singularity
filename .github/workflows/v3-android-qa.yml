@@ -1,0 +1,191 @@
+name: V3 Android QA export
+on:
+  pull_request:
+    branches: [release3]
+    paths: [export_presets.cfg, project.godot, '.github/workflows/v3-android-qa.yml', '.github/scripts/**', '.github/qa-signing-cert.sha256']
+  push:
+    branches: [release3]
+    paths: [export_presets.cfg, project.godot, '.github/workflows/v3-android-qa.yml', '.github/scripts/**', '.github/qa-signing-cert.sha256']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GODOT_VERSION: "4.7.2"
+      ANDROID_BUILD_TOOLS: "35.0.1"
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      version_code: ${{ steps.version.outputs.version_code }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Verify V3 QA version and package
+        id: version
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PREVIOUS_RELEASE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          prior_ref="${PR_BASE_SHA:-$PREVIOUS_RELEASE_SHA}"
+          [[ "$prior_ref" =~ ^[0-9a-f]{40}$ ]]
+          version="$(sed -n 's/^version\/name="\(.*\)"$/\1/p' export_presets.cfg)"
+          code="$(sed -n 's/^version\/code=//p' export_presets.cfg)"
+          [[ "$version" =~ ^1\.3\.[0-9]+$ && "$code" =~ ^[1-9][0-9]{0,9}$ ]]
+          (( code <= 2100000000 ))
+          [ "$(grep -c '^\[preset\.[0-9]\+\]$' export_presets.cfg)" = 1 ]
+          grep -Fx 'package/unique_name="org.abyssalsingularity.v3.qa"' export_presets.cfg
+          grep -Fx 'custom_features="qa"' export_presets.cfg
+          grep -Fx "config/version=\"$version\"" project.godot
+          if git cat-file -e "$prior_ref:export_presets.cfg" 2>/dev/null; then
+            prior="$(git show "$prior_ref:export_presets.cfg" | sed -n 's/^version\/code=//p')"
+            [[ "$prior" =~ ^[1-9][0-9]{0,9}$ ]]
+            (( code >= prior ))
+          else
+            [[ "$version" == 1.3.0 && "$code" == 19 ]]
+          fi
+          printf 'version=%s\nversion_code=%s\n' "$version" "$code" >> "$GITHUB_OUTPUT"
+          printf 'APK_VERSION=%s\nANDROID_VERSION_CODE=%s\nAPK_NAME=Abyssal-Singularity-V3-qa-%s.apk\n' "$version" "$code" "$version" >> "$GITHUB_ENV"
+      - name: Install Android build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner_sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager="$runner_sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then manager="$(command -v sdkmanager)"; fi
+          sdk="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$sdk"
+          set +o pipefail
+          yes | "$manager" --sdk_root="$sdk" --licenses >/dev/null
+          set -o pipefail
+          "$manager" --sdk_root="$sdk" "platform-tools" "build-tools;$ANDROID_BUILD_TOOLS" "platforms;android-35"
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk" "$sdk" >> "$GITHUB_ENV"
+      - name: Install matching Godot and templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL --retry 3 "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          echo "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          mv "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          curl -fsSL --retry 3 "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dest"
+          unzip -q "$RUNNER_TEMP/templates.tpz" templates/android_debug.apk templates/android_release.apk -d "$RUNNER_TEMP/android_templates"
+          cp "$RUNNER_TEMP/android_templates/templates/"*.apk "$dest/"
+          test -s "$dest/android_debug.apk"
+      - name: Export disposable Android QA build
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.config/godot" "$RUNNER_TEMP/apk"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF_CONFIG
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
+          EOF_CONFIG
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$RUNNER_TEMP/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          keytool -genkeypair -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias "$GODOT_ANDROID_KEYSTORE_DEBUG_USER" -keypass android \
+            -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" -storepass android \
+            -dname "CN=Disposable Android Debug,O=Android,C=US"
+          godot --headless --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          godot --headless --export-debug "Android QA V3" "$RUNNER_TEMP/apk/$APK_NAME" 2>&1 | tee "$RUNNER_TEMP/export.log"
+          if grep -Eq '(^|[[:space:]])(SCRIPT )?ERROR:' "$RUNNER_TEMP/"{import,export}.log; then exit 1; fi
+          git diff --exit-code -- project.godot export_presets.cfg
+      - name: Verify metadata and packaged runtime
+        shell: bash
+        run: |
+          apk="$RUNNER_TEMP/apk/$APK_NAME"
+          tools="$ANDROID_SDK_ROOT/build-tools/$ANDROID_BUILD_TOOLS"
+          "$tools/zipalign" -c -v 4 "$apk" > "$RUNNER_TEMP/zipalign.txt"
+          "$tools/aapt" dump badging "$apk" | tee "$RUNNER_TEMP/apk/metadata.txt"
+          grep -F "package: name='org.abyssalsingularity.v3.qa' versionCode='$ANDROID_VERSION_CODE' versionName='$APK_VERSION'" "$RUNNER_TEMP/apk/metadata.txt"
+          grep -Fx "native-code: 'arm64-v8a'" "$RUNNER_TEMP/apk/metadata.txt"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/apk/disposable-signature.txt"
+          python3 .github/scripts/verify_v3_android_pack.py "$apk" "$RUNNER_TEMP/assets.zip" | tee "$RUNNER_TEMP/apk/asset-inventory.txt"
+          cd "$RUNNER_TEMP"
+          XDG_DATA_HOME="$RUNNER_TEMP/smoke-data" timeout 45 godot --headless --main-pack assets.zip --script res://__v3_android_smoke.gd 2>&1 | tee "$RUNNER_TEMP/apk/resource-smoke.txt"
+          grep -F 'Android QA pack: config, Main, UI and GM feature passed' "$RUNNER_TEMP/apk/resource-smoke.txt"
+          if grep -E '(ERROR|WARNING):' "$RUNNER_TEMP/apk/resource-smoke.txt"; then exit 1; fi
+      - name: Exercise stable signer with disposable fixture
+        shell: bash
+        run: |
+          bash .github/scripts/check_android_qa_signing.sh "$ANDROID_SDK_ROOT/build-tools/$ANDROID_BUILD_TOOLS" "$RUNNER_TEMP/apk/$APK_NAME"
+      - name: Upload disposable APK and evidence (CI only)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: v3-qa-disposable-${{ steps.version.outputs.version }}
+          path: ${{ runner.temp }}/apk/
+          if-no-files-found: error
+          retention-days: 7
+  sign-qa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release3' && github.repository == 'tth3007/abyssal-singularity'
+    needs: build
+    environment: qa-signing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ANDROID_BUILD_TOOLS: "35.0.1"
+      APK_NAME: Abyssal-Singularity-V3-qa-${{ needs.build.outputs.version }}.apk
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: v3-qa-disposable-${{ needs.build.outputs.version }}
+          path: ${{ runner.temp }}/verified-apk
+      - name: Install pinned signing tools
+        shell: bash
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          "$sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$sdk" "build-tools;$ANDROID_BUILD_TOOLS"
+          printf 'QA_BUILD_TOOLS=%s\n' "$sdk/build-tools/$ANDROID_BUILD_TOOLS" >> "$GITHUB_ENV"
+      - name: Sign verified export with pinned QA certificate
+        shell: bash
+        env:
+          ABYSSAL_QA_KEYSTORE_BASE64: ${{ secrets.ABYSSAL_QA_KEYSTORE_BASE64 }}
+          ABYSSAL_QA_KEYSTORE_PASSWORD: ${{ secrets.ABYSSAL_QA_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir "$RUNNER_TEMP/qa-apk"
+          bash .github/scripts/sign_android_qa.sh "$QA_BUILD_TOOLS" .github/qa-signing-cert.sha256 \
+            "$RUNNER_TEMP/verified-apk/$APK_NAME" "$RUNNER_TEMP/qa-apk/$APK_NAME"
+      - name: Verify stable APK and record evidence
+        shell: bash
+        working-directory: ${{ runner.temp }}/qa-apk
+        run: |
+          verified="$RUNNER_TEMP/verified-apk"
+          "$QA_BUILD_TOOLS/aapt" dump badging "$APK_NAME" | tee metadata.txt
+          cmp "$verified/metadata.txt" metadata.txt
+          "$QA_BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK_NAME" | tee signature.txt
+          cp "$verified/"{asset-inventory,resource-smoke}.txt .
+          printf '%s\n' "$GITHUB_SHA" > source-commit.txt
+          stat --printf '%n %s bytes\n' "$APK_NAME" | tee size.txt
+          sha256sum "$APK_NAME" | tee "$APK_NAME.sha256"
+      - name: Upload verified stable QA APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Abyssal-Singularity-V3-qa-${{ needs.build.outputs.version }}
+          path: ${{ runner.temp }}/qa-apk/
+          if-no-files-found: error
+          retention-days: 30

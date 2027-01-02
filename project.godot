@@ -3,6 +3,7 @@ config_version=5
 [application]
 run/main_scene="res://scenes/main.tscn"
 config/name="Abyssal Singularity – Core V3"
+config/version="1.3.0"
 config/icon="res://assets/ui/launcher/abyssal_singularity.png"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

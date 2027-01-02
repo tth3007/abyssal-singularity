@@ -27,7 +27,7 @@ jobs:
           test "$(git rev-parse HEAD:resources)" = 666061807ea9a3a77cc95c1e7e75b45445bf5a06
           test -f CORE_V3_CONTRACT.md
           test -f resources/themes/dark_fantasy.tres
-          for path in export_presets.cfg localization tools; do
+          for path in localization tools; do
             test ! -e "$path"
           done
           grep -Fx 'run/main_scene="res://scenes/main.tscn"' project.godot
@@ -58,10 +58,13 @@ jobs:
               if root in {"art", "assets", "resources"}:
                   continue  # pinned tree hashes and manifest above
               if len(parts) == 1 and (path.endswith(".md") or path in {
-                  ".gitignore", ".gitattributes", "ASSET_MANIFEST.sha256", "project.godot"
+                  ".gitignore", ".gitattributes", "ASSET_MANIFEST.sha256", "project.godot", "export_presets.cfg"
               }):
                   continue
-              if path in {".github/workflows/v3-asset-baseline.yml", "dual/WORKFLOW.md"}:
+              if path in {".github/workflows/v3-asset-baseline.yml", "dual/WORKFLOW.md",
+                          ".github/workflows/v3-android-qa.yml", ".github/qa-signing-cert.sha256",
+                          ".github/scripts/sign_android_qa.sh", ".github/scripts/check_android_qa_signing.sh",
+                          ".github/scripts/verify_v3_android_pack.py"}:
                   continue
               if root == "docs" and path.endswith(".md"):
                   continue

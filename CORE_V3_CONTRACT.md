@@ -6,7 +6,7 @@
 - Nhánh `release3` độc lập; thiết kế lại toàn bộ tính năng, loại bỏ gameplay/runtime UI V2. Giữ concept, khung viền, sizing, padding, icon/art, font và theme visual V2.
 - V1/V2 và APK/save hiện hữu không bị sửa. Không mặc định tái sử dụng cơ chế hay công thức V2; tên trên asset chỉ là tham chiếu.
 - Đề xuất thêm tính năng hoặc đổi số cần trình Huy duyệt, rồi cập nhật contract này trước code.
-- Chưa build APK. Version, versionCode, package và khóa ký Android V3 chưa chốt.
+- APK QA V3 đầu tiên Huy duyệt 02-01-2027: 1.3.0/vc19, package riêng `org.abyssalsingularity.v3.qa`, feature `qa`, save QA V3 riêng, dùng certificate QA hiện có đã pin. Chưa phát hành public; V1/V2 không đổi.
 
 ## Phần 1. Linh Ấn
 
