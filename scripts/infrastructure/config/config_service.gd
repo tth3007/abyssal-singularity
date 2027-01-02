@@ -68,9 +68,12 @@ func _decode(documents: Dictionary, enable_awakening: bool) -> ConfigCatalog:
 		_errors.append("dark_hall: invalid gates, ranks or prices")
 	var purification: Dictionary = objects["generators/purification"]
 	if records.tiers.keys() != PurificationState.TIERS or purification.price_growth_tenths not in range(11, 100) \
-			or purification.output_per_second.compare(BigNumber.parse("1")) > 0 \
 			or purification.amplification_factor > 1.0:
-		_errors.append("purification: invalid tier order, growth, output rate or amplification")
+		_errors.append("purification: invalid tier order, growth or amplification")
+	var max_rate := BigNumber.parse("1")
+	for tier: Dictionary in records.tiers.values():
+		if tier.output_per_second.compare(max_rate) > 0:
+			_errors.append("purification.%s.output_per_second: expected at most 1" % tier.id)
 	if objects["config/economy"].power_growth.compare(BigNumber.parse("1")) <= 0:
 		_errors.append("economy: expected increasing power")
 	_check_references(records)
@@ -171,7 +174,7 @@ func _build_catalog(objects: Dictionary, records: Dictionary, enable_awakening: 
 		"phantoms": PhantomSystem.new(objects["progression/phantoms"].cooldown_ticks, records.phantoms),
 		"dark_hall": DarkHallSystem.new(objects["progression/dark_hall"].shop_gate, records.dark_upgrades),
 		"purification": PurificationSystem.new(records.tiers, purification.price_growth_tenths,
-			purification.output_per_second, purification.amplification_factor),
+			purification.amplification_factor),
 		"awakening_enabled": enable_awakening,
 		"breakthrough": BreakthroughHandler.new(objects["progression/breakthrough"],
 			records.array_nodes, objects["talents/talents"].unlock_ts),

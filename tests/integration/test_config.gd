@@ -93,6 +93,19 @@ func _check_invalid_catalogs(service: ConfigService) -> void:
 	var purification := FileAccess.get_file_as_string(purification_path)
 	_reject(service, root, purification_path, purification.replace("star_orb", "unknown"), "invalid tier")
 	_reject(service, root, purification_path, purification.replace(": 16", ": 10"), "invalid tier")
+	var generators: Dictionary = JSON.parse_string(purification)
+	for index: int in generators.tiers.size():
+		var tier: Dictionary = generators.tiers[index]
+		var field := "tiers[%d].output_per_second" % index
+		tier.erase("output_per_second")
+		_reject(service, root, purification_path, JSON.stringify(generators), field)
+		tier.output_per_second = "0"
+		_reject(service, root, purification_path, JSON.stringify(generators), field)
+		tier.output_per_second = "1.01"
+		_reject(service, root, purification_path, JSON.stringify(generators), tier.id + ".output_per_second")
+		tier.output_per_second = "1"
+	_write(purification_path, JSON.stringify(generators))
+	_expect(service.load_catalog(root) != null, "Allow an output rate of one on every tier")
 	_write(purification_path, purification)
 	var hall_path := root.path_join("progression/dark_hall.json")
 	var hall := FileAccess.get_file_as_string(hall_path)

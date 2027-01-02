@@ -19,8 +19,10 @@ func run(directory: String) -> PackedStringArray:
 		return service.errors()
 	_codec = SaveCodec.new(_catalog, GameBootstrap.create_pricing(_catalog))
 	_prices()
+	_tier_rates()
 	_first_breakthrough_and_chain()
 	_persistence()
+	_capped_resume()
 	_offline_snapshot()
 	_cleanup()
 	return _failures
@@ -46,6 +48,24 @@ func _prices() -> void:
 		"Amplification is finite for huge Energy")
 
 
+func _tier_rates() -> void:
+	var state := GM.scenario(_catalog, "dark-hall-ready")
+	state.purification.owned.fill(BigNumber.parse("1000"))
+	var game := GameManagerNode.new()
+	GameBootstrap.start_with_catalog(game, _catalog, state)
+	var tiers: Dictionary = game.ui_snapshot("x1", "singularity").purification.tiers
+	var expected: Array[String] = ["4", "3", "2", "1"]
+	for index: int in PurificationState.TIERS.size():
+		var id: String = PurificationState.TIERS[index]
+		_check(_equals(BigNumber.deserialize(tiers[id].output_per_second), expected[index]), "Rate of " + id)
+	game._process(0.25)
+	var chain := state.purification
+	_check(_equals(chain.owned[0], "1000") and _equals(chain.owned[1], "1001")
+		and _equals(chain.owned[2], "1000.75") and _equals(chain.owned[3], "1000.5")
+		and _equals(chain.energy, "0.25"), "One tick uses the four starting balances")
+	game.free()
+
+
 func _first_breakthrough_and_chain() -> void:
 	var state := GM.scenario(_catalog, "ts10-transcendence")
 	state.economy.essence = BigNumber.parse("1e62")
@@ -59,7 +79,7 @@ func _first_breakthrough_and_chain() -> void:
 	_check(game.buy_purification(quote).error_code == CODE.STALE_QUOTE and state.purification.bought[0] == 1,
 		"Reject replay of a spent quote")
 	var ids := PurificationState.TIERS
-	var expected: Array[String] = ["0.00025", "0.0000000625", "0.000000000015625", "0.00000000000000390625"]
+	var expected: Array[String] = ["1e-3", "7.5e-7", "3.75e-10", "9.375e-14"]
 	for index: int in ids.size():
 		var before := game._runtime.display_stats()
 		var previous_essence := state.economy.essence
@@ -130,6 +150,33 @@ func _persistence() -> void:
 	_cleanup()
 
 
+func _capped_resume() -> void:
+	var seed := GM.scenario(_catalog, "dark-hall-ready")
+	seed.purification.owned.fill(BigNumber.parse("1"))
+	seed.purification.bought.fill(1)
+	seed.purification.energy = BigNumber.parse("7.25")
+	# V2 saves contain balances and counts, never the producer rates.
+	var initial := _codec.encode(seed, NOW, 0.125)
+	_write(SaveService.MAIN, initial)
+	var game := _boot(NOW + 9 * 3600)
+	_check(game.is_catching_up() and game._state.snapshot() == seed.snapshot(),
+		"Load preserves saved balances until the first offline commit")
+	game._process(0.0)
+	var chain := game._state.purification
+	_check(not game.is_catching_up() and _equals(chain.owned[0], "1") and _equals(chain.owned[1], "116.2")
+		and _equals(chain.owned[2], "87.4") and _equals(chain.owned[3], "58.6")
+		and _equals(chain.energy, "36.05") and _equals(game.offline_energy, "28.8"),
+		"First resume applies current rates to just eight hours of saved holdings")
+	var committed := game.snapshot()
+	game.free()
+	game = _boot(NOW + 9 * 3600)
+	_check(not game.is_catching_up() and game.snapshot() == committed
+		and FileAccess.get_file_as_string(_directory.path_join(SaveService.BACKUP)) == initial,
+		"Reload retains the original backup and does not replay the capped interval")
+	game.free()
+	_cleanup()
+
+
 func _offline_snapshot() -> void:
 	var seed := GM.scenario(_catalog, "convergence-ready")
 	seed.breakthroughs += 1
@@ -155,7 +202,7 @@ func _offline_snapshot() -> void:
 			break
 		offline._process(0.0)
 	_check(not offline.is_catching_up() and _equals(offline._state.purification.energy, "0.002")
-		and _equals(offline._state.purification.owned[1], "0.002")
+		and _equals(offline._state.purification.owned[1], "0.008")
 		and _equals(offline._state.purification.owned[2], "0")
 		and online_state.purification.owned[2].compare(BigNumber.new()) > 0
 		and offline._runtime.simulation_remainder() == 0.125,

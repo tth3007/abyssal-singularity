@@ -7,16 +7,16 @@ const WALLET_LIMIT := int(BigNumber.EXACT_FLOAT_LIMIT) - 1
 const DECIMAL_BASE := 10
 
 var _prices: Dictionary[String, Array] = {}
-var _rate: BigNumber
+var _rates: Array[BigNumber] = []
 var _amplification_factor: float
 var _one := BigNumber.parse("1")
 var _zero := BigNumber.new()
 
 
-func _init(tiers: Dictionary, growth_tenths: int, rate: BigNumber, amplification_factor: float) -> void:
-	_rate = rate
+func _init(tiers: Dictionary, growth_tenths: int, amplification_factor: float) -> void:
 	_amplification_factor = amplification_factor
 	for id: String in TIERS:
+		_rates.append(tiers[id].output_per_second)
 		var by_discount: Array[PackedInt64Array] = []
 		for discount: int in range(4):
 			by_discount.append(_price_table(tiers[id].base_cost, growth_tenths, discount))
@@ -61,7 +61,7 @@ func after_purchase(state: PurificationState, id: String) -> PurificationState:
 
 
 func after_tick(state: PurificationState, seconds: float, energy_factor := 1.0) -> PurificationState:
-	var scale := _rate.mul(BigNumber.parse(str(seconds)))
+	var elapsed := BigNumber.from_factor(seconds)
 	var next := state.copy()
 	for index: int in TIERS.size():
 		var producer := state.owned[index]
@@ -69,10 +69,10 @@ func after_tick(state: PurificationState, seconds: float, energy_factor := 1.0) 
 			continue
 		var target := index + 1
 		var before := state.energy if target == TIERS.size() else state.owned[target]
-		var output := producer.mul(scale)
-		if target == TIERS.size() and energy_factor != 1.0:
-			output = output.mul(BigNumber.from_factor(energy_factor)) if output != null else null
-		var after := _add(before, output)
+		var rate := _output_per_second(producer, index, energy_factor)
+		if rate == null:
+			return null
+		var after := _add(before, rate.mul(elapsed))
 		if after == null:
 			return null
 		if target == TIERS.size():
@@ -93,11 +93,16 @@ func view(state: PurificationState, unlocked: bool, energy_factor := 1.0) -> Dic
 	result["unlocked"] = unlocked
 	result["amplification"] = amplification(state.energy)
 	for index: int in TIERS.size():
-		var output := state.owned[index].mul(_rate)
-		if index == TIERS.size() - 1 and energy_factor != 1.0 and output != null:
-			output = output.mul(BigNumber.from_factor(energy_factor))
+		var output := _output_per_second(state.owned[index], index, energy_factor)
 		result.tiers[TIERS[index]]["output_per_second"] = output.serialize() if output != null else {}
 	return result
+
+
+func _output_per_second(owned: BigNumber, index: int, energy_factor: float) -> BigNumber:
+	var output := owned.mul(_rates[index])
+	if index == TIERS.size() - 1 and energy_factor != 1.0 and output != null:
+		return output.mul(BigNumber.from_factor(energy_factor))
+	return output
 
 
 func _add(balance: BigNumber, delta: BigNumber) -> BigNumber:
