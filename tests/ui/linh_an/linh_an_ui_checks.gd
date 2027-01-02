@@ -180,6 +180,8 @@ func _run() -> void:
 	view.free()
 	await _touch_seal()
 	await _test_open_rapid_tap()
+	await _test_ascension_guard()
+	await _test_ct4_main()
 	await _test_claim_main()
 	await preload("res://tests/ui/linh_an/linh_an_lifecycle_checks.gd").new().run(self, check)
 	print("R6 standalone UI: %d/%d" % [checks - failures, checks])
@@ -435,3 +437,141 @@ func _test_open_rapid_tap() -> void:
 			"H2b ordinary rapid upgrade remains responsive level %d" % level)
 	main.free()
 	check(save.cleanup(), "H2b clean ordinary upgrade fixture")
+
+
+## Both CTA transitions around ascension; all purchase modes can afford both actions.
+func _test_ascension_guard() -> void:
+	for mode: int in LinhAnState.BUY_MODES:
+		for start: int in [49, 50]:
+			var save := SaveFixture.new()
+			var initial := save.player()
+			initial.sigils.kim.level = start
+			initial.sigils.kim.stones = BigDecimal.parse("5000")
+			initial.essence = BigDecimal.parse("500000")
+			initial.buy_mode = mode
+			check(save.seed_save(initial), "H3 seed mode %d level %d" % [mode, start])
+			var main := preload("res://scenes/main.tscn").instantiate()
+			main.time_source = save.clock
+			main.save_root = save.directory
+			main.store_override = save.store
+			root.add_child(main)
+			await process_frame
+			await process_frame
+			var button: Button = main.view._rows[0]._button
+			var first_action := "upgrade" if start == 49 else "ascend"
+			var next_action := "ascend" if start == 49 else "upgrade"
+			var first: LinhAnQuote = main.session.quote(first_action, "kim", mode)
+			check(first.can_apply and not button.disabled, "H3 funded first action")
+			await _gesture(button, 0)
+			var paid := save.committed().state
+			check(paid.sigils.kim.level == 50 and paid.sigils.kim.ascensions == (0 if start == 49 else 1) and
+				paid.essence.compare(initial.essence.subtract(first.cost)) == 0, "H3 first action exact")
+			var second: LinhAnQuote = main.session.quote(next_action, "kim", mode)
+			check(second != null and second.can_apply and not button.disabled, "H3 second action funded")
+			var data := save.bytes()
+			var writes := save.store.writes
+			await _gesture(button, 0)
+			check(save.bytes() == data and save.store.writes == writes, "H3 rapid second action blocked mode %d level %d" % [mode, start])
+			OS.delay_msec(400)
+			await _gesture(button, 0)
+			var after := save.committed().state
+			check(after.essence.compare(paid.essence.subtract(second.cost)) == 0 and
+				after.sigils.kim.level == 50 + second.levels and after.sigils.kim.ascensions == 1,
+				"H3 delayed intentional second action exact")
+			main.free()
+			check(save.cleanup(), "H3 clean fixture")
+
+
+func _test_ct4_main() -> void:
+	var save := SaveFixture.new()
+	var initial := save.player()
+	initial.essence = BigDecimal.parse("100000")
+	initial.sigils.kim.level = 49
+	initial.sigils.kim.phase_units = 100
+	for id: String in ["moc", "thuy"]:
+		initial.sigils[id].level = 50
+		initial.sigils[id].phase_units = 200
+	check(save.seed_save(initial), "CT4 seed three unlocked")
+	var main := preload("res://scenes/main.tscn").instantiate()
+	main.time_source = save.clock
+	main.save_root = save.directory
+	main.store_override = save.store
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	var v: LinhAnView = main.view
+	check(v._rows[0]._focus_ring.visible and v._rows[0]._focus_caption.visible, "CT4 default Kim marker")
+	check(v._rows[1]._focus_button.size.x >= 44 and v._rows[1]._focus_button.size.y >= 44, "CT4 focus target 44")
+	check(not v._rows[3]._focus_button.visible and v._rows[3]._seal.visible, "CT4 locked focus excluded")
+	var bytes_before := save.bytes()
+	await _gesture(v._rows[3]._focus_button, 0)
+	check(save.bytes() == bytes_before and main.session.snapshot().focused_id == "kim", "CT4 locked icon tap does nothing")
+	await _gesture(v._rows[1]._focus_button, 30)
+	check(save.bytes() == bytes_before and main.session.snapshot().focused_id == "kim",
+		"CT4 drag beginning at icon does not select or buy")
+	check(v._scroll.scroll_vertical > 0, "CT4 drag beginning at icon scrolls the list")
+	v._scroll.scroll_vertical = 0
+	await process_frame
+	await _gesture(v._rows[1]._focus_button, 0)
+	var after := save.committed().state
+	check(after.focused_id == "moc" and after.essence.compare(initial.essence) == 0 and
+		after.sigils.kim.phase_units == 100 and after.sigils.moc.phase_units == 200 and after.sigils.moc.level == 50,
+		"CT4 tap focus only, durable, phases intact")
+	check(v._rows[1]._focus_ring.visible and not v._rows[0]._focus_ring.visible, "CT4 exactly one selected halo")
+	check(v._rows[1]._production.text.contains("13,3 giây"), "CT4 selected rate shown")
+	save.store.fault = "write"
+	await _gesture(v._rows[2]._focus_button, 0)
+	check(save.committed().state.focused_id == "moc" and v._rows[1]._focus_ring.visible,
+		"CT4 failed durable selection leaves old halo")
+	save.store.fault = ""
+	await process_frame
+	await _gesture(v._rows[2]._focus_button, 0)
+	check(save.committed().state.focused_id == "thuy" and v._rows[2]._focus_ring.visible, "CT4 retry selection durable")
+	var flashes := v._last_flash_count
+	await _gesture(v._rows[0]._button, 0)
+	check(save.committed().state.sigils.kim.level == 50 and v._last_flash_count == flashes + 1,
+		"CT4 reaching line tier flashes once")
+	v.refresh(true)
+	check(v._last_flash_count == flashes + 1, "CT4 refresh not repeat flash")
+	await _gesture(v._wallet_grid, 0)
+	check(v._exchange.visible and v._exchange.exchange_active(), "CT4 flash does not block wallet tap")
+	await _gesture(v._exchange._tab_buttons[1], 0)
+	var c: LinhAnCuuCungView = v._exchange._cung
+	check(c.visible and not v._exchange._all.visible and c._tiers.size() == 8, "CT4 Cuu Cung tab replaces exchange controls")
+	check(c._tiers[0] == 2 and c._bonus.text == "+10% Thạch mỗi lượt" and c._total.text.contains("2/32"), "CT4 3 unlocked B2")
+	check(c._nearest.text.contains("Ngang 1") and c._nearest.text.contains("150 cấp"), "CT4 nearest eligible line")
+	check(c._seals[3].visible and c._levels[3].text == "—", "CT4 locked tile")
+	bytes_before = save.bytes()
+	v._exchange._all.pressed.emit()
+	check(save.bytes() == bytes_before, "CT4 hidden exchange cannot transact")
+	_check_labels(v)
+	await _gesture(v._exchange._tab_buttons[0], 0)
+	check(v._exchange.exchange_active() and v._exchange._all.visible and not c.visible, "CT4 exchange tab restore")
+	await _gesture(v._exchange._tab_buttons[1], 0)
+	await _gesture(v._exchange._cung_close, 0)
+	check(not v._overlay.visible and not v._exchange.visible, "CT4 pinned close")
+	main.free()
+	check(save.cleanup(), "CT4 clean fixture")
+
+	# Nine-open example from CT1 and a fully completed board; no UI-only fake rewards.
+	var f := LinhAnUIFixture.new()
+	var levels := [102, 100, 96, 50, 49, 50, 25, 24, 25]
+	for i in range(9):
+		var row := f.game.state.sigils[f.config.sigils[i].id]
+		row.level = levels[i]
+		row.ascensions = [3, 2, 2, 0, 0, 0, 0, 0, 0][i]
+	var w := VIEW.instantiate() as LinhAnView
+	root.add_child(w)
+	w.bind(f.adapter())
+	w.open_exchange()
+	w._exchange.select_tab(1)
+	var nine := w._exchange._cung
+	check(nine._total.text.contains("7/32") and nine._bonus.text.contains("+35%"), "CT4 concept 9 B7")
+	check(nine._nearest.text.contains("Ngang 2") and nine._detail.text == "Thổ +1", "CT4 nearest Tho +1")
+	check(nine.position.y + nine.size.y * nine.scale.y < w._exchange._bottom_rule.position.y,
+		"CT4 short screen body within frame")
+	_check_labels(w)
+	f.large()
+	w.refresh(true)
+	check(nine._total.text.contains("32/32") and nine._nearest.text == "Đã sáng đủ 8 đường", "CT4 completed board")
+	w.free()
