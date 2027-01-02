@@ -7,8 +7,8 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R7 đã merge; chưa xuất APK | Huy chốt đóng gói 1.3.0 |
-| Phá Phong Ấn và Linh Lệnh ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept vòng 4, icon/chấm vàng, popup Nhận, đồng bộ phong ấn A đã gửi; HD2–HD3 PR #108 Claude review đạt | Huy duyệt merge #108; Huy duyệt HD1 trước HD4 |
-| Cửu Cung và Tụ Linh ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md)) | ChatGPT | Chưa bắt đầu: CT1 concept, CT2–CT3 logic và save schema 3, CT4 UI. Nhánh đích release3 | Huy phân công; CT2 chờ HD2–HD3 merge |
+| Phá Phong Ấn và Linh Lệnh ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept vòng 4, icon/chấm vàng, popup Nhận, đồng bộ phong ấn A đã gửi; HD2–HD3 đã merge (#108, `f59ba38`); HD4 chưa code | Huy duyệt HD1 trước HD4 |
+| Cửu Cung và Tụ Linh ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md)) | ChatGPT | Chưa bắt đầu: CT1 concept, CT2–CT3 logic và save schema 3, CT4 UI. Nhánh đích release3 | Huy phân công; CT2 làm được ngay vì HD2–HD3 đã merge |
 
 ## Đã dừng (V2)
 
@@ -27,7 +27,7 @@ Huy dừng V2 lúc 15:16 ngày 02-01-2027 ([V2-STOP](decision.md)). Không làm 
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
-| không có PR | Claude | [Review HD2–HD3 PR #108](completed/gpt_review-v3-hd23-pha-phong-an-lenh_20270102_v1.md) tại `30b1785`: đạt; 18.000 bước ngẫu nhiên có chèn lỗi ghi và 12 save cũ chuyển sang schema 2 không sai lệch, 2.633 test. 2 ghi chú H1, H2 cho HD4. Chờ Huy duyệt merge |
+| không có PR | Claude | [Review HD2–HD3 PR #108](completed/gpt_review-v3-hd23-pha-phong-an-lenh_20270102_v1.md) tại `30b1785`: đạt; 18.000 bước ngẫu nhiên có chèn lỗi ghi và 12 save cũ chuyển sang schema 2 không sai lệch, 2.633 test. 2 ghi chú H1, H2 cho HD4. Huy duyệt, merge release3 `f59ba38` |
 | [#108](https://github.com/tth3007/abyssal-singularity/pull/108) | ChatGPT / Codex Astra High | HD2–HD3 Phá Phong Ấn + 54 mốc Ấn Lệnh + save schema2/migration xong; CI 53284681149 head 30b1785, 2633 test. [Review](completed/gpt_review-v3-hd23-pha-phong-an-lenh_20270102_v1.md); chưa merge/HD4/APK. |
 | không có PR | Claude | [Review R7 PR #105](completed/gpt_review-v3-linh-an-qa-r7_20270102_v1.md) tại `2659d5b`: QA1–QA5 và C8 đạt, 3 ghi chú nhỏ gộp vào HD4. Huy duyệt, merge release3 `0dd766c` |
 | [#107](https://github.com/tth3007/abyssal-singularity/pull/107) | Claude | Hợp đồng Phần 1 thêm §1.13 đến §1.15 (Cửu Cung, Tụ Linh, save schema 3). Huy duyệt, merge release3 `eb2f5e9`. |

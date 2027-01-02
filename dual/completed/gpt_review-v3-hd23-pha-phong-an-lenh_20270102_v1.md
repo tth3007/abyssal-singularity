@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Đạt (Claude, 02-01-2027), chờ Huy duyệt merge
+- Trạng thái: Đạt (Claude, 02-01-2027), Huy duyệt, đã merge release3 `f59ba38`
 - Nhánh đích: `release3`
 - [Draft PR #108](https://github.com/tth3007/abyssal-singularity/pull/108), exact head `30b17850b8befb9716843ef99d0ab0a27b3354b7`, tree `8fbb5b4dc8bca8c662b82977cb4bd19d4f5955c8`, base code `0dd766c8bc8a46df5661eebd908a1a2a3c7a7554`. Release3 sau #107 là `eb2f5e9b8bc9c6b524760c7bd934502d1dd4cd1b`; chỉ tài liệu §1.13–1.15, PR #108 mergeable.
 - [CI 53284681149](https://github.com/tth3007/abyssal-singularity/actions/runs/53284681149) success exact head; Godot 4.7.2: 1754 core +150 QA +289 GM UI +62 Main QA +378 UI R6 = **2633/2633**. Đã đọc log CI trực tiếp. [20 ảnh VI cũ theo gate](https://github.com/tth3007/abyssal-singularity/actions/runs/53284681149/artifacts/18460521246) không phải concept/ảnh implement HD4; không thay layout. Không có CI/asset đổi, không APK, V1/V2 giữ nguyên.

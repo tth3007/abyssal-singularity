@@ -501,3 +501,9 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-HD1-UI-FINAL | Huy chọn A – Chốt UI vòng 4 | Duyệt [concept VI 1600](resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v4-board-1600-VI.jpg) / [1280](resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v4-board-1280-VI.jpg). Main title Linh Ấn, Ấn Lệnh icon trái + chấm vàng khi có mốc đủ; x1/x10/x100/MAX nhỏ căn phải. Popup có mục tiêu duy nhất + thưởng/nhận, danh sách 9×6 read-only, giữ luật chọn/nhận một mốc (cả 54/54 vẫn xem), Back/Đóng. Vòng phong ấn A cho Ấn kế/Ấn sau và footer khóa; 3 ổ khóa → tick xanh sau durable commit, mở Ẩn 3 dấu và vòng. Giữ header, hàng 56, modal/scroll/touch ≥44, theme/asset V3; VI only. Duyệt **HD4 UI và N1–N3 GM** triển khai bằng Dot sau #108 HD2–HD3 review/merge; cập nhật tên hiển thị Ấn Lệnh, UI spec và §1.12 UI trong PR; không đổi công thức/giá/schema, không asset/CI ngoài yêu cầu ảnh đã duyệt (nếu cần đổi CI trình Huy), không APK/pacing/CT. |
+
+## 2027-01-02 17:36 — Merge PR #108, HD2–HD3 ([review](completed/gpt_review-v3-hd23-pha-phong-an-lenh_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-108 | Chọn "Merge PR #108" | Nhánh đích `release3`. PR [#108](https://github.com/tth3007/abyssal-singularity/pull/108) head `30b1785`, đã merge `f59ba38`. Logic Phá Phong Ấn, 54 mốc Ấn Lệnh, save schema 2. HD4 làm thêm ghi chú H1, H2 trong review. Chưa xuất APK. |

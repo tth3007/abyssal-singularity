@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đang làm (ChatGPT; HD1 concept vòng 4 đã duyệt; HD2–HD3 PR #108 Claude review đạt, chờ Huy duyệt merge; HD4 chưa code, xem thêm ghi chú H1, H2 trong review)
+- Trạng thái: Đang làm (ChatGPT; HD1 concept vòng 4 đã duyệt; HD2–HD3 PR #108 Claude review đạt, đã merge release3 `f59ba38`; HD4 chưa code, xem thêm ghi chú H1, H2 trong review)
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `316c929` (hợp đồng 1.10 đến 1.12, PR #106)
 
