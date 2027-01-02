@@ -68,3 +68,17 @@ Dùng asset, font, màu, nine-slice và bố cục V3 đã chốt; không sửa 
 Chờ Huy chốt concept trước HD4. HD2–HD3 cần model routing critical logic/save; base release3 0dd766c. Không chạy lại nhịp vì số đã được Claude mô phỏng. N1–N3 của review R7 xử lý cùng HD4.
 
 17:17 Huy chọn B – Góp ý UI, làm logic trước. HD2+HD3 chung PR, HD1 chưa chốt, HD4 chờ. Theo V3-NHIP-SAU-APK ưu tiên chức năng, không mô phỏng nhịp trước APK; giữ correctness/CI/review.
+
+
+### HD1 — concept VI vòng 2 (17:23 ICT, V3-P1-HD1-UI2, chờ duyệt)
+
+Vòng 2 thay concept v1 phía trên, giữ công thức và logic đang chạy. 10 màn 720×1600/1280 mỗi kích thước, màu/font/asset gốc, ảnh mockup (không phải runtime). Hai phương án khóa:
+- [A/B — Vòng phong ấn / ổ khóa giữa](../resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v2-lock-options-VI.jpg). Đề xuất A: icon dim khoảng 34–48%, vòng tím mỏng bốn điểm, ổ khóa nhỏ góc dưới phải, không che artwork, không xích. B: bỏ vòng, ổ khóa nhỏ ở giữa icon mờ. **Chưa chốt A/B.** Chỉ đổi khóa Ấn; footer giữ như V3.
+- [1600 · Phong 1–3 đủ/thiếu](../resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v2-board-1-1600-VI.jpg) · [1600 · Phong 3 thiếu, đã mở, đủ 54 mốc và danh sách](../resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v2-board-2-1600-VI.jpg).
+- [1280 · Phong 1–3 đủ/thiếu](../resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v2-board-1-1280-VI.jpg) · [1280 · Phong 3 thiếu, đã mở, đủ 54 mốc và danh sách](../resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v2-board-2-1280-VI.jpg).
+
+**Ấn Lệnh:** đổi tên hiển thị, không đổi ID/logic. Padding x22 (15px tính từ biên body x7), top y149, giữ thông tin mục tiêu và progress bên trái. Nút Danh sách icon cổ thư ở giữa x166 w58, vùng chạm ≥44, nút Nhận và icon thưởng bên phải x230..299 riêng hitbox ≥44. Nút mua x1–MAX giữ căn giữa. Không chạm viền. Hàng Ấn 56px và cuộn như cũ, header/footer cố định. Đủ 54 mốc trở lại tiêu đề Linh Ấn (9/9), vẫn giữ nút Mốc nhỏ để xem lại danh sách (đề xuất).
+
+**Danh sách Ấn Lệnh:** popup chỉ xem, không thêm đường nhận thưởng. Tiêu đề + tổng đã nhận/54, lưới 5+4 Ấn theo thứ tự (có thể xem Ấn chưa mở, dim/khóa rõ), mỗi ô hitbox ≥44. Bên dưới tên Ấn và số đã nhận/6; 6 hàng điều kiện, trạng thái, icon Thạch + thưởng, line ngăn ngang; tick xanh = đã nhận, vàng = đã đạt chờ nhận, khóa xám = chưa đạt. Đóng căn giữa. Popup 300×464 logical, cả hai tỷ lệ màn hình, có scroll nếu cần; Back đóng popup, modal chặn nền; không tự nhận.
+
+**Phá phong:** ba ổ khóa (vàng hiện tại, tím xám chưa tới), mỗi giao dịch thành công đổi đúng ổ thành tick xanh, không đổi nếu save lỗi. Phong 3 khi đủ -> mở Ấn tự động, có thể lóe 3 tick ~150 ms không chặn input rồi ẩn, hàng đổi sang Ấn cấp 1. Với phong 3 vẫn hiển thị giá TH và số loại Thạch đủ; thiếu thì nút disabled. Dùng vector/theming, không đổi asset manifest. HD4 cập nhật tên hiển thị + UI spec/contract docs cùng PR, chờ chốt chính xác A/B và layout. HD2–HD3 vẫn chạy độc lập; không thay formula, save contract, CI hoặc pacing.
