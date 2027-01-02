@@ -176,10 +176,10 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 	var energy_balance: Dictionary = energy.get("balance", BigNumber.new().serialize())
 	var energy_rate: Dictionary = energy.get("rate", BigNumber.new().serialize())
 	wallet_values.append(UiParts.compact_number(energy_balance))
-	wallet_details.append(UiParts.compact_number(energy_rate))
+	wallet_details.append(UiParts.hourly_number(energy_rate, true))
 	_full_wallet_values.append(UiParts.wallet_number(energy_balance))
-	_full_wallet_details.append(UiParts.wallet_number(energy_rate))
-	UiParts.fit_text(_secondary[3], tr("header.income_format") % wallet_details[3], SECONDARY_SIZE)
+	_full_wallet_details.append(UiParts.hourly_number(energy_rate))
+	UiParts.fit_text(_secondary[3], tr("purification.rate_hour") % wallet_details[3], SECONDARY_SIZE)
 	for index: int in wallets.size():
 		wallets[index].accessibility_name = tr(KEYS[index]) + " · " + _full_wallet_values[index]
 		wallets[index].accessibility_description = tr("purification.help" if index == 3 else KEYS[index] + "_help")

@@ -23,7 +23,7 @@ static func run(suite: RefCounted, page: SingularityScreen, shell: MainShell, ac
 	await suite._tap(header.wallets[3])
 	suite._check(shell._stat_popover._wallet_index == 3
 		and shell._stat_popover._wallet_rows.values[0].text == header._full_wallet_values[3]
-		and shell._stat_popover._wallet_rows.values[1].text == shell.tr("header.income_format") % header._full_wallet_details[3],
+		and shell._stat_popover._wallet_rows.values[1].text == shell.tr("purification.rate_hour") % header._full_wallet_details[3],
 		"Energy wallet popup reflects the live balance and rate.")
 	await suite._tap(shell._stat_popover._close)
 	await suite._tap(shell._navigation.tabs[0])

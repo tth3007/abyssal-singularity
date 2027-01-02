@@ -268,7 +268,9 @@ Mọi T nhân 100^(số Đột Phá đã có), kể cả sau Hợp Nhất. Hồn
 - Mốc Đột Phá B = 1e38 × 100^(số Đột Phá đã có), cần TS vòng ≥ 10.
 - Dị Chất = (2 + số Đột Phá đã có) × floor(sqrt(1 + log10(E/B))) + cấp Cường Hóa Dị Chất (§9).
 - Dị Chất thụ động sau Hợp Nhất dùng mốc nền 1e38, không nhân 100.
-- Giá đầu: Tinh Giới 10, Tinh Vân 5, Tinh Cầu 2, Tinh Thể 1. Mỗi đơn vị sinh 0.001 mỗi giây. Tăng giá ×1.6 và hệ số Nguyên Năng giữ nguyên.
+- Giá đầu của Tinh Giới, Tinh Vân, Tinh Cầu và Tinh Thể lần lượt là 10, 5, 2 và 1 Dị Chất. Giá tăng ×1,6 mỗi lần mua. Hệ số Khuếch Đại từ Nguyên Năng giữ nguyên ở 0,5.
+- Huy duyệt phương án B (TH-B2) ngày 02-01-2027. Mỗi đơn vị Tinh Giới sinh 0,004 Tinh Vân/giây, mỗi Tinh Vân sinh 0,003 Tinh Cầu/giây, mỗi Tinh Cầu sinh 0,002 Tinh Thể/giây và mỗi Tinh Thể sinh 0,001 Nguyên Năng/giây. Dẫn Năng chỉ nhân sản lượng Nguyên Năng (§9).
+- Mỗi tick dùng số dư đầu tick. Lần đầu tải save V2 cũ giữ nguyên số dư và áp dụng các hệ số mới cho thời gian vắng mặt theo §5 (tối đa 8 giờ). Cả khoảng chỉ dùng lượng đã lưu, không dồn tầng hay cộng bù cho thời gian đã quyết toán.
 
 ### 11.6. Save
 
@@ -289,4 +291,4 @@ Không đổi schema. Save đang chơi giữ Hồn Thạch, cặp, trận và b�
 
 ### 11.8. Giới hạn kiểm chứng
 
-Mô phỏng chỉ tính online: thong thả khoảng 19,9 giờ, tối ưu 15 giây khoảng 10,7 giờ đến Hợp Nhất. Chưa tính offline và hiệu ứng tự động của Phân Thân, chưa chơi trên máy thật. Theo mô phỏng (chưa trừ tiền mua), Nguyên Năng cuối mỗi vòng Đột Phá 2–10 là khoảng 33, 129, 289, 548, 1109, 2219, 4127, 7877 và 15869; vì vậy quyền Thiên Phú giá 10000 chỉ mua được ở vòng cuối dù mở từ ĐP7. Ám Điện mới được ước lượng bằng cách cộng thêm 1–2 Dị Chất mỗi Đột Phá, tổng thời gian đổi dưới 0,4 giờ.
+Mô phỏng chỉ tính online: thong thả khoảng 19,9 giờ, tối ưu 15 giây khoảng 10,7 giờ đến Hợp Nhất. Chưa tính offline và hiệu ứng tự động của Phân Thân, chưa chơi trên máy thật. Mô phỏng này dùng hệ số cũ 0,001/giây ở cả bốn tầng, trước TH-B2. Trong mô phỏng đó (chưa trừ tiền mua), Nguyên Năng cuối mỗi vòng Đột Phá 2–10 là khoảng 33, 129, 289, 548, 1109, 2219, 4127, 7877 và 15869; vì vậy quyền Thiên Phú giá 10000 chỉ mua được ở vòng cuối dù mở từ ĐP7. Ám Điện mới được ước lượng bằng cách cộng thêm 1–2 Dị Chất mỗi Đột Phá, tổng thời gian đổi dưới 0,4 giờ.

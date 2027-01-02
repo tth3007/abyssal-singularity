@@ -9,6 +9,7 @@ const ART := {
 	"star_orb": preload("res://assets/ui/icons/mvp2/purification/star_orb.png"),
 	"crystal": preload("res://assets/ui/icons/mvp2/purification/crystal.png"),
 }
+const ENERGY := preload("res://assets/ui/icons/mvp2/purification/energy.png")
 const AMPLIFIER := preload("res://assets/ui/concept/multiplier.png")
 const MATTER := preload("res://assets/ui/icons/mvp2/dark_matter.png")
 const MINT := Color("#a5f68a")
@@ -48,7 +49,9 @@ func _value(parent: Container, size: int) -> Label:
 
 
 func _build_tier(parent: VBoxContainer, id: String) -> void:
-	var row := UiParts.row(parent, 6)
+	var block := UiParts.stack(parent, 1)
+	block.size_flags_vertical = SIZE_EXPAND_FILL
+	var row := UiParts.row(block, 6)
 	row.custom_minimum_size.y = 58
 	row.size_flags_vertical = SIZE_EXPAND_FILL
 	row.add_child(UiParts.icon(ART[id], 43))
@@ -76,7 +79,24 @@ func _build_tier(parent: VBoxContainer, id: String) -> void:
 	var cost := _value(price_row, 13)
 	cost.mouse_filter = MOUSE_FILTER_IGNORE
 	cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Keep the downstream line aligned with the labels; give it the width below
+	# the price button too, so a full localized output never obscures the action.
+	var output_row := UiParts.row(block, 3)
+	var indent := Control.new()
+	indent.custom_minimum_size.x = 46
+	indent.mouse_filter = MOUSE_FILTER_IGNORE
+	output_row.add_child(indent)
+	output_row.add_child(UiParts.label("→", 11, true))
+	var index := ART.keys().find(id)
+	var target: String = ART.keys()[index + 1] if index + 1 < ART.size() else "energy"
+	var output_icon := UiParts.icon(ART.get(target, ENERGY), 14)
+	output_row.add_child(output_icon)
+	var output := _value(output_row, 11)
+	output.theme_type_variation = &"MutedLabel"
+	output.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	output.clip_text = false
 	_rows[id] = {"name": name_label, "owned": owned, "rate": rate,
+		"output": output, "output_icon": output_icon, "target": target,
 		"price": price, "cost": cost, "price_content": price_row, "quote": null}
 	price.pressed.connect(func() -> void:
 		var quote: PurificationQuote = _rows[id].quote
@@ -96,7 +116,9 @@ func refresh(view: Dictionary, game: GameManagerNode, active: bool) -> void:
 		row.quote = quote
 		UiParts.fit_text(row.name, tr("purification." + id), 14)
 		UiParts.fit_text(row.owned, tr("purification.owned") % UiParts.wallet_number(tier.owned), 12)
-		UiParts.fit_text(row.rate, tr("singularity.rate") % UiParts.wallet_number(incoming), 11)
+		UiParts.fit_text(row.rate, tr("purification.rate_hour") % UiParts.hourly_number(incoming), 11)
+		UiParts.fit_text(row.output, tr("purification.output_hour") % [
+			tr("purification." + row.target), UiParts.hourly_number(tier.output_per_second)], 11)
 		# The preceding tier produces this resource; this tier produces the next.
 		incoming = tier.output_per_second
 		UiParts.fit_text(row.cost, UiParts.wallet_number(BigNumber.parse(str(quote.cost)).serialize()) if quote.cost > 0 else "—", 13)

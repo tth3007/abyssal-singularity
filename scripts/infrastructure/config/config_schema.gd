@@ -5,7 +5,7 @@ const OBJECTS := {
 	"progression/phantoms": {"cooldown_ticks": "positive_count", "phantoms": "array"},
 	"progression/dark_hall": {"shop_gate": "positive_count", "dark_upgrades": "array"},
 	"generators/purification": {"price_growth_tenths": "positive_count",
-		"output_per_second": "positive_big", "amplification_factor": "positive", "tiers": "array"},
+		"amplification_factor": "positive", "tiers": "array"},
 	"progression/breakthrough": {"threshold": "positive_big", "threshold_growth": "positive_big",
 		"matter_base": "positive_count", "matter_per_stage": "count", "convergence_count": "positive_count",
 		"income_growth": "growth", "passive_factor": "positive", "seal_gift": "positive_count", "array_nodes": "array"},
@@ -38,7 +38,7 @@ const COLLECTIONS := {
 const RECORDS := {
 	"phantoms": {"id": "id", "gate": "positive_count", "cost": "positive_big"},
 	"dark_upgrades": {"id": "id", "gate": "positive_count", "step": "positive_count", "prices": "array"},
-	"tiers": {"id": "id", "base_cost": "positive_count"},
+	"tiers": {"id": "id", "base_cost": "positive_count", "output_per_second": "positive_big"},
 	"array_nodes": {"id": "id", "stage": "positive_count", "factor": "positive"},
 	"talents": {"id": "id", "branch": "id", "prerequisite": "id", "value": "positive", "condition": "count"},
 	"permissions": {"id": "id", "ts": "positive_count", "price": "count"},

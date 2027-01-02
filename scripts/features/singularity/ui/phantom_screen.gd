@@ -160,7 +160,7 @@ func refresh(active: bool) -> void:
 	_active = active
 	var view := game.phantoms.view()
 	UiParts.fit_text(_energy, tr("purification.energy") + " " + UiParts.wallet_number(view.energy), 15)
-	UiParts.fit_text(_rate, tr("singularity.rate") % UiParts.wallet_number(view.energy_rate), 12)
+	UiParts.fit_text(_rate, tr("purification.rate_hour") % UiParts.hourly_number(view.energy_rate), 12)
 	for item: Dictionary in view.rows:
 		var id: String = item.id
 		var row := rows[id]

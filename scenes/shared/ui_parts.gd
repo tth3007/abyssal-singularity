@@ -306,6 +306,17 @@ static func rate_number(value: float) -> String:
 	return wallet_number(amount.serialize()) if amount != null else "—"
 
 
+# Display-only conversion. Keep the original rate in the domain snapshot.
+static func hourly_number(rate: Dictionary, compact := false) -> String:
+	var source := BigNumber.deserialize(rate)
+	var amount := source.mul(BigNumber.parse("3600")) if source != null else null
+	if amount == null:
+		return "—"
+	if amount.compare(BigNumber.new()) > 0 and amount.compare(BigNumber.parse("0.1")) < 0:
+		return "<" + localized_decimal("0.1")
+	return compact_number(amount.serialize()) if compact else wallet_number(amount.serialize())
+
+
 static func speed_number(value: float) -> String:
 	var amount := BigNumber.from_factor(value)
 	return localized_decimal(number(amount.serialize(), 2 if value < 1.0 else 1, 1)) if amount != null else "—"

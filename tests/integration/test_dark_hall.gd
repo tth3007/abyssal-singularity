@@ -82,6 +82,7 @@ func _discount_and_production() -> void:
 	state.purification.bought[0] = 2
 	state.purification.owned[0] = BigNumber.parse("2")
 	_check(game.preview_purification("star_realm").cost == 18, "ceil(25.6 * 0.7) = 18")
+	state.purification.owned[2] = BigNumber.parse("3")
 	_check(game.buy_matter_upgrade(game.preview_dark_hall("energy_yield")).ok
 		and game.buy_matter_upgrade(game.preview_dark_hall("convergence_yield")).ok, "Buy both yield upgrades")
 	var ui := game.ui_snapshot("x1", "singularity")
@@ -90,6 +91,9 @@ func _discount_and_production() -> void:
 	var staged := state.simulation_copy()
 	var fork := game._runtime.fork_for_elapsed(staged, 100)
 	_check(not fork.has_failed() and staged.purification.energy.compare(BigNumber.parse("1.1")) == 0
+		and staged.purification.owned[1].compare(BigNumber.parse("1.8")) == 0
+		and staged.purification.owned[2].compare(BigNumber.parse("3.3")) == 0
+		and staged.purification.owned[3].compare(BigNumber.parse("10.6")) == 0
 		and staged.dark_matter == state.dark_matter + 11,
 		"Offline uses one start snapshot; bonuses act once, not cascading")
 	game._runtime.advance(0.25)
