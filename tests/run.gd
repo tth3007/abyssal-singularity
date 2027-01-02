@@ -18,7 +18,7 @@ var _failures := 0
 func _initialize() -> void:
 	# A script error can abort a function without terminating Godot.
 	# Only report success after all suites return their completion flag.
-	for suite: Callable in [_serialization, _arithmetic, _rounding, _time, _resources]:
+	for suite: Callable in [_serialization, _arithmetic, _rounding, _time, _resources, _config]:
 		if suite.call() != true:
 			printerr("Incomplete suite: ", suite.get_method())
 			quit(1)
@@ -131,3 +131,7 @@ func _resources() -> bool:
 	_check(load("res://resources/themes/dark_fantasy.tres") is Theme, "theme and font")
 	_check(load("res://assets/ui/backgrounds/rune_nebula_cover.tres") is AtlasTexture, "atlas")
 	return true
+
+
+func _config() -> bool:
+	return LinhAnConfigTests.run(_check)

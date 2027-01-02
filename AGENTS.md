@@ -2,7 +2,7 @@
 - Chủ sở hữu chốt 02-01-2027: V3 thiết kế lại toàn bộ tính năng từ đầu, chỉ giữ asset và concept UI V2. Tất cả gameplay cũ PENDING, không tự phục hồi code/UI scene cũ.
 - Chỉ từ latest origin/release3, PR base release3. Không chỉnh release, release2 hoặc merge dual vào nhánh code. Đọc quyết định mới nhất ở nhánh dual; phân biệt request V2 và V3.
 - Đọc CORE_V3_CONTRACT.md, GDD.md, ROADMAP.md, ARCHITECTURE.md, DATA_DESIGN.md, UI_DESIGN.md, UI_IMPLEMENTATION_SPEC.md, CODE_QUALITY.md, MODEL_ROUTING.md và GIT_WORKFLOW.md. Tài liệu docs/legacy-v2 chỉ tham chiếu lịch sử; không có hiệu lực gameplay V3.
-- Phần 1 Linh Ấn đã có hợp đồng gameplay được duyệt trong CORE_V3_CONTRACT.md; các phần khác chưa có. Chưa có UI thực thi, main scene, save, schema, phiên bản APK V3 được duyệt. Chỉ triển khai từng phạm vi Huy duyệt. Chưa tự chọn công thức, mở tính năng, build APK.
+- Phần 1 Linh Ấn đã có hợp đồng gameplay được duyệt trong CORE_V3_CONTRACT.md; các phần khác chưa có. R1 main scene tối thiểu và kiểu số lớn đã merge; R2 config 9 Ấn được kiểm schema lúc tải. Chưa có gameplay/UI thực thi Linh Ấn, save thực thi hoặc phiên bản APK V3. Chỉ triển khai từng phạm vi Huy duyệt. Chưa tự chọn công thức, mở tính năng, build APK.
 - Giữ asset gốc và visual theme; chỉ tạo scene/UI mới sau khi chốt. Test thực tế CI + QA tương ứng, tách logic/UI, không làm mất tài nguyên V2.
 
 ## Quy tắc mặc định (Huy, 02-01-2027)

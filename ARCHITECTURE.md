@@ -1,4 +1,4 @@
-# Core V3 — Bootstrap R1
+# Core V3 — Bootstrap R1 và config R2
 
 ## Chạy thử
 
@@ -12,8 +12,8 @@ godot --headless --quit-after 2
 godot --headless --script res://tests/run.gd
 ```
 
-Trong Editor, mở `project.godot`, chờ import và nhấn F5. Màn hình trống là chủ ý.
-Dòng `Core V3 ready` trong Output xác nhận main scene đã khởi tạo đồng hồ.
+Trong Editor, mở `project.godot`, chờ import và nhấn F5. Màn hình trống là chủ ý. Config 9 Ấn được load/validate trước ready.
+Dòng `Core V3 ready | Linh An config: 9 sigils` xác nhận config hợp lệ và main scene đã khởi tạo đồng hồ.
 Runner in `Core V3 PASS` và trả 0 khi mọi kiểm tra đạt, trả 1 nếu kiểm tra sai hoặc suite bị ngắt.
 
 ## Điểm vào và phụ thuộc
@@ -21,7 +21,7 @@ Runner in `Core V3 PASS` và trả 0 khi mọi kiểm tra đạt, trả 1 nếu 
 - `project.godot` → `scenes/main.tscn` → `scripts/bootstrap/main.gd`. Node gốc tạo `SystemTimeSource`, truyền vào `SessionClock` và giữ đồng hồ trong vòng đời scene. Không có autoload.
 - `scripts/time/time_source.gd` định nghĩa hai phép đọc. Chỉ adapter `system_time_source.gd` gọi Godot Time. `session_clock.gd` lấy hiệu hai mốc monotonic theo mili giây từ lúc khởi tạo. `utc_seconds()` trả giây Unix UTC nguyên, có thể nhảy hoặc lùi. Test truyền nguồn giả để di chuyển hai mốc độc lập.
 - `scripts/numbers/big_decimal.gd` là kiểu giá trị độc lập với scene và thời gian. `tests/run.gd` chạy trực tiếp qua SceneTree và kiểm tải theme, font và atlas.
-- Các feature sau sẽ nhận phụ thuộc từ điểm khởi tạo, giữ luật trong domain riêng. UI chỉ gửi intent và đọc view model. R1 chưa có config, gameplay, save, tính offline hoặc UI Linh Ấn.
+- Các feature sau sẽ nhận phụ thuộc từ điểm khởi tạo, giữ luật trong domain riêng. UI chỉ gửi intent và đọc view model. Nền R1 cùng config R2 đã validate; chưa gameplay, save, tính offline hoặc UI Linh Ấn.
 
 ## Hợp đồng BigDecimal
 
@@ -33,4 +33,8 @@ Runner in `Core V3 PASS` và trả 0 khi mọi kiểm tra đạt, trả 1 nếu 
 
 ## CI
 
-`.github/workflows/v3-asset-baseline.yml` chạy cho PR đích `release3` tại SHA đầu nhánh PR và push vào `release3`. Gate giữ manifest và ba cây tài nguyên tại mốc R5 `b6bf6f6`, bao gồm metadata ngoài manifest. Khi bổ sung tài nguyên cần review lại các hash tương ứng. CI giới hạn đường dẫn runtime, kiểm import, manifest sau import, khởi động scene và chạy runner. Lỗi hay cảnh báo Godot cũng làm job thất bại. Không export.
+`.github/workflows/v3-asset-baseline.yml` chạy cho PR đích `release3` tại SHA đầu nhánh PR và push vào `release3`. Gate giữ manifest và ba cây tài nguyên tại mốc R5 `b6bf6f6`, bao gồm metadata ngoài manifest. Khi bổ sung tài nguyên cần review lại các hash tương ứng. CI V3-CI-R2 nhận runtime/scene/test trong thư mục hợp lệ và JSON trong data; kiểm syntax JSON (kể cả duplicate keys và non-finite), không thư mục lạ; vẫn kiểm import, manifest sau import, khởi động scene và chạy runner. Lỗi hay cảnh báo Godot cũng làm job thất bại. Không export.
+
+
+## R2 config composition
+`data/linh_an/sigils.json` → `scripts/config/linh_an_config_loader.gd` → `LinhAnConfig` và `SigilDefinition`. JSON load/schema validation tại main, fail startup khi sai. Data được inject vào domain R3 sau, không ghi logic trong scene; BigDecimal lưu giá/tỉ lệ chính xác. Test độc lập `tests/linh_an_config_tests.gd` được runner R1 gọi. Hợp đồng data xem DATA_DESIGN.md.
