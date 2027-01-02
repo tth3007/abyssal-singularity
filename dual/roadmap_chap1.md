@@ -7,7 +7,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027, Claude.
 
 ## Đang chờ Huy
-Phân công request cho ChatGPT (nhắn "duyệt task team").
+Duyệt concept UI R5/G5 trước khi R6. Huy đã phân công 13:45.
 
 ## Claude
 
@@ -30,7 +30,7 @@ Phân công request cho ChatGPT (nhắn "duyệt task team").
 | G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Chưa làm |
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chưa làm |
 | G4 | Save và offline | R4 | G3 | Chưa làm |
-| G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Chưa làm |
+| G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Đang làm (ChatGPT) |
 | G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, VI/EN | R6 | G3, G5, H3 | Chưa làm |
 | G7 | Công cụ QA | R7 | G4 | Chưa làm |
 
@@ -38,7 +38,7 @@ Phân công request cho ChatGPT (nhắn "duyệt task team").
 
 | Mã | Việc | Cần xong trước | Trạng thái |
 |---|---|---|---|
-| H1 | Duyệt merge PR #98, phân công request | | PR đã merge, chờ phân công |
+| H1 | Duyệt merge PR #98, phân công request | | Xong, Huy phân công 13:45 |
 | H2 | Duyệt PR đổi CI | C4 | Chưa tới |
 | H3 | Duyệt concept UI và icon; chọn motip Kim, Thổ và tên tiếng Anh | G5 | Chưa tới |
 | H4 | Duyệt merge logic, save, UI | C5, C6, C7 | Chưa tới |
