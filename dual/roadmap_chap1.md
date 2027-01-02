@@ -26,7 +26,7 @@ Huy đã duyệt concept R5/G5 14:05. R1–R4 trước code R6.
 
 | Mã | Việc | Mã trong request | Cần xong trước | Trạng thái |
 |---|---|---|---|---|
-| G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Chưa làm |
+| G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Đang làm, Codex GPT-6.3 Astra High |
 | G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Chưa làm |
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chưa làm |
 | G4 | Save và offline | R4 | G3 | Chưa làm |
