@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R1–R6 merge; R7 độc lập code/test xong, chờ tích hợp
+- Trạng thái: R1–R6 đã merge; R7 GM độc lập xong, đang tích hợp QA runtime
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -129,3 +129,5 @@ R6 G1–G4 code/CI xong [PR #104](https://github.com/tth3007/abyssal-singularity
 16:43 Claude: [C7 lần 2](../completed/gpt_review-v3-linh-an-ui-r6_20270102_v2.md) đạt tại `421ca3b`, PR #104 chờ Huy duyệt merge. Sau merge mới tích hợp R7.
 
 16:43 Huy duyệt merge PR #104, release3 `587a011`. R7 tích hợp từ commit này.
+
+16:44 Huy báo R6 merge, kiểm PR #104 exact head `421ca3b` C7 lần 2 đạt, release3 `587a011ac4719a8724157aebdba914af2b1c173c`. Tiếp tục R7 đã phân công: branch features/new-v3-linh-an-qa-r7 head `ab1727514e50581e7885c53f16c5c1b3af8ad2f1`, đồng bộ base latest release3 bằng merge thường, nối GM 3 tab/Settings vào một QA session. Chỉ QA explicit flag, mặc định real không có GM, không đổi package/signing/version hoặc xuất APK. Test tích hợp, CI + ảnh VI exact head và Claude review trước Huy merge.
