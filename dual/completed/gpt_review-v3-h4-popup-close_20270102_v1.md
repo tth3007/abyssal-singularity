@@ -30,4 +30,4 @@
 
 Chưa kiểm: máy Android thật.
 
-**Lỗi có từ trước, tách riêng (H5):** chạm đúp mép phải nút "Nhận thưởng" offline mua nhầm Ấn bên dưới. Xem [request sửa](../requests/claude_v3-cham-dup-nhan-thuong-offline_20270102_v1.md).
+**Lỗi có từ trước, tách riêng (H5):** chạm đúp mép phải nút "Nhận thưởng" offline mua nhầm Ấn bên dưới. Xem [request sửa](../completed/claude_v3-cham-dup-nhan-thuong-offline_20270102_v1.md).

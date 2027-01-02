@@ -578,7 +578,7 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 |---|---|---|
 | MERGE-112 | Huy: "pass thì merge luôn" (19:05) | Nhánh đích `release3`. PR [#112](https://github.com/tth3007/abyssal-singularity/pull/112) head `f05ac2d`, đã merge `e3e3e95`. Chặn chạm đúp đóng bảng mua nhầm. Chưa xuất APK. |
 
-## 2027-01-02 19:38 — H5 chạm đúp Nhận thưởng offline ([request](requests/claude_v3-cham-dup-nhan-thuong-offline_20270102_v1.md))
+## 2027-01-02 19:38 — H5 chạm đúp Nhận thưởng offline ([request](completed/claude_v3-cham-dup-nhan-thuong-offline_20270102_v1.md))
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
