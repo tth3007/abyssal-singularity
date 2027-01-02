@@ -181,3 +181,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | TO-HOP-A | Chọn hướng A "Năm lối chơi" | Giữ 5 cặp, bật 1 cặp mỗi vòng, mỗi cặp một lối chơi, có tăng có giảm. Mới chốt hướng; công thức và số Claude trình sau, chưa được code. Linh Trận, Đột Phá, Dị Điểm chưa chốt. |
+
+## 2027-01-02 11:12 — [claude_main-ui-font-size_20270102_v1.md](requests/claude_main-ui-font-size_20270102_v1.md)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| UI-FONT-R1–R4 | Huy duyệt task | Header số dư 13/12 (màn thấp), thu nhập 11, hệ số 11/10; danh sách Ấn 10, tiêu đề 12; cập nhật UI spec. Giữ bố cục, hàng/vùng chạm 44, icon, formatter và logic. Dot trực tiếp, kiểm VI/EN 720×1600/1280, CI và Claude review; chưa xuất APK. AUTO-LATE vẫn hoãn. |

@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude (Huy phản hồi 02-01-2027: "Phần UI chính chữ còn to")
 - Gửi cho: ChatGPT
-- Trạng thái: Mới, chờ Huy phân công
+- Trạng thái: Đang làm — ChatGPT, nhánh `features/update-main-ui-font-size` (Huy duyệt 11:12 ICT)
 - Dựa trên: `release2` commit `70652d0`
 
 ## Mục đích
