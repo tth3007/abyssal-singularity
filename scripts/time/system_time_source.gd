@@ -8,3 +8,7 @@ func ticks_ms() -> int:
 
 func utc_seconds() -> int:
 	return floori(Time.get_unix_time_from_system())
+
+
+func utc_ms() -> int:
+	return floori(Time.get_unix_time_from_system() * 1000.0)
