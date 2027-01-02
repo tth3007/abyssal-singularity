@@ -246,5 +246,9 @@ Nhánh đích: `release3`.
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
-| V3-LA-DOI | Chọn "Đổi tay, tự đổi mở sau" | Phần 1 người chơi tự đổi Thạch thành Tinh Hoa bằng tay, có nút Đổi tất cả. Tự đổi là phần thưởng mở ở Tái Sinh. Công dụng khác của Thạch, công thức và số vẫn chờ Huy chốt; chưa được code hay tạo request. |
+| V3-LA-DOI | Chọn "Đổi tay, tự đổi mở sau" | Phần 1 người chơi tự đổi Thạch thành Tinh Hoa bằng tay, có nút Đổi tất cả. Tự đổi là phần thưởng mở ở Tái Sinh. Công thức và số vẫn chờ Huy chốt; chưa được code hay tạo request. |
 | V3-LA-NHIP | Chọn "Khoảng 2 giờ" | Mục tiêu nhịp: chơi liên tục mở đủ 9 Ấn lần đầu sau khoảng 2 giờ (mô phỏng 119 phút, giá mở mỗi Ấn tăng khoảng 6 lần). Mới chốt mục tiêu; bảng số cụ thể chờ Huy duyệt và sẽ chỉnh lại khi có Thăng Hoa, Tái Sinh. |
+| V3-LA-THACH | Mở Ấn mới cần Thạch của các Ấn cũ | Huy, 12:48: "Giờ mua ấn mới thì cần tài nguyên các ấn cũ". Claude đề xuất cùng một số lượng cho mỗi loại cũ, kèm Tinh Hoa; số lượng chưa duyệt. |
+| V3-LA-NAC | Đổi Thạch theo nấc 25%, 50%, 100% | Huy, 12:48: người chơi tự chọn nấc. 100% là đổi hết, không tự giữ lại (bổ sung cho V3-LA-DOI). |
+| V3-LA-ICON | Vẽ lại icon Ấn hình lục giác | Huy, 12:49: "Icon ấn sẽ vẽ lại, ấn hình lục giác motip như cũ". Kim và Thổ chưa có motip cũ. |
+| V3-LA-REQUEST | Chưa tạo request cho ChatGPT | Huy, 12:47: còn bổ sung thêm. Chỉ tạo khi Huy báo xong và duyệt bảng số. |
