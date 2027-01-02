@@ -566,7 +566,7 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 |---|---|---|
 | MERGE-111 | Huy: "pass thì merge luôn" (19:05) | Nhánh đích `release3`. PR [#111](https://github.com/tth3007/abyssal-singularity/pull/111) head `593b15b`, đã merge `628f4d9`. UI Cửu Cung, Tụ Linh và chặn chạm đúp Thăng Hoa. Chưa xuất APK. |
 
-## 2027-01-02 19:21 — H4 chạm đúp đóng bảng ([request](requests/claude_v3-cham-dup-dong-bang_20270102_v1.md))
+## 2027-01-02 19:21 — H4 chạm đúp đóng bảng ([request](completed/claude_v3-cham-dup-dong-bang_20270102_v1.md))
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|

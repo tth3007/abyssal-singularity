@@ -38,4 +38,4 @@
 
 Chưa kiểm: máy Android thật.
 
-**Lỗi có từ trước, tách riêng (H4):** chạm đúp "Đóng" hoặc "×" ở bảng Đổi Thạch mua nhầm Ấn bên dưới. Có ở cả base `117ede7`, không do PR này. Xem [request sửa](../requests/claude_v3-cham-dup-dong-bang_20270102_v1.md).
+**Lỗi có từ trước, tách riêng (H4):** chạm đúp "Đóng" hoặc "×" ở bảng Đổi Thạch mua nhầm Ấn bên dưới. Có ở cả base `117ede7`, không do PR này. Xem [request sửa](../completed/claude_v3-cham-dup-dong-bang_20270102_v1.md).
