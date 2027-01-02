@@ -208,3 +208,10 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | CORE3-CLEAN | Duyệt dọn nền V3 | Huy yêu cầu xóa code logic và UI cũ, chỉ giữ assets để gắn lại sau. Thực hiện trên nhánh công việc từ release3, PR chỉ vào release3. Giữ dữ liệu nghệ thuật gốc và nguồn/license nếu có; không sửa/xóa release2, release, save hoặc APK cũ. Không triển khai logic/gameplay mới ở bước này. |
+
+## 2027-01-02 11:50 — Core V3 / làm mới Markdown (task trực tiếp từ Huy, PR #95)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| CORE3-DOCS | Duyệt đồng bộ tài liệu | Huy yêu cầu đánh dấu pending phiên bản cũ và tạo bộ MD tương ứng V3. Giữ lịch sử V2 riêng trong docs/legacy-v2; 24 MD cũ có nhãn PENDING FOR V3, mọi trạng thái thực tế release2 giữ nguyên. Bộ V3 contract, GDD, roadmap, data/architecture/UI/workflow/routing chưa duyệt chi tiết. |
+| CORE3-CLEAN-PR | Chuẩn bị PR #95 | Head `c185a0011e657a4e93794b2acb17ff09697373c3` target release3 only; 228 file hình/icon/font, toàn bộ assets/art và theme giữ nguyên; không còn .gd/.tscn, runtime cũ, data, export. Minimal Godot project mở editor; không APK. Godot import, load theme/atlas/font và manifest PASS. CI asset-only mới chờ; merge cần Huy duyệt. |
