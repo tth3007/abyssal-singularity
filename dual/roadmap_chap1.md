@@ -1,13 +1,13 @@
 # Roadmap Phần 1: Linh Ấn (Core V3)
 
-Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code: `release3`. Luật và số: `CORE_V3_CONTRACT.md` Phần 1, PR [#98](https://github.com/tth3007/abyssal-singularity/pull/98). Chi tiết việc của ChatGPT: [request](requests/claude_v3-linh-an_20270102_v1.md).
+Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code: `release3`. Luật và số: `CORE_V3_CONTRACT.md` Phần 1, PR [#98](https://github.com/tth3007/abyssal-singularity/pull/98). Chi tiết việc của ChatGPT: [request](completed/claude_v3-linh-an_20270102_v1.md).
 
 **Cách cập nhật:** ai làm xong hoặc đổi trạng thái thì sửa dòng của mình trong cùng lượt, kèm số PR, và commit thẳng vào `dual`. Trạng thái: Chưa làm, Đang làm, Chờ review, Chờ Huy, Xong.
 
-Cập nhật lần cuối: 02-01-2027 16:44, ChatGPT.
+Cập nhật lần cuối: 02-01-2027 16:57, ChatGPT.
 
 ## Đang chờ Huy
-R6 #104 đã merge `587a011`, C7 lần 2 đạt. R7 GM QA đang tích hợp, chờ CI/ảnh/review; chưa APK.
+R1–R6 merge; R7 PR #105 code/CI/ảnh xong, chờ Claude review QA cuối và C8 tổng hợp, sau đó Huy duyệt merge. Chưa APK.
 
 ## Claude
 
@@ -32,7 +32,7 @@ R6 #104 đã merge `587a011`, C7 lần 2 đạt. R7 GM QA đang tích hợp, ch�
 | G4 | Save và offline | R4 | G3 | Xong, C6 đạt, PR #103 merge `6378fa2` |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
 | G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | G1–G4 code/CI xong `421ca3b`, 1027+372 test, C7 đạt, merge release3 `587a011` |
-| G7 | Công cụ QA | R7 | G4, G6 | GM độc lập `ab17275` đạt 419 test; đang tích hợp QA runtime từ release3 `587a011` |
+| G7 | Công cụ QA | R7 | G4, G6 | Code/CI xong PR #105 `2659d5b`, 1880 test tổng, 10 ảnh GM; chờ [review](requests/gpt_review-v3-linh-an-qa-r7_20270102_v1.md) |
 
 ## Huy
 
