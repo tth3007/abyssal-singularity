@@ -4,10 +4,10 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 
 **Cách cập nhật:** ai làm xong hoặc đổi trạng thái thì sửa dòng của mình trong cùng lượt, kèm số PR, và commit thẳng vào `dual`. Trạng thái: Chưa làm, Đang làm, Chờ review, Chờ Huy, Xong.
 
-Cập nhật lần cuối: 02-01-2027, sau C7, Claude.
+Cập nhật lần cuối: 02-01-2027 16:32, ChatGPT.
 
 ## Đang chờ Huy
-Phân công ChatGPT sửa [G1–G4](requests/claude_linh-an-ui-r6-fixes-2_20270102_v1.md) trên PR #104. PR #104 chưa được merge. R7 GM 3 tab đang làm độc lập.
+Huy duyệt G1–G4, đang làm tại PR #104; R7 độc lập code/test xong, chờ R6 merge rồi tích hợp. Chờ C7 lần 2 và duyệt merge R6.
 
 ## Claude
 
@@ -31,8 +31,8 @@ Phân công ChatGPT sửa [G1–G4](requests/claude_linh-an-ui-r6-fixes-2_202701
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Xong, PR #102 merge `569051d` |
 | G4 | Save và offline | R4 | G3 | Xong, C6 đạt, PR #103 merge `6378fa2` |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
-| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | Cần sửa G1–G4 trên PR #104 |
-| G7 | Công cụ QA | R7 | G4; tích hợp G6 | Đang làm độc lập song song R6, Dot, base `6378fa2` |
+| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | Đang sửa G1–G4 PR #104 theo Huy duyệt 16:32 |
+| G7 | Công cụ QA | R7 | G4; tích hợp G6 | Code/harness độc lập xong `ab17275`, 130 service + 289 GM UI, chờ R6 merge và tích hợp/CI/ảnh |
 
 ## Huy
 
