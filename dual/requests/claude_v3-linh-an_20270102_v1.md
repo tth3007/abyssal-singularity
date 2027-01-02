@@ -17,7 +17,7 @@ Dựng bản chơi được đầu tiên của Core V3 với Phần 1 Linh Ấn.
 | R1 | nặng | Bootstrap: main scene, composition root, kiểu số lớn, nguồn thời gian thay được khi test, test runner. Đổi CI để cho phép code nhưng vẫn kiểm `ASSET_MANIFEST.sha256`. PR này đổi CI nên cần Huy duyệt |
 | R2 | vừa | Config JSON 9 Ấn theo §1.2, có kiểm tra schema lúc tải |
 | R3 | nặng | Logic §1.3–1.5: chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch, phần giữ. Logic tách khỏi UI, mỗi thao tác là một giao dịch |
-| R4 | nặng | Save và offline §1.6–1.7 |
+| R4 | nặng | Save và offline §1.6–1.7. Thạch offline và mốc thời gian mới phải nằm trong cùng một lần ghi save (V3-LA-SAVE-OFF, Huy duyệt 02-01-2027 14:48) |
 | R5 | vừa | Concept UI màn Linh Ấn và bảng Đổi Thạch, 9 icon Ấn lục giác, 9 icon Thạch. Gửi Huy duyệt trước khi code UI |
 | R6 | vừa | Code UI §1.8, VI; EN pending (Huy 13:59) |
 | R7 | vừa | Công cụ QA: chỉnh tài nguyên, cấp, tua thời gian, chỉ có ở bản QA |
