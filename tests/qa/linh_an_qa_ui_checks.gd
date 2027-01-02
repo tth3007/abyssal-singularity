@@ -45,6 +45,18 @@ func _run() -> void:
 			_check(view._scroll.size.x <= 320 and view._scroll.size.y > 200, "scroll body fits")
 			_check(view._scroll.get_global_rect().end.y < view.size.y - 75, "status/footer pinned")
 			_check_controls(view, view.size.x)
+			if tab == 2:
+				var icons := view._content.find_children("SigilIcon", "TextureRect", true, false)
+				_check(icons.size() == 9, "N3 all sigils have fixed icons")
+				for icon: TextureRect in icons:
+					_check(icon.size.x >= 22 and icon.size.y >= 22 and icon.texture != null, "N3 icon ≥22 px including Thời Không")
+		# A drag over either the active or inactive tab must leave exactly
+		# one visual selection, agreeing with the content, at both sizes.
+		for index in [2, 0]:
+			await _gesture(view._tabs[index], 12)
+			_check(view._tab == 2 and _selected_tabs(view) == [2], "N1 drag preserves selected tab")
+		await _gesture(view._tabs[1], 0)
+		_check(view._tab == 1 and _selected_tabs(view) == [1], "N1 ordinary tap selects only one tab")
 	view._switch_tab(1)
 	await process_frame
 	await process_frame
@@ -55,6 +67,44 @@ func _run() -> void:
 		_check(rows[id]._apply.disabled, "empty input cannot apply")
 	_check(not rows["moc"]._input.editable, "locked input disabled")
 	var kim: LinhAnQaWalletRow = rows["kim"]
+	var essence: LinhAnQaWalletRow = rows[""]
+	essence._input.text = "12345"
+	# The touch must start directly over an editable LineEdit rather than
+	# the row title or purchase button. Preserve input/caret/focus.
+	for drag: float in [12.0, 100.0]:
+		view._scroll.scroll_vertical = 0
+		await process_frame
+		essence._input.grab_focus()
+		essence._input.caret_column = 3
+		var changes := _changes
+		await _gesture(essence._input, drag)
+		_check(view._scroll.scroll_vertical > 0, "N2 drag beginning on input scrolls")
+		_check(_changes == changes and essence._input.text == "12345", "N2 drag does not edit or commit")
+		_check(essence._input.has_focus() and essence._input.caret_column == 3, "N2 focused field preserves caret/focus")
+	view._scroll.scroll_vertical = 0
+	await process_frame
+	essence._input.release_focus()
+	await _gesture(essence._input, 100)
+	_check(view._scroll.scroll_vertical > 0 and not essence._input.has_focus(), "N2 unfocused field drag scrolls without focus")
+	_check(essence._input.text == "12345", "N2 unfocused drag preserves text")
+	view._scroll.scroll_vertical = 0
+	await process_frame
+	await _gesture(rows["moc"]._input, 100)
+	_check(view._scroll.scroll_vertical > 0 and not rows["moc"]._input.editable, "N2 locked field can scroll without editing")
+	view._scroll.scroll_vertical = 0
+	await process_frame
+	await _gesture(essence._input, 0)
+	_check(essence._input.has_focus(), "N2 simple tap focuses field")
+	essence._input.clear()
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.unicode = 53
+	key.keycode = KEY_5
+	Input.parse_input_event(key)
+	Input.flush_buffered_events()
+	await process_frame
+	_check(essence._input.text == "5", "N2 focused input still types")
+	essence.clear_input()
 	kim._input.text = "9007199254740993"
 	kim._update_button()
 	_check(not kim._apply.disabled, "valid input enables row action")
@@ -132,7 +182,15 @@ func _check_controls(node: Node, width: float) -> void:
 		_check_controls(child, width)
 
 
-func _gesture(button: Button, drag: float) -> void:
+func _selected_tabs(view: LinhAnQaView) -> Array[int]:
+	var selected: Array[int] = []
+	for i in view._tabs.size():
+		if view._tabs[i].button_pressed:
+			selected.append(i)
+	return selected
+
+
+func _gesture(button: Control, drag: float) -> void:
 	var transform_ := root.get_stretch_transform()
 	var origin := transform_ * button.get_global_rect().get_center()
 	var finish := origin

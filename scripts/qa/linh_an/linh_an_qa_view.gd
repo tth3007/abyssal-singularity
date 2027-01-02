@@ -31,6 +31,11 @@ var _dragged := false
 var _origin := Vector2.ZERO
 var _scale := Vector2.ONE
 var _action_blocked := false
+var _field: LineEdit
+var _field_scroll_start := 0
+var _field_previous_focus: Control
+var _field_previous_caret := 0
+var _field_previous_selection := Vector2i(-1, -1)
 
 
 func bind(config: LinhAnConfig, session: LinhAnQaSession) -> void:
@@ -137,13 +142,20 @@ func _build() -> void:
 
 func _switch_tab(index: int) -> void:
 	if not _can_act():
+		_sync_tabs()
 		return
 	_tab = index
-	for i in _tabs.size():
-		_tabs[i].set_pressed_no_signal(i == index)
+	_sync_tabs()
 	_scroll.scroll_vertical = 0
 	_status.text = ""
 	_content.show_tab(index)
+
+
+func _sync_tabs() -> void:
+	# Native toggle state can change before pressed even if the gesture guard
+	# rejects the tab change. The view's actual tab is authoritative.
+	for i in _tabs.size():
+		_tabs[i].set_pressed_no_signal(i == _tab)
 
 
 func _result(ok: bool) -> void:
@@ -228,7 +240,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and _touch < 0:
 			_touch = event.index
-			_begin(event.position)
+			# Godot may emit the emulated mouse press before this touch.
+			# Keep the pre-press field state captured by that initial event.
+			if not _mouse:
+				_begin(event.position)
 		elif event.index == _touch:
 			_move(event.position)
 			if event.canceled:
@@ -236,6 +251,7 @@ func _input(event: InputEvent) -> void:
 			_touch = -1
 	elif event is InputEventScreenDrag and event.index == _touch:
 		_move(event.position)
+		_scroll_from_field(event.position)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed and _touch < 0:
 			_mouse = true
@@ -245,6 +261,11 @@ func _input(event: InputEvent) -> void:
 			_mouse = false
 	elif event is InputEventMouseMotion and _mouse:
 		_move(event.position)
+		_scroll_from_field(event.position)
+	elif event is InputEventMouseMotion and _touch >= 0 and _field != null and _dragged:
+		# A touch may also emit mouse motion. Do not duplicate the scroll or
+		# turn the same physical drag into a text-selection gesture.
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_accept") and _touch < 0 and not _mouse:
 		_dragged = false
 
@@ -253,6 +274,38 @@ func _begin(point: Vector2) -> void:
 	_origin = point
 	_scale = get_global_transform_with_canvas().get_scale().abs()
 	_dragged = false
+	_field = null
+	if _scroll == null or _question != null or not _scroll.get_global_rect().has_point(point):
+		return
+	for node in _content.find_children("*", "LineEdit", true, false):
+		var input := node as LineEdit
+		if input.is_visible_in_tree() and input.get_global_rect().has_point(point):
+			_field = input
+			_field_scroll_start = _scroll.scroll_vertical
+			_field_previous_focus = get_viewport().gui_get_focus_owner()
+			_field_previous_caret = input.caret_column
+			_field_previous_selection = Vector2i(input.get_selection_from_column(), input.get_selection_to_column()) if input.has_selection() else Vector2i(-1, -1)
+			break
+
+
+func _scroll_from_field(point: Vector2) -> void:
+	if not is_instance_valid(_field) or not _dragged:
+		return
+	# LineEdit consumes drag input before it reaches ScrollContainer. Only
+	# gestures that begin over a field need this explicit scroll route.
+	_scroll.scroll_vertical = _field_scroll_start + roundi((_origin.y - point.y) / _scale.y)
+	_field.caret_column = _field_previous_caret
+	if _field_previous_selection.x >= 0:
+		_field.select(_field_previous_selection.x, _field_previous_selection.y)
+	else:
+		_field.deselect()
+	# A tap retains native focus, keyboard, caret and editing. A drag should
+	# not change which field was focused before the gesture.
+	if is_instance_valid(_field_previous_focus):
+		_field_previous_focus.grab_focus()
+	elif _field.has_focus():
+		_field.release_focus()
+	get_viewport().set_input_as_handled()
 
 
 func _move(point: Vector2) -> void:

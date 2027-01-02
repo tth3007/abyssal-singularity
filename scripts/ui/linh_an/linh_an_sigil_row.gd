@@ -12,6 +12,10 @@ var _icon: TextureRect
 var _seal: LinhAnSeal
 var _title: Label
 var _level: Label
+var _level_icon: TextureRect
+var _stages: Array[LinhAnStamp] = []
+var _next_tap := 0
+const TAP_GUARD_MS := 350
 var _asc_icon: TextureRect
 var _asc_count: Label
 var _production_icon: TextureRect
@@ -35,11 +39,17 @@ func setup(item: SigilDefinition, index: int) -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_icon = S.picture(self, S.texture("sigils", item.id), Rect2(3, 8, 38, 38))
 	_seal = LinhAnSeal.new()
-	S.place(_seal, self, Rect2(6, 10, 32, 32))
+	S.place(_seal, self, Rect2(3, 8, 38, 38))
 	_title = S.label(self, item.name_vi, Rect2(46, 2, 159, 18), 12)
-	_level = S.label(self, "", Rect2(100, 2, 48, 18), 10, S.MUTED)
-	_asc_icon = S.picture(self, S.ASCEND, Rect2(160, 5, 12, 12))
-	_asc_count = S.label(self, "", Rect2(172, 2, 20, 18), 10, S.GOLD)
+	_level_icon = S.picture(self, preload("res://assets/ui/icons/rune_detail_level.png"), Rect2(124, 5, 10, 12))
+	_level = S.label(self, "", Rect2(136, 2, 42, 18), 10, S.MUTED)
+	_asc_icon = S.picture(self, S.ASCEND, Rect2(179, 5, 11, 12))
+	_asc_count = S.label(self, "", Rect2(191, 2, 14, 18), 10, S.GOLD)
+	for i in range(3):
+		var mark := LinhAnStamp.new()
+		S.place(mark, self, Rect2(152 + i * 17, 4, 14, 14))
+		mark.hide()
+		_stages.append(mark)
 	_production_icon = S.picture(self, S.texture("stones", item.id), Rect2(46, 20, 13, 13))
 	_production = S.label(self, "", Rect2(62, 19, 143, 15), 10)
 	_require_essence = S.picture(self, S.ESSENCE, Rect2(46, 34, 12, 12))
@@ -54,8 +64,14 @@ func setup(item: SigilDefinition, index: int) -> void:
 
 
 func _pressed() -> void:
-	if not _action.is_empty() and not _button.disabled:
-		intent.emit(_action, definition.id)
+	if _action.is_empty() or _button.disabled:
+		return
+	if _action == "unlock":
+		var now := Time.get_ticks_msec()
+		if now < _next_tap:
+			return
+		_next_tap = now + TAP_GUARD_MS
+	intent.emit(_action, definition.id)
 
 
 func refresh(adapter: LinhAnUIAdapter, state: LinhAnState, previous: String) -> void:
@@ -64,9 +80,16 @@ func refresh(adapter: LinhAnUIAdapter, state: LinhAnState, previous: String) -> 
 	var quote: LinhAnQuote
 	if not unlocked:
 		quote = adapter.quote("unlock", definition.id)
-	_seal.visible = not unlocked and quote == null
-	_icon.modulate = Color.WHITE if unlocked or quote != null else Color(0.6, 0.6, 0.6, 0.52)
+	_seal.visible = not unlocked
+	_icon.modulate = Color.WHITE if unlocked else Color(1, 1, 1, 0.68 if quote != null else 0.34)
 	_level.visible = unlocked
+	_level_icon.visible = unlocked
+	for i in range(3):
+		var mark := _stages[i]
+		mark.visible = quote != null and not unlocked
+		if mark.visible:
+			mark.set_kind(LinhAnStamp.Kind.DONE if i < state.broken_seals else (
+				LinhAnStamp.Kind.CURRENT if i == state.broken_seals else LinhAnStamp.Kind.LOCKED))
 	_asc_icon.visible = unlocked
 	_asc_count.visible = unlocked
 	_production_icon.visible = unlocked
@@ -96,17 +119,10 @@ func refresh(adapter: LinhAnUIAdapter, state: LinhAnState, previous: String) -> 
 
 func _update_open(adapter: LinhAnUIAdapter, state: LinhAnState, row: LinhAnState.Sigil) -> void:
 	_title.position.y = 2
-	var title_width := minf(S.FONT.get_string_size(definition.name_vi, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 3, 84.0)
-	_title.size.x = title_width
+	# Three fixed columns; long names fit without shifting level/ascension.
+	_title.size.x = 76
 	S.fit(_title, definition.name_vi, 12)
-	var lv := "%d/%d" % [row.level, row.cap()]
-	var lv_w := S.FONT.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 2
-	_level.position.x = 46 + title_width
-	_level.size.x = lv_w
-	S.fit(_level, lv, 10, S.MUTED)
-	_asc_icon.position.x = _level.position.x + lv_w + 2
-	_asc_count.position.x = _asc_icon.position.x + 12
-	_asc_count.size.x = 205 - _asc_count.position.x
+	S.fit(_level, "%d/%d" % [row.level, row.cap()], 10, S.MUTED)
 	S.fit(_asc_count, str(row.ascensions), 10, S.GOLD)
 	_production.position = Vector2(62, 19)
 	_production.size.x = 143
@@ -157,38 +173,48 @@ func _update_open(adapter: LinhAnUIAdapter, state: LinhAnState, row: LinhAnState
 
 func _update_next(adapter: LinhAnUIAdapter, state: LinhAnState, quote: LinhAnQuote) -> void:
 	_title.position.y = 2
-	_title.size.x = 159
+	_title.size.x = 100
 	S.fit(_title, definition.name_vi, 12)
-	_production.position = Vector2(46, 17)
-	_production.size.x = 159
-	S.fit(_production, "%d giây / lượt" % definition.cycle_seconds, 10, S.MUTED)
 	_require_essence.visible = true
+	_require_essence.position = Vector2(46, 20)
 	_require_gold.visible = true
-	_require_gold.position = Vector2(60, 28)
-	_require_gold.size.x = 145
-	_require_essence.position.y = 29
-	S.fit(_require_gold, S.format_amount(state.essence) + "/" + S.format_amount(quote.cost, true), 10, S.balance_color(state.essence, quote.cost))
-	_require_amount.visible = true
-	_require_amount.position = Vector2(46, 40)
-	_require_amount.size.x = 159
-	var enough := 0
+	_require_gold.position = Vector2(61, 19)
+	_require_gold.size.x = 144
+	S.fit(_require_gold, S.format_amount(quote.cost, true), 11, S.balance_color(state.essence, quote.cost))
+	_production.position = Vector2(46, 35)
+	_production.size.x = 159
 	var details := PackedStringArray()
-	for id in quote.stones:
-		var required: BigDecimal = quote.stones[id]
-		var owned := state.sigils[id].stones
-		if owned.compare(required) >= 0:
-			enough += 1
-		details.append(adapter.config.find_sigil(id).stone_name_vi + ": " + owned.serialize() + "/" + required.serialize())
-	var each := S.format_amount(definition.unlock_stones_each_prior, true)
-	S.fit(_require_amount, "%d/%d loại đủ %s Thạch" % [enough, quote.stones.size(), each], 10,
-		S.GOLD if enough == quote.stones.size() else S.RED)
+	if quote.seal == 3:
+		var enough := 0
+		for id in quote.stones:
+			var required: BigDecimal = quote.stones[id]
+			var owned := state.sigils[id].stones
+			if owned.compare(required) >= 0:
+				enough += 1
+			details.append(adapter.config.find_sigil(id).stone_name_vi + ": " + owned.serialize() + "/" + required.serialize())
+		var each := S.format_amount(definition.unlock_stones_each_prior, true)
+		S.fit(_production, "%d/%d loại đủ %s Thạch" % [enough, quote.stones.size(), each], 10,
+			S.GOLD if enough == quote.stones.size() else S.RED)
+	else:
+		S.fit(_production, "Phong %d/3" % quote.seal, 10, S.MUTED)
 	_action = "unlock"
 	_button.disabled = not LinhAnGame.can(quote)
 	S.button_icon_visible(_button, false)
-	S.button_text(_button, "Mở Ấn")
+	S.button_text(_button, "Mở Ấn" if quote.seal == 3 else "Phá phong", 11)
 	S.button_style(_button, false, true)
-	_button.tooltip_text = "Mở " + definition.name_vi + " · " + quote.cost.serialize() + " Tinh Hoa\n" + "\n".join(details)
+	_button.tooltip_text = _button.accessibility_name + " · " + definition.name_vi + " · " + quote.cost.serialize() + " Tinh Hoa" + (
+		"\n" + "\n".join(details) if not details.is_empty() else "")
 
 
 func progress(row: LinhAnState.Sigil) -> void:
 	_fill.size.x = 159.0 * float(row.phase_ms) / float(definition.cycle_seconds * 1000)
+
+## Brief non-blocking acknowledgement after a durable final seal commit.
+func flash_open() -> void:
+	for i in range(3):
+		var mark := LinhAnStamp.new()
+		mark.set_kind(LinhAnStamp.Kind.DONE)
+		S.place(mark, self, Rect2(4 + 12 * i, 36, 11, 11))
+		var fade := create_tween()
+		fade.tween_property(mark, "modulate:a", 0.0, 0.18)
+		fade.tween_callback(mark.queue_free)

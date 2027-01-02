@@ -98,10 +98,30 @@ func _build_sigil_time() -> void:
 	self.add_child(grid)
 	var group := ButtonGroup.new()
 	for definition in _config.sigils:
-		var button := LinhAnQaSkin.button(definition.name_vi, &"RuneBuyMode", 10)
-		button.icon = load("res://assets/v3/linh_an/sigils/" + definition.id + ".png") as Texture2D
-		button.expand_icon = true
-		button.add_theme_constant_override("icon_max_width", 22)
+		var button := LinhAnQaSkin.button("", &"RuneBuyMode", 10)
+		button.accessibility_name = definition.name_vi
+		button.tooltip_text = definition.name_vi
+		# Native Button icon expansion shares one width budget with the label.
+		# Fixed icon + separate text guarantees the long Thời Không Ấn label
+		# never reduces its icon to a dot.
+		var stack := VBoxContainer.new()
+		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stack.alignment = BoxContainer.ALIGNMENT_CENTER
+		stack.add_theme_constant_override("separation", 0)
+		button.add_child(stack)
+		stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var icon := TextureRect.new()
+		icon.name = "SigilIcon"
+		icon.texture = load("res://assets/v3/linh_an/sigils/" + definition.id + ".png") as Texture2D
+		icon.custom_minimum_size = Vector2(22, 22)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stack.add_child(icon)
+		var title := LinhAnQaSkin.label(definition.name_vi, 10)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stack.add_child(title)
 		button.toggle_mode = true
 		button.button_group = group
 		var selected_style := StyleBoxFlat.new()

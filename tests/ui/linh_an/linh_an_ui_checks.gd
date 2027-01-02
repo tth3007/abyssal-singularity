@@ -37,7 +37,7 @@ func _run() -> void:
 	check(view._count.text == "Linh Ấn (4/9)", "live unlock count")
 	check(view._rows[1]._button.get_node("Visual/Text").text == "Thăng Hoa", "ascension CTA")
 	check(view._rows[1]._button.disabled, "ascension missing funds")
-	check(view._rows[4]._button.get_node("Visual/Text").text == "Mở Ấn", "next unlock CTA")
+	check(view._rows[4]._button.get_node("Visual/Text").text == "Phá phong", "next seal CTA (HD4)")
 	check(not view._rows[4]._button.disabled, "3420 covers first Thổ seal (§1.10)")
 	fixture.game.state.essence = BigDecimal.parse("2159")
 	view.refresh(true)
@@ -45,6 +45,20 @@ func _run() -> void:
 	fixture.game.state.essence = BigDecimal.parse("3420")
 	view.refresh(true)
 	check(view._rows[5]._seal.visible and not view._rows[5]._button.visible, "later locked")
+	check(view._rows[4]._seal.visible and view._rows[4]._stages[0].kind == LinhAnStamp.Kind.CURRENT, "next seal locked, first gold")
+	check(view._claim_dot.visible, "earned milestone gold dot")
+	check(view._claim_open.size.x >= 44 and view._claim_open.size.y >= 44, "claim launcher hitbox")
+	for row in view._rows:
+		check(row._level.position.x == view._rows[0]._level.position.x and row._asc_icon.position.x == view._rows[0]._asc_icon.position.x, "fixed grid " + row.definition.id)
+	view.open_claims()
+	await process_frame
+	check(view._claims.visible and not view._claims._claim.disabled, "popup target ready")
+	var shown := view._claim_quote.sigil_id
+	view._claims._tiles[2].pressed.emit()
+	check(view._claim_quote.sigil_id == shown and view._claims._selected == 2, "browse read-only, target stays")
+	_check_labels(view)
+	view.handle_back()
+	check(not view._claims.visible, "Back closes milestones")
 	check(view._wallet_amounts[4].text == "—", "locked wallet")
 	_check_labels(view)
 	var count := fixture.quote_calls
@@ -108,6 +122,10 @@ func _run() -> void:
 		view._rows[4]._button.pressed.emit()
 		check(fixture.game.state.broken_seals == seal and fixture.game.state.sigils.tho.level == 0,
 			"one unlock dispatch per seal")
+		view._rows[4]._button.pressed.emit()
+		check(fixture.game.state.broken_seals == seal, "H2 rapid tap cannot pay next seal")
+		OS.delay_msec(370)
+	check(view._rows[4]._button.get_node("Visual/Text").text == "Mở Ấn", "third seal CTA")
 	view._rows[4]._button.pressed.emit()
 	check(fixture.game.state.sigils["tho"].level == 1, "unlock dispatch")
 	view.open_exchange()
@@ -122,6 +140,15 @@ func _run() -> void:
 	check(view._count.text == "Linh Ấn (9/9)", "nine open")
 	for row in view._rows:
 		check(row._button.disabled and row._button.get_node("Visual/Text").text == "Tối đa", "max asc cap " + row.definition.id)
+	_check_labels(view)
+	for sigil in fixture.game.state.sigils.values():
+		sigil.claimed = 6
+	view.refresh(true)
+	check(not view._claim_dot.visible, "all 54 claimed no gold dot")
+	view.open_claims()
+	check(view._claims._total.text == "54/54" and not view._claims._claim.visible, "all 54 view remains readable")
+	_check_labels(view)
+	view.close_popup()
 	view.open_exchange()
 	await process_frame
 	root.size = Vector2i(720, 1280)
@@ -144,6 +171,7 @@ func _run() -> void:
 	await _test_real_touch()
 	view.free()
 	await _touch_seal()
+	await _test_claim_main()
 	await preload("res://tests/ui/linh_an/linh_an_lifecycle_checks.gd").new().run(self, check)
 	print("R6 standalone UI: %d/%d" % [checks - failures, checks])
 	quit(0 if failures == 0 else 1)
@@ -202,6 +230,7 @@ func _test_real_touch() -> void:
 	for definition in fixture.config.sigils:
 		var row := fixture.game.state.sigils[definition.id]
 		row.level = 1
+		row.claimed = 0
 		row.ascensions = 0
 		row.stones = BigDecimal.parse("1000000")
 		row.phase_ms = 0
@@ -276,3 +305,55 @@ func _touch_seal() -> void:
 		and state.sigils.moc.level == 0 and button.disabled, "two taps with funds for one seal")
 	main.free()
 	check(save.cleanup(), "clean seal fixture")
+
+
+## Actual touch, durable session, multiple ready goals and blocked double-tap.
+func _test_claim_main() -> void:
+	var save := SaveFixture.new()
+	var initial := save.player()
+	initial.sigils.kim.level = 50
+	initial.essence = BigDecimal.parse("1000")
+	check(save.seed_save(initial), "seed claim Main")
+	var main := preload("res://scenes/main.tscn").instantiate()
+	main.time_source = save.clock
+	main.save_root = save.directory
+	main.store_override = save.store
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	check(main.view._claim_dot.visible, "real Main earned dot")
+	await _gesture(main.view._claim_open, 0)
+	check(main.view._claims.visible, "actual open milestone popup")
+	var claim_button: Button = main.view._claims._claim
+	await _gesture(claim_button, 0)
+	await _gesture(claim_button, 0)
+	check(save.committed().state.sigils.kim.claimed == 1 and
+		save.committed().state.sigils.kim.stones.serialize() == "10", "H2 double claim only one durable reward")
+	OS.delay_msec(370)
+	await _gesture(claim_button, 0)
+	check(save.committed().state.sigils.kim.claimed == 2 and
+		save.committed().state.sigils.kim.stones.serialize() == "110", "next ready milestone after guard")
+	OS.delay_msec(370)
+	save.store.fault = "write"
+	await _gesture(claim_button, 0)
+	check(save.committed().state.sigils.kim.claimed == 2 and main.view._claim_dot.visible, "failed save keeps reward pending")
+	save.store.fault = ""
+	OS.delay_msec(370)
+	await _gesture(claim_button, 0)
+	check(save.committed().state.sigils.kim.claimed == 3 and
+		save.committed().state.sigils.kim.stones.serialize() == "710", "retry earns once")
+	check(not main.view._claim_dot.visible, "no ready milestone after claims")
+	main.view.handle_back()
+	check(not main.view._claims.visible, "main Back closes popup")
+	# Two *funded* seal stages must also require separate non-rapid taps.
+	var unlock_button: Button = main.view._rows[1]._button
+	main.view._scroll.scroll_vertical = 0
+	await process_frame
+	await _gesture(unlock_button, 0)
+	await _gesture(unlock_button, 0)
+	check(save.committed().state.broken_seals == 1, "H2 funded rapid double seal pays once")
+	OS.delay_msec(370)
+	await _gesture(unlock_button, 0)
+	check(save.committed().state.broken_seals == 2, "next seal after guard")
+	main.free()
+	check(save.cleanup(), "clean milestone fixture")

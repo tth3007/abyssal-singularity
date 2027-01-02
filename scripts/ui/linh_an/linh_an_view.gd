@@ -31,6 +31,10 @@ var _rows: Array[LinhAnSigilRow] = []
 var _scroll: ScrollContainer
 var _overlay: ColorRect
 var _exchange: LinhAnExchangeView
+var _claims: LinhAnClaimView
+var _claim_open: Button
+var _claim_dot: LinhAnStamp
+var _claim_quote: LinhAnQuote
 var _settings: Panel
 var _blocking := false
 var _gm_enabled := false
@@ -86,6 +90,13 @@ func _build() -> void:
 	_exchange.setup(_adapter)
 	_exchange.closed.connect(close_popup)
 	_exchange.intent.connect(_dispatch)
+	_claims = LinhAnClaimView.new()
+	_claims.name = "AnLenhView"
+	_overlay.add_child(_claims)
+	_claims.setup(_adapter)
+	_claims.closed.connect(close_popup)
+	_claims.intent.connect(_dispatch)
+	_claims.hide()
 	_settings = S.panel(_overlay, Rect2(10, 0, 300, 160))
 	_settings.mouse_filter = Control.MOUSE_FILTER_STOP
 	S.picture(_settings, S.SETTINGS, Rect2(13, 5, 28, 28))
@@ -144,22 +155,34 @@ func _build_header() -> void:
 
 
 func _build_body() -> void:
-	_count = S.label(_body, "Linh Ấn (1/9)", Rect2(8, 3, 290, 28), 14, S.INK, HORIZONTAL_ALIGNMENT_CENTER)
+	_count = S.label(_body, "Linh Ấn (1/9)", Rect2(13, 7, 280, 25), 14, S.INK, HORIZONTAL_ALIGNMENT_CENTER)
+	_claim_open = S.button(_body, Rect2(6, 29, 44, 44), "", false, false, null, Vector2(27, 27))
+	_claim_open.name = "OpenAnLenh"
+	_claim_open.tooltip_text = "Ấn Lệnh"
+	_claim_open.accessibility_name = "Ấn Lệnh"
+	var mark := LinhAnStamp.new()
+	mark.set_kind(LinhAnStamp.Kind.LIST)
+	S.place(mark, _claim_open, Rect2(12, 12, 20, 20))
+	_claim_dot = LinhAnStamp.new()
+	_claim_dot.set_kind(LinhAnStamp.Kind.READY)
+	S.place(_claim_dot, _claim_open, Rect2(34, 1, 8, 8))
+	_claim_dot.hide()
+	_claim_open.pressed.connect(open_claims)
 	for i in range(4):
 		var mode: int = LinhAnState.BUY_MODES[i]
 		var title: String = ["x1", "x10", "x100", "MAX"][i]
-		var x: int = [41, 92, 147, 205][i]
-		var w: int = [45, 49, 52, 50][i]
-		var button := S.button(_body, Rect2(x, 21, w, 44), title, i == 0, false, null, Vector2(w, 27))
+		var x: int = [104, 151, 198, 245][i]
+		var w: int = [36, 40, 42, 42][i]
+		var button := S.button(_body, Rect2(x, 29, 44, 44), title, i == 0, false, null, Vector2(w, 23))
 		button.pressed.connect(func() -> void: _dispatch("mode", "", mode))
 		_mode_buttons.append(button)
-	S.rule(_body, 65, 290, 8)
+	S.rule(_body, 71, 290, 8)
 	_scroll = ScrollContainer.new()
 	_scroll.name = "SigilScroll"
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_scroll.scroll_deadzone = 6
-	S.place(_scroll, _body, Rect2(8, 68, 294, 423))
+	S.place(_scroll, _body, Rect2(8, 74, 294, 423))
 	var list := VBoxContainer.new()
 	list.name = "SigilRows"
 	list.add_theme_constant_override("separation", 0)
@@ -186,7 +209,7 @@ func _build_footer() -> void:
 		icon.modulate = Color.WHITE if i == 0 else Color(0.65, 0.65, 0.65, 0.55)
 		if i > 0:
 			var seal := LinhAnSeal.new()
-			S.place(seal, nav, Rect2(13, 6, 34, 34))
+			S.place(seal, nav, Rect2(10, 4, 38, 38))
 		nav.tooltip_text = S.NAV_NAMES[i] if i == 0 else "Phong ấn · " + S.NAV_NAMES[i]
 
 
@@ -207,9 +230,11 @@ func _layout() -> void:
 	_footer.position.y = height - FOOTER_HEIGHT - FOOTER_GAP
 	_body.position.y = BODY_Y + (24 if _save_warning.visible else 0)
 	_body.size.y = maxf(99, _footer.position.y - _body.position.y - 6)
-	_scroll.size.y = maxf(24, _body.size.y - 78)
+	_scroll.size.y = maxf(24, _body.size.y - 84)
 	_overlay.size = _surface.size
 	_settings.position.y = (height - _settings.size.y) / 2
+	if _claims.visible:
+		_claims.layout(height)
 	if _exchange.visible:
 		var state := _adapter.snapshot()
 		_exchange.layout(height, _unlocked(state))
@@ -264,6 +289,11 @@ func refresh(force := false) -> void:
 		previous = row.definition.name_vi
 	_wallet_grid.tooltip_text = "Xem và đổi Thạch\n" + "\n".join(wallet_details)
 	_wallet_grid.accessibility_name = _wallet_grid.tooltip_text
+	_claim_quote = _adapter.quote("claim")
+	_claim_dot.visible = LinhAnGame.can(_claim_quote)
+	_claim_open.accessibility_name = "Ấn Lệnh · Có thưởng" if _claim_dot.visible else "Ấn Lệnh"
+	if _claims.visible:
+		_claims.refresh(state, _claim_quote, _surface.size.y)
 	for i in range(4):
 		S.button_style(_mode_buttons[i], LinhAnState.BUY_MODES[i] == _adapter.mode(), false)
 	if _exchange.visible:
@@ -274,11 +304,21 @@ func _dispatch(action: String, id: String, selection: int) -> void:
 	if _blocking or _settings.visible:
 		return
 	var exchange_action := action in ["percent", "keep", "exchange", "exchange_all"]
-	if exchange_action != _exchange.visible:
+	if action == "claim":
+		if not _claims.visible:
+			return
+	elif _claims.visible or exchange_action != _exchange.visible:
 		return
-	if not _adapter.dispatch(action, id, selection):
+	var previous_seal := _adapter.snapshot().broken_seals if action == "unlock" else -1
+	var success := _adapter.dispatch(action, id, selection)
+	if not success:
 		intent_failed.emit(action)
 	refresh(true)
+	if success and action == "unlock" and previous_seal == 2:
+		for row in _rows:
+			if row.definition.id == id:
+				row.flash_open()
+				break
 
 
 func set_save_warning(active: bool) -> void:
@@ -291,6 +331,15 @@ func _release_focus() -> void:
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus != null:
 		focus.release_focus()
+
+
+func open_claims() -> void:
+	if _blocking or _overlay.visible:
+		return
+	_release_focus()
+	_overlay.show()
+	_claims.show()
+	_claims.begin(_adapter.snapshot(), _claim_quote, _surface.size.y)
 
 
 func open_exchange() -> void:
@@ -333,6 +382,7 @@ func close_popup() -> void:
 	if _blocking:
 		return
 	_exchange.hide()
+	_claims.hide()
 	_settings.hide()
 	_overlay.hide()
 
@@ -344,7 +394,7 @@ func set_blocking_overlay(active: bool) -> void:
 		_release_focus()
 		close_popup()
 	_blocking = active
-	_overlay.visible = active or _exchange.visible or _settings.visible
+	_overlay.visible = active or _exchange.visible or _settings.visible or _claims.visible
 
 
 func handle_back() -> void:
@@ -352,7 +402,7 @@ func handle_back() -> void:
 	## This method never calls quit directly, preserving session save ownership.
 	if _blocking:
 		return
-	if _exchange.visible or _settings.visible:
+	if _exchange.visible or _settings.visible or _claims.visible:
 		close_popup()
 		return
 	exit_requested.emit()
