@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Mới, chờ Huy phân công
+- Trạng thái: Đang làm R5 concept, chờ Huy duyệt concept trước R6; R1–R4/R7 chưa bắt đầu
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -51,4 +51,4 @@ Các mục này không chặn R1–R4:
 7. Sau R3, R4: tạo `gpt_review-*` để Claude review logic trước khi Huy duyệt merge.
 
 ## Trả lời
-Chưa có.
+Huy giao task team 13:45 ICT, yêu cầu vẽ UI và đề xuất trước, chỉ code UI sau khi duyệt mẫu. Bắt đầu R5/G5 concept trên dual; chưa tạo code branch hay đổi logic. Base release3 `489c066`.
