@@ -7,24 +7,26 @@ var config: LinhAnConfig
 var _snapshot: Callable
 var _quote: Callable
 var _intent: Callable
-var _read_mode: Callable
+var _mode := 1
 
 
 func _init(definitions: LinhAnConfig, snapshot_provider: Callable,
-		quote_provider: Callable, intent_sink: Callable, mode_provider: Callable) -> void:
+		quote_provider: Callable, intent_sink: Callable) -> void:
 	config = definitions
 	_snapshot = snapshot_provider
 	_quote = quote_provider
 	_intent = intent_sink
-	_read_mode = mode_provider
 
 
 func snapshot() -> LinhAnState:
-	return _snapshot.call() as LinhAnState
+	var state := _snapshot.call() as LinhAnState
+	if state != null:
+		_mode = state.buy_mode
+	return state
 
 
 func mode() -> int:
-	return int(_read_mode.call())
+	return _mode
 
 
 func quote(action: String, id: String = "", selection: int = 1) -> LinhAnQuote:

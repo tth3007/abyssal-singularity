@@ -32,6 +32,7 @@ var _overlay: ColorRect
 var _exchange: LinhAnExchangeView
 var _settings: Panel
 var _blocking := false
+var _save_warning: Panel
 var _last_key := ""
 var _refresh_elapsed := 0.0
 
@@ -67,6 +68,9 @@ func _build() -> void:
 	_body.name = "LinhAnBody"
 	_body.gui_input.connect(_passive_scroll)
 	_build_body()
+	_save_warning = S.panel(_surface, Rect2(7, 135, 306, 26))
+	S.label(_save_warning, "Không thể lưu. Sẽ thử lại.", Rect2(8, 0, 290, 26), 10, S.RED, HORIZONTAL_ALIGNMENT_CENTER)
+	_save_warning.hide()
 	_footer = S.panel(_surface, Rect2(7, 650, 306, FOOTER_HEIGHT))
 	_footer.name = "Footer"
 	_build_footer()
@@ -190,7 +194,8 @@ func _layout() -> void:
 	_clouds[2].position = Vector2(71, -87)
 	_clouds[2].size = Vector2(320, 320)
 	_footer.position.y = height - FOOTER_HEIGHT - FOOTER_GAP
-	_body.size.y = maxf(99, _footer.position.y - BODY_Y - 6)
+	_body.position.y = BODY_Y + (24 if _save_warning.visible else 0)
+	_body.size.y = maxf(99, _footer.position.y - _body.position.y - 6)
 	_scroll.size.y = maxf(24, _body.size.y - 78)
 	_overlay.size = _surface.size
 	_settings.position.y = (height - _settings.size.y) / 2
@@ -255,16 +260,32 @@ func refresh(force := false) -> void:
 
 
 func _dispatch(action: String, id: String, selection: int) -> void:
-	if _blocking:
+	if _blocking or _settings.visible:
+		return
+	var exchange_action := action in ["percent", "keep", "exchange", "exchange_all"]
+	if exchange_action != _exchange.visible:
 		return
 	if not _adapter.dispatch(action, id, selection):
 		intent_failed.emit(action)
 	refresh(true)
 
 
+func set_save_warning(active: bool) -> void:
+	if _save_warning != null and _save_warning.visible != active:
+		_save_warning.visible = active
+		_layout()
+
+
+func _release_focus() -> void:
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus != null:
+		focus.release_focus()
+
+
 func open_exchange() -> void:
-	if _blocking:
+	if _blocking or _overlay.visible:
 		return
+	_release_focus()
 	_settings.hide()
 	_overlay.show()
 	_exchange.show()
@@ -272,8 +293,9 @@ func open_exchange() -> void:
 
 
 func open_settings() -> void:
-	if _blocking:
+	if _blocking or _overlay.visible:
 		return
+	_release_focus()
 	_exchange.hide()
 	_overlay.show()
 	_settings.show()
@@ -291,6 +313,7 @@ func set_blocking_overlay(active: bool) -> void:
 	## Composition root owns loading and offline reward layers; neither is
 	## dismissible by Back. Normal UI is inaccessible while blocked.
 	if active:
+		_release_focus()
 		close_popup()
 	_blocking = active
 	_overlay.visible = active

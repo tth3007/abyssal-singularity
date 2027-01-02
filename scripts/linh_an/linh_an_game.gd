@@ -204,3 +204,18 @@ func _commit(quote: LinhAnQuote) -> bool:
 	for id in remaining:
 		state.sigils[id].stones = remaining[id]
 	return true
+
+
+## A transaction can reuse computed prices. Only the player state is speculative.
+func staged_copy() -> LinhAnGame:
+	var copy := LinhAnGame.new(_config)
+	copy.state = state.snapshot(_config)
+	copy._prices = _prices
+	return copy
+
+
+func prewarm_prices() -> void:
+	for id in state.sigils:
+		var row := state.sigils[id]
+		if row.level > 0:
+			_prices[id].cost(1, mini(row.cap(), LinhAnPrices.LAST_LEVEL - 1))

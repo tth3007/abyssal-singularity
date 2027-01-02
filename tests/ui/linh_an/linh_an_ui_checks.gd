@@ -126,6 +126,13 @@ func _run() -> void:
 	_check_labels(view)
 	check(LinhAnUISkin.format_decimal("0.5") == "0,5", "decimal fraction preserved")
 	check(LinhAnUISkin.format_decimal("3420") == "3,42K", "decimal string compact")
+	check(LinhAnUISkin.format_decimal("2969", true) == "2,97K", "required 2969 rounds ceil")
+	check(LinhAnUISkin.format_decimal("2969") == "2,96K", "owned 2969 rounds floor")
+	check(LinhAnUISkin.format_decimal("999999", true) == "1M", "ceil promotes suffix")
+	check(LinhAnUISkin.format_decimal("999999") == "999,99K", "floor retains suffix")
+	check(LinhAnUISkin.format_decimal("1000.5", true) == "1,01K", "fractional remainder ceil")
+	check(LinhAnUISkin.format_decimal("10000000000000000000000000000000000000001", true) == "1,01e40", "wide ceil exact")
+	await _test_real_touch()
 	print("R6 standalone UI: %d/%d" % [checks - failures, checks])
 	quit(0 if failures == 0 else 1)
 
@@ -138,3 +145,98 @@ func _check_labels(node: Node) -> void:
 		check(width <= node.size.x + 0.5, "visible label fits: " + node.text + " (" + str(width) + "/" + str(node.size.x) + ")")
 	for child in node.get_children():
 		_check_labels(child)
+
+
+## Real screen touch/mouse input through Godot's event pipeline, not signal emission.
+func _gesture(button: Button, drag: float) -> void:
+	var transform_ := root.get_stretch_transform()
+	var origin := transform_ * (button.get_global_rect().get_center())
+	var end := origin
+	var touch := InputEventScreenTouch.new()
+	touch.index = 0
+	touch.position = origin
+	touch.pressed = true
+	Input.parse_input_event(touch)
+	Input.flush_buffered_events()
+	await process_frame
+	if drag > 0:
+		for i in range(1, 4):
+			var current := origin - Vector2(0, drag * transform_.y.y * i / 3.0)
+			var moved := InputEventScreenDrag.new()
+			moved.index = 0
+			moved.position = current
+			moved.relative = current - end
+			moved.velocity = Vector2(0, -300)
+			Input.parse_input_event(moved)
+			Input.flush_buffered_events()
+			end = current
+			await process_frame
+	var release := InputEventScreenTouch.new()
+	release.index = 0
+	release.position = end
+	release.pressed = false
+	Input.parse_input_event(release)
+	Input.flush_buffered_events()
+	await process_frame
+	await process_frame
+
+
+func _test_real_touch() -> void:
+	view.close_popup()
+	Input.emulate_touch_from_mouse = true
+	Input.emulate_mouse_from_touch = true
+	fixture.mode = 1
+	fixture.game.state.essence = BigDecimal.parse("99999999999999999999")
+	for definition in fixture.config.sigils:
+		var row := fixture.game.state.sigils[definition.id]
+		row.level = 1
+		row.ascensions = 0
+		row.stones = BigDecimal.parse("1000000")
+		row.phase_ms = 0
+	view.refresh(true)
+	await process_frame
+	await process_frame
+	var target := view._rows[2]._button
+	for drag: float in [12.0, 20.0, 100.0]:
+		view._scroll.scroll_vertical = 0
+		await process_frame
+		var intents_before := fixture.intents
+		await _gesture(target, drag)
+		check(view._scroll.scroll_vertical > 0, "real main swipe %d scrolls" % drag)
+		check(fixture.intents == intents_before, "real main swipe %d no purchase" % drag)
+	view._scroll.scroll_vertical = 0
+	await process_frame
+	var intents_before := fixture.intents
+	await _gesture(target, 0)
+	check(fixture.intents == intents_before + 1, "real main tap purchases once")
+	view.open_exchange()
+	await process_frame
+	await process_frame
+	var convert := view._exchange._rows[3]._convert
+	for drag: float in [12.0, 20.0, 100.0]:
+		view._exchange._table.scroll_vertical = 0
+		await process_frame
+		intents_before = fixture.intents
+		await _gesture(convert, drag)
+		check(view._exchange._table.scroll_vertical > 0, "real exchange swipe %d scrolls" % drag)
+		check(fixture.intents == intents_before, "real exchange swipe %d no conversion" % drag)
+	view._exchange._table.scroll_vertical = 0
+	await process_frame
+	intents_before = fixture.intents
+	await _gesture(convert, 0)
+	check(fixture.intents == intents_before + 1, "real exchange tap converts once")
+	# Force a stale underlying focus to reproduce F3; modal guard must reject.
+	target.grab_focus()
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.pressed = true
+	intents_before = fixture.intents
+	Input.parse_input_event(enter)
+	Input.flush_buffered_events()
+	await process_frame
+	enter.pressed = false
+	Input.parse_input_event(enter)
+	Input.flush_buffered_events()
+	await process_frame
+	check(fixture.intents == intents_before, "Enter cannot buy behind exchange modal")
+	view.close_popup()

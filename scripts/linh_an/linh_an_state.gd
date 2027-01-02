@@ -34,6 +34,7 @@ var sigils: Dictionary[String, Sigil] = {}
 var essence: BigDecimal
 var percent := 50
 var keep := true
+var buy_mode := 1
 
 
 func _init(config: LinhAnConfig) -> void:
@@ -48,7 +49,8 @@ func _init(config: LinhAnConfig) -> void:
 
 ## Check the whole player state before any debit or production, including locked rows.
 func is_valid(config: LinhAnConfig) -> bool:
-	if essence == null or percent not in PERCENTS or sigils.size() != config.sigils.size():
+	if essence == null or percent not in PERCENTS or buy_mode not in BUY_MODES \
+			or sigils.size() != config.sigils.size():
 		return false
 	var amount := essence.serialize()
 	if amount.contains(".") and not amount.ends_with(".5"):
@@ -74,3 +76,22 @@ func is_valid(config: LinhAnConfig) -> bool:
 				or row.stones.serialize().contains("."):
 			return false
 	return true
+
+
+## Detached snapshot for staging transactions and for readers outside the session.
+func snapshot(config: LinhAnConfig) -> LinhAnState:
+	if not is_valid(config):
+		return null
+	var copy := LinhAnState.new(config)
+	copy.essence = BigDecimal.parse(essence.serialize())
+	copy.percent = percent
+	copy.keep = keep
+	copy.buy_mode = buy_mode
+	for id in sigils:
+		var source := sigils[id]
+		var target := copy.sigils[id]
+		target.level = source.level
+		target.ascensions = source.ascensions
+		target.phase_ms = source.phase_ms
+		target.stones = BigDecimal.parse(source.stones.serialize())
+	return copy

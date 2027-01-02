@@ -138,9 +138,9 @@ static func rule(parent: Control, y: float, width: float, x: float = 0, gem := t
 ## Native Button handles keyboard/accessibility and touch; visual can be smaller than hitbox.
 static func button(parent: Control, at: Rect2, value: String = "",
 		selected := false, action := true, texture_icon: Texture2D = null,
-		visual_size: Vector2 = Vector2.ZERO) -> Button:
-	var b := Button.new()
-	b.mouse_filter = Control.MOUSE_FILTER_STOP
+		visual_size: Vector2 = Vector2.ZERO, guard_drag := false) -> Button:
+	var b: Button = LinhAnScrollButton.new() if guard_drag else Button.new()
+	b.mouse_filter = Control.MOUSE_FILTER_PASS if guard_drag else Control.MOUSE_FILTER_STOP
 	b.focus_mode = Control.FOCUS_ALL
 	b.clip_contents = true
 	var empty := StyleBoxEmpty.new()
@@ -206,25 +206,43 @@ static func button_icon_visible(b: Button, enabled: bool) -> void:
 	text.size.x = visual.size.x - text.position.x - 3
 
 
-static func format_amount(amount: BigDecimal) -> String:
-	## Format using decimal digits, never binary floating-point for the wallet.
-	return format_decimal(amount.serialize()) if amount != null else "—"
+static func format_amount(amount: BigDecimal, round_up := false) -> String:
+	## Exact decimal display only. Required amounts ceil; wallets/gains floor.
+	return format_decimal(amount.serialize(), round_up) if amount != null else "—"
 
 
-static func format_decimal(value: String) -> String:
+static func format_decimal(value: String, round_up := false) -> String:
 	var parts := value.split(".")
 	var integer := parts[0]
 	if integer.length() <= 3:
 		return value.replace(".", ",")
+	var fraction := parts[1] if parts.size() > 1 else ""
 	@warning_ignore("integer_division")
 	var group := (integer.length() - 1) / 3
 	const SUFFIX := ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"]
 	var count := integer.length() - group * 3
 	if group >= SUFFIX.size():
-		var significant := integer.substr(0, 3)
-		return significant.left(1) + ("," + significant.substr(1).rstrip("0") if significant.substr(1).rstrip("0") != "" else "") + "e" + str(integer.length() - 1)
-	var frac := integer.substr(count, 2).rstrip("0")
-	return integer.left(count) + ("," + frac if not frac.is_empty() else "") + SUFFIX[group]
+		var exponent := integer.length() - 1
+		var significant := int(integer.left(3))
+		if round_up and not (integer.substr(3) + fraction).rstrip("0").is_empty():
+			significant += 1
+		if significant == 1000:
+			significant = 100
+			exponent += 1
+		var digits := str(significant)
+		var tail := digits.substr(1).rstrip("0")
+		return digits.left(1) + ("," + tail if not tail.is_empty() else "") + "e" + str(exponent)
+	var precision := count + 2
+	var shown := integer.left(precision)
+	if round_up and not (integer.substr(precision) + fraction).rstrip("0").is_empty():
+		shown = str(int(shown) + 1)
+		if shown.length() > precision:
+			count += 1
+			if count == 4:
+				group += 1
+				return "1" + SUFFIX[group] if group < SUFFIX.size() else "1e" + str(group * 3)
+	var tail := shown.substr(count).rstrip("0")
+	return shown.left(count) + ("," + tail if not tail.is_empty() else "") + SUFFIX[group]
 
 
 static func balance_color(balance: BigDecimal, required: BigDecimal) -> Color:

@@ -147,7 +147,7 @@ jobs:
           import sys
 
           folder = pathlib.Path(sys.argv[1])
-          for screen in ("linh-an", "doi-thach"):
+          for screen in ("linh-an", "doi-thach", "offline", "save-recovery"):
               for height in (1600, 1280):
                   path = folder / f"{screen}-{height}-vi.png"
                   with path.open("rb") as image:

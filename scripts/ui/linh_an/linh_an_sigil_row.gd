@@ -22,7 +22,7 @@ var _require_stone: TextureRect
 var _require_amount: Label
 var _track: ColorRect
 var _fill: ColorRect
-var _button: Button
+var _button: LinhAnScrollButton
 var _action := ""
 
 
@@ -48,8 +48,8 @@ func setup(item: SigilDefinition, index: int) -> void:
 	_require_amount = S.label(self, "", Rect2(146, 34, 59, 15), 10)
 	_track = S.fill(self, Rect2(46, 50, 159, 2.5), Color("#393044"))
 	_fill = S.fill(self, Rect2(46, 50, 0, 2.5), S.PALETTE[_index])
-	_button = S.button(self, Rect2(211, 6, 76, 44), "0", false, true, S.ESSENCE, Vector2(76, 42))
-	_button.pressed.connect(_pressed)
+	_button = S.button(self, Rect2(211, 6, 76, 44), "0", false, true, S.ESSENCE, Vector2(76, 42), true) as LinhAnScrollButton
+	_button.guarded_pressed.connect(_pressed)
 	S.rule(self, 55, WIDTH)
 
 
@@ -130,8 +130,8 @@ func _update_open(adapter: LinhAnUIAdapter, state: LinhAnState, row: LinhAnState
 			_require_amount.position = Vector2(142, 34)
 			_require_amount.size.x = 63
 			var required: BigDecimal = quote.stones[definition.id]
-			S.fit(_require_gold, S.format_amount(quote.cost), 10, S.balance_color(state.essence, quote.cost))
-			S.fit(_require_amount, S.format_amount(row.stones) + "/" + S.format_amount(required), 10,
+			S.fit(_require_gold, S.format_amount(quote.cost, true), 10, S.balance_color(state.essence, quote.cost))
+			S.fit(_require_amount, S.format_amount(row.stones) + "/" + S.format_amount(required, true), 10,
 				S.balance_color(row.stones, required))
 			_button.tooltip_text = "Thăng Hoa · " + quote.cost.serialize() + " Tinh Hoa · " + required.serialize() + " " + definition.stone_name_vi
 	elif row.level == row.cap():
@@ -150,7 +150,7 @@ func _update_open(adapter: LinhAnUIAdapter, state: LinhAnState, row: LinhAnState
 			var one := adapter.quote("upgrade", definition.id, 1)
 			if one != null:
 				price = one.cost
-		S.button_text(_button, S.format_amount(price), 11)
+		S.button_text(_button, S.format_amount(price, true), 11)
 		S.button_style(_button, false, true)
 		_button.tooltip_text = "Nâng Ấn · " + price.serialize() + " Tinh Hoa"
 
@@ -167,7 +167,7 @@ func _update_next(adapter: LinhAnUIAdapter, state: LinhAnState, quote: LinhAnQuo
 	_require_gold.position = Vector2(60, 28)
 	_require_gold.size.x = 145
 	_require_essence.position.y = 29
-	S.fit(_require_gold, S.format_amount(state.essence) + "/" + S.format_amount(quote.cost), 10, S.balance_color(state.essence, quote.cost))
+	S.fit(_require_gold, S.format_amount(state.essence) + "/" + S.format_amount(quote.cost, true), 10, S.balance_color(state.essence, quote.cost))
 	_require_amount.visible = true
 	_require_amount.position = Vector2(46, 40)
 	_require_amount.size.x = 159
@@ -179,7 +179,7 @@ func _update_next(adapter: LinhAnUIAdapter, state: LinhAnState, quote: LinhAnQuo
 		if owned.compare(required) >= 0:
 			enough += 1
 		details.append(adapter.config.find_sigil(id).stone_name_vi + ": " + owned.serialize() + "/" + required.serialize())
-	var each := S.format_amount(definition.unlock_stones_each_prior)
+	var each := S.format_amount(definition.unlock_stones_each_prior, true)
 	S.fit(_require_amount, "%d/%d loại đủ %s Thạch" % [enough, quote.stones.size(), each], 10,
 		S.GOLD if enough == quote.stones.size() else S.RED)
 	_action = "unlock"

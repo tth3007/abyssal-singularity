@@ -17,15 +17,13 @@ func _init() -> void:
 
 
 func adapter() -> LinhAnUIAdapter:
-	return LinhAnUIAdapter.new(config, snapshot, quote, dispatch, read_mode)
+	return LinhAnUIAdapter.new(config, snapshot, quote, dispatch)
 
 
 func snapshot() -> LinhAnState:
+	game.state.buy_mode = mode
 	return game.state
 
-
-func read_mode() -> int:
-	return mode
 
 
 func quote(action: String, id: String, selection: int) -> LinhAnQuote:
