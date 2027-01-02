@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R7 đã merge; chưa xuất APK | Huy chốt đóng gói 1.3.0 |
-| Phá Phong Ấn và Linh Lệnh ([request](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept vòng 4, icon/chấm vàng, popup Nhận, đồng bộ phong ấn A Huy đã duyệt; HD2–HD3 đã merge (#108, `f59ba38`); HD4 PR #109 review tại `278c060`: chưa đạt, còn lỗi chạm đúp "Mở Ấn" ([H2b](requests/claude_v3-hd4-cham-dup-mo-an_20270102_v1.md)) | Huy phân công ChatGPT sửa H2b, rồi Claude review lại |
+| Phá Phong Ấn và Linh Lệnh ([request](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept vòng 4, icon/chấm vàng, popup Nhận, đồng bộ phong ấn A Huy đã duyệt; HD2–HD3 đã merge (#108, `f59ba38`); HD4 PR #109 review tại `278c060`: chưa đạt, còn lỗi chạm đúp "Mở Ấn" ([H2b](requests/claude_v3-hd4-cham-dup-mo-an_20270102_v1.md)) | H2b Huy duyệt, Dot đã sửa head `94de796`, local 2965/2965; chờ CI/Claude review |
 | Cửu Cung và Tụ Linh ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md)) | ChatGPT | CT1 concept Huy chốt; CT2–CT3 được Huy giao tự start sau HD4 merge, CT4 chưa bắt đầu | HD4 H2b/review/merge; sau đó CT2–CT3 tự start |
 
 ## Đã dừng (V2)
