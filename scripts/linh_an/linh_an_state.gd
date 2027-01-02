@@ -1,0 +1,76 @@
+class_name LinhAnState
+extends RefCounted
+
+const MAX_ASCENSIONS := 10
+const FIRST_CAP := 50
+const CAP_STEP := 25
+const BUY_MAX := -1
+const BUY_MODES := [1, 10, 100, BUY_MAX]
+const PERCENTS := [25, 50, 100]
+
+
+class Sigil extends RefCounted:
+	var id: String
+	var level := 0 # Locked until level 1.
+	var ascensions := 0
+	var phase_ms := 0
+	var stones := BigDecimal.new()
+
+	func cap() -> int:
+		return FIRST_CAP + CAP_STEP * ascensions
+
+	func output() -> int:
+		@warning_ignore("integer_division")
+		return level << (level / 25)
+
+	func at_ascension() -> bool:
+		return level == cap() and ascensions < MAX_ASCENSIONS
+
+	func ascension_stones() -> BigDecimal:
+		return BigDecimal.parse(str(10 * output()))
+
+
+var sigils: Dictionary[String, Sigil] = {}
+var essence: BigDecimal
+var percent := 50
+var keep := true
+
+
+func _init(config: LinhAnConfig) -> void:
+	essence = config.initial_essence
+	for definition in config.sigils:
+		var row := Sigil.new()
+		row.id = definition.id
+		if row.id == config.initial_sigil:
+			row.level = 1
+		sigils[row.id] = row
+
+
+## Check the whole player state before any debit or production, including locked rows.
+func is_valid(config: LinhAnConfig) -> bool:
+	if essence == null or percent not in PERCENTS or sigils.size() != config.sigils.size():
+		return false
+	var amount := essence.serialize()
+	if amount.contains(".") and not amount.ends_with(".5"):
+		return false
+	var locked := false
+	for definition in config.sigils:
+		var row: Sigil = sigils.get(definition.id)
+		if row == null or row.id != definition.id or row.stones == null:
+			return false
+		if row.ascensions < 0 or row.ascensions > MAX_ASCENSIONS:
+			return false
+		if row.level == 0:
+			locked = true
+			if row.id == config.initial_sigil or row.ascensions != 0 or row.phase_ms != 0 \
+					or row.stones.serialize() != "0":
+				return false
+			continue
+		if locked or row.level < 1 or row.level > row.cap():
+			return false
+		if row.ascensions > 0 and row.level < row.cap() - CAP_STEP:
+			return false
+		if row.phase_ms < 0 or row.phase_ms >= definition.cycle_seconds * 1000 \
+				or row.stones.serialize().contains("."):
+			return false
+	return true
