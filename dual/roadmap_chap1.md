@@ -4,10 +4,10 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 
 **Cách cập nhật:** ai làm xong hoặc đổi trạng thái thì sửa dòng của mình trong cùng lượt, kèm số PR, và commit thẳng vào `dual`. Trạng thái: Chưa làm, Đang làm, Chờ review, Chờ Huy, Xong.
 
-Cập nhật lần cuối: 02-01-2027 15:23, ChatGPT.
+Cập nhật lần cuối: 02-01-2027 15:24, ChatGPT.
 
 ## Đang chờ Huy
-R4 code/CI xong PR #103, chờ Claude C6 review và Huy duyệt exact head. R6 UI độc lập đang làm song song; tích hợp sau R4 merge. R7 chưa bắt đầu.
+Huy yêu cầu chờ R6 UI độc lập xong rồi gom C6/R6 kiểm duyệt. R4 PR #103 CI xanh; sau C6/Huy merge R4 mới tích hợp R6 và C7 exact head. R7 chưa bắt đầu.
 
 ## Claude
 
@@ -18,7 +18,7 @@ R4 code/CI xong PR #103, chờ Claude C6 review và Huy duyệt exact head. R6 U
 | C3 | Request và số đối chiếu cho ChatGPT | C1 | Xong |
 | C4 | Review bootstrap và CI | G1 | Xong, [đạt](completed/gpt_review-v3-bootstrap-r1_20270102_v1.md) tại `d8dfe54` |
 | C5 | Review logic và config, đối chiếu số | G2, G3 | C5a R2 xong, [đạt](completed/gpt_review-v3-linh-an-config-r2_20270102_v1.md) tại `72215b7`; C5b R3 xong, [đạt](completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md) tại `6f6b539` |
-| C6 | Review save và offline | G4 | Chờ review [PR #103](requests/gpt_review-v3-linh-an-save-r4_20270102_v1.md) |
+| C6 | Review save và offline | G4, R6 UI độc lập | Tạm chờ R6 theo Huy 15:24; [PR #103](requests/gpt_review-v3-linh-an-save-r4_20270102_v1.md) |
 | C7 | Kiểm duyệt ảnh UI VI (EN pending) | G6 | Chưa làm |
 | C8 | So nhịp của code thật với mô phỏng, báo Huy nếu lệch mốc 2 giờ | G3, G4, G6, G7 | Chờ hoàn thành chapter; tái sử dụng kết quả R3 nếu giá/công thức không đổi (V3-PACING-GATE) |
 
