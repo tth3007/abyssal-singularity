@@ -27,7 +27,7 @@ func _run() -> void:
 	# A script error can abort a function without terminating Godot.
 	# Only report success after all suites return their completion flag.
 	var suites := [_serialization, _arithmetic, _rounding, _time, _resources, _config,
-		_fixtures, _transactions, _storage, _offline, _persistence]
+		_fixtures, _transactions, _storage, _offline, _persistence, _session_ui]
 	for suite: Callable in suites:
 		if suite.call() != true:
 			printerr("Incomplete suite: ", suite.get_method())
@@ -165,3 +165,7 @@ func _offline() -> bool:
 
 func _persistence() -> bool:
 	return PersistenceTests.new().run(_check)
+
+
+func _session_ui() -> bool:
+	return SessionUITests.new().run(_check)

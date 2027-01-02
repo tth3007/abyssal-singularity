@@ -126,10 +126,14 @@ func simulate_offline_ms(elapsed: int) -> bool:
 ## The UI must confirm the reset. No deletion: write the same schema-1 initial
 ## state through the store's atomic commit and retain the usual backup.
 func reset_qa() -> bool:
-	return _qa_commit(func(candidate: LinhAnGame) -> bool:
+	var result := _qa_commit(func(candidate: LinhAnGame) -> bool:
 		candidate.state = LinhAnState.new(_config)
 		return true
 	)
+	if result:
+		# A reset must not display a receipt belonging to the previous QA state.
+		_offline_result = null
+	return result
 
 
 ## The real session settles foreground before a normal transaction. For a QA

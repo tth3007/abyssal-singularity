@@ -5,6 +5,8 @@ const OFFLINE_LIMIT_MS := 28_800_000
 const CHECKPOINT_MS := 30_000
 
 var error := ""
+var save_error := "" # Latches until a successful durable write.
+var _offline_result: LinhAnOfflineResult
 var paused := false
 var _clock: SessionClock
 var _config: LinhAnConfig
@@ -38,6 +40,30 @@ func start() -> bool:
 
 func snapshot() -> LinhAnState:
 	return _game.state.snapshot(_config) if _game != null else null
+
+
+## Quotes use the authoritative domain/cache. A quote is a preview only.
+func quote(action: String, id: String = "", selection: int = 1) -> LinhAnQuote:
+	if _game == null or paused:
+		return null
+	match action:
+		"upgrade": return _game.quote_upgrade(id, selection)
+		"ascend": return _game.quote_ascension(id)
+		"unlock": return _game.quote_unlock(id)
+		"exchange": return _game.quote_exchange(id)
+		"exchange_all": return _game.quote_exchange_all()
+	return null
+
+
+func buy_mode() -> int:
+	return _game.state.buy_mode if _game != null else 1
+
+
+## The UI takes this receipt at most once; the reward is already in the save.
+func take_offline_result() -> LinhAnOfflineResult:
+	var result := _offline_result
+	_offline_result = null
+	return result
 
 
 func tick() -> bool:
@@ -74,12 +100,23 @@ func _activate(candidate: LinhAnGame, previous: int, now: int) -> bool:
 		return false
 	var elapsed := clampi(now - previous, 0, OFFLINE_LIMIT_MS)
 	var boundary := _clock.elapsed_ms()
+	var before: Dictionary[String, BigDecimal] = {}
+	for id in candidate.state.sigils:
+		before[id] = candidate.state.sigils[id].stones
 	if elapsed > 0 and not candidate.advance_ms(elapsed):
 		error = "Invalid offline state"
 		return false
 	# Even a rollback or a partial cycle gets a new durable UTC marker.
+	var receipt := LinhAnOfflineResult.new()
+	receipt.elapsed_ms = elapsed
+	for id in before:
+		var gain := candidate.state.sigils[id].stones.subtract(before[id])
+		if gain != null and gain.serialize() != "0":
+			receipt.stones[id] = gain
 	if not _save(candidate, now):
 		return false
+	# Never expose receipt (or staged wallet) before the store's commit point.
+	_offline_result = receipt
 	_last_tick = boundary
 	_next_checkpoint = boundary + CHECKPOINT_MS
 	paused = false
@@ -98,8 +135,10 @@ func _advance() -> bool:
 func _save(candidate: LinhAnGame, now: int) -> bool:
 	if not _store.write(candidate.state, now):
 		error = _store.error
+		save_error = error
 		return false
 	error = ""
+	save_error = ""
 	_game = candidate
 	_next_checkpoint = _last_tick + CHECKPOINT_MS
 	return true

@@ -1,4 +1,4 @@
-# Core V3 — Bootstrap R1, config R2, logic R3 và save/offline R4
+# Core V3 — Bootstrap R1, config R2, logic R3, save/offline R4 và UI R6
 
 ## Chạy thử
 
@@ -13,7 +13,7 @@ godot --headless --quit-after 2
 godot --headless --script res://tests/run.gd
 ```
 
-Trong Editor, mở `project.godot`, chờ import và nhấn F5. Màn hình trống là chủ ý. Main kiểm config 9 Ấn và tải hoặc khởi tạo save Linh Ấn trước khi báo ready.
+Trong Editor, mở `project.godot`, chờ import và nhấn F5. Main kiểm config 9 Ấn và tải hoặc khởi tạo save Linh Ấn trước khi mở UI R6 và báo ready. Nếu tải lỗi, hiển thị màn khôi phục thay vì tự thoát.
 Dòng `Core V3 ready | Linh An config: 9 sigils` xác nhận config hợp lệ và main scene đã lưu kết quả offline.
 Runner in `Core V3 PASS` và trả 0 khi mọi kiểm tra đạt, trả 1 nếu kiểm tra sai hoặc suite bị ngắt.
 
@@ -22,7 +22,7 @@ Runner in `Core V3 PASS` và trả 0 khi mọi kiểm tra đạt, trả 1 nếu 
 - `project.godot` → `scenes/main.tscn` → `scripts/bootstrap/main.gd`. Node gốc tạo `SystemTimeSource`, truyền vào `SessionClock` và giữ đồng hồ trong vòng đời scene. Không có autoload.
 - `scripts/time/time_source.gd` định nghĩa ba phép đọc. Chỉ adapter `system_time_source.gd` gọi Godot Time. `session_clock.gd` lấy hiệu hai mốc monotonic theo mili giây từ lúc khởi tạo. `utc_seconds()` trả giây Unix UTC nguyên dùng cho log. `utc_ms()` dùng cho save, có thể nhảy hoặc lùi. Test truyền nguồn giả để di chuyển hai mốc độc lập.
 - `scripts/numbers/big_decimal.gd` là kiểu giá trị độc lập với scene và thời gian. `tests/run.gd` chạy trực tiếp qua SceneTree và kiểm tải theme, font và atlas.
-- Các feature sau sẽ nhận phụ thuộc từ điểm khởi tạo, giữ luật trong domain riêng. UI chỉ gửi intent và đọc view model. R4 nối domain Linh Ấn với thời gian và lưu trữ. UI chờ R6.
+- Các feature sau sẽ nhận phụ thuộc từ điểm khởi tạo, giữ luật trong domain riêng. UI chỉ gửi intent và đọc view model. R4 nối domain Linh Ấn với thời gian và lưu trữ, R6 ghép UI qua adapter chỉ đọc snapshot và gửi intent.
 
 ## Hợp đồng BigDecimal
 
@@ -56,9 +56,17 @@ Runner gọi `tests/linh_an/fixture_tests.gd` và `transaction_tests.gd`. Các h
 ## R4 — Phiên và vòng đời
 
 - `main.gd` ghép config R2, `SessionClock`, `LinhAnStore` và `LinhAnSession` trên luồng chính. Main mặc định dùng real. Test truyền nguồn giờ giả và thư mục riêng trước khi thêm scene vào cây. Không có chuyển profile trong game.
-- `start()` đọc save theo [schema 1](DATA_DESIGN.md), kiểm tra trước khi chạy và dựng cache giá tới trần hiện tại cho từng Ấn mở, kể cả giá Thăng Hoa hợp lệ. Game mới dùng state R3 và nhận 0 ms offline. Lỗi đọc hoặc ghi khi khởi động khiến main thoát mã 1 trước ready.
+- `start()` đọc save theo [schema 1](DATA_DESIGN.md), kiểm tra trước khi chạy và dựng cache giá tới trần hiện tại cho từng Ấn mở, kể cả giá Thăng Hoa hợp lệ. Game mới dùng state R3 và nhận 0 ms offline. Lỗi đọc hoặc ghi khi khởi động không phát sinh phiên mới, hiển thị khôi phục VI Thử lại/Thoát.
 - `_process` gọi `tick()` lấy hiệu hai mốc monotonic ms, không dựa vào delta hoặc giờ máy. Chốt online mỗi 30 giây và khi thoát cây. Khi ghi định kỳ thất bại, giữ tiến độ online trong RAM, báo lỗi và hẹn lần định kỳ tiếp theo. Giao dịch và pause vẫn thử lưu ngay.
 - `APPLICATION_PAUSED` chốt phần foreground còn lại, đóng băng và lưu mốc UTC. Khi đang ở nền, tick, giao dịch và pause lặp không tính thêm. Nếu ghi pause lỗi, phiên vẫn giữ mốc và trạng thái đó trong RAM. `APPLICATION_RESUMED` dùng chênh UTC kể cả khi ticks dừng lúc ngủ sâu, rồi đặt lại mốc monotonic. Thoát khi đang ở nền giữ nguyên mốc pause.
-- Khi mở lại hoặc resume, giới hạn chênh UTC trong 0–28.800.000 ms và gọi `advance_ms` R3 một lần nếu dương. Giữ phần dư từng Ấn, không tự giao dịch. Lưu ngay số dư, phase và UTC hiện tại trong cùng bản ghi, kể cả khi đồng hồ lùi. Chỉ công bố phiên sau khi thay file thành công. Resume lỗi giữ phiên tạm dừng, main báo lỗi và thoát mã 1.
+- Khi mở lại hoặc resume, giới hạn chênh UTC trong 0–28.800.000 ms và gọi `advance_ms` R3 một lần nếu dương. Giữ phần dư từng Ấn, không tự giao dịch. Lưu ngay số dư, phase và UTC hiện tại trong cùng bản ghi, kể cả khi đồng hồ lùi. Chỉ công bố phiên sau khi thay file thành công. Resume lỗi giữ phiên tạm dừng, hiển thị khôi phục và thử lại từ cùng mốc đã giữ.
 - Bên ngoài đọc `session.snapshot()` tách riêng. Gửi lệnh qua `upgrade`, `unlock`, `ascend`, `exchange`, `exchange_all`, `set_percent`, `set_keep`, `set_buy_mode`. Phiên chốt thời gian online theo cấp cũ, áp dụng lệnh R3 lên bản sao có chung cache giá rồi lưu, thành công mới thay game. Lệnh bị từ chối trả false và không ghi. Lỗi lưu trả false với `session.error`.
 - `tests/save/` kiểm tra schema, I/O, gián đoạn, giao dịch, parity, fixture và notification trên chính main scene. Kiểm thử Linux headless chưa xác nhận lịch gửi notification, ngủ sâu và độ trễ lưu trên Android thật. V3-PACING-GATE dùng lại kết quả R3 vì không đổi công thức, giá hay cân bằng.
+
+
+## R6 — UI và phiên thực
+- Main tạo scene `linh_an_view.tscn` sau khi session start thành công. `LinhAnUIAdapter` đọc snapshot tách riêng gồm nấc mua; dùng `session.quote()` trên cache domain R3, không sao chép công thức và không dùng giá hiển thị để debit. Mỗi intent gửi về session để áp dụng/lưu nguyên tử.
+- Quote chỉ làm lại khi số dư, cấp, Thăng Hoa, nấc hoặc chế độ giữ đổi. Phase chỉ cập nhật thanh tiến độ. Giá và phần cần hiển thị làm tròn lên theo chuỗi thập phân chính xác; số dư và thưởng làm tròn xuống; dữ liệu save không đổi.
+- Nút trong hai danh sách dùng guard kéo 6px trong hệ tọa độ viewport ban đầu, cho phép ScrollContainer nhận kéo nhưng không mua nếu ngón tay đã kéo. Modal đóng focus lớp dưới và chặn intent không thuộc modal.
+- Session lưu offline xong mới công bố `LinhAnOfflineResult` gồm thời lượng đã giới hạn và Thạch nhận. Main nhận receipt một lần, popup Nhận thưởng chỉ xác nhận đọc, không cộng lại. Back đóng modal thông thường, không đóng offline/khôi phục, ở màn chính mới thoát. Lỗi ghi khi đang chơi hiển thị cảnh báo đến khi lần lưu thành công. Thử lại phiên pause dùng cùng boundary, không tự tạo/migrate save.
+- `tests/save/session_ui_tests.gd` kiểm tra F4/F5 và `tests/ui/linh_an/linh_an_ui_checks.gd` kiểm tra UI/gesture thật, CI chụp ảnh thật qua `linh_an_ui_capture.gd` với Main/R4 và save QA cô lập, không dùng dữ liệu người chơi. Chưa đo Android thật.

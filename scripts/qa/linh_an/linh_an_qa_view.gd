@@ -30,6 +30,7 @@ var _mouse := false
 var _dragged := false
 var _origin := Vector2.ZERO
 var _scale := Vector2.ONE
+var _action_blocked := false
 
 
 func bind(config: LinhAnConfig, session: LinhAnQaSession) -> void:
@@ -191,7 +192,7 @@ func _show_reset() -> void:
 	var confirm := LinhAnQaSkin.button("Reset QA", &"RuneDetailAction", 12)
 	confirm.add_theme_color_override("font_color", RED)
 	confirm.pressed.connect(func() -> void:
-		if not _dragged and _question != null:
+		if not _action_blocked and not _dragged and _question != null:
 			_dismiss_reset()
 			_result(_session.reset_qa())
 	)
@@ -210,6 +211,8 @@ func _dismiss_reset() -> void:
 func handle_back() -> bool:
 	if not is_visible_in_tree():
 		return false
+	if _action_blocked:
+		return true
 	if _question != null:
 		_dismiss_reset()
 	else:
@@ -258,4 +261,13 @@ func _move(point: Vector2) -> void:
 
 
 func _can_act() -> bool:
-	return _session != null and not _dragged and _question == null
+	return _session != null and not _session.paused and not _action_blocked and not _dragged and _question == null
+
+
+func set_action_blocked(blocked: bool) -> void:
+	_action_blocked = blocked
+
+
+func refresh() -> void:
+	if _content != null:
+		_content.refresh()
