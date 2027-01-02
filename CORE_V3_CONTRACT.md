@@ -76,6 +76,8 @@ x1, x10, x100 mua đúng số đó, hoặc số cấp còn lại tới `Lmax` n�
 ### 1.9 Kết quả mô phỏng
 Chỉ là mô phỏng online, chưa có Tái Sinh và chưa chơi trên máy thật. Bật công tắc giữ, luôn đổi 25% / 50% / 100%: mở đủ 9 Ấn sau 121 / 119 / 116 phút. Tắt công tắc và đổi liên tục: sau 24 giờ vẫn dừng ở 6 Ấn. Tổng số lần Thăng Hoa là 16 sau 4 giờ và 32 sau 24 giờ, trên tổng 90. Số sẽ xem lại khi có Tái Sinh.
 
+## CI đã chốt
+- CI R1 đã merge; Huy duyệt V3-CI-R2 mở một lần cho code/scene/test và JSON trong các thư mục đã định, giữ asset manifest/cây asset và kiểm runtime. Mọi thay đổi CI vẫn cần duyệt chính xác.
+
 ## Chưa chốt
 - Phần 2, 3, 4; version, package và khóa ký Android; tên tiếng Anh của Ấn và Thạch (EN PENDING).
-- CI hiện cấm `scripts/`, `scenes/`, `data/`, `tests/`. PR code đầu tiên phải đổi CI và cần Huy duyệt.

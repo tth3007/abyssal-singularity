@@ -27,16 +27,61 @@ jobs:
           test "$(git rev-parse HEAD:resources)" = 666061807ea9a3a77cc95c1e7e75b45445bf5a06
           test -f CORE_V3_CONTRACT.md
           test -f resources/themes/dark_fantasy.tres
-          for path in export_presets.cfg data localization tools; do
+          for path in export_presets.cfg localization tools; do
             test ! -e "$path"
           done
           grep -Fx 'run/main_scene="res://scenes/main.tscn"' project.godot
           if grep -E '^[[:space:]]*(\[autoload\]|locale/translations[[:space:]]*=)' project.godot; then
             exit 1
           fi
-          if git ls-files '*.gd' '*.tscn' | grep -Ev '^(scenes/main\.tscn|(scripts/(bootstrap|numbers|time)|tests)/[^/]+\.gd)$'; then
-            exit 1
-          fi
+          # V3-CI-R2: permit approved feature folders once, keep the root and assets guarded.
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import subprocess
+
+          def unique_keys(pairs):
+              result = {}
+              for key, value in pairs:
+                  if key in result:
+                      raise ValueError(f"duplicate JSON key: {key}")
+                  result[key] = value
+              return result
+
+          def reject_constant(value):
+              raise ValueError(f"non-finite JSON constant: {value}")
+
+          paths = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          for path in filter(None, paths):
+              parts = pathlib.PurePosixPath(path).parts
+              root = parts[0]
+              if root in {"art", "assets", "resources"}:
+                  continue  # pinned tree hashes and manifest above
+              if len(parts) == 1 and (path.endswith(".md") or path in {
+                  ".gitignore", ".gitattributes", "ASSET_MANIFEST.sha256", "project.godot"
+              }):
+                  continue
+              if path in {".github/workflows/v3-asset-baseline.yml", "dual/WORKFLOW.md"}:
+                  continue
+              if root == "docs" and path.endswith(".md"):
+                  continue
+              if root in {"scripts", "scenes", "tests"} and path.endswith(
+                  (".gd", ".tscn", ".gd.uid", ".tscn.uid")
+              ):
+                  if not pathlib.Path(path).is_file() or pathlib.Path(path).is_symlink():
+                      raise SystemExit(f"Not a regular runtime file: {path}")
+                  continue
+              if root == "data" and path.endswith(".json"):
+                  data = pathlib.Path(path)
+                  if not data.is_file() or data.is_symlink():
+                      raise SystemExit(f"Not a regular config file: {path}")
+                  json.loads(data.read_text(encoding="utf-8"), object_pairs_hook=unique_keys,
+                             parse_constant=reject_constant)
+                  continue
+              raise SystemExit(f"Unexpected V3 tracked path: {path}")
+          if not pathlib.Path("data/linh_an/sigils.json").is_file():
+              raise SystemExit("Linh An config is missing")
+          PY
 
       - name: Install Godot 4.7.2 stable
         shell: bash
@@ -63,6 +108,6 @@ jobs:
           check_godot import --import
           sha256sum --strict --quiet -c ASSET_MANIFEST.sha256
           check_godot startup --quit-after 2
-          grep -F 'Core V3 ready' "$RUNNER_TEMP/startup.log"
+          grep -F 'Core V3 ready | Linh An config: 9 sigils' "$RUNNER_TEMP/startup.log"
           check_godot tests --script res://tests/run.gd
           grep -F 'Core V3 PASS' "$RUNNER_TEMP/tests.log"

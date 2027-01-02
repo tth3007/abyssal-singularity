@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "initial_sigil": "kim",
+  "initial_essence": "10",
+  "sigils": [
+    {
+      "id": "kim",
+      "name_vi": "Kim Ấn",
+      "stone_name_vi": "Kim Hoàng Thạch",
+      "stone_short_vi": "Hoàng Thạch",
+      "cycle_seconds": 10,
+      "exchange_rate": "1",
+      "unlock_essence": "0",
+      "unlock_stones_each_prior": "0",
+      "base_upgrade_cost": "5"
+    },
+    {
+      "id": "moc",
+      "name_vi": "Mộc Ấn",
+      "stone_name_vi": "Mộc Lục Thạch",
+      "stone_short_vi": "Lục Thạch",
+      "cycle_seconds": 20,
+      "exchange_rate": "5",
+      "unlock_essence": "40",
+      "unlock_stones_each_prior": "10",
+      "base_upgrade_cost": "8"
+    },
+    {
+      "id": "thuy",
+      "name_vi": "Thủy Ấn",
+      "stone_name_vi": "Thủy Lam Thạch",
+      "stone_short_vi": "Lam Thạch",
+      "cycle_seconds": 30,
+      "exchange_rate": "25",
+      "unlock_essence": "300",
+      "unlock_stones_each_prior": "30",
+      "base_upgrade_cost": "15"
+    },
+    {
+      "id": "hoa",
+      "name_vi": "Hỏa Ấn",
+      "stone_name_vi": "Hỏa Viêm Thạch",
+      "stone_short_vi": "Viêm Thạch",
+      "cycle_seconds": 40,
+      "exchange_rate": "100",
+      "unlock_essence": "1800",
+      "unlock_stones_each_prior": "60",
+      "base_upgrade_cost": "90"
+    },
+    {
+      "id": "tho",
+      "name_vi": "Thổ Ấn",
+      "stone_name_vi": "Thổ Hồng Thạch",
+      "stone_short_vi": "Hồng Thạch",
+      "cycle_seconds": 50,
+      "exchange_rate": "500",
+      "unlock_essence": "10800",
+      "unlock_stones_each_prior": "100",
+      "base_upgrade_cost": "540"
+    },
+    {
+      "id": "nhat",
+      "name_vi": "Nhật Ấn",
+      "stone_name_vi": "Nhật Dương Thạch",
+      "stone_short_vi": "Dương Thạch",
+      "cycle_seconds": 60,
+      "exchange_rate": "2500",
+      "unlock_essence": "64800",
+      "unlock_stones_each_prior": "200",
+      "base_upgrade_cost": "3240"
+    },
+    {
+      "id": "nguyet",
+      "name_vi": "Nguyệt Ấn",
+      "stone_name_vi": "Nguyệt Âm Thạch",
+      "stone_short_vi": "Âm Thạch",
+      "cycle_seconds": 70,
+      "exchange_rate": "10000",
+      "unlock_essence": "388800",
+      "unlock_stones_each_prior": "300",
+      "base_upgrade_cost": "19440"
+    },
+    {
+      "id": "tinh",
+      "name_vi": "Tinh Ấn",
+      "stone_name_vi": "Tinh Xích Thạch",
+      "stone_short_vi": "Xích Thạch",
+      "cycle_seconds": 80,
+      "exchange_rate": "50000",
+      "unlock_essence": "2332800",
+      "unlock_stones_each_prior": "450",
+      "base_upgrade_cost": "116640"
+    },
+    {
+      "id": "thoi_khong",
+      "name_vi": "Thời Không Ấn",
+      "stone_name_vi": "Thời Không Hỗn Độn Thạch",
+      "stone_short_vi": "Hỗn Độn Thạch",
+      "cycle_seconds": 90,
+      "exchange_rate": "250000",
+      "unlock_essence": "13996800",
+      "unlock_stones_each_prior": "700",
+      "base_upgrade_cost": "699840"
+    }
+  ]
+}
