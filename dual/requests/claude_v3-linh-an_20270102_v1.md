@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R1/R2/R3/R5 đã merge; R4 đang làm (ChatGPT/Codex Astra High); R6/R7 chưa làm
+- Trạng thái: R1/R2/R3/R5 đã merge; R4 save/offline và R6 UI độc lập đang làm song song; R7 chưa làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -97,3 +97,5 @@ Claude review C5b đạt tại `6f6b539`, PR #102 chờ Huy duyệt merge. Đọ
 15:11 Huy phân công R4/G4. Base release3 `569051dce14bdd1e50c43961c7dbbac158d3362d`, branch `features/new-v3-linh-an-save-r4`. Codex GPT-6.3 Astra High, scope §1.6–1.7, V3-LA-SAVE-OFF và các lưu ý C4/C5b. Giữ test fixture/biên online-offline, save/corruption/atomicity, UTC ms; không chạy lại mô phỏng theo V3-PACING-GATE. C6 + Huy duyệt exact head trước merge, R6/R7 chưa làm.
 
 15:16 Huy duyệt quy tắc nút Back (V3-LA-BACK), Claude đã thêm vào R6 và điều kiện xong số 8. Không đổi phạm vi R4 đang làm.
+
+15:20 Huy phân công R6 song song R4 (V3-LA-R6-PARALLEL). Dot trực tiếp, base release3 `569051dce14bdd1e50c43961c7dbbac158d3362d`, nhánh `features/new-v3-linh-an-ui-r6`. Dựng UI độc lập dùng R3 quote/data và harness test VI, không sửa file main/bootstrap/save R4 đang làm. V3-LA-BACK, concept VI vòng 2, UI spec; EN PENDING. Sau R4 merge mới nối UI/save, đồng bộ latest release3, chạy test tích hợp và CI exact head, gửi ảnh game thật cho C7 review. Không xuất APK, R7 chưa bắt đầu.
