@@ -76,6 +76,8 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 			and dialog._claim.visible and dialog._claim.text == shell.tr("offline.claim")
 			and dialog._claim.global_position.y >= dialog._offline_rewards.frame.get_global_rect().end.y,
 			"The compact report includes the credited Essence and only the Claim action.")
+		driver._check(dialog._offline_rewards._divider_segments().is_empty(),
+			"A single offline reward does not draw an empty column divider.")
 		await driver._capture("offline-" + locale)
 	# Render the extended grid with fixture amounts only; never credit them.
 	var rewards := OfflineReport.rewards(shell._dialog._gain, BigNumber.parse("1234.567"), 12)
@@ -89,7 +91,29 @@ func run(driver: RefCounted, tree: SceneTree, shell: MainShell, game: GameManage
 		and grid.values[1].text == ("+1,2K" if TranslationServer.get_locale() == "vi" else "+1.2K")
 		and grid.values[2].text == "+12" and game.snapshot().economy.essence == committed,
 		"Offline rewards use two columns, compact actual values and a second row for the third reward.")
+	var divider := grid._divider_segments()
+	driver._check(divider.size() == 2 and divider[0].x == divider[1].x
+		and divider[0].y < divider[1].y
+		and divider[1].y < grid.grid.get_child(2).position.y,
+		"Only a complete two-column reward row has a vertical divider.")
 	await driver._capture("offline-reward-grid")
+	# Exact two-column preview at the review viewports; no game state mutation.
+	for locale: String in ["vi", "en"]:
+		shell._set_language(locale)
+		for dims: Vector2i in [Vector2i(720, 1600), Vector2i(720, 1280)]:
+			tree.root.size = dims
+			tree.root.content_scale_size = Vector2i(320, 568)
+			dialog.show_offline(OfflineReport.duration(4), OfflineReport.rewards(
+				BigNumber.parse("492.2e75").serialize(), BigNumber.parse("1.4e6"), 0))
+			await tree.process_frame
+			await tree.process_frame
+			driver._check(grid._divider_segments().size() == 2,
+				"QA123: a two-reward row draws precisely one vertical rule.")
+			await driver._capture("qa123-offline-%s-%s" % [dims.y, locale])
+	tree.root.size = original_size
+	tree.root.content_scale_size = Vector2i(320, 568)
+	shell._set_language("vi")
+	await tree.process_frame
 	shell._dialog.refresh()
 	var back := InputEventAction.new()
 	back.action = &"ui_cancel"

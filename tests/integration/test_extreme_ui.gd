@@ -64,12 +64,14 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 					page.refresh(purification, game, true)
 					await suite._settle()
 					suite._check(page._amplification.text == ("×5,9" if locale == "vi" else "×5.9")
-						and page._rows["nebula"].rate.text == (page.tr("singularity.rate") % ("8,3" if locale == "vi" else "8.3"))
-						and page._rows["star_orb"].rate.text == (page.tr("singularity.rate") % ("5,9K" if locale == "vi" else "5.9K"))
-						and page._rows["star_realm"].rate.text == page.tr("singularity.rate") % "3e-3",
-						"QA122: Tinh Cầu rate and tiny nonzero rate match one-decimal notation.")
+						and page._rows["star_realm"].rate.text == page.tr("singularity.rate") % "0"
+						and page._rows["nebula"].rate.text == page.tr("singularity.rate") % "3e-3"
+						and page._rows["star_orb"].rate.text == (page.tr("singularity.rate") % ("8,3" if locale == "vi" else "8.3"))
+						and page._rows["crystal"].rate.text == (page.tr("singularity.rate") % ("5,9K" if locale == "vi" else "5.9K"))
+						and page._rate.text == (page.tr("singularity.rate") % ("304,4K" if locale == "vi" else "304.4K")),
+						"QA123: each row displays its incoming rate; only energy summary uses Crystal output.")
 					_audit(suite, page, "QA122 purification %s %s" % [dims.y, locale])
-					await suite._capture("qa122-purification-%s-%s" % [dims.y, locale])
+					await suite._capture("qa123-purification-%s-%s" % [dims.y, locale])
 			await suite._tap(shell._navigation.tabs[0])
 			await suite._tap(shell._runes._orbit._buttons[0])
 			_audit(suite, shell._dialog._dialog, "rune detail %s %s" % [locale, dims.y])

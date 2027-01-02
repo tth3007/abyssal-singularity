@@ -103,6 +103,7 @@ func refresh(view: Dictionary, game: GameManagerNode, active: bool) -> void:
 	_amplification.text = "×" + UiParts.coefficient_number(view.amplification)
 	_amplification.accessibility_name = tr("purification.amplification") % UiParts.coefficient_number(view.amplification)
 	_amplification.accessibility_description = tr("purification.help")
+	var incoming := BigNumber.new().serialize()
 	for id: String in ART.keys():
 		var row: Dictionary = _rows[id]
 		var tier: Dictionary = view.tiers[id]
@@ -110,7 +111,9 @@ func refresh(view: Dictionary, game: GameManagerNode, active: bool) -> void:
 		row.quote = quote
 		UiParts.fit_text(row.name, tr("purification." + id), 14)
 		UiParts.fit_text(row.owned, tr("purification.owned") % UiParts.wallet_number(tier.owned), 12)
-		UiParts.fit_text(row.rate, tr("singularity.rate") % UiParts.wallet_number(tier.output_per_second), 11)
+		UiParts.fit_text(row.rate, tr("singularity.rate") % UiParts.wallet_number(incoming), 11)
+		# The preceding tier produces this resource; this tier produces the next.
+		incoming = tier.output_per_second
 		UiParts.fit_text(row.cost, UiParts.wallet_number(BigNumber.parse(str(quote.cost)).serialize()) if quote.cost > 0 else "—", 13)
 		row.price.disabled = not active or not view.unlocked or not quote.ok
 		row.price_content.modulate = Color("#aaa6c1") if row.price.disabled else Color.WHITE
