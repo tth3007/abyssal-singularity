@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R1–R7 code/CI hoàn tất; R1–R6 merge; R7 chờ Claude review và Huy merge, chưa xuất APK
+- Trạng thái: R1–R7 code/CI hoàn tất; R1–R6 merge; R7 đã merge (#105, `0dd766c`), chưa xuất APK
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 

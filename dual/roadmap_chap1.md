@@ -4,10 +4,10 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 
 **Cách cập nhật:** ai làm xong hoặc đổi trạng thái thì sửa dòng của mình trong cùng lượt, kèm số PR, và commit thẳng vào `dual`. Trạng thái: Chưa làm, Đang làm, Chờ review, Chờ Huy, Xong.
 
-Cập nhật lần cuối: 02-01-2027 17:11, Claude.
+Cập nhật lần cuối: 02-01-2027 17:12, Claude.
 
 ## Đang chờ Huy
-R1–R6 merge; R7 PR #105 code/CI/ảnh xong, Claude review và C8 đạt, chờ Huy duyệt merge. Chưa APK.
+R1–R7 đã merge, C8 đạt. Chờ Huy phân công Phá Phong Ấn và Linh Lệnh, và quyết định lúc xuất APK 1.3.0.
 
 ## Claude
 
@@ -32,7 +32,7 @@ R1–R6 merge; R7 PR #105 code/CI/ảnh xong, Claude review và C8 đạt, chờ
 | G4 | Save và offline | R4 | G3 | Xong, C6 đạt, PR #103 merge `6378fa2` |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
 | G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | G1–G4 code/CI xong `421ca3b`, 1027+372 test, C7 đạt, merge release3 `587a011` |
-| G7 | Công cụ QA | R7 | G4, G6 | Code/CI xong PR #105 `2659d5b`, 1880 test tổng, 10 ảnh GM; [review đạt](completed/gpt_review-v3-linh-an-qa-r7_20270102_v1.md), chờ Huy merge |
+| G7 | Công cụ QA | R7 | G4, G6 | Code/CI xong PR #105 `2659d5b`, 1880 test tổng, 10 ảnh GM; [review đạt](completed/gpt_review-v3-linh-an-qa-r7_20270102_v1.md), merge release3 `0dd766c` |
 
 ## Huy
 

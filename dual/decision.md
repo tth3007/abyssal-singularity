@@ -436,3 +436,9 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-HD-ASSIGN | Huy duyệt task | Nhánh đích release3, Huy nói “Duyệt task”. Nhận HD1 concept VI 720×1600/1280 theo §1.10–1.12, giữ khung/icon V3 và trình Huy duyệt trước HD4. HD2–HD3 chờ R7 #105 merge; gộp logic + save schema 2, không merge từng HD2 riêng. Không đổi giá/công thức đã duyệt, không chạy lại pacing nếu đầu vào giữ nguyên, chưa xuất APK. |
+
+## 2027-01-02 17:12 — Merge PR #105
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-105 | Chọn "Merge" | Nhánh đích `release3`. PR [#105](https://github.com/tth3007/abyssal-singularity/pull/105) head `2659d5b`, đã merge `0dd766c`. Công cụ GM/QA R7. Ba ghi chú nhỏ N1–N3 làm cùng HD4. Chưa xuất APK. |
