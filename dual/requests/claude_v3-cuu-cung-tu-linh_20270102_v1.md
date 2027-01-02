@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: CT2–CT3 PR #110 Claude review đạt, đã merge `117ede7`. CT1 đã chốt, CT4 chưa làm
+- Trạng thái: CT2–CT3 đã merge; CT4 đang làm cùng H3a/H3b — features/new-v3-cuu-cung-tu-linh-ui-ct4
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `eb2f5e9` (hợp đồng 1.13 đến 1.15, PR #107)
 
@@ -76,3 +76,6 @@ Tụ Linh: viền vàng riêng 38 logical, icon hitbox >=44, chữ Tụ Linh nh�
 
 ### CT2–CT3 — code và CI xong (18:43 ICT)
 PR [#110](https://github.com/tth3007/abyssal-singularity/pull/110), exact head `d43d25de2abb12ad71152480e613d00fdea3e07a`, base `63ef27b`, tree `9b7258aa933147f0d18b119670eae005bcebdc51`; [CI 53292365591](https://github.com/tth3007/abyssal-singularity/actions/runs/53292365591) xanh 3276/3276 (2061 core, 152 QA, 326 GM, 62 Main, 675 UI). 311 checks thêm, 30 file, asset/CI giữ nguyên, schema3 migration primary/backup và Main restart đạt. Codex GPT-6.3 Astra High 9m41s, quota trước 42%/78%, sau 18%/75% (giảm 24/3 điểm %, không đo absolute token). [Claude review CT2–CT3](../completed/gpt_review-v3-ct23-cuu-cung-tu-linh_20270102_v1.md), chưa merge. CT4 giữ open chưa thực hiện; không pacing/APK/Android thật.
+
+
+18:55 Huy chọn B – Gộp sửa cùng CT4 (V3-P1-CT4-H3-START). Dot thực hiện chung một PR, base release3 `117ede7`, không APK/pacing.
