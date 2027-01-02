@@ -9,6 +9,9 @@ const WIDTH := 290
 var definition: SigilDefinition
 var _index: int
 var _icon: TextureRect
+var _focus_button: LinhAnScrollButton
+var _focus_ring: Panel
+var _focus_caption: Label
 var _seal: LinhAnSeal
 var _title: Label
 var _level: Label
@@ -40,6 +43,28 @@ func setup(item: SigilDefinition, index: int) -> void:
 	_icon = S.picture(self, S.texture("sigils", item.id), Rect2(3, 8, 38, 38))
 	_seal = LinhAnSeal.new()
 	S.place(_seal, self, Rect2(3, 8, 38, 38))
+	# Transparent, independent 44px hitbox; do not reuse the purchase button.
+	_focus_button = LinhAnScrollButton.new()
+	_focus_button.name = "FocusSigil"
+	for style: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		_focus_button.add_theme_stylebox_override(style, StyleBoxEmpty.new())
+	S.place(_focus_button, self, Rect2(0, 0, 44, HEIGHT - 1))
+	_focus_button.guarded_pressed.connect(func() -> void: intent.emit("focus", definition.id))
+	_focus_ring = Panel.new()
+	var outline := StyleBoxFlat.new()
+	outline.bg_color = Color.TRANSPARENT
+	outline.set_border_width_all(1)
+	outline.border_color = S.GOLD
+	outline.set_corner_radius_all(4)
+	_focus_ring.add_theme_stylebox_override("panel", outline)
+	_focus_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	S.place(_focus_ring, self, Rect2(3, 3, 38, 38))
+	for point: Vector2 in [Vector2(19, -2), Vector2(-2, 19), Vector2(38, 19), Vector2(19, 38)]:
+		var gem := S.picture(_focus_ring, S.GEM, Rect2(point - Vector2(1, 1), Vector2(4, 4)))
+		gem.modulate = S.GOLD
+	_focus_caption = S.label(self, "Tụ Linh", Rect2(0, 42, 44, 12), 10, S.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	_focus_ring.hide()
+	_focus_caption.hide()
 	_title = S.label(self, item.name_vi, Rect2(46, 2, 159, 18), 12)
 	_level_icon = S.picture(self, preload("res://assets/ui/icons/rune_detail_level.png"), Rect2(124, 5, 10, 12))
 	_level = S.label(self, "", Rect2(136, 2, 42, 18), 10, S.MUTED)
@@ -66,14 +91,17 @@ func setup(item: SigilDefinition, index: int) -> void:
 func _pressed() -> void:
 	if _action.is_empty() or _button.disabled:
 		return
-	# The final seal immediately changes this button to an upgrade action.
-	# Keep its guard across that transition, without rate-limiting normal upgrades.
+	# Guard any transition of this same CTA (unlock, ascend, or upgrade to cap).
+	# Consecutive upgrades with unchanged action remain immediate.
 	var now := Time.get_ticks_msec()
 	if now < _next_tap:
 		return
-	if _action == "unlock":
+	var action_before := _action
+	if action_before == "unlock":
 		_next_tap = now + TAP_GUARD_MS
-	intent.emit(_action, definition.id)
+	intent.emit(action_before, definition.id)
+	if _action != action_before:
+		_next_tap = maxi(_next_tap, Time.get_ticks_msec() + TAP_GUARD_MS)
 
 
 func refresh(adapter: LinhAnUIAdapter, state: LinhAnState, previous: String, bonus: int) -> void:
@@ -83,6 +111,14 @@ func refresh(adapter: LinhAnUIAdapter, state: LinhAnState, previous: String, bon
 	if not unlocked:
 		quote = adapter.quote("unlock", definition.id)
 	_seal.visible = not unlocked
+	var focused := unlocked and state.focused_id == definition.id
+	_focus_ring.visible = focused
+	_focus_caption.visible = focused
+	_focus_button.visible = unlocked
+	_focus_button.disabled = focused
+	_focus_button.tooltip_text = ("Đang Tụ Linh · " if focused else "Tụ Linh · ") + definition.name_vi
+	_focus_button.accessibility_name = _focus_button.tooltip_text
+	_icon.position.y = 3.0 if focused else 8.0
 	_icon.modulate = Color.WHITE if unlocked else Color(1, 1, 1, 0.68 if quote != null else 0.34)
 	_level.visible = unlocked
 	_level_icon.visible = unlocked

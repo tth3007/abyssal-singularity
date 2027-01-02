@@ -117,6 +117,71 @@ func _hd4_capture(path: String, dimensions: Vector2i) -> bool:
 	return true
 
 
+
+func _ct4_capture(path: String, dimensions: Vector2i) -> bool:
+	var fixture := LinhAnUIFixture.new()
+	var clock := SaveFixture.Clock.new()
+	var directory := "user://ct4-capture-%d-%d" % [OS.get_process_id(), dimensions.y]
+	var store := LinhAnStore.new(fixture.config, true, directory)
+	var state := fixture.game.state
+	state.essence = BigDecimal.parse("10000")
+	for i in range(3):
+		var entry := state.sigils[fixture.config.sigils[i].id]
+		entry.level = [52, 50, 50][i]
+		entry.ascensions = 1
+		entry.stones = BigDecimal.parse(str([124, 96, 78][i]))
+		entry.phase_units = [8500, 12000, 32000][i]
+	store.read()
+	if not store.write(state, clock.wall):
+		return false
+	var main := _main(directory, clock)
+	if main.view == null or not await _capture(path, "ct4-tu-linh", dimensions):
+		return false
+	main.view.open_exchange()
+	main.view._exchange.select_tab(1)
+	if not await _capture(path, "ct4-cuu-cung-3", dimensions):
+		return false
+	main.free()
+
+	# A real upgrade crosses the next line tier. Capture the non-blocking acknowledgement.
+	state.sigils.kim.level = 49
+	state.sigils.kim.ascensions = 0
+	store.read()
+	if not store.write(state, clock.wall):
+		return false
+	main = _main(directory, clock)
+	if not main._intent("upgrade", "kim", 1):
+		return false
+	main.view.refresh(true)
+	if not await _capture(path, "ct4-header-flash", dimensions):
+		return false
+	main.free()
+
+	# CT1's nine-open reference values, including the nearest Thổ +1.
+	var levels := [102, 100, 96, 50, 49, 50, 25, 24, 25]
+	for i in range(9):
+		var entry := state.sigils[fixture.config.sigils[i].id]
+		entry.level = levels[i]
+		entry.ascensions = [3, 2, 2, 0, 0, 0, 0, 0, 0][i]
+		entry.stones = BigDecimal.parse(str([124, 96, 78, 3800, 920, 400, 300, 180, 200][i]))
+		entry.phase_units = 0
+	store.read()
+	if not store.write(state, clock.wall):
+		return false
+	main = _main(directory, clock)
+	main.view.open_exchange()
+	main.view._exchange.select_tab(1)
+	if not await _capture(path, "ct4-cuu-cung-9", dimensions):
+		return false
+	main.view._exchange.select_tab(0)
+	if not await _capture(path, "ct4-doi-thach", dimensions):
+		return false
+	main.free()
+	_cleanup(directory)
+	return true
+
+
+
 func _run() -> void:
 	if DisplayServer.get_name().to_lower() == "headless":
 		printerr("Visual capture requires a real renderer (e.g. a local Xvfb display).")
@@ -182,6 +247,10 @@ func _run() -> void:
 		_cleanup(directory)
 		if not await _hd4_capture(path, dimensions):
 			printerr("HD4 capture failed")
+			quit(1)
+			return
+		if not await _ct4_capture(path, dimensions):
+			printerr("CT4 capture failed")
 			quit(1)
 			return
 	quit()

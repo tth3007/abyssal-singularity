@@ -26,6 +26,9 @@ var _essence: Label
 var _wallet_grid: Button
 var _wallet_icons: Array[TextureRect] = []
 var _wallet_amounts: Array[Label] = []
+var _line_tiers: Array[int] = []
+var _tier_flashes: Node2D
+var _last_flash_count := 0
 var _mode_buttons: Array[Button] = []
 var _rows: Array[LinhAnSigilRow] = []
 var _scroll: ScrollContainer
@@ -152,6 +155,9 @@ func _build_header() -> void:
 	for i in [1, 2]:
 		S.fill(grid, Rect2(i * 96, 0, 0.65, 72), S.DIVIDER)
 		S.fill(grid, Rect2(0, i * 24, 288, 0.65), S.DIVIDER)
+	_tier_flashes = Node2D.new()
+	_tier_flashes.name = "CuuCungFlash"
+	grid.add_child(_tier_flashes)
 
 
 func _build_body() -> void:
@@ -276,6 +282,7 @@ func refresh(force := false) -> void:
 	S.fit(_count, "Linh Ấn (%d/9)" % _unlocked(state), 14)
 	var previous := ""
 	var bonus := state.production_bonus(_adapter.config)
+	_refresh_tier_flashes(state)
 	var wallet_details := PackedStringArray()
 	for i in _rows.size():
 		var row := _rows[i]
@@ -309,6 +316,8 @@ func _dispatch(action: String, id: String, selection: int) -> void:
 		if not _claims.visible:
 			return
 	elif _claims.visible or exchange_action != _exchange.visible:
+		return
+	if exchange_action and not _exchange.exchange_active():
 		return
 	var previous_seal := _adapter.snapshot().broken_seals if action == "unlock" else -1
 	var success := _adapter.dispatch(action, id, selection)
@@ -351,7 +360,8 @@ func open_exchange() -> void:
 	_settings.hide()
 	_overlay.show()
 	_exchange.show()
-	_exchange.refresh(_adapter.snapshot(), _surface.size.y)
+	_exchange.layout(_surface.size.y, _unlocked(_adapter.snapshot()))
+	_exchange.select_tab(0)
 
 
 func open_settings() -> void:
@@ -424,3 +434,34 @@ func _passive_scroll(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_scroll.scroll_vertical += 40
 			accept_event()
+
+
+## Non-blocking acknowledgement of a line tier increase; never on initial bind.
+func _refresh_tier_flashes(state: LinhAnState) -> void:
+	var tiers: Array[int] = []
+	for i in LinhAnState.LINES.size():
+		var tier := state.line_tier(LinhAnState.LINES[i], _adapter.config)
+		tiers.append(tier)
+		if _line_tiers.size() == LinhAnState.LINES.size() and tier > _line_tiers[i]:
+			_flash_line(i)
+	_line_tiers = tiers
+
+
+func _flash_line(index: int) -> void:
+	_last_flash_count += 1
+	var frame := Line2D.new()
+	frame.width = 1.1
+	frame.default_color = Color(1.0, 0.83, 0.37, 0.95)
+	frame.antialiased = true
+	if index < 6:
+		var rect := Rect2(2, index * 24 + 2, 284, 20) if index < 3 else Rect2((index - 3) * 96 + 2, 2, 92, 68)
+		frame.points = PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end,
+			Vector2(rect.position.x, rect.end.y)])
+		frame.closed = true
+	else:
+		frame.points = PackedVector2Array([Vector2(48, 12), Vector2(240, 60)]) if index == 6 else PackedVector2Array([Vector2(240, 12), Vector2(48, 60)])
+	_tier_flashes.add_child(frame)
+	var fade := create_tween()
+	fade.tween_interval(0.15)
+	fade.tween_property(frame, "modulate:a", 0.0, 0.45)
+	fade.tween_callback(frame.queue_free)

@@ -49,6 +49,7 @@ func dispatch(action: String, id: String, selection: int) -> bool:
 		"exchange_all": return game.apply_exchange_all()
 		"percent": return game.set_percent(selection)
 		"keep": return game.set_keep(bool(selection))
+		"focus": return game.set_focus(id)
 		"mode":
 			if selection in LinhAnState.BUY_MODES:
 				mode = selection

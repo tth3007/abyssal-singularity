@@ -107,6 +107,7 @@ func _intent(action: String, id: String, selection: int) -> bool:
 		"percent": success = session.set_percent(selection)
 		"keep": success = session.set_keep(bool(selection))
 		"mode": success = session.set_buy_mode(selection)
+		"focus": success = session.set_focus(id)
 	_sync_warning()
 	return success
 
