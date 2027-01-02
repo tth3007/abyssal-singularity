@@ -131,3 +131,5 @@ R6 G1–G4 code/CI xong [PR #104](https://github.com/tth3007/abyssal-singularity
 16:43 Huy duyệt merge PR #104, release3 `587a011`. R7 tích hợp từ commit này.
 
 16:44 Huy báo R6 merge, kiểm PR #104 exact head `421ca3b` C7 lần 2 đạt, release3 `587a011ac4719a8724157aebdba914af2b1c173c`. Tiếp tục R7 đã phân công: branch features/new-v3-linh-an-qa-r7 head `ab1727514e50581e7885c53f16c5c1b3af8ad2f1`, đồng bộ base latest release3 bằng merge thường, nối GM 3 tab/Settings vào một QA session. Chỉ QA explicit flag, mặc định real không có GM, không đổi package/signing/version hoặc xuất APK. Test tích hợp, CI + ảnh VI exact head và Claude review trước Huy merge.
+
+16:51 Huy chọn A – Duyệt CI test và ảnh GM (V3-LA-R7-CI-CAPTURE). R7 Main tích hợp local 62/62 test đạt, single QA session, real không GM. Cho phép bổ sung R7 service/UI/Main tests và ảnh thực GM VI 2 kích thước vào CI release3, giữ nguyên toàn bộ test/ảnh R6/gate; không APK. Tiếp tục PR R7 và C7/QA review đúng head.
