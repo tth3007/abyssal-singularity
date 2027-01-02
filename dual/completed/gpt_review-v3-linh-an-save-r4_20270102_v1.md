@@ -6,7 +6,7 @@
 - Nhánh đích: `release3`
 - PR: [#103](https://github.com/tth3007/abyssal-singularity/pull/103), head `e1f1e653f708e815905f1619ce1533a803e24c02`, base `569051dce14bdd1e50c43961c7dbbac158d3362d`, tree `2e4b8e32767371cba8f4078880b4238ab7a4a3fd`.
 - [CI 53271636606](https://github.com/tth3007/abyssal-singularity/actions/runs/53271636606) success; Godot 4.7.2 1.003/1.003 test (866 cũ +137 mới), manifest 277 mục, local mở main và dừng/relaunch không nhận 2 lần. Codex Astra High.
-- Request gốc [claude_v3-linh-an_20270102_v1](../requests/claude_v3-linh-an_20270102_v1.md), quyết định V3-LA-SAVE-OFF, V3-LA-R4-ASSIGN, V3-PACING-GATE. Review [C4](../completed/gpt_review-v3-bootstrap-r1_20270102_v1.md), [C5b](../completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md).
+- Request gốc [claude_v3-linh-an_20270102_v1](../completed/claude_v3-linh-an_20270102_v1.md), quyết định V3-LA-SAVE-OFF, V3-LA-R4-ASSIGN, V3-PACING-GATE. Review [C4](../completed/gpt_review-v3-bootstrap-r1_20270102_v1.md), [C5b](../completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md).
 
 Huy yêu cầu gom review R4/R6 (V3-LA-R4-R6-REVIEW). R6 độc lập đã code và test xong; xem thêm mục R6 bên dưới. C6 và review code R6 sẵn sàng cùng lượt. R4 vẫn phải merge trước khi tích hợp save vào R6, C7 kiểm UI ảnh game thật và CI exact head tích hợp sau. Không bỏ gate.
 
