@@ -547,3 +547,9 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-109 | Huy cho Claude tự merge nếu đạt | Nguyên văn 18:01: "Duyệt task, nếu ok bạn tự merge luôn nha". Nhánh đích `release3`. Head `94de796`, đã merge `63ef27b`. Chưa xuất APK. |
+
+## 2027-01-02 18:54 — Merge PR #110, CT2–CT3 ([review](completed/gpt_review-v3-ct23-cuu-cung-tu-linh_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-110 | Chọn "Merge PR #110" | Nhánh đích `release3`. PR [#110](https://github.com/tth3007/abyssal-singularity/pull/110) head `d43d25d`, đã merge `117ede7`. Logic Cửu Cung, Tụ Linh, save schema 3. Chưa có UI CT4, chưa xuất APK. |

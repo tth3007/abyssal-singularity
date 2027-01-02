@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: CT2–CT3 PR #110 Claude review đạt, chờ Huy duyệt merge. CT1 đã chốt, CT4 chưa làm
+- Trạng thái: CT2–CT3 PR #110 Claude review đạt, đã merge `117ede7`. CT1 đã chốt, CT4 chưa làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `eb2f5e9` (hợp đồng 1.13 đến 1.15, PR #107)
 

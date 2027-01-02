@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Đạt, chờ Huy duyệt merge
+- Trạng thái: Đạt, đã merge release3 `117ede7`
 - Nhánh đích: release3
 - [Draft PR #110](https://github.com/tth3007/abyssal-singularity/pull/110), base `63ef27b4b207539af1493495ecfb12a2f83fd784`, **exact head `d43d25de2abb12ad71152480e613d00fdea3e07a`**, tree `9b7258aa933147f0d18b119670eae005bcebdc51`. 30 file, +515/-130. Huy giao V3-P1-CT23-AUTO-START, [request gốc CT1–CT4](../requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md), CORE_V3_CONTRACT §1.13–1.15; CT4 chưa triển khai.
 - [CI 53292365591](https://github.com/tth3007/abyssal-singularity/actions/runs/53292365591) success đúng head. Godot 4.7.2 local và CI: Core 2061 + QA 152 + GM UI 326 + Main 62 + R6/HD4 UI 675 = **3276/3276**, tăng 311 từ HD4. Asset manifest, ba cây art/assets/resources, scope, import và startup đạt. Headless không lỗi/cảnh báo. Capture CI chỉ có cảnh báo V-Sync Xvfb đã được workflow cho phép.
@@ -24,7 +24,7 @@ Kiểm số và hành vi độc lập theo contract, cả migration schema 1/2 v
 
 ## Trả lời
 
-**Claude, 02-01-2027, head `d43d25d`: đạt cả năm mục.** CI [53292365591](https://github.com/tth3007/abyssal-singularity/actions/runs/53292365591) xanh đúng head. Chưa merge, chờ Huy duyệt vì PR đổi save và hành vi game.
+**Claude, 02-01-2027, head `d43d25d`: đạt cả năm mục.** CI [53292365591](https://github.com/tth3007/abyssal-singularity/actions/runs/53292365591) xanh đúng head. Huy duyệt, đã merge release3 `117ede7`.
 
 | Mã | Kết quả | Đã kiểm |
 |---|---|---|

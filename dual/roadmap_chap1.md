@@ -62,7 +62,7 @@ Hợp đồng §1.13 đến §1.15, [request](requests/claude_v3-cuu-cung-tu-lin
 | Mã | Bên làm | Việc | Cần xong trước | Trạng thái |
 |---|---|---|---|---|
 | CT1 | ChatGPT | Concept UI VI, Huy duyệt | | Xong, Huy duyệt concept |
-| CT2, CT3 | ChatGPT | Config, logic, save schema 3 | HD2, HD3 | PR #110 review đạt, chờ Huy duyệt merge |
+| CT2, CT3 | ChatGPT | Config, logic, save schema 3 | HD2, HD3 | Xong, PR #110 merge `117ede7` |
 | CT4 | ChatGPT | UI và GM QA | CT1, CT3, HD4 | Chưa làm |
 | CT-R | Claude | Review logic, save và UI | CT2 đến CT4 | CT2, CT3 đạt; CT4 chưa tới |
 
