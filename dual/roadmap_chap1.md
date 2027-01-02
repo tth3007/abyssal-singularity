@@ -50,7 +50,7 @@ Hợp đồng §1.10 đến §1.12, [request](requests/claude_v3-pha-phong-linh-
 
 | Mã | Bên làm | Việc | Cần xong trước | Trạng thái |
 |---|---|---|---|---|
-| HD1 | ChatGPT | Concept UI VI, Huy duyệt | | Đang làm, Huy đang góp ý |
+| HD1 | ChatGPT | Concept UI VI, Huy duyệt | | Xong, Huy duyệt concept vòng 4 |
 | HD2, HD3 | ChatGPT | Config, logic, save schema 2 | G7 | Xong, PR #108 merge `f59ba38` |
 | HD4 | ChatGPT | UI và GM QA | HD1, HD3 | Chưa làm |
 | HD-R | Claude | Review logic, save và UI | HD2 đến HD4 | HD2, HD3 đạt; HD4 chưa tới |
