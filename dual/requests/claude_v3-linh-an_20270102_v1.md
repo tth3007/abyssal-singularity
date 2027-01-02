@@ -29,6 +29,8 @@ Lưu ý khi code:
 - Viêm, Hồng, Xích Thạch cùng tông đỏ: tách rõ cam, hồng nhạt, đỏ sẫm và khác hình dáng.
 - Hàng 3x3 cao khoảng 32, nhỏ hơn vùng chạm 44, nên cả lưới là một vùng chạm mở bảng Đổi Thạch.
 
+- Theo [V3-PACING-GATE](../decision.md) (Huy duyệt 15:09), R3 đã có kết quả mô phỏng nhịp 9 Ấn; R4/R6/R7 không chạy lại mô phỏng end-to-end nếu công thức và giá không đổi. Giữ tất cả test correctness, offline, save, giao dịch và CI trong phạm vi từng task. Tổng hợp mô phỏng khi hoàn thành chapter hoặc khi đổi công thức/giá.
+
 ## Cần Huy quyết định
 Các mục này không chặn R1–R4:
 - Motip Kim và Thổ. Đề xuất: thanh kiếm, ngọn núi.
