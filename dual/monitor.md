@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | Claude / ChatGPT | Huy đã giao [request](requests/claude_v3-linh-an_20270102_v1.md). R5 asset + concept VI PR #99 merge `b6bf6f6`; R1 bootstrap được giao Codex Astra High | R1 code, CI, Claude review C4; R2–R4/R6/R7 chưa làm |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | Claude / ChatGPT | Huy đã giao [request](requests/claude_v3-linh-an_20270102_v1.md). R5 đã merge; R1 [PR #100](https://github.com/tth3007/abyssal-singularity/pull/100) code/CI xong | [Claude review C4](requests/gpt_review-v3-bootstrap-r1_20270102_v1.md), Huy H2 merge; R2–R4/R6/R7 chưa làm |
 | [Kiểm duyệt cỡ chữ màn chính](requests/gpt_review-main-ui-font-size_20270102_v1.md) | Claude | PR #94 head `ca27437`: CI xanh 2/2, 12 ảnh thật, code R1–R4 hoàn tất | Claude review exact head |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
@@ -19,6 +19,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| [#100](https://github.com/tth3007/abyssal-singularity/pull/100) | ChatGPT / Codex | R1/G1 bootstrap Astra High, BigDecimal, clock DI, entry scene, tests/CI. Head `d8dfe54`, 68/68 test, CI 53265677117 xanh. Chờ C4 và Huy merge CI; chưa APK. |
 | [#99](https://github.com/tth3007/abyssal-singularity/pull/99) | ChatGPT | Huy duyệt, R5 approved concept VI vòng 2, 19 icon 256 RGBA, 4 PNG và contract/spec cập nhật; CI 53264533928 green, merge release3 `b6bf6f6`. EN pending. |
 | [#98](https://github.com/tth3007/abyssal-singularity/pull/98) | Claude | Hợp đồng Phần 1 Linh Ấn vào release3, chỉ tài liệu. Head `aca13ab`, CI xanh, Huy duyệt, merge `489c066`. Tạo request và roadmap_chap1.md |
 | [#97](https://github.com/tth3007/abyssal-singularity/pull/97) | ChatGPT | Thêm vai trò Senior Game Developer cho cả ChatGPT/Claude trong AGENTS.md và CLAUDE.md. Docs-only, CI 53252561808 xanh, merge vào release3 `60b9ea5`; không đổi workflow/scope. |
