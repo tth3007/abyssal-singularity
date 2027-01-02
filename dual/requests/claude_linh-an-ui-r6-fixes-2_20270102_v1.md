@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Chờ Huy phân công
+- Trạng thái: Đang làm (Huy duyệt task team 16:32, ChatGPT/Dot)
 - Nhánh đích: `release3`
 - Dựa trên: PR [#104](https://github.com/tth3007/abyssal-singularity/pull/104) head `b6447d1`, làm tiếp trên cùng nhánh
 
@@ -39,3 +39,5 @@ Không còn. G4 Huy đã chọn lúc 16:32, mã V3-LA-OFFLINE-60 trong [decision
 Không đổi công thức, giá hay save schema, nên không chạy lại mô phỏng nhịp (V3-PACING-GATE).
 
 ## Trả lời
+
+16:32 Huy: "Duyệt task đi bạn". G1–G4 được giao cùng PR #104 head `b6447d1d3eae459efbf015fd9de02b951eb51b06`; Dot, áp dụng V3-LA-OFFLINE-60, kiểm input thật, test regression, CI/ảnh exact head, C7 lần 2. Không APK/đổi formula/schema/giá hay pacing.
