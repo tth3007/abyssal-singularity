@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Đã review, Đạt (Claude, 02-01-2027); PR chờ Huy duyệt merge
+- Trạng thái: Đã review, Đạt (Claude, 02-01-2027); Huy duyệt merge 14:53, release3 `a16573a`
 - Nhánh đích: `release3`
 - PR: [#101](https://github.com/tth3007/abyssal-singularity/pull/101), head `72215b73be5dae0740401cdc2c1259823cf0c2ef`, base `c6e8b6392a1cd8d7c02da75d53b5513f2dcbb6b3`.
 - CI [53267695703](https://github.com/tth3007/abyssal-singularity/actions/runs/53267695703) success tại exact head. Local Godot 4.8 isolated import/start/runner PASS 232/232; độc lập đối chiếu 9×7 field §1.2, invalid config startup exit 1, giả lập scope gate chặn root lạ/extension data sai/duplicate JSON, chấp nhận feature .gd mới. Manifest 277 mục/asset tree giữ nguyên. Dot trực tiếp, không Codex.

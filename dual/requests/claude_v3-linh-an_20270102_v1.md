@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R2 Claude review đạt, chờ Huy merge; R1/R5 đã merge; R3–R4/R6/R7 chưa làm
+- Trạng thái: R1/R2/R5 đã merge; R3–R4/R6/R7 chưa làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -74,3 +74,5 @@ R1/G1 hoàn tất code + CI: [PR #100](https://github.com/tth3007/abyssal-singul
 R2/G2 hoàn tất code + CI [PR #101](https://github.com/tth3007/abyssal-singularity/pull/101), head `72215b73be5dae0740401cdc2c1259823cf0c2ef`, tree `c289e034e9c9d9d08b2a0b0462ed54eb9e5f0c6f`, CI [53267695703](https://github.com/tth3007/abyssal-singularity/actions/runs/53267695703) success. Config 9 Ấn đúng contract; R2 schema lúc startup fail closed, 232/232 tests local, 63 field đối chiếu độc lập, CI scope test dương/âm đạt, asset không đổi; mở CI đúng V3-CI-R2. Dot trực tiếp, không Codex. [Request C5a](../completed/gpt_review-v3-linh-an-config-r2_20270102_v1.md) chờ Claude review config/CI, Huy duyệt merge đúng head. R3–R4/R6/R7 chưa làm, giữ request chính mở.
 
 Claude review C5a đạt tại `72215b7`, PR #101 chờ Huy duyệt merge. Đọc 3 lưu ý cho R3 và R6 trong [review C5a](../completed/gpt_review-v3-linh-an-config-r2_20270102_v1.md) trước khi code.
+
+14:53 Huy duyệt merge PR #101, release3 `a16573a`. R3 làm từ commit này khi Huy phân công.

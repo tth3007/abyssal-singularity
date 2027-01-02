@@ -7,7 +7,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027, Claude.
 
 ## Đang chờ Huy
-G2 code/CI xong, [PR #101](https://github.com/tth3007/abyssal-singularity/pull/101), Claude C5a đạt tại `72215b7`, chờ Huy duyệt merge vì đổi CI và `data/`. R3–R4 trước R6.
+G2 đã merge (`a16573a`). Chờ Huy phân công R3 cho ChatGPT. R3–R4 trước R6.
 
 ## Claude
 
@@ -27,7 +27,7 @@ G2 code/CI xong, [PR #101](https://github.com/tth3007/abyssal-singularity/pull/1
 | Mã | Việc | Mã trong request | Cần xong trước | Trạng thái |
 |---|---|---|---|---|
 | G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Xong, PR #100 merge `c6e8b63` |
-| G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Review đạt, PR #101 chờ Huy merge |
+| G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Xong, PR #101 merge `a16573a` |
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chưa làm |
 | G4 | Save và offline | R4 | G3 | Chưa làm |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |

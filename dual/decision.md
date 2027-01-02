@@ -306,3 +306,9 @@ Nhánh đích: `release3`.
 | MERGE-100 | Chọn "Merge, nới CI một lần ở R2" | Nhánh đích `release3`. PR [#100](https://github.com/tth3007/abyssal-singularity/pull/100) head `d8dfe54`, đã merge `c6e8b63`. |
 | V3-CI-R2 | Duyệt nới CI một lần ở R2 | R2 sửa gate CI một lần theo mục "CI cho R2" trong [review C4](completed/gpt_review-v3-bootstrap-r1_20270102_v1.md): nhận `.gd`/`.tscn` trong `scripts/`, `scenes/`, `tests/` và JSON trong `data/`; vẫn khóa asset và cấm xuất APK, autoload, thư mục lạ. |
 | MERGE-94 | Chọn "Merge vào release2" | Nhánh đích `release2`. PR [#94](https://github.com/tth3007/abyssal-singularity/pull/94) head `ca27437`, đã merge `0043a77`. Chưa xuất APK, không đưa sang V3. |
+
+## 2027-01-02 14:53 — Merge PR #101
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-101 | Chọn "Merge" | Nhánh đích `release3`. PR [#101](https://github.com/tth3007/abyssal-singularity/pull/101) head `72215b7`, đã merge `a16573a`. Config 9 Ấn đúng bảng đã duyệt, CI mở một lần theo V3-CI-R2. Chưa xuất APK. |
