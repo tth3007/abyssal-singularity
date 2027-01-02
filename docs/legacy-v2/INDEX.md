@@ -1,0 +1,28 @@
+# Legacy V2 — reference only
+
+Tất cả tính năng/contract/roadmap V2 ở trạng thái **PENDING FOR V3**. Trạng thái V2 gốc và lịch sử vẫn nguyên vẹn trên release2. Các bản dưới đây đã thêm cảnh báo trước nội dung gốc; không phải active instructions. UI chỉ dùng làm tham chiếu hình thức; gameplay không được tái sử dụng mặc định.
+
+- [AGENTS.v2.md](AGENTS.v2.md) — PENDING FOR V3
+- [ARCHITECTURE.v2.md](ARCHITECTURE.v2.md) — PENDING FOR V3
+- [CLAUDE.v2.md](CLAUDE.v2.md) — PENDING FOR V3
+- [CODE_QUALITY.v2.md](CODE_QUALITY.v2.md) — PENDING FOR V3
+- [CORE_V2_CONTRACT.v2.md](CORE_V2_CONTRACT.v2.md) — PENDING FOR V3
+- [DATA_DESIGN.v2.md](DATA_DESIGN.v2.md) — PENDING FOR V3
+- [GDD.v2.md](GDD.v2.md) — PENDING FOR V3
+- [GIT_WORKFLOW.v2.md](GIT_WORKFLOW.v2.md) — PENDING FOR V3
+- [LOCALIZATION.v2.md](LOCALIZATION.v2.md) — PENDING FOR V3
+- [MODEL_ROUTING.v2.md](MODEL_ROUTING.v2.md) — PENDING FOR V3
+- [MODEL_ROUTING_CLAUDE.v2.md](MODEL_ROUTING_CLAUDE.v2.md) — PENDING FOR V3
+- [MODEL_ROUTING_V2.v2.md](MODEL_ROUTING_V2.v2.md) — PENDING FOR V3
+- [MODULAR_ARCHITECTURE.v2.md](MODULAR_ARCHITECTURE.v2.md) — PENDING FOR V3
+- [MVP1_QA.v2.md](MVP1_QA.v2.md) — PENDING FOR V3
+- [MVP2_AS012_CONTRACT.v2.md](MVP2_AS012_CONTRACT.v2.md) — PENDING FOR V3
+- [MVP2_DESIGN.v2.md](MVP2_DESIGN.v2.md) — PENDING FOR V3
+- [MVP2_MASTERY_PLAN.v2.md](MVP2_MASTERY_PLAN.v2.md) — PENDING FOR V3
+- [MVP2_RESOURCE_PROPOSAL.v2.md](MVP2_RESOURCE_PROPOSAL.v2.md) — PENDING FOR V3
+- [MVP2_THUC_TINH_DESIGN.v2.md](MVP2_THUC_TINH_DESIGN.v2.md) — PENDING FOR V3
+- [README.v2.md](README.v2.md) — PENDING FOR V3
+- [ROADMAP.v2.md](ROADMAP.v2.md) — PENDING FOR V3
+- [UI_DESIGN.v2.md](UI_DESIGN.v2.md) — PENDING FOR V3
+- [UI_IMPLEMENTATION_SPEC.v2.md](UI_IMPLEMENTATION_SPEC.v2.md) — PENDING FOR V3
+- [ideal.v2.md](ideal.v2.md) — PENDING FOR V3

@@ -1,0 +1,27 @@
+name: V3 asset baseline
+on:
+  pull_request:
+    branches: [release3]
+  push:
+    branches: [release3]
+permissions:
+  contents: read
+jobs:
+  asset-baseline:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify assets and clean project
+        run: |
+          sha256sum --check ASSET_MANIFEST.sha256
+          test -f project.godot
+          test -f CORE_V3_CONTRACT.md
+          test -f resources/themes/dark_fantasy.tres
+          test ! -e export_presets.cfg
+          for folder in scripts scenes data localization tests tools; do
+            test ! -e "$folder"
+          done
+          ! grep -Eq '^run/main_scene=|^\[autoload\]|^locale/translations=' project.godot
+          ! find . -type f \( -name '*.gd' -o -name '*.tscn' \) -print | grep .
