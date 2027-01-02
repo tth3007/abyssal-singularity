@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Chờ kiểm duyệt cuối đúng head
+- Trạng thái: Đang làm (Claude, review, không tạo nhánh code)
 - Nhánh đích: `release3`
 - Draft [PR #104](https://github.com/tth3007/abyssal-singularity/pull/104), exact head `421ca3b85d84313c80f5893858142d019eb3d987`, tree `47f6ad13420230ff29c7a84719dc5d5100d8e516`; base release3 `6378fa2`, previous head `b6447d1`. 10 files đúng phạm vi G1–G4 và tests/capture. [CI 53279392309](https://github.com/tth3007/abyssal-singularity/actions/runs/53279392309) success exact head, Godot 4.7.2; core 1.027/1.027, UI 372/372 (+65 test), local UI 3 lần đều xanh, import/startup, 277 manifest đạt. Dot trực tiếp (không Codex), không APK/pacing.
 - Request [G1–G4](../completed/claude_linh-an-ui-r6-fixes-2_20270102_v1.md), [review C7 lần 1](../completed/gpt_review-v3-linh-an-ui-r6_20270102_v1.md). Quyết định V3-LA-R6-G1-G4, V3-LA-OFFLINE-60, V3-PACING-GATE.
