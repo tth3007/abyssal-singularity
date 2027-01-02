@@ -272,3 +272,9 @@ Nhánh đích: `release3`.
 | V3-LA-VI | Duyệt VI trước, EN PENDING | Không cần code/xuất ảnh UI EN trong Phần 1 đợt hiện tại; giữ khả năng localization sau, không ghi EN là đã xong. Quyết định này thay phần yêu cầu ảnh EN của R6/điều kiện xong trong request. |
 | V3-LA-HDR2 | Duyệt chỉnh header | Bỏ toàn bộ chữ header (không đổi số liệu/đơn vị), giữ icon và số; Đổi Thạch dùng icon, nút nhỏ gọn hơn; Cài đặt nằm sau nút Đổi Thạch trong hàng header. Giữ line ngang và lưới 3×3. |
 | V3-LA-EXCHANGE2 | Duyệt chỉnh concept bảng Đổi Thạch | Đổi icon Đổi Thạch, thu gọn phần dưới. Mẫu v2 cần Huy xem trước R6. Chưa duyệt bộ icon Ấn/Thạch hoặc layout cuối. |
+
+## 2027-01-02 14:05 — [claude_v3-linh-an_20270102_v1.md](requests/claude_v3-linh-an_20270102_v1.md), R5/G5 concept chốt
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-UI-FINAL | Duyệt UI và icon | Huy chọn A – Chốt UI và icon: concept vòng 2 VI 720×1600/1280, 9 icon Ấn lục giác, 9 icon Thạch, icon Đổi Thạch vàng→tím. Header icon + số 3×3, hai nút icon Đổi Thạch/Cài đặt, popup 4 cột Thạch / Tỉ lệ / Giữ-cần / Đổi. Giữ 25/50/100, công tắc giữ mặc định ON và nút Đổi tất cả; list cuộn. Thiên Phú chưa mở. EN PENDING, không yêu cầu ảnh EN. Cho phép dùng bộ art đã duyệt cho V3; code R6 sau khi đủ R1–R4 dependencies. |
