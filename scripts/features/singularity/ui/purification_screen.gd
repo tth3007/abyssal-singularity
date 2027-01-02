@@ -9,13 +9,10 @@ const ART := {
 	"star_orb": preload("res://assets/ui/icons/mvp2/purification/star_orb.png"),
 	"crystal": preload("res://assets/ui/icons/mvp2/purification/crystal.png"),
 }
-const ENERGY := preload("res://assets/ui/icons/mvp2/purification/energy.png")
 const AMPLIFIER := preload("res://assets/ui/concept/multiplier.png")
 const MATTER := preload("res://assets/ui/icons/mvp2/dark_matter.png")
 const MINT := Color("#a5f68a")
 
-var _energy: Label
-var _rate: Label
 var _amplification: Label
 var _rows: Dictionary[String, Dictionary] = {}
 
@@ -24,17 +21,6 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_PASS
 	add_theme_constant_override(&"separation", 4)
 	var energy_box := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(self), Vector2(10, 8)), 3)
-	var row := UiParts.row(energy_box, 6)
-	var icon := UiParts.icon(ENERGY, 36)
-	icon.size_flags_vertical = SIZE_SHRINK_CENTER
-	row.add_child(icon)
-	_energy = _value(row, 15)
-	_energy.size_flags_vertical = SIZE_SHRINK_CENTER
-	_rate = _value(row, 12)
-	_rate.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_rate.size_flags_vertical = SIZE_SHRINK_CENTER
-	_rate.modulate = MINT
-	energy_box.add_child(UiParts.diamond_rule(3))
 	var boost := UiParts.row(energy_box, 4)
 	boost.alignment = BoxContainer.ALIGNMENT_CENTER
 	boost.add_child(UiParts.icon(AMPLIFIER, 20))
@@ -43,7 +29,9 @@ func _ready() -> void:
 	_amplification.clip_text = false
 	_amplification.modulate = Color("#ffd273")
 	var tiers := UiParts.stack(UiParts.compact_inset(UiParts.page_frame(self, true), Vector2(10, 8)), 3)
-	for id: String in ART.keys():
+	var display_order := ART.keys()
+	display_order.reverse()
+	for id: String in display_order:
 		if not _rows.is_empty():
 			tiers.add_child(UiParts.diamond_rule(7))
 		_build_tier(tiers, id)
@@ -97,9 +85,6 @@ func _build_tier(parent: VBoxContainer, id: String) -> void:
 
 
 func refresh(view: Dictionary, game: GameManagerNode, active: bool) -> void:
-	UiParts.fit_text(_energy, UiParts.wallet_number(view.energy), 15)
-	_energy.accessibility_name = tr("purification.energy") + " " + _energy.text
-	UiParts.fit_text(_rate, tr("singularity.rate") % UiParts.wallet_number(view.tiers.crystal.output_per_second), 12)
 	_amplification.text = "×" + UiParts.coefficient_number(view.amplification)
 	_amplification.accessibility_name = tr("purification.amplification") % UiParts.coefficient_number(view.amplification)
 	_amplification.accessibility_description = tr("purification.help")

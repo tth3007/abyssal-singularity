@@ -39,6 +39,15 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 		result.singularity["rate"] = source.breakthrough.passive_rate(state.breakthroughs, state.economy.essence,
 			source.dark_hall.passive_factor(state.dark_hall_levels))
 		result.singularity["converged"] = state.breakthroughs >= source.breakthrough.convergence_count
+	# Energy is a shared header wallet after the Purification unlock. Read the
+	# exact domain output, not a displayed or independently calculated rate.
+	var purification_view: Dictionary = {}
+	if state.awakening != null and (state.breakthroughs > 0 or section == "singularity"):
+		purification_view = source.purification.view(state.purification, state.breakthroughs > 0,
+			source.dark_hall.energy_factor(state.dark_hall_levels))
+		if purification_view.unlocked:
+			result["energy_wallet"] = {"balance": purification_view.energy,
+				"rate": purification_view.tiers.crystal.output_per_second}
 	if section in ["runes", "awakening", "rebirth"] and runtime.resonance != null:
 		result["pair_states"] = runtime.resonance.pair_states(
 			state.resonance_links, state.unlocked_rune_ids(), state.awakening)
@@ -47,8 +56,7 @@ static func view(source: ConfigCatalog, state: GameState, runtime: GameRuntime,
 			if state.awakening == null:
 				return result
 			result.singularity["milestones"] = source.breakthrough.milestones(state.breakthroughs)
-			result["purification"] = source.purification.view(state.purification, state.breakthroughs > 0,
-				source.dark_hall.energy_factor(state.dark_hall_levels))
+			result["purification"] = purification_view
 			result["dark_hall"] = source.dark_hall.view(state.dark_hall_levels, state.breakthroughs)
 		"runes":
 			var actions := rune_actions(source, state, purchases, mode, runtime.level_cost_factor())
