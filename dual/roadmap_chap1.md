@@ -63,8 +63,8 @@ Hợp đồng §1.13 đến §1.15, [request](completed/claude_v3-cuu-cung-tu-li
 |---|---|---|---|---|
 | CT1 | ChatGPT | Concept UI VI, Huy duyệt | | Xong, Huy duyệt concept |
 | CT2, CT3 | ChatGPT | Config, logic, save schema 3 | HD2, HD3 | Xong, PR #110 merge `117ede7` |
-| CT4 | ChatGPT | UI và GM QA | CT1, CT3, HD4 | Code/CI xong PR #111, H3a/H3b; chờ review/merge |
-| CT-R | Claude | Review logic, save và UI | CT2 đến CT4 | CT2, CT3 đạt; [CT4+H3 chờ review](completed/gpt_review-v3-ct4-h3_20270102_v1.md) |
+| CT4 | ChatGPT | UI và GM QA | CT1, CT3, HD4 | Xong, PR #111 merge `628f4d9` (gồm H3a/H3b) |
+| CT-R | Claude | Review logic, save và UI | CT2 đến CT4 | Đạt cả CT2 đến CT4; [review CT4+H3](completed/gpt_review-v3-ct4-h3_20270102_v1.md) |
 
 ## Ngoài Phần 1
 Tự đổi Thạch thuộc Phần 2 Tái Sinh. Dị Điểm và Thiên Thực chưa thiết kế.
