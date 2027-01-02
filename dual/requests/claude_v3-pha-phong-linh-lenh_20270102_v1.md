@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đang làm HD4 (ChatGPT/Dot, features/new-v3-an-lenh-hd4, base release3 f59ba38; HD1 chốt v4, HD2–HD3 merge #108)
+- Trạng thái: Đang làm HD4 (PR #109 code/local test xong, chạy CI exact head; HD1 chốt v4+grid, HD2–HD3 merge #108)
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `316c929` (hợp đồng 1.10 đến 1.12, PR #106)
 
@@ -107,3 +107,7 @@ Theo V3-P1-HD1-COMPACT4 & V3-P1-HD1-LOCK-ALL. Vòng 4 thay toàn bộ bố cục
 17:35 Huy chọn **A – Chốt UI vòng 4** (V3-P1-HD1-UI-FINAL). HD1 hoàn tất; bản v4 là concept duy nhất dùng cho HD4. HD4 Dot chờ #108 review + merge, thêm N1–N3 (tab drag, scroll bắt đầu từ input, icon Thời Không co lại), cập nhật tài liệu UI/§1.12 và test thực tế đủ trạng thái VI 720×1600/1280. Không đổi công thức/save. Chưa bắt đầu HD4 khi #108 chưa merge; không làm CT.
 
 17:38 Huy chốt V3-P1-HD4-GRID: hàng Ấn mở 3×2, cột tên / icon level + cấp/cap / icon Thăng Hoa + số cố định; dòng 2 sản lượng, giữ hàng 56, bar, TH price và nút. HD4 bắt đầu từ f59ba38 sau #108 merge, thêm H1/H2 và N1–N3 theo review. Không mở CT.
+
+
+### HD4 — local test xong (17:49 ICT)
+[Draft PR #109](https://github.com/tth3007/abyssal-singularity/pull/109), head `bc90b3077e78ee09bf1980b11d81ffa39a4f2e9c`, tree `55714d921b5ef389f08b16fb16727e5dfccd07e7`, base `f59ba3854ba957882e711f46ace11207be1d4aa6`. Dot trực tiếp, 16 file, không Codex. HD1 v4 main/icon/chấm vàng, popup mục tiêu duy nhất + list, khóa A và stage, lưới 3×2 fixed, H1/H2 (guard rapid), GM N1–N3, doc UI/§1.12. Exact Godot4.7.2 local: 1754 core+150 QA+326 GM UI+62 Main+644 R6/HD4 UI=2936/2936; actual touch funded double seal/claim, rollback lỗi lưu, grid max, popup/back; asset manifest giữ nguyên. [CI 53286885134](https://github.com/tth3007/abyssal-singularity/actions/runs/53286885134) đang chạy; thêm 18 PNG thật vào capture script sẵn có, không đổi workflow. Chờ CI/ảnh exact head, Claude review rồi Huy duyệt merge. Chưa APK/pacing. CT1 concept đã chốt, CT2–CT3 chờ HD4.
