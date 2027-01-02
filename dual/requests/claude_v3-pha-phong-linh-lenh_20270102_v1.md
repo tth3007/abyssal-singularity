@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đang làm (ChatGPT; HD1 concept vòng 4 đã duyệt; HD2–HD3 PR #108 Claude review đạt, đã merge release3 `f59ba38`; HD4 chưa code, xem thêm ghi chú H1, H2 trong review)
+- Trạng thái: Đang làm HD4 (ChatGPT/Dot, features/new-v3-an-lenh-hd4, base release3 f59ba38; HD1 chốt v4, HD2–HD3 merge #108)
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `316c929` (hợp đồng 1.10 đến 1.12, PR #106)
 
@@ -105,3 +105,5 @@ Theo V3-P1-HD1-COMPACT4 & V3-P1-HD1-LOCK-ALL. Vòng 4 thay toàn bộ bố cục
 
 
 17:35 Huy chọn **A – Chốt UI vòng 4** (V3-P1-HD1-UI-FINAL). HD1 hoàn tất; bản v4 là concept duy nhất dùng cho HD4. HD4 Dot chờ #108 review + merge, thêm N1–N3 (tab drag, scroll bắt đầu từ input, icon Thời Không co lại), cập nhật tài liệu UI/§1.12 và test thực tế đủ trạng thái VI 720×1600/1280. Không đổi công thức/save. Chưa bắt đầu HD4 khi #108 chưa merge; không làm CT.
+
+17:38 Huy chốt V3-P1-HD4-GRID: hàng Ấn mở 3×2, cột tên / icon level + cấp/cap / icon Thăng Hoa + số cố định; dòng 2 sản lượng, giữ hàng 56, bar, TH price và nút. HD4 bắt đầu từ f59ba38 sau #108 merge, thêm H1/H2 và N1–N3 theo review. Không mở CT.
