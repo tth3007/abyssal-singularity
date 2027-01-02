@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đang làm R1 bootstrap (Codex Astra High), R5 đã merge; R2–R4/R6/R7 chưa làm
+- Trạng thái: R1 bootstrap code/CI xong, chờ Claude C4 và Huy merge; R5 đã merge; R2–R4/R6/R7 chưa làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -64,3 +64,5 @@ R5 concept v2: header cao gọn hơn, chỉ icon/số 3×3, nút Đổi Thạch 
 R5 asset/contract hoàn tất, [PR #99](https://github.com/tth3007/abyssal-singularity/pull/99) exact head `6904c51625e10686225ff3c0ac060160d26228e0` CI V3 asset baseline 53264533928 success. 19 PNG 256×256 RGBA và 4 concept VI 720×1600/1280, manifest bổ sung hash, Godot 4.8 import 0 lỗi, không runtime/UI/gameplay; EN pending. [Concept được duyệt](https://github.com/tth3007/abyssal-singularity/tree/6904c51625e10686225ff3c0ac060160d26228e0/art/v3/concepts/linh-an), [assets](https://github.com/tth3007/abyssal-singularity/tree/6904c51625e10686225ff3c0ac060160d26228e0/assets/v3/linh_an). R5 chờ Huy duyệt merge; toàn request còn R1–R4/R6/R7, không chuyển completed.
 
 14:12 Huy chọn A – Merge + Codex R1 Astra High. R5 đã merge release3 `b6bf6f6958480d2fe26733056341f4f3ad9dbf0a`; R1/G1 bắt đầu từ đúng base này, branch features/new-v3-bootstrap-r1. Huy duyệt model, scope R1; PR CI đổi phải review C4 và xin Huy duyệt merge. R2–R4/R6/R7 chưa bắt đầu.
+
+R1/G1 hoàn tất code + CI: [PR #100](https://github.com/tth3007/abyssal-singularity/pull/100), head `d8dfe548b37537ab13e38252cbbf8b43d7a8bc0d`, base `b6bf6f6`, tree `390c78a324442d592b58a5727c84a13d40ae98c2`. GPT-6.3 Astra High Codex Cloud, 17 files đúng scope. Godot 4.7.2 local 68/68, 277 manifest hash pass, đối chiếu độc lập 3000 phép toán Python Decimal (bản sao local), test runner fail khi lỗi, CI [53265677117](https://github.com/tth3007/abyssal-singularity/actions/runs/53265677117) success exact head. Chưa benchmark Android; chia dài O(n²); CI allowlist scope R1 cần C4 đánh giá cách mở rộng R2. [Request Claude review C4](gpt_review-v3-bootstrap-r1_20270102_v1.md) đã lập. Không merge PR đổi CI cho đến khi Huy duyệt đúng SHA. G5 đã merge #99; R2–R4/R6/R7 chưa bắt đầu, giữ request mở.
