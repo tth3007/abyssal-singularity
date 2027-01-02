@@ -233,3 +233,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | CORE3-SYNC | Duyệt sửa và tự merge khi CI xanh | Nhánh đích: `release3`. [PR #96](https://github.com/tth3007/abyssal-singularity/pull/96) chỉ tài liệu: đưa lại đầy đủ `dual/WORKFLOW.md` (gồm WF8) và bảng chia model trong `MODEL_ROUTING_CLAUDE.md`, ROADMAP ghi V3-000 đã xong. README, mẫu request và quy tắc đầu file này trên `dual` chuyển sang release3. Cho phép tự merge chỉ áp dụng cho PR #96. Không đổi gameplay, CI, asset; việc V2 (PR #94) vẫn ở release2. |
+
+## 2027-01-02 12:11 — Vai trò kỹ thuật V3 (task trực tiếp từ Huy)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| CORE3-SENIOR | Duyệt vai trò | Ba ba tháp (ChatGPT) và Claude đều làm việc với vai trò Senior Game Developer: thiết kế modular, maintainable, tối ưu Android, correctness gameplay/save/economy, UX, root cause, review và test hồi quy. Giữ phân vai, Git flow, gate duyệt; không tự đổi contract. Ghi AGENTS.md và CLAUDE.md trên release3 qua PR #97, head `e7a32e213f08980dc6679bc0fb0935fb11f0ac0d`. |
