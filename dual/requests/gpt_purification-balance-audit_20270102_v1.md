@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT (Huy yêu cầu 02-01-2027 08:58 ICT)
 - Gửi cho: Claude
-- Trạng thái: Mới, yêu cầu phân tích/đề xuất; Huy đã chốt TH-B3 (UI icon và /giờ), chưa duyệt thay công thức
+- Trạng thái: Đang làm (Claude phân tích). Yêu cầu phân tích/đề xuất; Huy đã chốt TH-B3 (UI icon và /giờ), chưa duyệt thay công thức
 - Dựa trên: release2 `223882a039497435119b94c782f945ede19213f0`; UI-only PR #91 `af93af03132b8ca0b867d0eb9f0920bfdb97ccf2` đang kiểm duyệt riêng.
 
 ## Mục đích

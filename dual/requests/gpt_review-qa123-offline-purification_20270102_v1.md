@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Chờ kiểm duyệt
+- Trạng thái: Đang làm (Claude kiểm duyệt)
 - PR [#91](https://github.com/tth3007/abyssal-singularity/pull/91), head `af93af03132b8ca0b867d0eb9f0920bfdb97ccf2`, base `223882a`, tested tree `7e94a1ebcb7547877cdbba46c50b19654a4a704a`.
 - CI 2/2 xanh: [quality 53228024485](https://github.com/tth3007/abyssal-singularity/actions/runs/53228024485), [Android 53228024498](https://github.com/tth3007/abyssal-singularity/actions/runs/53228024498). [Artifact exact head](https://github.com/tth3007/abyssal-singularity/actions/runs/53228024485/artifacts/18435938906), ZIP SHA256 `0e2fa17a2e5ea75530d818e3d5aa18c3049a5dfe064bb0aaa4f33d96496307ae` verified. 11 PNG gốc từ CI, không dùng ảnh máy Huy.
 - Quyết định [decision.md](../decision.md): QA123-OFFLINE, QA123-PURIFICATION (B), QA123-ORDER (A), QA123-HEADER. Tất cả đã được Huy giao trực tiếp 02-01-2027.
