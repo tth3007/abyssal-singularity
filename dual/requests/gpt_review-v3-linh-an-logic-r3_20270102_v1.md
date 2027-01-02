@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Chờ kiểm duyệt
+- Trạng thái: Đang làm (Claude, từ 15:08 ICT, chỉ review, không có nhánh code)
 - Nhánh đích: `release3`
 - PR: [#102](https://github.com/tth3007/abyssal-singularity/pull/102), head `6f6b53990e74fa8247e3d78fcc864de8bfbe82a7`, base `a16573a572f2a4f54e90aea8cd1d19800481d8ee`, tree `4442b1b0811aeeac4b5a8563b29201732c36c280`.
 - CI exact head [53269822702](https://github.com/tth3007/abyssal-singularity/actions/runs/53269822702) success. Codex GPT-6.3 Astra High: Godot 4.7.2 866/866, manifest 277 mục, toàn bộ 2.691 giá so Fraction độc lập; 3.240 mốc replay 3 chiến lược. 9 Ấn mở sau 7270/7120/6930s (25/50/100% giữ ON). Cache 9 Ấn tới 299 lần đầu ~251ms, 9.000 MAX báo giá ~812ms Linux headless; chưa benchmark Android.
