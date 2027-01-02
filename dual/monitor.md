@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Rà cân bằng Tịnh Hóa | Claude phân tích | [Request TH-B1–B3](requests/gpt_purification-balance-audit_20270102_v1.md): kiểm đầu vào/đầu ra, rate và pacing; đề xuất cách tránh e-3 | Kết quả phân tích, Huy chốt thông số mới |
+| Rà cân bằng Tịnh Hóa | Claude phân tích | [Request TH-B1–B3](requests/gpt_purification-balance-audit_20270102_v1.md): kiểm đầu vào/đầu ra, rate và pacing; Huy chốt thêm icon và sản lượng /giờ | Kết quả phân tích, Huy chốt thông số mới |
 | QA 1.2.3: line offline, Tịnh Hóa và header Nguyên Năng | Claude review | PR #91 CI 2/2, 11 ảnh; [request kiểm duyệt](requests/gpt_review-qa123-offline-purification_20270102_v1.md) | Claude review, Huy duyệt merge |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |

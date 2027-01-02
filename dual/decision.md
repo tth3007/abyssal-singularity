@@ -131,3 +131,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | TH-B-AUDIT | Yêu cầu rà và đề xuất | Huy yêu cầu rà lại số Tinh Vân/Tinh Cầu và nguồn sản xuất, cân số liệu tránh 3e-3. Phân tích chuỗi và đánh giá nhịp, chưa chốt hệ số/giá mới hay thêm sản xuất mới; giữ quyết định PR #91, trình Huy chọn phương án sau mô phỏng. |
+
+## 2027-01-02 09:03–09:05 — [gpt_purification-balance-audit_20270102_v1.md](requests/gpt_purification-balance-audit_20270102_v1.md)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| TH-B3 | Duyệt UI, gộp vào request hiện tại | Thêm icon tài nguyên đầu ra kèm tên rõ cho từng tầng Tịnh Hóa; sản lượng hiển thị theo giờ, không ghi scientific notation với các rate thông thường như 3e-3/giây. Giữ phân biệt incoming xanh và đầu ra; chỉ chuyển đơn vị hiển thị ×3600, không đổi số tính toán. Rà đồng bộ Nguyên Năng header/popup/Phân Thân, không đổi Tinh Hoa/giây. Huy yêu cầu gom vào request Claude hiện tại, chưa sửa PR #91 hay tạo request khác. TH-B1/B2 cân bằng vẫn chờ phân tích và Huy chốt thông số. |
