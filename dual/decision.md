@@ -326,3 +326,7 @@ Nhánh đích: `release3`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-102 | Chọn "Merge" | Nhánh đích `release3`. PR [#102](https://github.com/tth3007/abyssal-singularity/pull/102) head `6f6b539`, đã merge `569051d`. Logic Linh Ấn R3, chưa có save, offline, UI, APK. |
+
+## 2027-01-02 15:09 — Quy tắc mô phỏng nhịp game (V3; request claude_v3-linh-an_20270102_v1 và các request sau)
+
+**V3-PACING-GATE (Huy duyệt 02-01-2027, 15:09 ICT):** ChatGPT, Codex và Claude chỉ chạy hoặc chạy lại mô phỏng nhịp game end-to-end khi thay đổi công thức, giá/cân bằng hoặc khi hoàn thành một chapter lớn. Nếu đầu vào và luật không đổi, tái sử dụng kết quả đã có (R3 hiện có kết quả), không chạy lại ở từng task hay hai bên làm trùng. UI, save/offline và thay đổi nhỏ không ảnh hưởng nhịp chỉ cần test chức năng, biên/hồi quy, kiểm thử công thức/giá/giao dịch/save/offline liên quan và CI theo scope như cũ; không bỏ test correctness hoặc gate CI/review. Ghi rõ lý do cần hoặc không cần mô phỏng trong request/review. Mô phỏng nhịp không thay thế test correctness; nếu task phát hiện thay đổi công thức/giá/cân bằng thì vẫn thuộc nhóm cần mô phỏng và phải được Huy duyệt thay đổi.
