@@ -101,6 +101,19 @@ func _build_sigil_time() -> void:
 		var button := LinhAnQaSkin.button("", &"RuneBuyMode", 10)
 		button.accessibility_name = definition.name_vi
 		button.tooltip_text = definition.name_vi
+		# Render a full nine-sliced bevel behind the fixed icon/text stack.
+		# The old compact RuneBuyMode StyleBox intentionally shrinks its frame.
+		var frame := Panel.new()
+		frame.name = "SigilTileFrame"
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(frame)
+		frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		frame.offset_top = 1
+		frame.offset_bottom = -1
+		LinhAnUISkin.panel_art(frame, LinhAnUISkin.GLOW if definition.id == _selected else LinhAnUISkin.MODE, 8, 5.0)
+		var empty := StyleBoxEmpty.new()
+		for style_type: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+			button.add_theme_stylebox_override(style_type, empty)
 		# Native Button icon expansion shares one width budget with the label.
 		# Fixed icon + separate text guarantees the long Thời Không Ấn label
 		# never reduces its icon to a dot.
@@ -124,15 +137,6 @@ func _build_sigil_time() -> void:
 		stack.add_child(title)
 		button.toggle_mode = true
 		button.button_group = group
-		# Two-line tiles need a full-height bevel rather than RuneBuyMode's
-		# intentionally compressed visual. Duplicate style resources, never
-		# alter the shared theme, and keep the native button hitbox unchanged.
-		for type: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-			var style := button.get_theme_stylebox(type).duplicate() as StyleBoxTexture
-			if style != null:
-				style.expand_margin_top = 0
-				style.expand_margin_bottom = 0
-				button.add_theme_stylebox_override(type, style)
 		grid.add_child(button)
 		button.set_pressed_no_signal(definition.id == _selected)
 		button.pressed.connect(func() -> void: _select_sigil(definition.id, grid))
@@ -163,13 +167,22 @@ func _build_sigil_time() -> void:
 
 func _select_sigil(id: String, grid: GridContainer) -> void:
 	if not _guard.call():
-		for i in grid.get_child_count():
-			(grid.get_child(i) as Button).set_pressed_no_signal(_config.sigils[i].id == _selected)
+		_sync_sigil_tiles(grid)
 		return
 	_selected = id
+	_sync_sigil_tiles(grid)
 	_level.clear()
 	_ascension.clear()
 	refresh()
+
+
+func _sync_sigil_tiles(grid: GridContainer) -> void:
+	for i in grid.get_child_count():
+		var button := grid.get_child(i) as Button
+		var selected := _config.sigils[i].id == _selected
+		button.set_pressed_no_signal(selected)
+		var frame := button.get_node("SigilTileFrame") as Panel
+		LinhAnUISkin.panel_art(frame, LinhAnUISkin.GLOW if selected else LinhAnUISkin.MODE, 8, 5.0)
 
 
 func _numeric_field(parent: Container, caption: String) -> LineEdit:
