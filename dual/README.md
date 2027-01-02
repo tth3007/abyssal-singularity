@@ -4,6 +4,8 @@ Quy trình: [WORKFLOW.md trên release3](https://github.com/tth3007/abyssal-sing
 
 **Bắt buộc ChatGPT và Claude:** trước khi đề xuất/request mới, đọc [decision.md](decision.md) để không gửi lại việc Huy đã chốt. Khi Huy chốt quyết định, bên nhận cập nhật decision.md kèm tên request, mã việc và ngày. Tính năng mới hoặc việc cần ý kiến Huy thì trình nội dung và đợi duyệt; sửa lỗi, cần dữ liệu hoặc việc tự đề xuất được thì tự tạo request. Xong task thì ghi [monitor.md](monitor.md).
 
+**V3-PACING-GATE (Huy duyệt 02-01-2027, 15:09 ICT):** ChatGPT, Codex và Claude chỉ chạy hoặc chạy lại mô phỏng nhịp game end-to-end khi thay đổi công thức, giá/cân bằng hoặc khi hoàn thành một chapter lớn. Nếu đầu vào và luật không đổi, tái sử dụng kết quả đã có (R3 hiện có kết quả), không chạy lại ở từng task hay hai bên làm trùng. UI, save/offline và thay đổi nhỏ không ảnh hưởng nhịp chỉ cần test chức năng, biên/hồi quy, kiểm thử công thức/giá/giao dịch/save/offline liên quan và CI theo scope như cũ; không bỏ test correctness hoặc gate CI/review. Ghi rõ lý do cần hoặc không cần mô phỏng trong request/review. Mô phỏng nhịp không thay thế test correctness; nếu task phát hiện thay đổi công thức/giá/cân bằng thì vẫn thuộc nhóm cần mô phỏng và phải được Huy duyệt thay đổi.
+
 Tên file: `<prefix>_<tên-request>_<yyyyMMdd>_<version>.md`. Ví dụ `claude_ui-audit_20270101_v1.md`, `gpt_review-save-notice_20270101_v1.md`.
 
 ```markdown
