@@ -1,0 +1,44 @@
+extends SceneTree
+# Chạm đúp mép phải nút "Nhận thưởng" offline. Đổi đuôi thành .gd, đặt vào tests/ui/linh_an/,
+# chạy godot --headless --script. Dùng helper của linh_an_popup_guard_checks.gd (PR #112).
+const SaveFixture = preload("res://tests/save/save_fixture.gd")
+const Guard = preload("res://tests/ui/linh_an/linh_an_popup_guard_checks.gd")
+
+
+func _init() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	Input.emulate_mouse_from_touch = true
+	var h := Guard.new()
+	var bad := 0
+	for dims: Vector2i in [Vector2i(720, 1280), Vector2i(720, 1600)]:
+		root.size = dims
+		for offset: float in [0.0, 72.0]:
+			for opened in range(1, 10):
+				var save := SaveFixture.new()
+				var state := save.player()
+				state.essence = BigDecimal.parse("100000000")
+				for i in opened:
+					state.sigils[save.config.sigils[i].id].level = 20
+				save.seed_save(state)
+				save.clock.wall += 3600000
+				var main: Node = await h._main(self, save)
+				assert(main._waiting_offline)
+				var b: Button = h._button(main.status._panel, "Nhận thưởng")
+				var p := root.get_stretch_transform() * (b.get_global_rect().get_center()
+					+ Vector2(offset, 0) * b.get_global_transform().get_scale())
+				await h._tap(self, p)
+				assert(not main._waiting_offline)
+				var before := save.committed().state.essence
+				var bytes := save.bytes()
+				await h._tap(self, p)
+				if save.bytes() != bytes:
+					bad += 1
+					print("LỖI ", dims, " lệch ", offset, " mở ", opened, " mất ",
+						before.subtract(save.committed().state.essence).serialize())
+				main.free()
+				save.cleanup()
+	print("Số trường hợp lỗi: ", bad)
+	quit(1 if bad else 0)

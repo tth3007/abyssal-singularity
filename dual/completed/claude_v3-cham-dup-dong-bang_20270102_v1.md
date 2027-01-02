@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Code + CI xong PR #112, chờ Claude review/merge
+- Trạng thái: Code + CI xong PR #112, Claude review đạt, chờ merge
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `628f4d9` (đã gồm PR [#111](https://github.com/tth3007/abyssal-singularity/pull/111)); lỗi có từ trước, tái hiện được ở `117ede7`
 
@@ -40,4 +40,4 @@ Không chạy mô phỏng nhịp (V3-PACING-GATE).
  
 19:28 Dot hoàn tất PR #112 `f05ac2d194c20e25b34e6154db1883233099955c`, base `628f4d9`, tree `bf3a96ba75e82430d20be9f10871b7b99b89d98d`. Local Godot 4.7.2 đỏ trước sửa 1478/1514 (36 lần chạm thứ hai ghi save hoặc mở lại); xanh sau sửa cuối 1518/1518 UI, toàn bộ 4119/4119. 108 tổ hợp 1–9 Ấn hai kích thước sáu nút đóng; kiểm ra guard 400ms, Back tức thì, không kéo dài seal guard sau tap bị nuốt. Chỉ 5 file, không đổi hình/logic, chưa merge/APK. CI đang chạy.
 
-CI exact head 53297424893 success **4119/4119**, test đỏ/xanh lưu trong PR. [Review H4](../requests/gpt_review-v3-h4-popup-close_20270102_v1.md); chưa merge, chưa APK. Chuyển completed theo workflow.
+CI exact head 53297424893 success **4119/4119**, test đỏ/xanh lưu trong PR. [Review H4](gpt_review-v3-h4-popup-close_20270102_v1.md); chưa merge, chưa APK. Chuyển completed theo workflow.
