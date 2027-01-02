@@ -486,3 +486,11 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-107 | Chọn "Duyệt, merge và tạo request" | Nhánh đích `release3`. PR [#107](https://github.com/tth3007/abyssal-singularity/pull/107) head `08274b8`, CI xanh, đã merge `eb2f5e9`. Luật và số tạm §1.13 đến §1.15 đã duyệt. Request đã tạo: concept UI trước, code sau Phá Phong Ấn và Linh Lệnh. Chưa phân công ChatGPT. |
+
+
+## 2027-01-02 17:31 — HD1 concept vòng 4 ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-HD1-COMPACT4 | Huy chỉnh bố cục Ấn Lệnh | Bỏ nội dung mục tiêu/tiến độ/thưởng Ấn Lệnh ở UI chính; chỉ icon Ấn Lệnh căn trái chung hàng với x1/x10/x100/MAX thu nhỏ căn phải, chấm vàng ngoài icon khi có mốc đạt chờ nhận. Đề xuất chuyển mục tiêu và nút Nhận vào popup, không đổi công thức hay luật chọn/nhận 1 mốc. Huy duyệt concept trước HD4. |
+| V3-P1-HD1-LOCK-ALL | Huy chốt đồng bộ phong ấn A | Cả Ấn kế tiếp (đang phá) và Ấn sau nữa chưa mở có dấu phong ấn A trên icon; vẫn ba ổ khóa/tick ở hàng kế tiếp, mở xong bỏ phong và dấu. Footer 4 chapter khóa dùng A thay xích chéo, icon tab mở/selected giữ nguyên. |
