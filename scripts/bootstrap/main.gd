@@ -1,48 +1,182 @@
 extends Node
 
+const VIEW: PackedScene = preload("res://scenes/ui/linh_an/linh_an_view.tscn")
+const OFFLINE_POPUP_MIN_MS := 60_000
+
 var session: LinhAnSession
 var time_source: TimeSource
 var save_root := "user://core_v3"
+# Injection for isolated QA capture/tests; not a player-facing QA tool.
+var qa_profile := false
+var store_override: LinhAnStore
+var view: LinhAnView
+var status: LinhAnStatusView
+var _config: LinhAnConfig
+var _recovering := false
+var _waiting_offline := false
+var _current_receipt: LinhAnOfflineResult
+var _receipt_queue: Array[LinhAnOfflineResult] = []
+var _exiting := false
 
 
 func _ready() -> void:
+	get_tree().quit_on_go_back = false
+	get_tree().auto_accept_quit = false
+	# The portrait project renders the UI; touch emulates mouse buttons while
+	# scroll containers also receive native touch drags.
+	status = LinhAnStatusView.new()
+	add_child(status)
+	status.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	status.retry_requested.connect(_retry)
+	status.exit_requested.connect(_exit_requested)
+	status.acknowledged.connect(_acknowledge_offline)
+	_start()
+
+
+func _start() -> void:
 	var loaded := LinhAnConfigLoader.load_file()
 	if loaded.config == null:
-		push_error(loaded.error)
-		get_tree().quit(1)
+		_show_recovery("Không đọc được cấu hình V3.\nVui lòng thử lại.")
 		return
+	_config = loaded.config
 	if time_source == null:
 		time_source = SystemTimeSource.new()
 	var clock := SessionClock.new(time_source)
-	var store := LinhAnStore.new(loaded.config, false, save_root)
-	session = LinhAnSession.new(loaded.config, clock, store)
+	var store := store_override if store_override != null else LinhAnStore.new(_config, qa_profile, save_root)
+	session = LinhAnSession.new(_config, clock, store)
 	if not session.start():
-		push_error(session.error)
-		get_tree().quit(1)
+		_show_recovery("Không đọc hoặc ghi được save V3.\nVui lòng thử lại.")
 		return
+	_show_game()
 	print("Core V3 ready | Linh An config: %d sigils | UTC %d | elapsed %d ms" % [
-		loaded.config.sigils.size(), clock.utc_seconds(), clock.elapsed_ms()
+		_config.sigils.size(), clock.utc_seconds(), clock.elapsed_ms()
 	])
 
 
+func _show_game() -> void:
+	_recovering = false
+	status.hide()
+	if view == null:
+		view = VIEW.instantiate() as LinhAnView
+		add_child(view)
+		move_child(status, get_child_count() - 1)
+		var adapter := LinhAnUIAdapter.new(_config, session.snapshot, session.quote, _intent)
+		view.bind(adapter)
+		view.exit_requested.connect(_exit_requested)
+		view.intent_failed.connect(func(_action: String) -> void: _sync_warning())
+	view.set_blocking_overlay(false)
+	view.refresh(true)
+	_sync_warning()
+	var receipt := session.take_offline_result()
+	if receipt != null and receipt.has_rewards() and receipt.elapsed_ms >= OFFLINE_POPUP_MIN_MS:
+		_receipt_queue.append(receipt)
+	if _current_receipt == null and not _receipt_queue.is_empty():
+		_current_receipt = _receipt_queue.pop_front()
+	if _current_receipt != null:
+		_waiting_offline = true
+		view.set_blocking_overlay(true)
+		status.show_offline(_current_receipt, _config)
+
+
+func _intent(action: String, id: String, selection: int) -> bool:
+	if session == null or _recovering or _waiting_offline:
+		return false
+	var success := false
+	match action:
+		"upgrade": success = session.upgrade(id)
+		"ascend": success = session.ascend(id)
+		"unlock": success = session.unlock(id)
+		"exchange": success = session.exchange(id)
+		"exchange_all": success = session.exchange_all()
+		"percent": success = session.set_percent(selection)
+		"keep": success = session.set_keep(bool(selection))
+		"mode": success = session.set_buy_mode(selection)
+	_sync_warning()
+	return success
+
+
+func _show_recovery(message: String, title := "Không thể mở game") -> void:
+	_recovering = true
+	_waiting_offline = false
+	if view != null:
+		view.set_blocking_overlay(true)
+	status.show_recovery(message, title)
+
+
+func _retry() -> void:
+	if not _recovering:
+		return
+	if session != null and view != null:
+		# Retry from the same staged pause boundary; do not re-read/re-credit
+		# an already committed save or advance foreground while blocked.
+		if (session.paused or session.suspend()) and session.resume():
+			_show_game()
+		else:
+			_show_recovery("Không thể tiếp tục phiên chơi.\nVui lòng thử lại.", "Không thể lưu game")
+	else:
+		_start()
+
+
+func _acknowledge_offline() -> void:
+	if not _waiting_offline:
+		return
+	_waiting_offline = false
+	_current_receipt = null
+	if not _receipt_queue.is_empty():
+		_show_game()
+		return
+	status.hide()
+	view.set_blocking_overlay(false)
+	view.refresh(true)
+
+
+func _sync_warning() -> void:
+	if view != null and session != null:
+		view.set_save_warning(not session.save_error.is_empty())
+
+
 func _process(_delta: float) -> void:
-	if session != null and not session.tick():
-		push_error(session.error)
+	if session != null and not _recovering and not _exiting:
+		session.tick()
+		_sync_warning()
 
 
 func _notification(what: int) -> void:
-	if session == null:
-		return
 	match what:
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			_handle_back()
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			_exit_requested()
 		NOTIFICATION_APPLICATION_PAUSED:
-			if not session.suspend():
-				push_error(session.error)
+			if session != null and not _recovering:
+				session.suspend()
+				_sync_warning()
 		NOTIFICATION_APPLICATION_RESUMED:
+			if session == null or _recovering:
+				return
+			var was_paused := session.paused
 			if not session.resume():
-				push_error(session.error)
-				get_tree().quit(1)
+				_show_recovery("Không thể tiếp tục phiên chơi.\nVui lòng thử lại.", "Không thể lưu game")
+			elif was_paused:
+				_show_game()
+
+
+func _handle_back() -> void:
+	if _recovering or _waiting_offline:
+		return
+	if view != null:
+		view.handle_back()
+
+
+func _exit_requested() -> void:
+	if not _recovering and session != null and not session.suspend():
+		_show_recovery("Không thể lưu trước khi thoát.\nVui lòng thử lại.", "Không thể lưu game")
+		return
+	# Recovery 'Thoát' must not replace an invalid/uncommitted save.
+	_exiting = true
+	get_tree().quit()
 
 
 func _exit_tree() -> void:
-	if session != null and not session.suspend():
-		push_error(session.error)
+	if session != null and not _recovering:
+		session.suspend()

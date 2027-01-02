@@ -70,6 +70,7 @@ x1, x10, x100 mua đúng số đó, hoặc số cấp còn lại tới `Lmax` n�
 - **Footer:** giữ 5 icon như V2; 4 mục sau vẫn phong ấn.
 - **Icon:** 9 icon Ấn lục giác, 9 icon Thạch và icon Đổi Thạch vàng → tím đã chốt. Stable ID, asset `assets/v3/linh_an/`. Kim kiếm, Thổ núi hồng. Thiên Phú ẩn cho đến khi có tính năng.
 - **Bảng Đổi Thạch:** giữ 25%/50%/100%, công tắc Giữ Thạch cần dùng mặc định bật; bảng bốn cột Thạch (icon+số dư), Tỉ lệ, Giữ/cần, Đổi (nút + Tinh Hoa); màu đỏ nếu phần giữ chưa đủ, nút tắt khi không đổi được. Nút đổi tất cả và Đóng ghim dưới, danh sách cuộn khi cần.
+- **Thưởng offline (V3-LA-OFFLINE-60, Huy duyệt 16:32):** vắng dưới 60.000 ms vẫn cộng và lưu Thạch như thường, không mở popup mới; từ 60.000 ms trở lên hiện popup khi có thưởng. Popup cũ đang chờ không mất khi vắng ngắn. Công thức và save giữ nguyên.
 - **Ngôn ngữ:** VI triển khai trước; EN PENDING, không yêu cầu code hoặc ảnh EN trong Phần 1 đợt này. Kiến trúc localization vẫn mở để bổ sung sau.
 - Khung rộng 320, chữ nhỏ nhất 10, vùng chạm tối thiểu 44. [Concept VI vòng 2 đã duyệt](art/v3/concepts/linh-an/README.md), kiểm QA 720×1600 và 720×1280 VI.
 
