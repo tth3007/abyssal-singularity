@@ -54,7 +54,7 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 					var purification: Dictionary = game.ui_snapshot("x1", "singularity").purification
 					purification.energy = BigNumber.parse("5.72e9").serialize()
 					purification.amplification = 5.8785
-					var values := [["3", "0.003"], ["8250", "8.25"], ["5870000", "5870"], ["304400000", "304400"]]
+					var values := [["3", "0.012"], ["8250", "24.75"], ["5870000", "11740"], ["304400000", "304400"]]
 					var page := shell._singularity._purification
 					var index := 0
 					for id: String in page.ART.keys():
@@ -68,19 +68,60 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 					shell._header.refresh(header_view, ResetPreview.rebirth_snapshot(game))
 					await suite._settle()
 					suite._check(page._amplification.text == ("×5,9" if locale == "vi" else "×5.9")
-						and page._rows["star_realm"].rate.text == page.tr("singularity.rate") % "0"
-						and page._rows["nebula"].rate.text == page.tr("singularity.rate") % "3e-3"
-						and page._rows["star_orb"].rate.text == (page.tr("singularity.rate") % ("8,3" if locale == "vi" else "8.3"))
-						and page._rows["crystal"].rate.text == (page.tr("singularity.rate") % ("5,9K" if locale == "vi" else "5.9K"))
-						and shell._header._secondary[3].text == (page.tr("header.income_format") % ("304,4K" if locale == "vi" else "304.4K"))
+						and page._rows["star_realm"].rate.text == page.tr("purification.rate_hour") % "0"
+						and page._rows["nebula"].rate.text == (page.tr("purification.rate_hour") % ("43,2" if locale == "vi" else "43.2"))
+						and page._rows["star_orb"].rate.text == (page.tr("purification.rate_hour") % ("89,1K" if locale == "vi" else "89.1K"))
+						and page._rows["crystal"].rate.text == (page.tr("purification.rate_hour") % ("42,3M" if locale == "vi" else "42.3M"))
+						and shell._header._secondary[3].text == (page.tr("purification.rate_hour") % ("1,1B" if locale == "vi" else "1.1B"))
 						and page._rows.keys() == ["crystal", "star_orb", "nebula", "star_realm"],
-						"QA123: each row displays its incoming rate; only energy summary uses Crystal output.")
+						"TH-B3: hourly incoming rate and energy header; order unchanged.")
+					for id: String in page.ART.keys():
+						var row: Dictionary = page._rows[id]
+						var rate := UiParts.hourly_number(purification.tiers[id].output_per_second)
+						var incoming_text: String = shell._header._secondary[3].text if row.target == "energy" else page._rows[row.target].rate.text
+						suite._check(row.output_icon.texture == page.ART.get(row.target, page.ENERGY)
+							and row.output.text == page.tr("purification.output_hour") % [page.tr("purification." + row.target), rate]
+							and incoming_text == page.tr("purification.rate_hour") % rate,
+							"TH-B3: displayed output icon and rate match downstream incoming.")
+					var tiny := BigNumber.parse("2.5e-7").serialize()
+					suite._check(UiParts.hourly_number(tiny) == ("<0,1" if locale == "vi" else "<0.1")
+						and UiParts.hourly_number(BigNumber.new().serialize()) == "0",
+						"TH-B3: fractional positive output is distinct from zero.")
 					_audit(suite, page, "QA123 purification %s %s" % [dims.y, locale])
 					_audit(suite, shell._header, "QA123 shared energy header %s %s" % [dims.y, locale])
 					suite._check(shell._header.wallets[3].visible and shell._header._energy_rule.visible
 						and absf(shell._header.wallets[0].size.x - shell._header.wallets[3].size.x) <= 1.0,
 						"Energy and Essence are equally sized, separated header cells.")
 					await suite._capture("qa123-purification-%s-%s" % [dims.y, locale])
+					# Capture the last rows too when the fourth detail line requires scrolling.
+					shell._scroll.scroll_vertical = int(shell._scroll.get_v_scroll_bar().max_value)
+					await suite._settle()
+					await suite._capture("th-b3-purification-bottom-%s-%s" % [dims.y, locale])
+					shell._scroll.scroll_vertical = 0
+					purification.tiers.crystal.output_per_second = BigNumber.parse("277.75").serialize()
+					header_view.energy_wallet.rate = purification.tiers.crystal.output_per_second
+					page.refresh(purification, game, true)
+					shell._header.refresh(header_view, ResetPreview.rebirth_snapshot(game))
+					await suite._settle()
+					suite._check(page._rows["crystal"].output.text == page.tr("purification.output_hour") % [
+						page.tr("purification.energy"), "999,9K" if locale == "vi" else "999.9K"],
+						"TH-B3: long output keeps name, full value and hour unit.")
+					_audit(suite, page, "TH-B3 long output %s %s" % [dims.y, locale])
+					await suite._capture("th-b3-purification-long-%s-%s" % [dims.y, locale])
+					await suite._tap(shell._header.wallets[3])
+					suite._check(shell._stat_popover._wallet_index == 3
+						and shell._stat_popover._wallet_rows.values[1].text == (page.tr("purification.rate_hour") % shell._header._full_wallet_details[3]),
+						"TH-B3: energy wallet popup uses hourly units.")
+					_audit(suite, shell._stat_popover, "TH-B3 wallet %s %s" % [dims.y, locale])
+					await suite._capture("th-b3-energy-wallet-%s-%s" % [dims.y, locale])
+					await suite._tap(shell._stat_popover._close)
+				if i == 3:
+					# Restore the real snapshot after the detached purification fixture.
+					shell._refresh()
+					await suite._settle()
+					suite._check(shell._singularity._phantoms._rate.text == shell._header._secondary[3].text,
+						"TH-B3: Phantom and energy header match: %s vs %s." % [shell._singularity._phantoms._rate.text, shell._header._secondary[3].text])
+					await suite._capture("th-b3-phantom-%s-%s" % [dims.y, locale])
 			await suite._tap(shell._navigation.tabs[0])
 			await suite._tap(shell._runes._orbit._buttons[0])
 			_audit(suite, shell._dialog._dialog, "rune detail %s %s" % [locale, dims.y])

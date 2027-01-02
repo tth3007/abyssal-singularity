@@ -1161,6 +1161,12 @@ msgstr "Nguyên Năng"
 msgid "purification.amplification"
 msgstr "Khuếch Đại ×%s"
 
+msgid "purification.rate_hour"
+msgstr "+%s / giờ"
+
+msgid "purification.output_hour"
+msgstr "%s %s / giờ"
+
 msgid "purification.owned"
 msgstr "Sở hữu: %s"
 
