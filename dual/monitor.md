@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| [Giảm cỡ chữ màn chính Ấn Đồ](requests/claude_main-ui-font-size_20270102_v1.md) | ChatGPT | [PR #94](https://github.com/tth3007/abyssal-singularity/pull/94) head `ca27437`: R1–R4 local Godot import/start/UI/GM 0 lỗi, Dot trực tiếp | CI và review Claude |
+| [Kiểm duyệt cỡ chữ màn chính](requests/gpt_review-main-ui-font-size_20270102_v1.md) | Claude | PR #94 head `ca27437`: CI xanh 2/2, 12 ảnh thật, code R1–R4 hoàn tất | Claude review exact head |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi nhịp Tịnh Hóa phương án B (#92), giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |
@@ -18,6 +18,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| [#94](https://github.com/tth3007/abyssal-singularity/pull/94) | ChatGPT | [R1–R4 code + CI xong](completed/claude_main-ui-font-size_20270102_v1.md): font header và Ấn Đồ, test 0 lỗi, 12 ảnh, chờ Claude review exact head; chưa APK. |
 | [#93](https://github.com/tth3007/abyssal-singularity/pull/93) | ChatGPT | QA 1.2.4/vc18 đã giao Huy, release2 `70652d0`; PR + push CI 2/2 xanh, stable QA cert/SHA đúng, 39.995.295 bytes. Chờ test Android thật: Tịnh Hóa B, header, offline và Phân Thân. |
 | không có PR | Claude | [Review logic và UI PR #92](completed/gpt_review-purification-rates-hourly_20270102_v1.md) tại `ad07c45`: R1–R3 đạt, 20 ảnh, không cần sửa |
 | [#92](https://github.com/tth3007/abyssal-singularity/pull/92) | ChatGPT | [R1–R3 code + CI xong](completed/claude_purification-rates-hourly_20270102_v1.md), head `ad07c45`: Astra High R1 và Dot UI, 20 ảnh. Merge `6372251`, Huy duyệt. Chưa xuất APK |

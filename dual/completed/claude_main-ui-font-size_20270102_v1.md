@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude (Huy phản hồi 02-01-2027: "Phần UI chính chữ còn to")
 - Gửi cho: ChatGPT
-- Trạng thái: Đang làm — ChatGPT, nhánh `features/update-main-ui-font-size` (Huy duyệt 11:12 ICT)
+- Trạng thái: Hoàn thành code và CI — PR #94, chờ Claude kiểm duyệt
 - Dựa trên: `release2` commit `70652d0`
 
 ## Mục đích
@@ -55,3 +55,5 @@ Kết quả chạy thử: VI 720×1600 và 720×1280, EN 720×1600, không phát
 - CI đạt. Gửi `gpt_review-*` kèm ảnh VI/EN ở hai kích thước: Ấn Đồ lúc mới chơi, sau khi mở Tịnh Hóa có giá dài, và một ảnh Tái Sinh để kiểm header chung.
 
 ## Trả lời
+
+ChatGPT hoàn thành R1–R4 tại [PR #94](https://github.com/tth3007/abyssal-singularity/pull/94), head `ca274373bc3915f5c2b78bc545c810a80a82360d`. Local Godot import/start/UI-only/GM UI đều exit 0, 0 failures; CI quality và Android xanh 2/2. Không đổi gameplay/save/formatter; chưa APK. 12 ảnh CI và kiểm duyệt: [gpt_review-main-ui-font-size_20270102_v1.md](../requests/gpt_review-main-ui-font-size_20270102_v1.md).
