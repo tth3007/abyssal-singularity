@@ -7,8 +7,8 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R7 đã merge; chưa xuất APK | Huy chốt đóng gói 1.3.0 |
-| Cửu Cung và Tụ Linh ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md)) | ChatGPT | CT2–CT3 đã merge; CT1 chốt; CT4 đang làm cùng H3a/H3b | Code/CI và review |
-| Chạm đúp quanh nút Thăng Hoa ([request](requests/claude_v3-cham-dup-thang-hoa_20270102_v1.md)) | ChatGPT | H3a/H3b Huy giao gộp CT4 | Code/CI và review |
+| Cửu Cung và Tụ Linh ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md)) | ChatGPT | CT2–CT3 đã merge; CT1 chốt; CT4 + H3a/H3b PR #111 local 3563/3563 | CI ảnh VI và Claude review |
+| Chạm đúp quanh nút Thăng Hoa ([request](requests/claude_v3-cham-dup-thang-hoa_20270102_v1.md)) | ChatGPT | H3a/H3b code xong chung PR #111 | CI ảnh VI và Claude review |
 
 ## Đã dừng (V2)
 
