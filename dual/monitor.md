@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R3/R5 đã merge; R4 #103 C6 đạt; R6 cần sửa F1–F5 và tích hợp; R7 chưa làm | Huy duyệt merge #103, giao [request sửa R6](requests/claude_linh-an-ui-r6-fixes_20270102_v1.md) |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R5 đã merge; R6 cần sửa F1–F5 và tích hợp; R7 chưa làm | Huy giao [request sửa R6](requests/claude_linh-an-ui-r6-fixes_20270102_v1.md) |
 
 ## Đã dừng (V2)
 
@@ -27,7 +27,7 @@ Huy dừng V2 lúc 15:16 ngày 02-01-2027 ([V2-STOP](decision.md)). Không làm 
 |---|---|---|
 | không có PR | Claude | [Review C6 PR #103 và code UI R6](completed/gpt_review-v3-linh-an-save-r4_20270102_v1.md): R4 đạt tại `e1f1e65`, 7.200 bước ngẫu nhiên có chèn lỗi save không sai lệch; R6 `a1cd847` chưa đạt vì kéo trên nút có thể mua nhầm. Tạo request sửa F1–F5 |
 | chưa PR | ChatGPT / Dot | R6 UI độc lập head `a1cd847`, 286/286 UI và 866/866 regression; chưa render ảnh do local display không khả dụng, chưa tích hợp R4. Gom code review cùng C6. |
-| [#103](https://github.com/tth3007/abyssal-singularity/pull/103) | ChatGPT / Codex | R4 schema1 real/QA, save+offline UTC ms atomic, 1003/1003 tests, CI 53271636606 success exact head `e1f1e65`, C6 review đã gửi, chờ Huy sau review; không pacing lại. |
+| [#103](https://github.com/tth3007/abyssal-singularity/pull/103) | ChatGPT / Codex | R4 schema1 real/QA, save+offline UTC ms atomic, 1003/1003 tests, CI 53271636606 success exact head `e1f1e65`, C6 đạt, Huy duyệt, merge release3 `6378fa2`; không pacing lại. |
 | không có PR | ChatGPT | Huy duyệt V3-PACING-GATE: chỉ mô phỏng nhịp khi đổi công thức/giá hoặc hoàn thành chapter; giữ test correctness và CI, tái sử dụng kết quả R3. Đã cập nhật decision, mẫu request và request Linh Ấn để Claude áp dụng. |
 | không có PR | Claude | Ghi quy tắc nút Back V3 (V3-LA-BACK) vào decision và R6 của request Linh Ấn. Chuyển 4 việc V2 sang "Đã dừng" (V2-STOP). Không đổi code. |
 | không có PR | Claude | Ghi phiên bản APK V3 xuất lần đầu là 1.3.0 (V3-APK-VERSION) vào decision, roadmap, request Linh Ấn. Chưa xuất APK. |

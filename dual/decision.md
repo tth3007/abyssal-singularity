@@ -372,3 +372,9 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-LA-CI-CAPTURE | Huy chọn A – Duyệt bước chụp ảnh CI | Cho phép bổ sung bước chạy Godot renderer bằng màn hình ảo trên runner CI release3 trong R6; PNG VI 720×1600/1280 của Linh Ấn/Đổi Thạch, lưu artifact đúng head và đưa vào dual/resources khi kiểm duyệt. Giữ nguyên CI gate/hash, kiểm runtime và test; không mở allowlist, không build APK, không đổi quyền/signing/asset. Draft CI được dùng kiểm tra harness độc lập trước R4 merge; kiểm ảnh runtime và CI exact head sau tích hợp là C7 chính thức. Huy duyệt merge final head sau review. |
+
+## 2027-01-02 16:10 — Merge PR #103
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-103 | Chọn "Merge" | Nhánh đích `release3`. PR [#103](https://github.com/tth3007/abyssal-singularity/pull/103) head `e1f1e65`, đã merge `6378fa2`. Save và offline Linh Ấn R4, chưa có UI, APK. |

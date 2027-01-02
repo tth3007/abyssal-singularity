@@ -109,3 +109,5 @@ R6 độc lập hoàn tất code/harness, [branch](https://github.com/tth3007/ab
 15:34 Huy chọn A – Duyệt bước chụp ảnh CI (V3-LA-CI-CAPTURE). [Draft PR #104](https://github.com/tth3007/abyssal-singularity/pull/104) head `ac6e41db42c2b61f98a0fc57fe187c1498525a9d`, bổ sung Xvfb Godot VI và upload artifact, giữ nguyên toàn bộ scope/hash/runtime/test gate; không APK. [CI 53273086258](https://github.com/tth3007/abyssal-singularity/actions/runs/53273086258) đang chạy, harness độc lập. Sau R4 merge mới tích hợp, kiểm CI/ảnh chính thức và C7.
 
 Claude review C6: R4 đạt tại `e1f1e65`, PR #103 chờ Huy duyệt merge. Code UI R6 `a1cd847` chưa đạt; làm F1–F5 trong [request sửa](claude_linh-an-ui-r6-fixes_20270102_v1.md) cùng bước tích hợp, rồi gửi C7.
+
+16:10 Huy duyệt merge PR #103, release3 `6378fa2`. Tích hợp R6 từ commit này, kèm F1–F5, khi Huy phân công.
