@@ -472,3 +472,11 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-HD2 | Chọn "Cửu Cung + Tụ Linh" | Nhánh đích `release3`. Huy chọn hướng trên thẻ. Luật, số tạm và save schema 3 ở PR [#107](https://github.com/tth3007/abyssal-singularity/pull/107) (§1.13 đến §1.15), **chờ Huy duyệt merge**. Chưa được code, chưa tạo request. Không đổi phạm vi schema 2 mà ChatGPT đang làm. Lượt Vàng, Linh Triều, Thiên Tính, Hợp Thạch, Tương Sinh, Ấn Văn: xét sau. |
+
+
+## 2027-01-02 17:26 — HD1 concept vòng 3 ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-HD1-LOCK-A | Huy chốt A | Ấn chưa mở dùng vòng phong ấn tím mỏng, icon mờ, ổ khóa nhỏ góc dưới phải; bỏ dây xích chéo trên Ấn. Dấu phá phong là 3 ổ khóa, tick xanh khi phá, ẩn cả 3 khi mở. Footer giữ cũ trừ yêu cầu sau. |
+| V3-P1-HD1-COMPACT | Huy yêu cầu thu gọn Ấn Lệnh | Nút Danh sách đổi thành icon danh sách nhỏ; vẫn đủ hitbox 44. Thu gọn bố cục/chữ có padding; gửi concept mới để chốt. HD2–HD3 đang code, không thay logic hoặc save. |
