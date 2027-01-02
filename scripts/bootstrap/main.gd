@@ -101,6 +101,7 @@ func _intent(action: String, id: String, selection: int) -> bool:
 		"upgrade": success = session.upgrade(id)
 		"ascend": success = session.ascend(id)
 		"unlock": success = session.unlock(id, selection)
+		"claim": success = session.claim(id, selection)
 		"exchange": success = session.exchange(id)
 		"exchange_all": success = session.exchange_all()
 		"percent": success = session.set_percent(selection)

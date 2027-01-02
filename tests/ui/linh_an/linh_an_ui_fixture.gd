@@ -32,6 +32,7 @@ func quote(action: String, id: String, selection: int) -> LinhAnQuote:
 		"upgrade": return game.quote_upgrade(id, selection)
 		"ascend": return game.quote_ascension(id)
 		"unlock": return game.quote_unlock(id)
+		"claim": return game.quote_claim()
 		"exchange": return game.quote_exchange(id)
 		"exchange_all": return game.quote_exchange_all()
 	return null
@@ -43,6 +44,7 @@ func dispatch(action: String, id: String, selection: int) -> bool:
 		"upgrade": return game.apply_upgrade(id, selection)
 		"ascend": return game.apply_ascension(id)
 		"unlock": return game.apply_unlock(id, selection)
+		"claim": return game.apply_claim(id, selection)
 		"exchange": return game.apply_exchange(id)
 		"exchange_all": return game.apply_exchange_all()
 		"percent": return game.set_percent(selection)

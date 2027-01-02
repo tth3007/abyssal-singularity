@@ -37,6 +37,86 @@ func _cleanup(directory: String) -> void:
 	DirAccess.remove_absolute(directory)
 
 
+
+func _hd4_capture(path: String, dimensions: Vector2i) -> bool:
+	var fixture := LinhAnUIFixture.new()
+	fixture.sample()
+	var clock := SaveFixture.Clock.new()
+	var directory := "user://hd4-capture-%d-%d" % [OS.get_process_id(), dimensions.y]
+	var store := LinhAnStore.new(fixture.config, true, directory)
+	store.read()
+	if not store.write(fixture.game.state, clock.wall):
+		return false
+	var main := _main(directory, clock)
+	if main.view == null:
+		return false
+	main.view.open_claims()
+	if not await _capture(path, "an-lenh-ready", dimensions):
+		return false
+	main.view.close_popup()
+	main.free()
+	# seed a second exact state, then pay stage 2 through Main.
+	fixture.game.state.broken_seals = 1
+	fixture.game.state.essence = BigDecimal.parse("10000")
+	store.read()
+	if not store.write(fixture.game.state, clock.wall):
+		return false
+	main = _main(directory, clock)
+	if not await _capture(path, "phong-2", dimensions):
+		return false
+	if not main._intent("unlock", "tho", 2):
+		return false
+	main.view.refresh(true)
+	if not await _capture(path, "phong-3-disabled", dimensions):
+		return false
+	main.free()
+	# Approachable final seal: exact TH + all prior stones.
+	fixture.game.state.broken_seals = 2
+	fixture.game.state.sigils.hoa.stones = BigDecimal.parse("100")
+	store.read()
+	if not store.write(fixture.game.state, clock.wall):
+		return false
+	main = _main(directory, clock)
+	if not await _capture(path, "phong-3-ready", dimensions):
+		return false
+	if not main._intent("unlock", "tho", 3):
+		return false
+	main.view.refresh(true)
+	if not await _capture(path, "phong-opened", dimensions):
+		return false
+	main.free()
+	# Fresh state has no notification and disabled claim.
+	fixture = LinhAnUIFixture.new()
+	store.read()
+	if not store.write(fixture.game.state, clock.wall):
+		return false
+	main = _main(directory, clock)
+	if not await _capture(path, "an-lenh-no-dot", dimensions):
+		return false
+	main.view.open_claims()
+	if not await _capture(path, "an-lenh-pending", dimensions):
+		return false
+	main.free()
+	# All 54 claimed, 300/300 and TH10; capture lower long-name rows.
+	fixture.large()
+	for entry in fixture.game.state.sigils.values():
+		entry.claimed = 6
+	store.read()
+	if not store.write(fixture.game.state, clock.wall):
+		return false
+	main = _main(directory, clock)
+	await process_frame
+	main.view._scroll.scroll_vertical = 9999
+	if not await _capture(path, "linh-an-grid-max", dimensions):
+		return false
+	main.view.open_claims()
+	if not await _capture(path, "an-lenh-complete", dimensions):
+		return false
+	main.free()
+	_cleanup(directory)
+	return true
+
+
 func _run() -> void:
 	if DisplayServer.get_name().to_lower() == "headless":
 		printerr("Visual capture requires a real renderer (e.g. a local Xvfb display).")
@@ -100,4 +180,8 @@ func _run() -> void:
 			return
 		bad.free()
 		_cleanup(directory)
+		if not await _hd4_capture(path, dimensions):
+			printerr("HD4 capture failed")
+			quit(1)
+			return
 	quit()

@@ -98,18 +98,45 @@ func _build_sigil_time() -> void:
 	self.add_child(grid)
 	var group := ButtonGroup.new()
 	for definition in _config.sigils:
-		var button := LinhAnQaSkin.button(definition.name_vi, &"RuneBuyMode", 10)
-		button.icon = load("res://assets/v3/linh_an/sigils/" + definition.id + ".png") as Texture2D
-		button.expand_icon = true
-		button.add_theme_constant_override("icon_max_width", 22)
+		var button := LinhAnQaSkin.button("", &"RuneBuyMode", 10)
+		button.accessibility_name = definition.name_vi
+		button.tooltip_text = definition.name_vi
+		# Render a full nine-sliced bevel behind the fixed icon/text stack.
+		# The old compact RuneBuyMode StyleBox intentionally shrinks its frame.
+		var frame := Panel.new()
+		frame.name = "SigilTileFrame"
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(frame)
+		frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		frame.offset_top = 1
+		frame.offset_bottom = -1
+		LinhAnUISkin.panel_art(frame, LinhAnUISkin.GLOW if definition.id == _selected else LinhAnUISkin.MODE, 8, 5.0)
+		var empty := StyleBoxEmpty.new()
+		for style_type: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+			button.add_theme_stylebox_override(style_type, empty)
+		# Native Button icon expansion shares one width budget with the label.
+		# Fixed icon + separate text guarantees the long Thời Không Ấn label
+		# never reduces its icon to a dot.
+		var stack := VBoxContainer.new()
+		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stack.alignment = BoxContainer.ALIGNMENT_CENTER
+		stack.add_theme_constant_override("separation", 0)
+		button.add_child(stack)
+		stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var icon := TextureRect.new()
+		icon.name = "SigilIcon"
+		icon.texture = load("res://assets/v3/linh_an/sigils/" + definition.id + ".png") as Texture2D
+		icon.custom_minimum_size = Vector2(22, 22)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stack.add_child(icon)
+		var title := LinhAnQaSkin.label(definition.name_vi, 10)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stack.add_child(title)
 		button.toggle_mode = true
 		button.button_group = group
-		var selected_style := StyleBoxFlat.new()
-		selected_style.bg_color = Color("#251637")
-		selected_style.set_border_width_all(1)
-		selected_style.border_color = GOLD
-		for type: String in ["pressed", "hover_pressed"]:
-			button.add_theme_stylebox_override(type, selected_style)
 		grid.add_child(button)
 		button.set_pressed_no_signal(definition.id == _selected)
 		button.pressed.connect(func() -> void: _select_sigil(definition.id, grid))
@@ -140,13 +167,22 @@ func _build_sigil_time() -> void:
 
 func _select_sigil(id: String, grid: GridContainer) -> void:
 	if not _guard.call():
-		for i in grid.get_child_count():
-			(grid.get_child(i) as Button).set_pressed_no_signal(_config.sigils[i].id == _selected)
+		_sync_sigil_tiles(grid)
 		return
 	_selected = id
+	_sync_sigil_tiles(grid)
 	_level.clear()
 	_ascension.clear()
 	refresh()
+
+
+func _sync_sigil_tiles(grid: GridContainer) -> void:
+	for i in grid.get_child_count():
+		var button := grid.get_child(i) as Button
+		var selected := _config.sigils[i].id == _selected
+		button.set_pressed_no_signal(selected)
+		var frame := button.get_node("SigilTileFrame") as Panel
+		LinhAnUISkin.panel_art(frame, LinhAnUISkin.GLOW if selected else LinhAnUISkin.MODE, 8, 5.0)
 
 
 func _numeric_field(parent: Container, caption: String) -> LineEdit:
