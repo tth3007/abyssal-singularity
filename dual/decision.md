@@ -105,3 +105,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-88-89 | Duyệt "Merge cả hai", đã merge | PR #88 head `ee2dfce` merge `779e9f6`; PR #89 head `275c5a3` merge `66bbd2a`. Chưa xuất APK, chờ Huy yêu cầu. |
+
+## 2027-01-02 07:18 — APK QA 1.2.3 (task trực tiếp từ Huy, PR #90)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| APK-1.2.3 | Duyệt xuất; đã giao | Huy yêu cầu xuất APK sau #88/#89. PR #90 chỉ tăng versionName 1.2.3/versionCode 17, head `fe65d46`, CI 2/2; tự merge theo WF-APK-VERSION tại `223882a`. CI push quality 53223231061 + Android 53223231079 đều xanh; artifact 18434533286; APK SHA256 `88c7686259d32b94fc580c0e871ab6f06cf4785297ef30d9e17d09f97184688e`, cert QA cũ khớp, đã giao bản gốc 07:44 ICT. Chờ QA máy thật. |

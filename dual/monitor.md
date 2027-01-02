@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.2 |
+| P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |
 
@@ -16,6 +16,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| [#90](https://github.com/tth3007/abyssal-singularity/pull/90) | ChatGPT | QA 1.2.3/vc17 đã giao Huy (39,991,199 bytes), release2 `223882a`, CI push 2/2, QA cert/SHA đúng. Chờ Huy QA Android và Auto pacing. |
 | [#89](https://github.com/tth3007/abyssal-singularity/pull/89) | ChatGPT | Merge `66bbd2a`, Huy duyệt: Phân Thân Luyện Ấn và Thăng Hoa nâng đều các Ấn. Chưa xuất APK, Huy theo dõi Nguyên Năng khi chơi thử |
 | [#88](https://github.com/tth3007/abyssal-singularity/pull/88) | ChatGPT | Merge `779e9f6`, Huy duyệt: UI Cài đặt, Tịnh Hóa và làm tròn số thống nhất. Chưa xuất APK |
 | không có PR | Claude | [Review logic PR #89](completed/gpt_review-phantom-balanced-targets_20270102_v1.md) tại `275c5a3`: P-AUTO1, P-AUTO2, T1–T9 đạt |
