@@ -1,6 +1,6 @@
 # Decision — các quyết định Huy đã chốt
 
-**Quy tắc bắt buộc cho ChatGPT và Claude (Huy, 01-01-2027):** trước khi tạo hay đề xuất lại request, đọc file này cùng `requests/`, `completed/` và code mới nhất `release2`. Không đề xuất/request lại việc Huy đã chốt giữ nguyên, từ chối hoặc đã duyệt; nếu có bằng chứng mới mâu thuẫn thì nêu rõ và xin Huy xem xét, không tự đổi quyết định. Mọi quyết định mới của Huy phải được người nhận ghi vào đây, kèm tên request gốc (hoặc tên task nếu không thuộc request), mã việc, ngày, nội dung và trạng thái. Ghi thêm quyết định mới, không xóa lịch sử. Việc đã duyệt nội dung vẫn theo workflow hiện hành; request mới phải trình Huy duyệt trước khi tạo, code qua PR release2.
+**Quy tắc bắt buộc cho ChatGPT và Claude (Huy, 01-01-2027):** trước khi tạo hay đề xuất lại request, đọc file này cùng `requests/`, `completed/` và code mới nhất `release3` (việc V2 đang mở thì xem `release2`). Không đề xuất/request lại việc Huy đã chốt giữ nguyên, từ chối hoặc đã duyệt; nếu có bằng chứng mới mâu thuẫn thì nêu rõ và xin Huy xem xét, không tự đổi quyết định. Mọi quyết định mới của Huy phải được người nhận ghi vào đây, kèm tên request gốc (hoặc tên task nếu không thuộc request), mã việc, ngày, nội dung và trạng thái. Ghi thêm quyết định mới, không xóa lịch sử. Việc đã duyệt nội dung vẫn theo workflow hiện hành; request mới phải trình Huy duyệt trước khi tạo, code qua PR release3.
 
 ## 2027-01-01 — [claude_ui-improvements_20270101_v1.md](completed/claude_ui-improvements_20270101_v1.md)
 
@@ -227,3 +227,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-95 | Huy duyệt, đã merge | Head `9f29db743bd13644d5db0552dbcf888958da4892`, CI V3 asset baseline 53251524684 success; squash merge `8b20ee7df2b5e8d20d5fdefc0dcd645a03430909` vào release3. release2 giữ đúng `70652d0`. V3 asset-only, tất cả gameplay PENDING. AGENTS/CLAUDE/GIT_WORKFLOW mặc định release3, Git flow V2 giữ nguyên, lịch dual 60p. Chưa APK. |
+
+## 2027-01-02 12:07 — Core V3 / đồng bộ tài liệu sang release3 (task trực tiếp từ Huy, PR #96)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| CORE3-SYNC | Duyệt sửa và tự merge khi CI xanh | Nhánh đích: `release3`. [PR #96](https://github.com/tth3007/abyssal-singularity/pull/96) chỉ tài liệu: đưa lại đầy đủ `dual/WORKFLOW.md` (gồm WF8) và bảng chia model trong `MODEL_ROUTING_CLAUDE.md`, ROADMAP ghi V3-000 đã xong. README, mẫu request và quy tắc đầu file này trên `dual` chuyển sang release3. Cho phép tự merge chỉ áp dụng cho PR #96. Không đổi gameplay, CI, asset; việc V2 (PR #94) vẫn ở release2. |
