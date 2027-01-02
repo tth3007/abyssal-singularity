@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R6 merge (#104, `587a011`); R7 GM độc lập ready | ChatGPT tích hợp R7 |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R6 đã merge; R7 GM QA đang tích hợp từ `587a011` | R7 CI/ảnh/review, Huy duyệt merge; chưa APK |
 
 ## Đã dừng (V2)
 
