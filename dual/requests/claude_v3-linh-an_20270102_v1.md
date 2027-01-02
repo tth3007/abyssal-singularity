@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R1/R2/R3/R4/R5 merge; R6 chưa đạt C7, chờ sửa G1–G4; R7 QA độc lập đang làm
+- Trạng thái: R1–R5 merge; R6 đang sửa G1–G4 sau C7; R7 GM độc lập code/test xong, chờ tích hợp sau R6
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -121,3 +121,5 @@ Claude review C6: R4 đạt tại `e1f1e65`, PR #103 chờ Huy duyệt merge. Co
 R6/G6 code + F1–F5 tích hợp hoàn tất [PR #104](https://github.com/tth3007/abyssal-singularity/pull/104) exact head `b6447d1d3eae459efbf015fd9de02b951eb51b06`, tree `b28ae9b14165a129eb916037f8a7defde205a4e9`, base R4 `6378fa2`; [CI 53277707663](https://github.com/tth3007/abyssal-singularity/actions/runs/53277707663) success Godot 4.7.2 1027/1027 core +307/307 UI. 8 PNG VI actual isolated QA Main đã lưu resources, [C7 review](../completed/gpt_review-v3-linh-an-ui-r6_20270102_v1.md) đã gửi; F1–F5 moved completed. Dot, không Codex, không pacing lại. C7/session + Huy duyệt exact head, PR draft chưa merge. R7 service/GM 3 tab đang làm độc lập.
 
 Claude review C7: PR #104 chưa đạt tại `b6447d1`. Ảnh, F1–F4 phần session đạt; còn game văng và nút mua bị liệt. Làm [request G1–G4](claude_linh-an-ui-r6-fixes-2_20270102_v1.md) trên cùng nhánh R6. R7 chờ R6 merge mới nối.
+
+16:32 Huy duyệt task team [G1–G4](claude_linh-an-ui-r6-fixes-2_20270102_v1.md), đang xử lý trên PR #104. V3-LA-OFFLINE-60: dưới 60s không popup, vẫn lưu thưởng, từ 60s hiện như mẫu. R7 độc lập [branch](https://github.com/tth3007/abyssal-singularity/tree/ab1727514e50581e7885c53f16c5c1b3af8ad2f1), head `ab1727514e50581e7885c53f16c5c1b3af8ad2f1`, tree `08bd43728c39fc0a4ff26575fb265f279916dd38`, base `6378fa2`; 21 file new scripts/qa, tests/qa, docs only. Local Godot 4.7.2 130/130 service +289/289 GM UI, 1003/1003 R1–4 + 277 manifest. Approved 3 tabs, QA isolated store and atomic validation; no public GM, no R6/main/save edits. Capture harness ready; R7 chưa PR/CI/ảnh thật hay tích hợp, chờ R6 merge. Không APK/pacing.
