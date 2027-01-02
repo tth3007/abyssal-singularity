@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R7 đã merge; chưa xuất APK | Huy chốt đóng gói 1.3.0 |
-| Phá Phong Ấn và Linh Lệnh ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept vòng 4, icon/chấm vàng, popup Nhận, đồng bộ phong ấn A Huy đã duyệt; HD2–HD3 đã merge (#108, `f59ba38`); HD4 đang code Dot, grid 3×2, H1–H2/N1–N3 | CI/Claude review |
+| Phá Phong Ấn và Linh Lệnh ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept vòng 4, icon/chấm vàng, popup Nhận, đồng bộ phong ấn A Huy đã duyệt; HD2–HD3 đã merge (#108, `f59ba38`); HD4 PR #109 code/local 2936 test đạt, grid 3×2, H1–H2/N1–N3 | CI ảnh đúng head/Claude review |
 | Cửu Cung và Tụ Linh ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md)) | ChatGPT | CT1 concept Huy chốt; CT2–CT3/CT4 chưa bắt đầu | HD4 xong, chốt model/CT2–CT3 |
 
 ## Đã dừng (V2)
