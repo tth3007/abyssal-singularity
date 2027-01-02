@@ -249,9 +249,10 @@ Nhánh đích: `release3`.
 | V3-LA-DOI | Chọn "Đổi tay, tự đổi mở sau" | Phần 1 người chơi tự đổi Thạch thành Tinh Hoa bằng tay, có nút Đổi tất cả. Tự đổi là phần thưởng mở ở Tái Sinh. Công thức và số vẫn chờ Huy chốt; chưa được code hay tạo request. |
 | V3-LA-NHIP | Chọn "Khoảng 2 giờ" | Mục tiêu nhịp: chơi liên tục mở đủ 9 Ấn lần đầu sau khoảng 2 giờ (mô phỏng 119 phút, giá mở mỗi Ấn tăng khoảng 6 lần). Mới chốt mục tiêu; bảng số cụ thể chờ Huy duyệt và sẽ chỉnh lại khi có Thăng Hoa, Tái Sinh. |
 | V3-LA-THACH | Mở Ấn mới cần Thạch của các Ấn cũ | Huy, 12:48: "Giờ mua ấn mới thì cần tài nguyên các ấn cũ". Claude đề xuất cùng một số lượng cho mỗi loại cũ, kèm Tinh Hoa; số lượng chưa duyệt. |
-| V3-LA-NAC | Đổi Thạch theo nấc 25%, 50%, 100% | Huy, 12:48: người chơi tự chọn nấc. 100% là đổi hết, không tự giữ lại (bổ sung cho V3-LA-DOI). |
+| V3-LA-NAC | Đổi Thạch theo nấc 25%, 50%, 100% | Huy, 12:48: người chơi tự chọn nấc. Bổ sung cho V3-LA-DOI; phần giữ lại theo V3-LA-GIU. |
 | V3-LA-ICON | Vẽ lại icon Ấn hình lục giác | Huy, 12:49: "Icon ấn sẽ vẽ lại, ấn hình lục giác motip như cũ". Kim và Thổ chưa có motip cũ. |
 | V3-LA-REQUEST | Chưa tạo request cho ChatGPT | Huy, 12:47: còn bổ sung thêm. Chỉ tạo khi Huy báo xong và duyệt bảng số. |
+| V3-LA-GIU | Công tắc giữ lại Thạch: có, bật sẵn | Huy chọn 13:35. Khi bật, 25%, 50%, 100% chỉ tính trên phần dư sau khi giữ đủ Thạch để mở Ấn kế và Thăng Hoa. Người chơi tắt được để đổi hết. |
 | V3-LA-THANGHOA | Luật Thăng Hoa | Huy, 13:25: đủ cấp thì Thăng Hoa, tốn Thạch và Tinh Hoa. Mỗi Ấn tối đa 50 cấp và 10 Thăng Hoa, mỗi Thăng Hoa mở thêm 25 cấp. Nâng cấp tăng sản lượng Thạch, Thăng Hoa tăng tỉ lệ đổi Tinh Hoa. Giá và mức thưởng chưa duyệt. |
 | V3-LA-TEN | Tên Thạch | Huy, 13:25: Kim Hoàng Thạch, Mộc Lục Thạch, Thủy Lam Thạch, Hỏa Viêm Thạch, Thổ Hồng Thạch, Nhật Dương Thạch, Nguyệt Âm Thạch, Tinh Xích Thạch, Thời Không Hỗn Độn Thạch. |
 | V3-LA-HEADER | Đường ngang trong header | Huy, 13:25: có line ngang tách rõ Tinh Hoa với 9 loại tài nguyên. |
