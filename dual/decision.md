@@ -452,3 +452,10 @@ Huy: "Nhịp game bạn note lại sẽ cân bằng sau khi xuất apk và trả
 | V3-NHIP-SAU-APK | Ưu tiên tính năng và code, cân bằng nhịp sau | Tính năng mới của Phần 1 chưa cần mô phỏng nhịp trước khi code. Ghi lại chỗ cần chỉnh, cân bằng sau khi xuất APK 1.3.0 và Huy chơi thử. Bổ sung cho V3-PACING-GATE. Luật và số mới vẫn cần Huy duyệt trong hợp đồng. Không phải lệnh xuất APK. |
 
 Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục tiêu khoảng 2 giờ (mô phỏng với Phá Phong Ấn và Linh Lệnh: 108 phút); đoạn chờ trước Ấn 8 và 9; lần Thăng Hoa đầu tiên. Ghi chú cho các ý mới đang chờ Huy chọn nằm trong [đề xuất](https://claude.ai/artifact/YRLvczFyz9gnfZSzUx5jvr) (link riêng của Huy).
+
+
+## 2027-01-02 17:17 — [Phá Phong Ấn và Linh Lệnh](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-HD23-ASSIGN | Huy chọn B – Góp ý UI, làm logic trước | HD1 concept VI đã gửi, chưa duyệt. HD2+HD3 một lượt Codex GPT-6.3 Astra High, nhánh features/new-v3-pha-phong-linh-lenh từ release3 0dd766c8bc8a46df5661eebd908a1a2a3c7a7554. Chỉ config/logic/transaction/migration schema 2 theo §1.10–1.12; chỉnh QA data hợp lệ mức cần thiết, chưa HD4/UI/N1–N3, không đổi số, asset, CI, V1/V2, không APK; Claude review và Huy duyệt exact head. V3-NHIP-SAU-APK, không chạy pacing trước APK. |
