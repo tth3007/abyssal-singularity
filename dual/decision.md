@@ -515,3 +515,10 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 |---|---|---|
 | V3-P1-HD4-GRID | Huy chốt lưới 3×2 | Hàng Ấn mở 56px: dòng 1 ba cột cố định căn đều, cột 1 tên Ấn, cột 2 icon level + cấp/cap (vd 1/50 theo giá trị thật; không đổi level bắt đầu), cột 3 icon Thăng Hoa + số. Dòng 2 icon Thạch và sản lượng/chu kỳ. Giữ giá/nút, điều kiện TH khi cap, progress, không đẩy chữ theo độ dài tên; test Thời Không, cấp 300/300, TH10. Không đổi logic, tài nguyên, giá. |
 | V3-P1-HD4-START | Bắt đầu HD4 | #108 đã Claude đạt HD-A–E và Huy merge `f59ba3854ba957882e711f46ace11207be1d4aa6`. HD4 theo UI vòng 4 + GRID, sửa N1–N3 và H1–H2 (chặn chạm nhanh lần 2 đối với phá phong / nhận thưởng; no stale/accidental double commit), Dot trực tiếp từ latest release3, branch features/new-v3-an-lenh-hd4. Giữ correctness/save, test và ảnh VI 2 kích thước, review/merge theo workflow. Không mở CT, không APK/pacing. |
+
+
+## 2027-01-02 17:39 — CT1 concept ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-CT1-ASSIGN | Huy chọn A – Duyệt CT1 concept trước | Vẽ CT1 VI 720×1600/1280 bằng Dot song song HD4, theo §1.13–1.15 và HD1 v4/HD4 GRID. Chốt hình trước khi code CT4. Chưa chạy CT2–CT3, chờ HD4 để tránh xung đột và chốt model, không tự code logic/save hay APK/pacing. |
