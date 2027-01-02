@@ -507,3 +507,11 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-108 | Chọn "Merge PR #108" | Nhánh đích `release3`. PR [#108](https://github.com/tth3007/abyssal-singularity/pull/108) head `30b1785`, đã merge `f59ba38`. Logic Phá Phong Ấn, 54 mốc Ấn Lệnh, save schema 2. HD4 làm thêm ghi chú H1, H2 trong review. Chưa xuất APK. |
+
+
+## 2027-01-02 17:38 — HD4 hàng Ấn lưới ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-HD4-GRID | Huy chốt lưới 3×2 | Hàng Ấn mở 56px: dòng 1 ba cột cố định căn đều, cột 1 tên Ấn, cột 2 icon level + cấp/cap (vd 1/50 theo giá trị thật; không đổi level bắt đầu), cột 3 icon Thăng Hoa + số. Dòng 2 icon Thạch và sản lượng/chu kỳ. Giữ giá/nút, điều kiện TH khi cap, progress, không đẩy chữ theo độ dài tên; test Thời Không, cấp 300/300, TH10. Không đổi logic, tài nguyên, giá. |
+| V3-P1-HD4-START | Bắt đầu HD4 | #108 đã Claude đạt HD-A–E và Huy merge `f59ba3854ba957882e711f46ace11207be1d4aa6`. HD4 theo UI vòng 4 + GRID, sửa N1–N3 và H1–H2 (chặn chạm nhanh lần 2 đối với phá phong / nhận thưởng; no stale/accidental double commit), Dot trực tiếp từ latest release3, branch features/new-v3-an-lenh-hd4. Giữ correctness/save, test và ảnh VI 2 kích thước, review/merge theo workflow. Không mở CT, không APK/pacing. |
