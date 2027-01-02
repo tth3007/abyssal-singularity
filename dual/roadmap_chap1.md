@@ -7,15 +7,14 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027, Claude.
 
 ## Đang chờ Huy
-1. Duyệt merge PR #98 (hợp đồng Phần 1).
-2. Phân công request cho ChatGPT.
+Phân công request cho ChatGPT (nhắn "duyệt task team").
 
 ## Claude
 
 | Mã | Việc | Cần xong trước | Trạng thái |
 |---|---|---|---|
 | C1 | Concept, công thức, mô phỏng nhịp, phác thảo bố cục | | Xong |
-| C2 | Hợp đồng Phần 1 vào `release3` | C1 | Chờ Huy, PR #98 |
+| C2 | Hợp đồng Phần 1 vào `release3` | C1 | Xong, PR #98 merge `489c066` |
 | C3 | Request và số đối chiếu cho ChatGPT | C1 | Xong |
 | C4 | Review bootstrap và CI | G1 | Chưa làm |
 | C5 | Review logic và config, đối chiếu số | G2, G3 | Chưa làm |
@@ -39,7 +38,7 @@ Cập nhật lần cuối: 02-01-2027, Claude.
 
 | Mã | Việc | Cần xong trước | Trạng thái |
 |---|---|---|---|
-| H1 | Duyệt merge PR #98, phân công request | | Chờ Huy |
+| H1 | Duyệt merge PR #98, phân công request | | PR đã merge, chờ phân công |
 | H2 | Duyệt PR đổi CI | C4 | Chưa tới |
 | H3 | Duyệt concept UI và icon; chọn motip Kim, Thổ và tên tiếng Anh | G5 | Chưa tới |
 | H4 | Duyệt merge logic, save, UI | C5, C6, C7 | Chưa tới |

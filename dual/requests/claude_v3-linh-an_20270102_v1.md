@@ -2,9 +2,9 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Mới. Chờ Huy merge PR [#98](https://github.com/tth3007/abyssal-singularity/pull/98) rồi phân công
+- Trạng thái: Mới, chờ Huy phân công
 - Nhánh đích: `release3`
-- Dựa trên: `release3` commit `60b9ea5` cộng PR #98 (hợp đồng Phần 1)
+- Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
 ## Mục đích
 Dựng bản chơi được đầu tiên của Core V3 với Phần 1 Linh Ấn. Huy đã duyệt nội dung và bảng số ngày 02-01-2027 (các mã V3-LA trong [decision.md](../decision.md)). Nguồn số và luật duy nhất là `CORE_V3_CONTRACT.md` Phần 1; request này không chép lại số.

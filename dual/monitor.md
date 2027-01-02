@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | Claude / ChatGPT | Huy đã duyệt nội dung. Hợp đồng ở PR [#98](https://github.com/tth3007/abyssal-singularity/pull/98); [request](requests/claude_v3-linh-an_20270102_v1.md) đã tạo, chưa code | Huy duyệt merge #98, rồi phân công ChatGPT |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | Claude / ChatGPT | Huy đã duyệt nội dung. Hợp đồng đã merge (PR [#98](https://github.com/tth3007/abyssal-singularity/pull/98), `489c066`); [request](requests/claude_v3-linh-an_20270102_v1.md) đã tạo, chưa code | Huy phân công ChatGPT |
 | [Kiểm duyệt cỡ chữ màn chính](requests/gpt_review-main-ui-font-size_20270102_v1.md) | Claude | PR #94 head `ca27437`: CI xanh 2/2, 12 ảnh thật, code R1–R4 hoàn tất | Claude review exact head |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
@@ -19,6 +19,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| [#98](https://github.com/tth3007/abyssal-singularity/pull/98) | Claude | Hợp đồng Phần 1 Linh Ấn vào release3, chỉ tài liệu. Head `aca13ab`, CI xanh, Huy duyệt, merge `489c066`. Tạo request và roadmap_chap1.md |
 | [#97](https://github.com/tth3007/abyssal-singularity/pull/97) | ChatGPT | Thêm vai trò Senior Game Developer cho cả ChatGPT/Claude trong AGENTS.md và CLAUDE.md. Docs-only, CI 53252561808 xanh, merge vào release3 `60b9ea5`; không đổi workflow/scope. |
 | [#96](https://github.com/tth3007/abyssal-singularity/pull/96) | Claude | Đồng bộ tài liệu sang release3 (CORE3-SYNC): WORKFLOW đầy đủ, bảng chia model, ROADMAP; sửa README và mẫu request trên dual. Head `8ec00ed`, CI xanh, đã merge release3 `d68dc9a` theo Huy duyệt. |
 | [#95](https://github.com/tth3007/abyssal-singularity/pull/95) | ChatGPT | Huy duyệt merge release3 `8b20ee7` exact head `9f29db7`, CI 53251524684 success. 228 artwork/font giữ nguyên; xóa runtime cũ, archive 24 MD V2, bộ MD V3 pending. AGENTS/CLAUDE/GIT_WORKFLOW mặc định release3. |
