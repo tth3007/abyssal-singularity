@@ -408,3 +408,9 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-LA-R6-G1-G4 | Huy duyệt task team | Huy: "Duyệt task đi bạn". Nhận đúng G1–G4 theo review C7 chưa đạt tại `b6447d1`, draft PR #104. G1 deferred signal/retry/nhận thưởng không văng, G2 giữ popup Đổi Thạch/Cài đặt khi resume ngắn, G3 tiêu đề lỗi mở/lưu đúng tình huống, G4 chỉ popup offline từ 60.000ms, dưới vẫn cộng lưu theo V3-LA-OFFLINE-60. Code Dot cùng nhánh, giữ mọi test F1–F5, bổ sung test chạm thật và threshold; CI/ảnh G3 đúng head, Claude kiểm lại rồi Huy duyệt merge. Không đổi session/schema/công thức/giá, không pacing, không APK. |
+
+## 2027-01-02 16:43 — Merge PR #104
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-104 | Chọn "Merge" | Nhánh đích `release3`. PR [#104](https://github.com/tth3007/abyssal-singularity/pull/104) head `421ca3b`, đã merge `587a011`. UI Linh Ấn R6 nối save/offline R4, chưa có GM R7, chưa xuất APK. |

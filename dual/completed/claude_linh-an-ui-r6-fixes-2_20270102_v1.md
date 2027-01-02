@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đã xong, C7 lần 2 đạt, chờ Huy duyệt merge
+- Trạng thái: Đã xong, C7 lần 2 đạt, đã merge release3 `587a011`
 - Nhánh đích: `release3`
 - Dựa trên: PR [#104](https://github.com/tth3007/abyssal-singularity/pull/104) head `b6447d1`, làm tiếp trên cùng nhánh
 
