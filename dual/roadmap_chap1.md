@@ -7,7 +7,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027, Claude.
 
 ## Đang chờ Huy
-ChatGPT đang làm G2 (R2), gồm sửa CI một lần theo V3-CI-R2. G1 và G5 đã merge. R2–R4 trước R6.
+G2 code/CI xong, [PR #101](https://github.com/tth3007/abyssal-singularity/pull/101), chờ Claude C5a và Huy merge vì có CI. R3–R4 trước R6.
 
 ## Claude
 
@@ -17,7 +17,7 @@ ChatGPT đang làm G2 (R2), gồm sửa CI một lần theo V3-CI-R2. G1 và G5 
 | C2 | Hợp đồng Phần 1 vào `release3` | C1 | Xong, PR #98 merge `489c066` |
 | C3 | Request và số đối chiếu cho ChatGPT | C1 | Xong |
 | C4 | Review bootstrap và CI | G1 | Xong, [đạt](completed/gpt_review-v3-bootstrap-r1_20270102_v1.md) tại `d8dfe54` |
-| C5 | Review logic và config, đối chiếu số | G2, G3 | Chưa làm |
+| C5 | Review logic và config, đối chiếu số | G2, G3 | [C5a R2 chờ review](requests/gpt_review-v3-linh-an-config-r2_20270102_v1.md); C5b R3 chưa làm |
 | C6 | Review save và offline | G4 | Chưa làm |
 | C7 | Kiểm duyệt ảnh UI VI (EN pending) | G6 | Chưa làm |
 | C8 | So nhịp của code thật với mô phỏng, báo Huy nếu lệch mốc 2 giờ | G3, G4 | Chưa làm |
@@ -27,7 +27,7 @@ ChatGPT đang làm G2 (R2), gồm sửa CI một lần theo V3-CI-R2. G1 và G5 
 | Mã | Việc | Mã trong request | Cần xong trước | Trạng thái |
 |---|---|---|---|---|
 | G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Xong, PR #100 merge `c6e8b63` |
-| G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Đang làm, Dot trực tiếp + CI một lần |
+| G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Code/CI xong, PR #101 chờ review |
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chưa làm |
 | G4 | Save và offline | R4 | G3 | Chưa làm |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
