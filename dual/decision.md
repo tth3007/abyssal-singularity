@@ -414,3 +414,9 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-104 | Chọn "Merge" | Nhánh đích `release3`. PR [#104](https://github.com/tth3007/abyssal-singularity/pull/104) head `421ca3b`, đã merge `587a011`. UI Linh Ấn R6 nối save/offline R4, chưa có GM R7, chưa xuất APK. |
+
+## 2027-01-02 16:51 — R7 CI test và ảnh GM (request claude_v3-linh-an_20270102_v1)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-R7-CI-CAPTURE | Huy chọn A – Duyệt CI test và ảnh GM | Bổ sung test logic GM QA, UI và Main QA tích hợp, ảnh thực GM VI tại 720×1600/1280 (icon trong Cài đặt, 3 tab, xác nhận Reset QA), exact-head artifact trên CI release3. Giữ nguyên toàn bộ test/scope/hash/ảnh R6 đã có; không bỏ gate, không APK, không đổi CI quyền/ký hoặc cấu hình package. CI xanh + ảnh + Claude review rồi Huy duyệt merge R7, V3-PACING-GATE không mô phỏng lại. |
