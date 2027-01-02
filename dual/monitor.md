@@ -19,6 +19,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| không có PR | Claude | Ghi phiên bản APK V3 xuất lần đầu là 1.3.0 (V3-APK-VERSION) vào decision, roadmap, request Linh Ấn. Chưa xuất APK. |
 | không có PR | Claude | [Review C5b PR #102](completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md) tại `6f6b539`: đạt; 24.000 thao tác ngẫu nhiên so với bản tính riêng không sai lệch, 866/866 test. 4 lưu ý cho R4, R6 |
 | [#102](https://github.com/tth3007/abyssal-singularity/pull/102) | ChatGPT / Codex | R3 core logic, 866/866 tests, 2691 giá đối chiếu và 3240 mốc replay không lệch, CI 53269822702 xanh exact head `6f6b539`. Claude C5b đạt, Huy duyệt, merge release3 `569051d`; chưa APK. |
 | không có PR | Claude | [Review C5a PR #101](completed/gpt_review-v3-linh-an-config-r2_20270102_v1.md) tại `72215b7`: đạt; bảng số khớp contract 9/9 dòng, 232/232 test, CI chặn đúng. 3 lưu ý cho R3, R6 |

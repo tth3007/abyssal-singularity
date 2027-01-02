@@ -36,7 +36,7 @@ Các mục này không chặn R1–R4:
 - Motip Kim và Thổ. Đề xuất: thanh kiếm, ngọn núi.
 - Tên tiếng Anh của Thạch. Đề xuất theo thứ tự Kim đến Thời Không: Gold, Jade, Azure, Ember, Rose, Solar, Lunar, Crimson, Chaos Stone.
 - Chỗ đặt nút Cài đặt và Thiên Phú. Đề xuất: hàng tiêu đề Linh Ấn; Thiên Phú ẩn đến khi có phần tương ứng.
-- Version, package và khóa ký APK. Chưa cần cho đến khi Huy yêu cầu xuất APK.
+- versionCode, package và khóa ký APK. Chưa cần cho đến khi Huy yêu cầu xuất APK. versionName lần xuất đầu đã chốt 1.3.0 ([V3-APK-VERSION](../decision.md)).
 
 ## Resource
 - [Phác thảo bố cục 320](../resources/claude_v3-linh-an_20270102_v1_phac-thao.png): màn chính, bảng Đổi Thạch, màn thấp. Chỉ để tham khảo bố cục; icon và viên Thạch là hình tạm.

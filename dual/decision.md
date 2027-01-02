@@ -336,3 +336,11 @@ Nhánh đích: `release3`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-LA-R4-ASSIGN | Huy phân công R4 | Huy: "Ok bạn làm r4 luôn". Nhánh đích release3, base `569051dce14bdd1e50c43961c7dbbac158d3362d` sau merge #102. Tiếp tục Codex Astra High theo routing critical save đã dùng R3. R4 §1.6–1.7, V3-LA-SAVE-OFF: save schema 1 real/QA riêng, UTC ms, monotonic foreground, atomic offline + timestamp, fallback backup, không mất/nhận hai lần, validate dữ liệu; không đụng V1/V2, game formula, giá, CI, UI hay APK. V3-PACING-GATE: không chạy lại mô phỏng nhịp, giữ đầy đủ test chức năng/hồi quy và C6 review + Huy duyệt merge exact head. |
+
+## 2027-01-02 15:14 — Phiên bản APK đầu tiên của V3 (task trực tiếp từ Huy, không thuộc request)
+
+Nhánh đích: `release3`.
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-APK-VERSION | APK V3 xuất lần đầu là 1.3.0 | Huy: "Note lại phiên bản xuất apk lần đầu v3 là 1.3.0 đi bạn cho phân biệt v2". V2 giữ dãy 1.2.x. Mới chốt versionName; versionCode, package và khóa ký V3 chưa chốt. Đây không phải lệnh xuất APK, chỉ xuất khi Huy yêu cầu. |

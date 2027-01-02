@@ -42,7 +42,7 @@ R4 đang làm từ release3 `569051d` theo Huy phân công 15:11. R6/R7 chưa b�
 | H2 | Duyệt PR đổi CI | C4 | Xong 14:33, CI nới một lần ở R2 |
 | H3 | Duyệt concept UI và icon/motif; EN pending | G5 | Xong 14:05 |
 | H4 | Duyệt merge logic, save, UI | C5, C6, C7 | Chưa tới |
-| H5 | Quyết định xuất APK, chốt version và package, chơi thử | G7, C8 | Chưa tới |
+| H5 | Quyết định xuất APK, chốt versionCode, package và khóa ký, chơi thử | G7, C8 | Chưa tới; versionName đã chốt 1.3.0 (V3-APK-VERSION) |
 
 ## Ngoài Phần 1
 Tự đổi Thạch thuộc Phần 2 Tái Sinh. Dị Điểm và Thiên Thực chưa thiết kế.
