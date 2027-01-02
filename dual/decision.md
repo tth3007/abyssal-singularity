@@ -221,3 +221,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | CORE3-WF | Duyệt mặc định release3, giữ Git flow V2 | Huy yêu cầu ghi vào AGENTS.md và CLAUDE.md, Git flow vẫn tương tự V2. Mọi task mới mặc định latest release3, PR vào release3; không tự làm V2 trừ khi Huy chỉ định. Giữ nhánh task, exact-head CI/review/merge, dual request/decision/monitor và phân vai. PR #95 updated head `9f29db743bd13644d5db0552dbcf888958da4892` với AGENTS, CLAUDE và GIT_WORKFLOW. Lịch rà dual 60p giữ nguyên, đổi target mặc định release3. Không dùng cấu hình APK/save V2 cho V3. |
+
+## 2027-01-02 12:02 — Merge V3 asset-only (PR #95)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-95 | Huy duyệt, đã merge | Head `9f29db743bd13644d5db0552dbcf888958da4892`, CI V3 asset baseline 53251524684 success; squash merge `8b20ee7df2b5e8d20d5fdefc0dcd645a03430909` vào release3. release2 giữ đúng `70652d0`. V3 asset-only, tất cả gameplay PENDING. AGENTS/CLAUDE/GIT_WORKFLOW mặc định release3, Git flow V2 giữ nguyên, lịch dual 60p. Chưa APK. |
