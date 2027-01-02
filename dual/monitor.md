@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R3/R4/R5 merge; R6 tích hợp #104 CI đang chạy; R7 QA độc lập đang làm | C7/review session và Huy merge R6, tích hợp R7 |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R3/R4/R5 merge; R6 #104 CI xanh, F1–F5 tích hợp, 8 PNG; R7 GM đang làm | C7/review session rồi Huy merge R6, tích hợp R7 |
 
 ## Đã dừng (V2)
 
@@ -25,6 +25,7 @@ Huy dừng V2 lúc 15:16 ngày 02-01-2027 ([V2-STOP](decision.md)). Không làm 
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| [#104](https://github.com/tth3007/abyssal-singularity/pull/104) | ChatGPT / Dot | F1–F5 và R6 tích hợp R4 xong, CI 53277707663 success exact head `b6447d1`, 1027 core + 307 UI, 8 PNG thật; [C7 review](requests/gpt_review-v3-linh-an-ui-r6_20270102_v1.md), chưa merge/APK. |
 | không có PR | Claude | [Review C6 PR #103 và code UI R6](completed/gpt_review-v3-linh-an-save-r4_20270102_v1.md): R4 đạt tại `e1f1e65`, 7.200 bước ngẫu nhiên có chèn lỗi save không sai lệch; R6 `a1cd847` chưa đạt vì kéo trên nút có thể mua nhầm. Tạo request sửa F1–F5 |
 | chưa PR | ChatGPT / Dot | R6 UI độc lập head `a1cd847`, 286/286 UI và 866/866 regression; chưa render ảnh do local display không khả dụng, chưa tích hợp R4. Gom code review cùng C6. |
 | [#103](https://github.com/tth3007/abyssal-singularity/pull/103) | ChatGPT / Codex | R4 schema1 real/QA, save+offline UTC ms atomic, 1003/1003 tests, CI 53271636606 success exact head `e1f1e65`, C6 đạt, Huy duyệt, merge release3 `6378fa2`; không pacing lại. |

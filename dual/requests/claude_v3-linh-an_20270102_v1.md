@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R1/R2/R3/R4/R5 merge; R6 F1–F5/tích hợp đang CI; R7 QA độc lập đang làm
+- Trạng thái: R1/R2/R3/R4/R5 merge; R6 F1–F5/tích hợp hoàn tất CI, chờ C7/merge; R7 QA đang làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -108,12 +108,14 @@ R6 độc lập hoàn tất code/harness, [branch](https://github.com/tth3007/ab
 
 15:34 Huy chọn A – Duyệt bước chụp ảnh CI (V3-LA-CI-CAPTURE). [Draft PR #104](https://github.com/tth3007/abyssal-singularity/pull/104) head `ac6e41db42c2b61f98a0fc57fe187c1498525a9d`, bổ sung Xvfb Godot VI và upload artifact, giữ nguyên toàn bộ scope/hash/runtime/test gate; không APK. [CI 53273086258](https://github.com/tth3007/abyssal-singularity/actions/runs/53273086258) đang chạy, harness độc lập. Sau R4 merge mới tích hợp, kiểm CI/ảnh chính thức và C7.
 
-Claude review C6: R4 đạt tại `e1f1e65`, PR #103 chờ Huy duyệt merge. Code UI R6 `a1cd847` chưa đạt; làm F1–F5 trong [request sửa](claude_linh-an-ui-r6-fixes_20270102_v1.md) cùng bước tích hợp, rồi gửi C7.
+Claude review C6: R4 đạt tại `e1f1e65`, PR #103 chờ Huy duyệt merge. Code UI R6 `a1cd847` chưa đạt; làm F1–F5 trong [request sửa](../completed/claude_linh-an-ui-r6-fixes_20270102_v1.md) cùng bước tích hợp, rồi gửi C7.
 
 16:10 Huy duyệt merge PR #103, release3 `6378fa2`. Tích hợp R6 từ commit này, kèm F1–F5, khi Huy phân công.
 
-16:10 C6 đạt, Huy duyệt PR #103 merge và sửa F1–F5, release3 `6378fa2`. [Request F1–F5](claude_linh-an-ui-r6-fixes_20270102_v1.md) đang làm cùng R6 trên PR #104; tích hợp save/runtime và review C7. R7 chưa làm.
+16:10 C6 đạt, Huy duyệt PR #103 merge và sửa F1–F5, release3 `6378fa2`. [Request F1–F5](../completed/claude_linh-an-ui-r6-fixes_20270102_v1.md) đang làm cùng R6 trên PR #104; tích hợp save/runtime và review C7. R7 chưa làm.
 
 16:20 Huy phân công R7 song song R6 (V3-LA-R7-ASSIGN). Dot, base release3 `6378fa22d8c178ddc4abf1de0d20b82e91c35f5b`, nhánh features/new-v3-linh-an-qa-r7. QA-only riêng, chỉnh tài nguyên/cấp/Thăng Hoa/tua thời gian/reset QA, kiểm strict state và lưu nguyên tử; không sửa real hoặc V1/V2. Chuẩn bị module/harness độc lập, không chạm main/session/UI R6 đang tích hợp; nối sau R6 merge, concept GM duyệt trước UI. Không APK/đổi formula/pacing.
 
 16:23 Huy chọn A – Chốt GM 3 tab (V3-LA-GM-UI): Kịch bản, Tài nguyên (10 ô nhập trống), Ấn & thời gian; reset QA xác nhận, đóng GM ghim dưới, icon nhỏ trong Cài đặt (chỉ QA). Khung/viền/padding V2, VI only. Cho phép dựng UI GM độc lập cùng service R7; nối sau R6 merge và chốt package QA, không APK.
+
+R6/G6 code + F1–F5 tích hợp hoàn tất [PR #104](https://github.com/tth3007/abyssal-singularity/pull/104) exact head `b6447d1d3eae459efbf015fd9de02b951eb51b06`, tree `b28ae9b14165a129eb916037f8a7defde205a4e9`, base R4 `6378fa2`; [CI 53277707663](https://github.com/tth3007/abyssal-singularity/actions/runs/53277707663) success Godot 4.7.2 1027/1027 core +307/307 UI. 8 PNG VI actual isolated QA Main đã lưu resources, [C7 review](gpt_review-v3-linh-an-ui-r6_20270102_v1.md) đã gửi; F1–F5 moved completed. Dot, không Codex, không pacing lại. C7/session + Huy duyệt exact head, PR draft chưa merge. R7 service/GM 3 tab đang làm độc lập.

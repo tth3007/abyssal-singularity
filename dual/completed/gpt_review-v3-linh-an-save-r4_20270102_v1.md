@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Đã review (Claude, 02-01-2027). R4 PR #103: **Đạt**, Huy duyệt merge 16:10, release3 `6378fa2`. Code UI R6: **Chưa đạt**, sửa theo [request F1–F5](../requests/claude_linh-an-ui-r6-fixes_20270102_v1.md)
+- Trạng thái: Đã review (Claude, 02-01-2027). R4 PR #103: **Đạt**, Huy duyệt merge 16:10, release3 `6378fa2`. Code UI R6: **Chưa đạt**, sửa theo [request F1–F5](claude_linh-an-ui-r6-fixes_20270102_v1.md)
 - Nhánh đích: `release3`
 - PR: [#103](https://github.com/tth3007/abyssal-singularity/pull/103), head `e1f1e653f708e815905f1619ce1533a803e24c02`, base `569051dce14bdd1e50c43961c7dbbac158d3362d`, tree `2e4b8e32767371cba8f4078880b4238ab7a4a3fd`.
 - [CI 53271636606](https://github.com/tth3007/abyssal-singularity/actions/runs/53271636606) success; Godot 4.7.2 1.003/1.003 test (866 cũ +137 mới), manifest 277 mục, local mở main và dừng/relaunch không nhận 2 lần. Codex Astra High.
@@ -53,7 +53,7 @@ PR đụng save và offline nên chờ Huy duyệt merge đúng SHA này.
 ### R6, code UI `a1cd847`: Chưa đạt
 Đúng: bố cục, báo giá lấy từ logic R3 không chép công thức, MAX thiếu tiền hiện giá 1 cấp, chỉ tính lại giá khi số đổi, Back đủ 3 trường hợp V3-LA-BACK. Chạy lại 286/286. Gộp thử với R4 không xung đột, 1.003 và 286 test vẫn đạt.
 
-Lỗi phải sửa: **kéo ngón tay trên nút giá không cuộn danh sách, kéo ngắn thì mua nhầm** (F1). Test hiện tại gọi thẳng `pressed.emit()` nên không thấy. Bốn việc còn lại F2–F5 ở [request sửa](../requests/claude_linh-an-ui-r6-fixes_20270102_v1.md).
+Lỗi phải sửa: **kéo ngón tay trên nút giá không cuộn danh sách, kéo ngắn thì mua nhầm** (F1). Test hiện tại gọi thẳng `pressed.emit()` nên không thấy. Bốn việc còn lại F2–F5 ở [request sửa](claude_linh-an-ui-r6-fixes_20270102_v1.md).
 
 Claude tự chụp 4 ảnh từ harness tại `a1cd847`: không cắt chữ. So với concept, chữ tiêu đề và số chưa đậm, nút × có thêm khung; xem lại ở C7. C7 chính thức vẫn làm sau tích hợp.
 
