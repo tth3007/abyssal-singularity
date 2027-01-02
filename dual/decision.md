@@ -354,3 +354,9 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | V3-LA-BACK | Duyệt, làm trong R6 | Nút Back Android của V3 giữ hành vi như V2: đóng popup, bảng Đổi Thạch hoặc Cài đặt trước. Popup thưởng offline và màn đang tải thì Back không đóng. Ở màn Linh Ấn không còn gì để đóng thì thoát game. |
 | V2-STOP | Bỏ qua V2, chỉ focus V3 | Không đề xuất, tạo request, code, review hay QA việc V2 nữa, trừ khi Huy yêu cầu lại. Thay cho phần "việc V2 đang mở thì xem `release2`" ở đầu file. Nhánh và lịch sử V2 giữ nguyên. |
 | AUTO-LATE, P1, P7 (V2) | Bỏ qua, V2 đã dừng | Auto mở sau Dị Điểm, chi tiết hệ số Khuếch Đại/Lũy Thừa/Tốc Độ, thử nút Back trên Xiaomi. Thay trạng thái hoãn hoặc chờ trước đó của ba việc này. Chơi thử cân bằng 1.0 (V2) cũng dừng theo V2-STOP. |
+
+## 2027-01-02 15:20 — R6/G6 song song R4 (request claude_v3-linh-an_20270102_v1)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-R6-PARALLEL | Huy phân công R6 song song R4 | "Vậy làm r6 đi bạn". Dot làm UI độc lập trên nhánh `features/new-v3-linh-an-ui-r6` từ release3 `569051dce14bdd1e50c43961c7dbbac158d3362d`; R4 save/offline đang chạy nhánh riêng. R6 theo concept VI đã chốt, §1.8, V3-LA-BACK, UI spec; EN pending; dùng asset/theme đã duyệt. Chỉ dựng UI, tương tác thử qua domain R3 và harness; không sửa main/bootstrap, save hay phần R4, không CI/asset change/giá/công thức. Sau R4 merge mới đồng bộ base, nối action/save qua R4, test tích hợp, ảnh Godot VI 720×1600/1280 và CI, C7 review trước khi Huy duyệt merge exact head. V3-PACING-GATE không mô phỏng nhịp lại. R7 chưa làm; không APK. |
