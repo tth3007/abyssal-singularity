@@ -161,7 +161,9 @@ func _resume_modal_and_receipts() -> void:
 	await _tap(_button(main.status, "Nhận thưởng"))
 	check.call(not main._waiting_offline and not main.status.visible and _balance(main) == before,
 		"G1 second actual tap closes without double award")
+	OS.delay_msec(400) # H5: intentional settings open after the receipt guard.
 	main.view.open_settings()
+	check.call(main.view._settings.visible, "G2 settings opened after receipt guard")
 	await _resume(main, fixture, 60_000)
 	check.call(main._waiting_offline and not main.view._settings.visible, "G2 long resume closes settings")
 	await _tap(_button(main.status, "Nhận thưởng"))

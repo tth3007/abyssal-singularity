@@ -183,6 +183,7 @@ func _run() -> void:
 	await _test_ascension_guard()
 	await _test_ct4_main()
 	await preload("res://tests/ui/linh_an/linh_an_popup_guard_checks.gd").new().run(self, check)
+	await preload("res://tests/ui/linh_an/linh_an_offline_guard_checks.gd").new().run(self, check)
 	await _test_claim_main()
 	await preload("res://tests/ui/linh_an/linh_an_lifecycle_checks.gd").new().run(self, check)
 	print("R6 standalone UI: %d/%d" % [checks - failures, checks])

@@ -139,6 +139,7 @@ func _run() -> void:
 	_check(main._waiting_offline, "back cannot dismiss offline")
 	await _tap(_button(main.status, "Nhận thưởng"))
 	_check(not main._waiting_offline and original.snapshot().sigils.kim.stones.compare(after) == 0, "ack no double gain")
+	OS.delay_msec(400) # H5: an intentional new settings tap after the dismissal guard.
 	await _open_gm(main)
 	main.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	f.clock.wall += 59999
@@ -151,6 +152,7 @@ func _run() -> void:
 	await _frames()
 	_check(main.gm == null and main._waiting_offline, "long resume closes GM before receipt")
 	await _tap(_button(main.status, "Nhận thưởng"))
+	OS.delay_msec(400)
 	await _open_gm(main)
 	main.gm._show_reset()
 	var buttons: Array[Node] = main.gm._question.find_children("*", "Button", true, false)
