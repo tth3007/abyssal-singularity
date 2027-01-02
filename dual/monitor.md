@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | không có PR | ChatGPT | Huy duyệt V3-PACING-GATE: chỉ mô phỏng nhịp khi đổi công thức/giá hoặc hoàn thành chapter; giữ test correctness và CI, tái sử dụng kết quả R3. Đã cập nhật decision, mẫu request và request Linh Ấn để Claude áp dụng. |
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R3/R5 đã merge; R4 đang làm; R6/R7 chưa làm | R4 code/CI rồi C6 review |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R3/R5 đã merge; R4 save và R6 UI độc lập đang làm song song; R7 chưa làm | R4 C6, merge rồi R6 tích hợp/C7 |
 
 ## Đã dừng (V2)
 
