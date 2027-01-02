@@ -54,3 +54,5 @@ Các mục này không chặn R1–R4:
 Huy giao task team 13:45 ICT, yêu cầu vẽ UI và đề xuất trước, chỉ code UI sau khi duyệt mẫu. Bắt đầu R5/G5 concept trên dual; chưa tạo code branch hay đổi logic. Base release3 `489c066`.
 
 R5/G5 (ChatGPT, 02-01-2027): đã vẽ 9 Ấn lục giác và 9 Thạch tách màu/hình; Kim kiếm, Thổ núi hồng, Thời Không đồng hồ cát/vòng xoáy. Mẫu 720×1600 chính + Đổi Thạch và 720×1280 màn thấp dùng nguyên texture/font/khung V2, lưới ví 3×3, danh sách 56px, footer phong ấn, nút Cài đặt góc phải, ẩn Thiên Phú. Đã gửi ảnh concept cho Huy duyệt riêng; chưa là asset runtime hoặc ảnh game thật, chưa public art mới hay code UI. Đề xuất EN: Gold/Jade/Azure/Ember/Rose/Solar/Lunar/Crimson/Chaos Stone; Sigil: Metal/Wood/Water/Fire/Earth/Sun/Moon/Star/Spacetime. Chờ quyết định Huy, không tự chốt.
+
+13:59 Huy duyệt chỉ làm VI, EN PENDING, không cần xuất ảnh EN. R5 chỉnh header chỉ icon + số; nút Đổi Thạch nhỏ dùng icon và Cài đặt ngay kế bên; popup đổi icon và thu gọn bảng bên dưới. R6 chưa code cho đến khi duyệt concept cuối.
