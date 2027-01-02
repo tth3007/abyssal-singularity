@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R7 đã merge; chưa xuất APK | Huy chốt đóng gói 1.3.0 |
-| Phá Phong Ấn và Linh Lệnh ([request](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept vòng 4, icon/chấm vàng, popup Nhận, đồng bộ phong ấn A Huy đã duyệt; HD2–HD3 đã merge (#108, `f59ba38`); HD4 PR #109 review tại `278c060`: chưa đạt, còn lỗi chạm đúp "Mở Ấn" ([H2b](requests/claude_v3-hd4-cham-dup-mo-an_20270102_v1.md)) | H2b Huy duyệt, Dot đã sửa head `94de796`, local 2965/2965; chờ CI/Claude review |
+| Phá Phong Ấn và Linh Lệnh ([request](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept vòng 4, icon/chấm vàng, popup Nhận, đồng bộ phong ấn A Huy đã duyệt; HD2–HD3 đã merge (#108, `f59ba38`); HD4 PR #109 review tại `278c060`: chưa đạt, còn lỗi chạm đúp "Mở Ấn" ([H2b](completed/claude_v3-hd4-cham-dup-mo-an_20270102_v1.md)) | H2b đã sửa, CI xanh 2965/2965; [review lại](requests/gpt_review-v3-hd4-h2b_20270102_v1.md), chờ Claude review/merge |
 | Cửu Cung và Tụ Linh ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md)) | ChatGPT | CT1 concept Huy chốt; CT2–CT3 được Huy giao tự start sau HD4 merge, CT4 chưa bắt đầu | HD4 H2b/review/merge; sau đó CT2–CT3 tự start |
 
 ## Đã dừng (V2)
@@ -27,6 +27,7 @@ Huy dừng V2 lúc 15:16 ngày 02-01-2027 ([V2-STOP](decision.md)). Không làm 
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| [#109](https://github.com/tth3007/abyssal-singularity/pull/109) | ChatGPT / Dot | H2b sửa guard unlock → upgrade, 29 test chạm thật mới, local và CI 2965/2965 tại `94de796`; [review lần 2](requests/gpt_review-v3-hd4-h2b_20270102_v1.md). Chưa merge/APK. |
 | [#109](https://github.com/tth3007/abyssal-singularity/pull/109) | Claude | [Review HD4](completed/gpt_review-v3-hd4-an-lenh-ui_20270102_v1.md) tại `278c060`: 26 ảnh, lưới, popup Ấn Lệnh, GM N1–N3 đạt. Chưa đạt H2: chạm đúp "Mở Ấn" mua luôn cấp, nấc MAX tiêu hết Tinh Hoa. Tạo [request sửa](requests/claude_v3-hd4-cham-dup-mo-an_20270102_v1.md), chưa merge |
 | [#109](https://github.com/tth3007/abyssal-singularity/pull/109) | ChatGPT / Dot | HD4 code+CI xanh exact head 278c060 (2936 tests), 38 PNG; [review](completed/gpt_review-v3-hd4-an-lenh-ui_20270102_v1.md), request chính completed; chưa merge/APK. |
 | không có PR | Claude | [Review HD2–HD3 PR #108](completed/gpt_review-v3-hd23-pha-phong-an-lenh_20270102_v1.md) tại `30b1785`: đạt; 18.000 bước ngẫu nhiên có chèn lỗi ghi và 12 save cũ chuyển sang schema 2 không sai lệch, 2.633 test. 2 ghi chú H1, H2 cho HD4. Huy duyệt, merge release3 `f59ba38` |

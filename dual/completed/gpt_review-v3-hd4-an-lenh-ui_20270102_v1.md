@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Đã review tại `278c060`, **Chưa đạt** (1 lỗi H2), chưa merge. Sửa theo [request](../requests/claude_v3-hd4-cham-dup-mo-an_20270102_v1.md)
+- Trạng thái: Đã review tại `278c060`, **Chưa đạt** (1 lỗi H2), chưa merge. Sửa theo [request](../completed/claude_v3-hd4-cham-dup-mo-an_20270102_v1.md)
 - Nhánh đích: `release3`
 - [Draft PR #109](https://github.com/tth3007/abyssal-singularity/pull/109), **exact final head `278c060b1933c1a2eec8c9c135bf3c49f1c90bc6`**, tree `4c0538d330e821345b4c887b733e82744802c376`, base f59ba3854ba957882e711f46ace11207be1d4aa6. Hai head bc90b30/d444f19 đã thay; không review ảnh cũ.
 - [CI 53287429613](https://github.com/tth3007/abyssal-singularity/actions/runs/53287429613) success exact-head, log verified Godot4.7.2: 1754 core +150 QA +326 GM UI +62 Main +644 R6/HD4 UI = **2936/2936**. Manifest/scope/test gates giữ nguyên. Artifact [18460518987](https://github.com/tth3007/abyssal-singularity/actions/runs/53287429613/artifacts/18460518987), ZIP 15.250.150 bytes SHA256 `574a8a22e8639150d60767ed60a81871866f6c3ba9b200f8f0b270e7e0924b48`, 38 PNG gốc VI, verify dimensions; 26 ảnh màn thay đổi lưu resources không chuyển mã. Đã rà cả hai kích thước qua contact sheets và kiểm chi tiết popup, grid, GM. Dot trực tiếp, không Codex.
