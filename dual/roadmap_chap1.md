@@ -7,7 +7,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027, Claude.
 
 ## Đang chờ Huy
-Huy phân công ChatGPT làm G2 (R2), gồm sửa CI một lần theo V3-CI-R2. G1 và G5 đã merge. R2–R4 trước R6.
+ChatGPT đang làm G2 (R2), gồm sửa CI một lần theo V3-CI-R2. G1 và G5 đã merge. R2–R4 trước R6.
 
 ## Claude
 
@@ -27,7 +27,7 @@ Huy phân công ChatGPT làm G2 (R2), gồm sửa CI một lần theo V3-CI-R2. 
 | Mã | Việc | Mã trong request | Cần xong trước | Trạng thái |
 |---|---|---|---|---|
 | G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Xong, PR #100 merge `c6e8b63` |
-| G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Chưa làm |
+| G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Đang làm, Dot trực tiếp + CI một lần |
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chưa làm |
 | G4 | Save và offline | R4 | G3 | Chưa làm |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
