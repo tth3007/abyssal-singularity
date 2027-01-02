@@ -565,3 +565,9 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-111 | Huy: "pass thì merge luôn" (19:05) | Nhánh đích `release3`. PR [#111](https://github.com/tth3007/abyssal-singularity/pull/111) head `593b15b`, đã merge `628f4d9`. UI Cửu Cung, Tụ Linh và chặn chạm đúp Thăng Hoa. Chưa xuất APK. |
+
+## 2027-01-02 19:21 — H4 chạm đúp đóng bảng ([request](requests/claude_v3-cham-dup-dong-bang_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-H4-ASSIGN | Huy nói “Duyệt task đi bạn” | Nhận H4 sau CT4 #111 merge release3 `628f4d91462c1dda171cc1b2a259284fd3f57c23`. Dot PR nhỏ nhánh `fixbugs/v3-popup-close-double-tap` từ latest release3: chặn giao dịch/mở bảng 350ms sau đóng bằng nút, Back và đóng nội bộ không guard; test chạm thật tất cả bảng và 1–9 Ấn VI 720×1280/1600, sau guard thao tác bình thường. Giữ layout, logic, giá, save/CI; không APK/pacing. CI exact head và gửi Claude review. |
