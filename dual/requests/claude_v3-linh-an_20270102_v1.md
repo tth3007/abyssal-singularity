@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R5 concept VI và icon đã duyệt; chuẩn bị asset/contract PR; R1–R4/R7 chưa bắt đầu
+- Trạng thái: R5 concept VI và icon đã duyệt, PR #99 CI đạt, chờ merge; R1–R4/R7 chưa bắt đầu
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -60,3 +60,5 @@ R5/G5 (ChatGPT, 02-01-2027): đã vẽ 9 Ấn lục giác và 9 Thạch tách m�
 R5 concept v2: header cao gọn hơn, chỉ icon/số 3×3, nút Đổi Thạch icon mới (Thạch vàng → Tinh Hoa tím, mũi tên một chiều), Cài đặt kế bên; body thêm không gian list. Popup bảng bốn cột Thạch / Tỉ lệ / Giữ-cần / Đổi, giữ nấc 25/50/100, toggle & nút đổi tất cả, scroll khi nhiều loại, VI 720×1600/1280. Chờ Huy duyệt concept v2, không code UI trước duyệt.
 
 14:05 Huy chọn A – Chốt UI và icon. Mẫu VI vòng 2 là chuẩn, giữ EN pending. Bắt đầu chuẩn hóa 19 icon và concept V3 vào PR release3; R6 chờ R1–R4.
+
+R5 asset/contract hoàn tất, [PR #99](https://github.com/tth3007/abyssal-singularity/pull/99) exact head `6904c51625e10686225ff3c0ac060160d26228e0` CI V3 asset baseline 53264533928 success. 19 PNG 256×256 RGBA và 4 concept VI 720×1600/1280, manifest bổ sung hash, Godot 4.8 import 0 lỗi, không runtime/UI/gameplay; EN pending. [Concept được duyệt](https://github.com/tth3007/abyssal-singularity/tree/6904c51625e10686225ff3c0ac060160d26228e0/art/v3/concepts/linh-an), [assets](https://github.com/tth3007/abyssal-singularity/tree/6904c51625e10686225ff3c0ac060160d26228e0/assets/v3/linh_an). R5 chờ Huy duyệt merge; toàn request còn R1–R4/R6/R7, không chuyển completed.
