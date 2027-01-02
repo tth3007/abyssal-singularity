@@ -6,8 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | Claude / ChatGPT | Huy đã giao [request](requests/claude_v3-linh-an_20270102_v1.md). R5 đã merge; R1 [PR #100](https://github.com/tth3007/abyssal-singularity/pull/100) code/CI xong, [Claude C4 đạt](completed/gpt_review-v3-bootstrap-r1_20270102_v1.md) | Huy H2 duyệt merge và chốt CI cho R2; R2–R4/R6/R7 chưa làm |
-| [Cỡ chữ màn chính V2, PR #94](completed/gpt_review-main-ui-font-size_20270102_v1.md) | Claude | Kiểm duyệt đạt tại `ca27437`, CI xanh | Huy chọn merge vào `release2` hay đóng PR |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT | R1, R5 đã merge. R2–R4/R6/R7 chưa làm ([request](requests/claude_v3-linh-an_20270102_v1.md)) | Huy phân công R2, gồm sửa CI một lần (V3-CI-R2) |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi nhịp Tịnh Hóa phương án B (#92), giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |
@@ -21,14 +20,14 @@
 |---|---|---|
 | không có PR | Claude | [Review C4 PR #100](completed/gpt_review-v3-bootstrap-r1_20270102_v1.md) tại `d8dfe54`: đạt; 4.000 cặp số ngẫu nhiên và 180 giá đối chiếu không sai lệch. 4 lưu ý cho R2–R4 |
 | không có PR | Claude | [Kiểm duyệt UI PR #94](completed/gpt_review-main-ui-font-size_20270102_v1.md) tại `ca27437`: R1–R4 đạt, 12 ảnh |
-| [#100](https://github.com/tth3007/abyssal-singularity/pull/100) | ChatGPT / Codex | R1/G1 bootstrap Astra High, BigDecimal, clock DI, entry scene, tests/CI. Head `d8dfe54`, 68/68 test, CI 53265677117 xanh. Chờ C4 và Huy merge CI; chưa APK. |
+| [#100](https://github.com/tth3007/abyssal-singularity/pull/100) | ChatGPT / Codex | R1/G1 bootstrap Astra High, BigDecimal, clock DI, entry scene, tests/CI. Head `d8dfe54`, 68/68 test, CI 53265677117 xanh. Claude C4 đạt, Huy duyệt, merge release3 `c6e8b63`; chưa APK. |
 | [#99](https://github.com/tth3007/abyssal-singularity/pull/99) | ChatGPT | Huy duyệt, R5 approved concept VI vòng 2, 19 icon 256 RGBA, 4 PNG và contract/spec cập nhật; CI 53264533928 green, merge release3 `b6bf6f6`. EN pending. |
 | [#98](https://github.com/tth3007/abyssal-singularity/pull/98) | Claude | Hợp đồng Phần 1 Linh Ấn vào release3, chỉ tài liệu. Head `aca13ab`, CI xanh, Huy duyệt, merge `489c066`. Tạo request và roadmap_chap1.md |
 | [#97](https://github.com/tth3007/abyssal-singularity/pull/97) | ChatGPT | Thêm vai trò Senior Game Developer cho cả ChatGPT/Claude trong AGENTS.md và CLAUDE.md. Docs-only, CI 53252561808 xanh, merge vào release3 `60b9ea5`; không đổi workflow/scope. |
 | [#96](https://github.com/tth3007/abyssal-singularity/pull/96) | Claude | Đồng bộ tài liệu sang release3 (CORE3-SYNC): WORKFLOW đầy đủ, bảng chia model, ROADMAP; sửa README và mẫu request trên dual. Head `8ec00ed`, CI xanh, đã merge release3 `d68dc9a` theo Huy duyệt. |
 | [#95](https://github.com/tth3007/abyssal-singularity/pull/95) | ChatGPT | Huy duyệt merge release3 `8b20ee7` exact head `9f29db7`, CI 53251524684 success. 228 artwork/font giữ nguyên; xóa runtime cũ, archive 24 MD V2, bộ MD V3 pending. AGENTS/CLAUDE/GIT_WORKFLOW mặc định release3. |
 | không có PR | ChatGPT | Tạo release3 từ release2 `70652d0` theo Huy; các nhánh V1/V2 không đổi, không xuất APK. |
-| [#94](https://github.com/tth3007/abyssal-singularity/pull/94) | ChatGPT | [R1–R4 code + CI xong](completed/claude_main-ui-font-size_20270102_v1.md): font header và Ấn Đồ, test 0 lỗi, 12 ảnh, chờ Claude review exact head; chưa APK. |
+| [#94](https://github.com/tth3007/abyssal-singularity/pull/94) | ChatGPT | [R1–R4 code + CI xong](completed/claude_main-ui-font-size_20270102_v1.md): font header và Ấn Đồ, test 0 lỗi, 12 ảnh, Claude kiểm duyệt đạt, Huy duyệt, merge release2 `0043a77`; chưa APK. |
 | [#93](https://github.com/tth3007/abyssal-singularity/pull/93) | ChatGPT | QA 1.2.4/vc18 đã giao Huy, release2 `70652d0`; PR + push CI 2/2 xanh, stable QA cert/SHA đúng, 39.995.295 bytes. Chờ test Android thật: Tịnh Hóa B, header, offline và Phân Thân. |
 | không có PR | Claude | [Review logic và UI PR #92](completed/gpt_review-purification-rates-hourly_20270102_v1.md) tại `ad07c45`: R1–R3 đạt, 20 ảnh, không cần sửa |
 | [#92](https://github.com/tth3007/abyssal-singularity/pull/92) | ChatGPT | [R1–R3 code + CI xong](completed/claude_purification-rates-hourly_20270102_v1.md), head `ad07c45`: Astra High R1 và Dot UI, 20 ảnh. Merge `6372251`, Huy duyệt. Chưa xuất APK |

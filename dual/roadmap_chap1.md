@@ -7,7 +7,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027, Claude.
 
 ## Đang chờ Huy
-R5/G5 xong. PR #100 (R1): CI xanh, Claude C4 đạt tại `d8dfe54`, chờ Huy duyệt merge (H2) và chốt cách mở CI cho R2. R2–R4 trước R6.
+Huy phân công ChatGPT làm G2 (R2), gồm sửa CI một lần theo V3-CI-R2. G1 và G5 đã merge. R2–R4 trước R6.
 
 ## Claude
 
@@ -26,7 +26,7 @@ R5/G5 xong. PR #100 (R1): CI xanh, Claude C4 đạt tại `d8dfe54`, chờ Huy d
 
 | Mã | Việc | Mã trong request | Cần xong trước | Trạng thái |
 |---|---|---|---|---|
-| G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Chờ Huy: PR #100 CI xanh, Claude review đạt |
+| G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Xong, PR #100 merge `c6e8b63` |
 | G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Chưa làm |
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chưa làm |
 | G4 | Save và offline | R4 | G3 | Chưa làm |
@@ -39,7 +39,7 @@ R5/G5 xong. PR #100 (R1): CI xanh, Claude C4 đạt tại `d8dfe54`, chờ Huy d
 | Mã | Việc | Cần xong trước | Trạng thái |
 |---|---|---|---|
 | H1 | Duyệt merge PR #98, phân công request | | Xong, Huy phân công 13:45 |
-| H2 | Duyệt PR đổi CI | C4 | Chờ Huy: PR #100 |
+| H2 | Duyệt PR đổi CI | C4 | Xong 14:33, CI nới một lần ở R2 |
 | H3 | Duyệt concept UI và icon/motif; EN pending | G5 | Xong 14:05 |
 | H4 | Duyệt merge logic, save, UI | C5, C6, C7 | Chưa tới |
 | H5 | Quyết định xuất APK, chốt version và package, chơi thử | G7, C8 | Chưa tới |

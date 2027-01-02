@@ -295,3 +295,11 @@ Nhánh đích: `release3`.
 | V3-AUTO-BAC | Chọn "Mở dần 4 bậc" | Auto là thưởng Tái Sinh, mở theo thứ tự: tự đổi Thạch, tự nâng cấp, tự Thăng Hoa, sau cùng tự mở Ấn. Mốc Tái Sinh cụ thể của từng bậc chốt khi thiết kế Phần 2. |
 | V3-AUTO-OFFLINE | Chọn "Không, chỉ khi mở game" | Auto không chạy khi tắt game. Ấn vẫn tạo Thạch tối đa 8 giờ; quay lại thì auto xử lý ở nhịp online đầu tiên. |
 | V3-AUTO-GIU | Chọn "Vẫn đổi hết" | Khi người chơi tắt Giữ Thạch cần dùng, Tự đổi vẫn đổi hết Thạch, không tạm dừng. Mô phỏng: kẹt ở 6 Ấn cho tới khi bật lại; Huy đã biết khi chọn. |
+
+## 2027-01-02 14:33 — Merge PR #100 và PR #94
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-100 | Chọn "Merge, nới CI một lần ở R2" | Nhánh đích `release3`. PR [#100](https://github.com/tth3007/abyssal-singularity/pull/100) head `d8dfe54`, đã merge `c6e8b63`. |
+| V3-CI-R2 | Duyệt nới CI một lần ở R2 | R2 sửa gate CI một lần theo mục "CI cho R2" trong [review C4](completed/gpt_review-v3-bootstrap-r1_20270102_v1.md): nhận `.gd`/`.tscn` trong `scripts/`, `scenes/`, `tests/` và JSON trong `data/`; vẫn khóa asset và cấm xuất APK, autoload, thư mục lạ. |
+| MERGE-94 | Chọn "Merge vào release2" | Nhánh đích `release2`. PR [#94](https://github.com/tth3007/abyssal-singularity/pull/94) head `ca27437`, đã merge `0043a77`. Chưa xuất APK, không đưa sang V3. |
