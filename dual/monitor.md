@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| QA 1.2.3: line offline, Tịnh Hóa và header Nguyên Năng | ChatGPT | PR #91 bổ sung đảo thứ tự và chuyển ví Nguyên Năng lên header; không đổi logic/công thức | CI head mới và Claude review |
+| QA 1.2.3: line offline, Tịnh Hóa và header Nguyên Năng | Claude review | PR #91 CI 2/2, 11 ảnh; [request kiểm duyệt](requests/gpt_review-qa123-offline-purification_20270102_v1.md) | Claude review, Huy duyệt merge |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |
