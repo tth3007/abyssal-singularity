@@ -5,6 +5,7 @@ extends Control
 ## whose intents persist atomically. This scene does not own clock or saves.
 signal exit_requested
 signal intent_failed(action: String)
+signal gm_requested
 const S = preload("res://scripts/ui/linh_an/linh_an_ui_skin.gd")
 const LOGICAL_WIDTH := 320.0
 const HEADER_Y := 9.0
@@ -32,14 +33,16 @@ var _overlay: ColorRect
 var _exchange: LinhAnExchangeView
 var _settings: Panel
 var _blocking := false
+var _gm_enabled := false
 var _save_warning: Panel
 var _last_key := ""
 var _refresh_elapsed := 0.0
 
 
-func bind(adapter: LinhAnUIAdapter) -> void:
+func bind(adapter: LinhAnUIAdapter, gm_enabled := false) -> void:
 	assert(_adapter == null)
 	_adapter = adapter
+	_gm_enabled = gm_enabled
 	_build()
 	_layout()
 	refresh(true)
@@ -92,6 +95,14 @@ func _build() -> void:
 	S.label(_settings, "Tiếng Việt", Rect2(150, 55, 133, 37), 11, S.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	var close := S.button(_settings, Rect2(105, 106, 90, 44), "Đóng", false, false)
 	close.pressed.connect(close_popup)
+	if _gm_enabled:
+		_settings.size.y = 210
+		close.position.y = 156
+		var gm_btn := S.button(_settings, Rect2(128, 99, 44, 44), "", false, false, preload("res://assets/ui/qa/gm_tool_crystal.png"), Vector2(30, 30))
+		gm_btn.name = "OpenGM"
+		gm_btn.tooltip_text = "GM QA"
+		gm_btn.accessibility_name = "GM QA"
+		gm_btn.pressed.connect(func() -> void: gm_requested.emit())
 	_overlay.hide()
 	_exchange.hide()
 	_settings.hide()
@@ -299,6 +310,23 @@ func open_settings() -> void:
 	_exchange.hide()
 	_overlay.show()
 	_settings.show()
+
+
+func settings_open() -> bool:
+	return _gm_enabled and not _blocking and _settings.visible
+
+
+func mount_gm(control: Control) -> void:
+	set_blocking_overlay(true)
+	_surface.add_child(control)
+	control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func unmount_gm(control: Control) -> void:
+	_release_focus()
+	_surface.remove_child(control)
+	control.queue_free()
+	set_blocking_overlay(false)
 
 
 func close_popup() -> void:

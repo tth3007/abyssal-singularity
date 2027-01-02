@@ -11,6 +11,8 @@ var qa_profile := false
 var store_override: LinhAnStore
 var view: LinhAnView
 var status: LinhAnStatusView
+var gm: LinhAnQaView
+var _gm_enabled := false
 var _config: LinhAnConfig
 var _recovering := false
 var _waiting_offline := false
@@ -43,7 +45,16 @@ func _start() -> void:
 		time_source = SystemTimeSource.new()
 	var clock := SessionClock.new(time_source)
 	var store := store_override if store_override != null else LinhAnStore.new(_config, qa_profile, save_root)
-	session = LinhAnSession.new(_config, clock, store)
+	# The export feature is the only non-test activation. Never switch an
+	# existing session or let a command-line parameter select the profile.
+	_gm_enabled = OS.has_feature("qa") or (qa_profile and store_override is LinhAnQaStore)
+	if _gm_enabled:
+		var qa_store := store_override as LinhAnQaStore
+		if qa_store == null:
+			qa_store = LinhAnQaStore.new(_config)
+		session = LinhAnQaSession.new(_config, clock, qa_store)
+	else:
+		session = LinhAnSession.new(_config, clock, store)
 	if not session.start():
 		_show_recovery("Không đọc hoặc ghi được save V3.\nVui lòng thử lại.")
 		return
@@ -61,11 +72,14 @@ func _show_game() -> void:
 		add_child(view)
 		move_child(status, get_child_count() - 1)
 		var adapter := LinhAnUIAdapter.new(_config, session.snapshot, session.quote, _intent)
-		view.bind(adapter)
+		view.bind(adapter, _gm_enabled)
+		view.gm_requested.connect(_open_gm, CONNECT_DEFERRED)
 		view.exit_requested.connect(_exit_requested)
 		view.intent_failed.connect(func(_action: String) -> void: _sync_warning())
-	view.set_blocking_overlay(false)
+	view.set_blocking_overlay(gm != null)
 	view.refresh(true)
+	if gm != null:
+		gm.refresh()
 	_sync_warning()
 	var receipt := session.take_offline_result()
 	if receipt != null and receipt.has_rewards() and receipt.elapsed_ms >= OFFLINE_POPUP_MIN_MS:
@@ -73,13 +87,14 @@ func _show_game() -> void:
 	if _current_receipt == null and not _receipt_queue.is_empty():
 		_current_receipt = _receipt_queue.pop_front()
 	if _current_receipt != null:
+		_close_gm()
 		_waiting_offline = true
 		view.set_blocking_overlay(true)
 		status.show_offline(_current_receipt, _config)
 
 
 func _intent(action: String, id: String, selection: int) -> bool:
-	if session == null or _recovering or _waiting_offline:
+	if session == null or _recovering or _waiting_offline or gm != null:
 		return false
 	var success := false
 	match action:
@@ -95,7 +110,44 @@ func _intent(action: String, id: String, selection: int) -> bool:
 	return success
 
 
+func _open_gm() -> void:
+	if not _gm_enabled or _recovering or _waiting_offline or gm != null or not session is LinhAnQaSession:
+		return
+	if not view.settings_open():
+		return
+	gm = LinhAnQaView.new()
+	gm.bind(_config, session as LinhAnQaSession)
+	gm.close_requested.connect(_close_gm, CONNECT_DEFERRED)
+	gm.state_changed.connect(_gm_changed)
+	gm.offline_simulated.connect(func() -> void:
+		gm.set_action_blocked(true)
+		_gm_offline.call_deferred()
+	)
+	view.mount_gm(gm)
+
+
+func _gm_changed() -> void:
+	view.refresh(true)
+	_sync_warning()
+
+
+func _close_gm() -> void:
+	if gm == null:
+		return
+	view.unmount_gm(gm)
+	gm = null
+	view.refresh(true)
+
+
+func _gm_offline() -> void:
+	if gm == null or _recovering or _waiting_offline:
+		return
+	_close_gm()
+	_show_game()
+
+
 func _show_recovery(message: String, title := "Không thể mở game") -> void:
+	_close_gm()
 	_recovering = true
 	_waiting_offline = false
 	if view != null:
@@ -163,6 +215,9 @@ func _notification(what: int) -> void:
 
 func _handle_back() -> void:
 	if _recovering or _waiting_offline:
+		return
+	if gm != null:
+		gm.handle_back()
 		return
 	if view != null:
 		view.handle_back()
