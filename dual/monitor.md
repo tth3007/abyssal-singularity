@@ -6,6 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
+| không có PR | ChatGPT | Huy duyệt V3-PACING-GATE: chỉ mô phỏng nhịp khi đổi công thức/giá hoặc hoàn thành chapter; giữ test correctness và CI, tái sử dụng kết quả R3. Đã cập nhật decision, mẫu request và request Linh Ấn để Claude áp dụng. |
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R5 đã merge; R3 [PR #102](https://github.com/tth3007/abyssal-singularity/pull/102) đã merge, [review đạt](completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md); R4/R6/R7 chưa làm | Huy phân công R4 |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
