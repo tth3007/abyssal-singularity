@@ -553,3 +553,9 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-110 | Chọn "Merge PR #110" | Nhánh đích `release3`. PR [#110](https://github.com/tth3007/abyssal-singularity/pull/110) head `d43d25d`, đã merge `117ede7`. Logic Cửu Cung, Tụ Linh, save schema 3. Chưa có UI CT4, chưa xuất APK. |
+
+## 2027-01-02 18:55 — CT4 và H3a/H3b ([CT](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md), [H3](requests/claude_v3-cham-dup-thang-hoa_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-CT4-H3-START | Huy chọn B – Gộp sửa cùng CT4 | PR #110 đã Claude đạt và merge release3 `117ede7708646c525a71097a414bd0681c634d31`. Dot triển khai CT4 theo concept CT1 đã chốt, VI only, chọn Tụ Linh chạm icon không mua/không đổi khi kéo, Cửu Cung tab 3x3, bậc 8 đường/tổng thưởng/đường gần mốc, lóe header không chặn thao tác, giữ layout và footer. Gộp H3a/H3b guard chạm nhanh sau đổi chức năng nút (Phá Phong, Mở Ấn, Thăng Hoa và đến cap), không làm chậm mua cấp liên tiếp. Một PR `features/new-v3-cuu-cung-tu-linh-ui-ct4` từ latest release3, correctness tests, ảnh CI VI 2 kích thước, Claude review, Huy duyệt merge exact head; không đổi công thức, giá, schema, APK hoặc pacing. |
