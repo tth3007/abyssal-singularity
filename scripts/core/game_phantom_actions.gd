@@ -33,7 +33,7 @@ func eligible_rebirth(state: GameState, runtime: GameRuntime) -> bool:
 
 
 func _rune(state: GameState, runtime: GameRuntime) -> GameState:
-	# First try an affordable new Rune, then level upgrades in canonical order.
+	# Try affordable unlocks in canonical order before comparing upgrade progress.
 	var ids := _catalog.rune_ids()
 	for id: String in ids:
 		var config := _catalog.rune(id)
@@ -43,14 +43,31 @@ func _rune(state: GameState, runtime: GameRuntime) -> GameState:
 		var staged := _rune_copy(state, id)
 		if GameRunePurchases.unlock(config, ids, staged.runes, staged.economy).ok:
 			return staged
-	for id: String in ids:
-		if not state.runes[id].unlocked:
-			continue
+	var factor := runtime.level_cost_factor()
+	for index: int in _ordered_runes(state, ids, true):
+		var id := ids[index]
 		var staged := _rune_copy(state, id)
-		if GameRunePurchases.buy(staged, _catalog.rune(id), state.buy_mode, _purchases, runtime.level_cost_factor()).ok:
+		if GameRunePurchases.buy(staged, _catalog.rune(id), state.buy_mode, _purchases, factor).ok:
 			return staged
 	return null
 
+
+func _ordered_runes(state: GameState, ids: PackedStringArray, for_upgrade: bool) -> Array[int]:
+	var candidates: Array[int] = []
+	for index: int in ids.size():
+		var rune := state.runes[ids[index]]
+		if not rune.unlocked or (for_upgrade and rune.level >= _purchases.level_cap(rune.ascension)):
+			continue
+		candidates.append(index)
+	candidates.sort_custom(func(a: int, b: int) -> bool:
+		var left := state.runes[ids[a]]
+		var right := state.runes[ids[b]]
+		if left.ascension != right.ascension:
+			return left.ascension < right.ascension
+		if for_upgrade and left.level != right.level:
+			return left.level < right.level
+		return a < b)
+	return candidates
 
 func _rune_copy(state: GameState, id: String) -> GameState:
 	var source := state.runes[id]
@@ -63,7 +80,9 @@ func _rune_copy(state: GameState, id: String) -> GameState:
 
 
 func _ascension(state: GameState, runtime: GameRuntime) -> GameState:
-	for id: String in _catalog.rune_ids():
+	var ids := _catalog.rune_ids()
+	for index: int in _ordered_runes(state, ids, false):
+		var id := ids[index]
 		var quote := _progression.preview_ascension(state, runtime, id)
 		if quote.ok:
 			return _progression.stage_ascension(state, id, quote)
