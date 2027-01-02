@@ -175,3 +175,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | AUTO-LATE | Hoãn, chờ Huy chơi thử 1.2.4 | Claude đề xuất: Hồn Tuyền (Đột Phá 1, Hồn Thạch tự chảy 2%/phút thưởng gốc), Tái Sinh Vĩnh Hằng (Hợp Nhất, 20%/phút, 20.000 Nguyên Năng), sửa Phân Thân Tái Sinh (chọn mức chờ thay ngưỡng cố định, tự gắn lại cặp sau Đột Phá), Phân Thân Hồn Điện mua thêm Tinh Luyện. Chưa duyệt phần nào; không tạo request hay code cho đến khi Huy yêu cầu tiếp. |
+
+## 2027-01-02 11:11 — Viết lại Tổ Hợp (task trực tiếp từ Huy, chưa có request)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| TO-HOP-A | Chọn hướng A "Năm lối chơi" | Giữ 5 cặp, bật 1 cặp mỗi vòng, mỗi cặp một lối chơi, có tăng có giảm. Mới chốt hướng; công thức và số Claude trình sau, chưa được code. Linh Trận, Đột Phá, Dị Điểm chưa chốt. |
