@@ -47,7 +47,7 @@ func _quotes_receipt() -> bool:
 	store.fault = ""
 	check.call(game.resume(), "F4 retry durable")
 	receipt = game.take_offline_result()
-	check.call(receipt != null and receipt.stones.kim.serialize() == "1" 		and committed().state.sigils.kim.stones.serialize() == "102", "F4 resume retry receipt once")
+	check.call(receipt != null and receipt.stones.kim.serialize() == "2" 		and committed().state.sigils.kim.stones.serialize() == "103", "F4 resume retry receipt once")
 	check.call(game.resume() and game.take_offline_result() == null, "F4 duplicate resume no receipt")
 	return true
 

@@ -16,7 +16,7 @@ func _parity() -> bool:
 	for id in initial.sigils:
 		var row := initial.sigils[id]
 		row.level = 50
-		row.phase_ms = 9123
+		row.phase_units = 9123
 		row.stones = BigDecimal.parse("922337203685477580900")
 	for seconds: int in [1, 9, 10, 89, 3600, 28800, 28801, 999999]:
 		if not seed_save(initial):
@@ -43,8 +43,9 @@ func _vectors() -> bool:
 		var initial := player()
 		for id in initial.sigils:
 			initial.sigils[id].level = 1
+		initial.focused_id = "moc" if sample.an == "kim" else "kim"
 		var row := initial.sigils[sample.an]
-		row.phase_ms = sample.phase_s * 1000
+		row.phase_units = sample.phase_s * 2000
 		row.level = sample.level
 		if not seed_save(initial):
 			return false
@@ -52,14 +53,14 @@ func _vectors() -> bool:
 		if not session().start():
 			return false
 		var after := committed().state.sigils[sample.an]
-		check.call(after.phase_ms == sample.phase_after_s * 1000 \
+		check.call(after.phase_units == sample.phase_after_s * 2000 \
 			and after.stones.serialize() == str(sample.stones), "offline vector " + str(sample))
 	return true
 
 
 func _boundaries() -> bool:
 	var initial := player()
-	initial.sigils.kim.phase_ms = 9998
+	initial.sigils.kim.phase_units = 19994
 	if not seed_save(initial):
 		return false
 	clock.wall -= 1234567
@@ -68,20 +69,20 @@ func _boundaries() -> bool:
 		and encode(game.snapshot()) == encode(initial), "rollback resets UTC without credit")
 	clock.wall += 1
 	game = session()
-	check.call(game.start() and committed().state.sigils.kim.phase_ms == 9999, "1 ms after rollback")
+	check.call(game.start() and committed().state.sigils.kim.phase_units == 19997, "1 ms after rollback")
 	clock.wall += 1
 	game = session()
-	check.call(game.start() and committed().state.sigils.kim.phase_ms == 0 \
+	check.call(game.start() and committed().state.sigils.kim.phase_units == 0 \
 		and committed().state.sigils.kim.stones.serialize() == "1", "exact boundary")
 	clock.ticks += 28_800_123
 	clock.wall -= 5000
-	check.call(game.tick() and committed().state.sigils.kim.phase_ms == 123 \
-		and committed().state.sigils.kim.stones.serialize() == "2881", "online uncapped checkpoint")
+	check.call(game.tick() and committed().state.sigils.kim.phase_units == 369 \
+		and committed().state.sigils.kim.stones.serialize() == "4321", "online uncapped checkpoint")
 	check.call(game.suspend(), "pause")
 	clock.ticks += 888888
 	clock.wall -= 42
 	check.call(game.resume() and committed().saved_utc_ms == clock.wall \
-		and game.snapshot().sigils.kim.phase_ms == 123, "rollback on resume")
+		and game.snapshot().sigils.kim.phase_units == 369, "rollback on resume")
 	return true
 
 
@@ -103,7 +104,7 @@ func _failure() -> bool:
 	check.call(not game.resume() and game.paused and game.snapshot().sigils.kim.stones.serialize() == "1" \
 		and bytes() == before and not game.upgrade("kim"), "resume failure stays paused")
 	store.fault = ""
-	check.call(game.resume() and game.resume() and committed().state.sigils.kim.stones.serialize() == "2",
+	check.call(game.resume() and game.resume() and committed().state.sigils.kim.stones.serialize() == "3",
 		"resume retry credits once")
 	return true
 
@@ -129,8 +130,8 @@ func _checkpoints() -> bool:
 	clock.wall += 9999
 	clock.ticks += 9999
 	store.fault = ""
-	check.call(game.resume() and committed().state.sigils.kim.stones.serialize() == "4" \
-		and committed().state.sigils.kim.phase_ms == 0, "pause retry includes unsaved foreground once")
+	check.call(game.resume() and committed().state.sigils.kim.stones.serialize() == "6" \
+		and committed().state.sigils.kim.phase_units == 0, "pause retry includes unsaved foreground once")
 	return true
 
 
@@ -147,7 +148,7 @@ func _main() -> bool:
 	clock.wall += 700000
 	clock.ticks += 9999
 	main._process(12.5)
-	check.call(game.snapshot().sigils.kim.phase_ms == 9999 and bytes() == before,
+	check.call(game.snapshot().sigils.kim.phase_units == 9997 and bytes() == before,
 		"main monotonic only, no frame save")
 	clock.ticks += 1
 	main.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
@@ -156,8 +157,8 @@ func _main() -> bool:
 	main.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	main._process(999.0)
 	main.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
-	check.call(committed().state.sigils.kim.stones.serialize() == "2" \
-		and committed().state.sigils.kim.phase_ms == 5, "deep sleep without ticks")
+	check.call(committed().state.sigils.kim.stones.serialize() == "3" \
+		and committed().state.sigils.kim.phase_units == 15, "deep sleep without ticks")
 	main.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	clock.ticks += 60000
 	clock.wall += 10000
@@ -167,6 +168,6 @@ func _main() -> bool:
 	main._process(0.0)
 	main.free()
 	var row := committed().state.sigils.kim
-	check.call(row.stones.serialize() == "3" and row.phase_ms == 22,
+	check.call(row.stones.serialize() == "4" and row.phase_units == 10066,
 		"resume resets monotonic anchor, exit persists")
 	return true

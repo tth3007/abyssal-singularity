@@ -41,7 +41,7 @@ func _economic() -> bool:
 	var initial := player()
 	initial.essence = BigDecimal.parse("1000000000000000000000000.5")
 	initial.sigils.kim.level = 50
-	initial.sigils.kim.phase_ms = 234
+	initial.sigils.kim.phase_units = 234
 	initial.sigils.kim.stones = BigDecimal.parse("1999")
 	initial.sigils.moc.level = 1
 	initial.broken_seals = 2 # Only seal 3 requires each prior stone (§1.10).

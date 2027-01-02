@@ -15,6 +15,9 @@ class Milestone extends RefCounted:
 var schema_version: int
 var initial_sigil: String
 var initial_essence: BigDecimal
+var line_levels: Array[int] = []
+var bonus_percent_per_tier: int
+var focus_units_per_ms: int
 var milestones: Array[Milestone] = []
 var sigils: Array[SigilDefinition] = []
 

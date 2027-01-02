@@ -89,15 +89,15 @@ func _launch_threshold() -> void:
 	var main := _main(fixture)
 	await _frames()
 	check.call(not main._waiting_offline and not main.status.visible, "G4 launch 59999 suppressed")
-	check.call(_balance(main) == "5" and _stored(fixture, "5"), "G4 short launch persisted credit")
+	check.call(_balance(main) == "8" and _stored(fixture, "8"), "G4 short launch persisted credit")
 	main.free()
 	fixture.clock.wall += 60_000
 	main = _main(fixture)
 	await _frames()
 	check.call(main._waiting_offline and main.status.visible, "G4 launch 60000 visible")
-	check.call(_balance(main) == "11" and _stored(fixture, "11"), "G4 exact boundary launch credit")
+	check.call(_balance(main) == "17" and _stored(fixture, "17"), "G4 exact boundary launch credit")
 	await _tap(_button(main.status, "Nhận thưởng"))
-	check.call(not main._waiting_offline and _balance(main) == "11", "G1 launch tap does not award twice")
+	check.call(not main._waiting_offline and _balance(main) == "17", "G1 launch tap does not award twice")
 	main.free()
 	check.call(fixture.cleanup(), "G4 launch clean fixture")
 
@@ -141,16 +141,16 @@ func _resume_modal_and_receipts() -> void:
 	await _resume(main, fixture, 59_999)
 	check.call(main.view._exchange.visible and main.view._overlay.visible and not main._waiting_offline,
 		"G4 resume 59999 keeps modal")
-	check.call(_balance(main) == "5" and _stored(fixture, "5"), "G4 resume 59999 durable reward")
+	check.call(_balance(main) == "8" and _stored(fixture, "8"), "G4 resume 59999 durable reward")
 	await _resume(main, fixture, 60_000)
 	check.call(main._waiting_offline and main.status.visible and not main.view._exchange.visible,
 		"G4 resume 60000 replaces exchange with offline")
-	check.call(_balance(main) == "11" and _stored(fixture, "11"), "G4 resume 60000 durable reward")
+	check.call(_balance(main) == "17" and _stored(fixture, "17"), "G4 resume 60000 durable reward")
 	var original: LinhAnOfflineResult = main._current_receipt
 	await _resume(main, fixture, 2_000)
 	check.call(main._waiting_offline and main._current_receipt == original and main._receipt_queue.is_empty(),
 		"G4 short resume keeps pending receipt, no new popup")
-	check.call(_balance(main) == "12" and _stored(fixture, "12"), "G4 pending short credit still saved")
+	check.call(_balance(main) == "18" and _stored(fixture, "18"), "G4 pending short credit still saved")
 	await _resume(main, fixture, 60_000)
 	check.call(main._current_receipt == original and main._receipt_queue.size() == 1,
 		"G1 two long receipts queued")

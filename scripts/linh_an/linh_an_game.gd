@@ -22,20 +22,23 @@ func _init(config: LinhAnConfig) -> void:
 func advance_ms(elapsed: int) -> bool:
 	if elapsed <= 0 or not state.is_valid(_config):
 		return false
+	var bonus := state.production_bonus(_config)
 	for definition in _config.sigils:
 		var row := state.sigils[definition.id]
 		if row.level == 0:
 			break
-		var period := definition.cycle_seconds * 1000
-		# Split first so even INT64_MAX + an existing phase cannot overflow.
+		var period := definition.cycle_units()
+		var speed := state.units_per_ms(row.id, _config)
+		# Split elapsed first. Only the bounded remainder is scaled into phase
+		# units. Each full block of period real ms contributes speed cycles.
 		@warning_ignore("integer_division")
-		var cycles := elapsed / period
-		row.phase_ms += elapsed % period
-		if row.phase_ms >= period:
-			cycles += 1
-			row.phase_ms -= period
+		var cycles := (elapsed / period) * speed
+		var phase := row.phase_units + (elapsed % period) * speed
+		@warning_ignore("integer_division")
+		cycles += phase / period
+		row.phase_units = phase % period
 		if cycles > 0:
-			var output := BigDecimal.parse(str(row.output()))
+			var output := BigDecimal.parse(str(row.production(bonus)))
 			row.stones = row.stones.add(output.multiply(BigDecimal.parse(str(cycles))))
 	return true
 
@@ -183,6 +186,17 @@ func apply_ascension(id: String) -> bool:
 	if not _commit(quote_ascension(id)):
 		return false
 	state.sigils[id].ascensions += 1
+	return true
+
+
+func can_focus(id: String) -> bool:
+	return id != state.focused_id and _is_open(id)
+
+
+func set_focus(id: String) -> bool:
+	if not can_focus(id):
+		return false
+	state.focused_id = id
 	return true
 
 

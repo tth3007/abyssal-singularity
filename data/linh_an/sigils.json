@@ -3,6 +3,9 @@
   "initial_sigil": "kim",
   "initial_essence": "10",
   "seal_percentages": [20, 30, 50],
+  "line_levels": [25, 50, 100, 200],
+  "bonus_percent_per_tier": 5,
+  "focus_units_per_ms": 3,
   "milestones": [
     {"level": 10, "reward": "10"},
     {"level": 25, "reward": "100"},

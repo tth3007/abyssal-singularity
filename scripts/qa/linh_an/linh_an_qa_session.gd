@@ -128,7 +128,7 @@ func simulate_offline_ms(elapsed: int) -> bool:
 	return _activate(candidate, now - elapsed, now)
 
 
-## The UI must confirm the reset. No deletion: write the same schema-2 initial
+## The UI must confirm the reset. No deletion: write the same schema-3 initial
 ## state through the store's atomic commit and retain the usual backup.
 func reset_qa() -> bool:
 	var result := _qa_commit(func(candidate: LinhAnGame) -> bool:
