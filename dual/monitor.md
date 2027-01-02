@@ -7,6 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R6 merge; R7 GM #105 code/CI/ảnh xong; request chính completed | Claude review QA cuối/C8, Huy duyệt merge, chốt đóng gói 1.3.0 |
+| Phá Phong Ấn và Linh Lệnh, bổ sung hợp đồng Phần 1 (PR [#106](https://github.com/tth3007/abyssal-singularity/pull/106)) | Claude | Hợp đồng đã viết; chưa có request, chưa code | Huy duyệt merge #106 |
 
 ## Đã dừng (V2)
 

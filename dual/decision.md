@@ -420,3 +420,11 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-LA-R7-CI-CAPTURE | Huy chọn A – Duyệt CI test và ảnh GM | Bổ sung test logic GM QA, UI và Main QA tích hợp, ảnh thực GM VI tại 720×1600/1280 (icon trong Cài đặt, 3 tab, xác nhận Reset QA), exact-head artifact trên CI release3. Giữ nguyên toàn bộ test/scope/hash/ảnh R6 đã có; không bỏ gate, không APK, không đổi CI quyền/ký hoặc cấu hình package. CI xanh + ảnh + Claude review rồi Huy duyệt merge R7, V3-PACING-GATE không mô phỏng lại. |
+
+## 2027-01-02 17:07 — Tính năng thêm cho Phần 1 Linh Ấn (task trực tiếp từ Huy, chưa có request)
+
+Đề xuất: [V3 Phần 1: 5 ý tưởng giữ chân người chơi](https://claude.ai/artifact/DHL2GCmjyQNB7C7oxPrhhL).
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-HD1 | Chọn "Phá Phong Ấn + Linh Lệnh" | Nhánh đích `release3`. Huy duyệt hướng làm trước hai tính năng này, mở đủ 9 Ấn sau khoảng 108 phút theo mô phỏng, tổng giá mở Ấn giữ nguyên. Linh Triều, Tương Sinh, Ấn Văn xét sau. Luật, bảng thưởng và save schema 2 ở PR [#106](https://github.com/tth3007/abyssal-singularity/pull/106), **chờ Huy duyệt merge**. Chưa được code, chưa tạo request cho ChatGPT. |
