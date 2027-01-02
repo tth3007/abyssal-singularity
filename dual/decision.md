@@ -360,3 +360,9 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-LA-R6-PARALLEL | Huy phân công R6 song song R4 | "Vậy làm r6 đi bạn". Dot làm UI độc lập trên nhánh `features/new-v3-linh-an-ui-r6` từ release3 `569051dce14bdd1e50c43961c7dbbac158d3362d`; R4 save/offline đang chạy nhánh riêng. R6 theo concept VI đã chốt, §1.8, V3-LA-BACK, UI spec; EN pending; dùng asset/theme đã duyệt. Chỉ dựng UI, tương tác thử qua domain R3 và harness; không sửa main/bootstrap, save hay phần R4, không CI/asset change/giá/công thức. Sau R4 merge mới đồng bộ base, nối action/save qua R4, test tích hợp, ảnh Godot VI 720×1600/1280 và CI, C7 review trước khi Huy duyệt merge exact head. V3-PACING-GATE không mô phỏng nhịp lại. R7 chưa làm; không APK. |
+
+## 2027-01-02 15:24 — Gom kiểm duyệt R4/R6 (request claude_v3-linh-an_20270102_v1)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-R4-R6-REVIEW | Huy muốn chờ R6 xong rồi review luôn | Tạm giữ request C6 PR #103, chờ R6 UI độc lập dựng xong và ảnh Godot VI/harness sẵn sàng rồi gom kiểm duyệt cùng lượt. Không bỏ review exact head, CI hoặc duyệt merge của Huy. R4 cần merge để tích hợp save session vào UI R6; phần tích hợp sau đó kiểm/test CI và C7 theo đúng head mới. Không đánh dấu R6 xong khi mới có harness. |
