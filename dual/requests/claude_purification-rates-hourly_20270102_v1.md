@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Mới, chờ Huy phân công
+- Trạng thái: Đang làm — Huy duyệt task team R1–R3 09:46 ICT; nhánh `features/update-purification-rates-hourly`. R1 Codex Astra High; R2/R3 Dot; một PR release2.
 - Dựa trên: `release2` commit `199c97263fb5073885f5c0f86b75770a54697750` (đã có PR #91)
 
 ## Mục đích

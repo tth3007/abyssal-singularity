@@ -149,3 +149,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | TH-B2 | Chọn phương án B | Hệ số mỗi giây: Tinh Giới 0,004; Tinh Vân 0,003; Tinh Cầu 0,002; Tinh Thể 0,001. Giá Tịnh Hóa, giá Phân Thân và Khuếch Đại giữ nguyên. Chưa vào code; PR đổi số nên vẫn cần Huy duyệt merge. |
+
+## 2027-01-02 09:46 — [claude_purification-rates-hourly_20270102_v1.md](requests/claude_purification-rates-hourly_20270102_v1.md)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| TH-B-CODE | Duyệt task team R1–R3 | Huy phân công ChatGPT triển khai B: R1 Codex GPT-6.3 Astra High; R2/R3 Dot. Một PR vào release2, không đổi giá hay save schema, online/offline snapshot giữ nguyên, icon đầu ra và /giờ đồng bộ Nguyên Năng. CI chính xác, Claude review logic/UI rồi Huy duyệt merge vì đổi số cân bằng. Chưa xuất APK. |
