@@ -169,3 +169,9 @@ PR #78 đã merge release2 `3c69270`.
 | APK-1.2.4 | Duyệt xuất sau merge #92 | Huy xác nhận đã merge và yêu cầu xuất APK. PR #93 head `c747f6a41c9c5e7d2a90ed837a551b177ca026f1` chỉ tăng versionName 1.2.4/versionCode 18, đồng bộ tên và kiểm tra version artifact; áp dụng WF-APK-VERSION, CI xanh exact head mới tự merge vào release2, dùng khóa QA cũ và giao APK trực tiếp. Không đổi gameplay, save, khóa ký hay phát hành public. |
 
 | APK-1.2.4-DELIVERED | Đã xuất và giao | Version-only PR #93 head `c747f6a`, PR CI 2/2 xanh (quality 53240360553, Android 53240360786), self-merge release2 `70652d018a0b4aa55c028dd2803b36c89e52e385`. Push CI quality 53240876501 + Android 53240876484 xanh, QA artifact 18442252133. APK 39.995.295 bytes, SHA256 `f9a65ed5d9571be90cc8283705a891bbc8c71521151fa11e9c59cd1ee6480e40`, cert QA SHA256 `dc4af05e5633254ed377975f8373b7335d01726239a37421b12c43bd91b8ca85` khớp bản 1.2.3, v2/v3 pass, metadata 1.2.4/vc18 arm64-v8a. Giao Huy APK gốc qua Library 10:20 ICT. Chờ QA Android thật. |
+
+## 2027-01-02 10:48 — Tính năng Auto mở sau Dị Điểm (task trực tiếp từ Huy, chưa có request)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| AUTO-LATE | Hoãn, chờ Huy chơi thử 1.2.4 | Claude đề xuất: Hồn Tuyền (Đột Phá 1, Hồn Thạch tự chảy 2%/phút thưởng gốc), Tái Sinh Vĩnh Hằng (Hợp Nhất, 20%/phút, 20.000 Nguyên Năng), sửa Phân Thân Tái Sinh (chọn mức chờ thay ngưỡng cố định, tự gắn lại cặp sau Đột Phá), Phân Thân Hồn Điện mua thêm Tinh Luyện. Chưa duyệt phần nào; không tạo request hay code cho đến khi Huy yêu cầu tiếp. |

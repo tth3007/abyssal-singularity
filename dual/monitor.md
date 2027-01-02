@@ -10,6 +10,7 @@
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi nhịp Tịnh Hóa phương án B (#92), giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |
+| Auto mở sau Dị Điểm (AUTO-LATE): Hồn Tuyền, Tái Sinh Vĩnh Hằng, sửa Phân Thân | Claude đề xuất, ChatGPT code nếu được duyệt | Đã có đề xuất và mô phỏng, chưa duyệt phần nào. Khi chơi thử, để ý Phân Thân Tái Sinh có dừng ở Tái Sinh 1 hoặc 3 sau Đột Phá không (nghi ngờ từ đọc code, chưa tái hiện) | Huy chơi thử 1.2.4 |
 
 ## Lịch sử
 
