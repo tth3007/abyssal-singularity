@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đang làm (ChatGPT; HD1 concept đã gửi Huy, góp ý/pending; HD2–HD3 PR #108 Claude review đạt, chờ Huy duyệt merge; HD4 chưa code, xem thêm ghi chú H1, H2 trong review)
+- Trạng thái: Đang làm (ChatGPT; HD1 concept vòng 4 đã duyệt; HD2–HD3 PR #108 Claude review đạt, chờ Huy duyệt merge; HD4 chưa code, xem thêm ghi chú H1, H2 trong review)
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `316c929` (hợp đồng 1.10 đến 1.12, PR #106)
 
@@ -94,7 +94,7 @@ Huy chốt **A vòng phong ấn** (V3-P1-HD1-LOCK-A); loại B không dùng. Yê
 [Draft PR #108](https://github.com/tth3007/abyssal-singularity/pull/108), head `30b17850b8befb9716843ef99d0ab0a27b3354b7`, tree `8fbb5b4dc8bca8c662b82977cb4bd19d4f5955c8`. [CI 53284681149](https://github.com/tth3007/abyssal-singularity/actions/runs/53284681149) xanh exact head, 2.633 checks (1754 core + 150 QA + 289 GM UI + 62 Main QA + 378 UI R6); kiểm log. Đã thực hiện logic 3 phong, 54 mốc, save schema 2/migrate schema 1 primary+backup, durable transaction/no double claim, GM dữ liệu hợp lệ. Code 25 file, không asset/CI, V1/V2, không APK và không pacing lại. [Review gửi Claude](../completed/gpt_review-v3-hd23-pha-phong-an-lenh_20270102_v1.md), chờ review và Huy duyệt merge exact head. HD1 Huy chọn góp ý thêm, HD4 chưa code; request gốc vẫn ở requests vì HD4 chưa hoàn thành.
 
 
-### HD1 — concept VI vòng 4 (17:34 ICT, chờ Huy duyệt cuối)
+### HD1 — concept VI vòng 4 (17:34 ICT, chốt 17:35 ICT)
 Theo V3-P1-HD1-COMPACT4 & V3-P1-HD1-LOCK-ALL. Vòng 4 thay toàn bộ bố cục main/popup của vòng 3. [6 trạng thái 720×1600](../resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v4-board-1600-VI.jpg) · [6 trạng thái 720×1280](../resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v4-board-1280-VI.jpg). Concept/mockup, chưa runtime; không đổi asset.
 - **Main:** tiêu đề Linh Ấn (3/9 v.v.) căn giữa x20–300 y147; bỏ toàn bộ nội dung mục tiêu/tiến độ/thưởng/nhận bên ngoài. Nút icon Ấn Lệnh visual 27×27 x21 y176, hitbox ≥44, tooltip/accessibility tên Ấn Lệnh. Nếu có mốc đủ chưa nhận theo logic, chấm vàng nhỏ ở góc trên phải ngoài viền icon, không chặn touch, không nhấp nháy; biến mất sau khi hết mốc đã đạt chờ nhận. Cụm x1/x10/x100/MAX visual 36/40/42/42×23 tại x117/164/211/258 y179, căn phải, hitbox mỗi nút ≥44 không chồng nhau. Line y211, list y214, hàng 56, cuộn và header/footer không đổi.
 - **Popup Ấn Lệnh** (đề xuất vì bỏ nội dung ngoài): x10 w300 h502 logical, chính giữa; tổng số đã nhận/54 ở cạnh phải. Khung mục tiêu đang hiện ở đầu (icon Ấn, tên mốc, progress, thưởng icon Thạch và nút Nhận ≥44 hitbox) là **duy nhất** đường claim; disabled khi chưa đạt. Lưới 5+4 icon để xem 6 mốc/Ấn, phần này chỉ xem trạng thái và thưởng; chọn khác không đổi mục tiêu/claim. Khi 54/54 không còn mục tiêu, giữ icon xem danh sách; khung mục tiêu ẩn hoặc hiện hoàn tất gọn. Đóng ghim, Back đóng, modal chặn input nền, cuộn nếu cần. Huy duyệt thay vị trí hiển thị/nhận trong HD4; không đổi §1.11 selection, thưởng, data/schema. Cập nhật §1.12 UI và UI_IMPLEMENTATION_SPEC.md cùng PR.
@@ -102,3 +102,6 @@ Theo V3-P1-HD1-COMPACT4 & V3-P1-HD1-LOCK-ALL. Vòng 4 thay toàn bộ bố cục
 
 ### Review HD2–HD3 (Claude)
 Đạt tại `30b1785`. HD4 làm thêm hai ghi chú H1, H2 trong [bản review](../completed/gpt_review-v3-hd23-pha-phong-an-lenh_20270102_v1.md).
+
+
+17:35 Huy chọn **A – Chốt UI vòng 4** (V3-P1-HD1-UI-FINAL). HD1 hoàn tất; bản v4 là concept duy nhất dùng cho HD4. HD4 Dot chờ #108 review + merge, thêm N1–N3 (tab drag, scroll bắt đầu từ input, icon Thời Không co lại), cập nhật tài liệu UI/§1.12 và test thực tế đủ trạng thái VI 720×1600/1280. Không đổi công thức/save. Chưa bắt đầu HD4 khi #108 chưa merge; không làm CT.
