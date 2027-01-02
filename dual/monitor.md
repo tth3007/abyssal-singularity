@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R5 đã merge; R3 [PR #102](https://github.com/tth3007/abyssal-singularity/pull/102) code/CI xong | [Claude C5b](requests/gpt_review-v3-linh-an-logic-r3_20270102_v1.md), Huy merge; R4/R6/R7 chưa làm |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R5 đã merge; R3 [PR #102](https://github.com/tth3007/abyssal-singularity/pull/102) đã [review đạt](completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md); R4/R6/R7 chưa làm | Huy duyệt merge PR #102 |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi nhịp Tịnh Hóa phương án B (#92), giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |
@@ -18,6 +18,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| không có PR | Claude | [Review C5b PR #102](completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md) tại `6f6b539`: đạt; 24.000 thao tác ngẫu nhiên so với bản tính riêng không sai lệch, 866/866 test. 4 lưu ý cho R4, R6 |
 | [#102](https://github.com/tth3007/abyssal-singularity/pull/102) | ChatGPT / Codex | R3 core logic, 866/866 tests, 2691 giá đối chiếu và 3240 mốc replay không lệch, CI 53269822702 xanh exact head `6f6b539`, chờ C5b/Huy merge. |
 | không có PR | Claude | [Review C5a PR #101](completed/gpt_review-v3-linh-an-config-r2_20270102_v1.md) tại `72215b7`: đạt; bảng số khớp contract 9/9 dòng, 232/232 test, CI chặn đúng. 3 lưu ý cho R3, R6 |
 | [#101](https://github.com/tth3007/abyssal-singularity/pull/101) | ChatGPT / Dot | R2/G2 config JSON 9 Ấn, schema loader, CI mở một lần theo quyết định, 232/232 test, 63 fields và gate âm/dương, CI 53267695703 xanh exact head `72215b7`. Claude C5a đạt, Huy duyệt, merge release3 `a16573a`; chưa APK. |

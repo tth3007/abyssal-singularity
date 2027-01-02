@@ -7,7 +7,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027, Claude.
 
 ## Đang chờ Huy
-R3 code/CI xong, PR #102 chờ Claude C5b và Huy merge; R4/R6/R7 chưa bắt đầu.
+Duyệt merge PR #102 (R3, head `6f6b539`), Claude C5b đã đạt. R4/R6/R7 chưa bắt đầu.
 
 ## Claude
 
@@ -17,7 +17,7 @@ R3 code/CI xong, PR #102 chờ Claude C5b và Huy merge; R4/R6/R7 chưa bắt đ
 | C2 | Hợp đồng Phần 1 vào `release3` | C1 | Xong, PR #98 merge `489c066` |
 | C3 | Request và số đối chiếu cho ChatGPT | C1 | Xong |
 | C4 | Review bootstrap và CI | G1 | Xong, [đạt](completed/gpt_review-v3-bootstrap-r1_20270102_v1.md) tại `d8dfe54` |
-| C5 | Review logic và config, đối chiếu số | G2, G3 | C5a R2 xong, [đạt](completed/gpt_review-v3-linh-an-config-r2_20270102_v1.md) tại `72215b7`; [C5b R3 chờ review](requests/gpt_review-v3-linh-an-logic-r3_20270102_v1.md) |
+| C5 | Review logic và config, đối chiếu số | G2, G3 | C5a R2 xong, [đạt](completed/gpt_review-v3-linh-an-config-r2_20270102_v1.md) tại `72215b7`; C5b R3 xong, [đạt](completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md) tại `6f6b539` |
 | C6 | Review save và offline | G4 | Chưa làm |
 | C7 | Kiểm duyệt ảnh UI VI (EN pending) | G6 | Chưa làm |
 | C8 | So nhịp của code thật với mô phỏng, báo Huy nếu lệch mốc 2 giờ | G3, G4 | Chưa làm |
@@ -28,7 +28,7 @@ R3 code/CI xong, PR #102 chờ Claude C5b và Huy merge; R4/R6/R7 chưa bắt đ
 |---|---|---|---|---|
 | G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Xong, PR #100 merge `c6e8b63` |
 | G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Xong, PR #101 merge `a16573a` |
-| G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Code/CI xong, PR #102, chờ C5b |
+| G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chờ Huy, PR #102 review đạt |
 | G4 | Save và offline | R4 | G3 | Chưa làm |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
 | G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, VI (EN pending) | R6 | G3, G5, H3 | Chưa làm |
