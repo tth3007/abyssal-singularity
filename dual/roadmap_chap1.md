@@ -52,8 +52,8 @@ Hợp đồng §1.10 đến §1.12, [request](requests/claude_v3-pha-phong-linh-
 |---|---|---|---|---|
 | HD1 | ChatGPT | Concept UI VI, Huy duyệt | | Xong, Huy duyệt concept vòng 4 |
 | HD2, HD3 | ChatGPT | Config, logic, save schema 2 | G7 | Xong, PR #108 merge `f59ba38` |
-| HD4 | ChatGPT | UI và GM QA | HD1, HD3 | Chưa làm |
-| HD-R | Claude | Review logic, save và UI | HD2 đến HD4 | HD2, HD3 đạt; HD4 chưa tới |
+| HD4 | ChatGPT | UI và GM QA | HD1, HD3 | Xong, PR #109 merge `63ef27b` |
+| HD-R | Claude | Review logic, save và UI | HD2 đến HD4 | Đạt |
 
 ## Bổ sung: Cửu Cung và Tụ Linh
 
@@ -61,10 +61,10 @@ Hợp đồng §1.13 đến §1.15, [request](requests/claude_v3-cuu-cung-tu-lin
 
 | Mã | Bên làm | Việc | Cần xong trước | Trạng thái |
 |---|---|---|---|---|
-| CT1 | ChatGPT | Concept UI VI, Huy duyệt | | Chưa làm, chờ Huy phân công |
-| CT2, CT3 | ChatGPT | Config, logic, save schema 3 | HD2, HD3 | Chưa làm |
+| CT1 | ChatGPT | Concept UI VI, Huy duyệt | | Xong, Huy duyệt concept |
+| CT2, CT3 | ChatGPT | Config, logic, save schema 3 | HD2, HD3 | PR #110 review đạt, chờ Huy duyệt merge |
 | CT4 | ChatGPT | UI và GM QA | CT1, CT3, HD4 | Chưa làm |
-| CT-R | Claude | Review logic, save và UI | CT2 đến CT4 | Chưa làm |
+| CT-R | Claude | Review logic, save và UI | CT2 đến CT4 | CT2, CT3 đạt; CT4 chưa tới |
 
 ## Ngoài Phần 1
 Tự đổi Thạch thuộc Phần 2 Tái Sinh. Dị Điểm và Thiên Thực chưa thiết kế.

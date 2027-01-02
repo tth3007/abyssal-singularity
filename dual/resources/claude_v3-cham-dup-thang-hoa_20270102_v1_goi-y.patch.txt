@@ -1,0 +1,27 @@
+diff --git a/scripts/ui/linh_an/linh_an_sigil_row.gd b/scripts/ui/linh_an/linh_an_sigil_row.gd
+index 9e54653..62e970c 100644
+--- a/scripts/ui/linh_an/linh_an_sigil_row.gd
++++ b/scripts/ui/linh_an/linh_an_sigil_row.gd
+@@ -66,14 +66,15 @@ func setup(item: SigilDefinition, index: int) -> void:
+ func _pressed() -> void:
+ 	if _action.is_empty() or _button.disabled:
+ 		return
+-	# The final seal immediately changes this button to an upgrade action.
+-	# Keep its guard across that transition, without rate-limiting normal upgrades.
+-	var now := Time.get_ticks_msec()
+-	if now < _next_tap:
++	# A commit refreshes this row synchronously and may change what the button does
++	# (unlock -> upgrade, upgrade -> ascend, ascend -> upgrade). Guard the next tap
++	# then, without rate-limiting consecutive upgrades.
++	if Time.get_ticks_msec() < _next_tap:
+ 		return
+-	if _action == "unlock":
+-		_next_tap = now + TAP_GUARD_MS
+-	intent.emit(_action, definition.id)
++	var action := _action
++	intent.emit(action, definition.id)
++	if action == "unlock" or _action != action:
++		_next_tap = Time.get_ticks_msec() + TAP_GUARD_MS
+ 
+ 
+ func refresh(adapter: LinhAnUIAdapter, state: LinhAnState, previous: String, bonus: int) -> void:

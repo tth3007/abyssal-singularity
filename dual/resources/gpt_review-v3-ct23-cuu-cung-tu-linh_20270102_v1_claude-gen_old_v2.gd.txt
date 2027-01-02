@@ -1,0 +1,28 @@
+extends SceneTree
+# Chạy trên code CŨ (0dd766c): tạo save schema 1 thật bằng session cũ.
+func _initialize():
+	var C = load("res://tests/save/save_fixture.gd")
+	for s in range(12):
+		seed(100 + s)
+		var root := "/tmp/chk/leg2/%d" % s
+		var cfg = LinhAnConfigLoader.load_file().config
+		var clock = C.Clock.new()
+		var store = LinhAnStore.new(cfg, false, root)
+		DirAccess.make_dir_recursive_absolute(root)
+		var g = LinhAnSession.new(cfg, SessionClock.new(clock), store)
+		assert(g.start())
+		for i in range(150 + s * 40):
+			clock.ticks += randi_range(1, 200000); g.tick()
+			if randi() % 3 == 0:
+				var q = g.quote("claim")
+				if q != null: g.claim(q.sigil_id, q.milestone)
+			match randi() % 7:
+				0,1,2: g.upgrade(cfg.sigils[randi() % 9].id)
+				3:
+					for d in cfg.sigils: g.unlock(d.id, g.snapshot().broken_seals + 1)
+				4: g.exchange_all()
+				5: g.ascend(cfg.sigils[randi() % 9].id)
+				6: g.set_buy_mode([1,10,-1].pick_random())
+		g.suspend()
+		print("gen ", s, " open=", g.snapshot().sigils.values().filter(func(r): return r.level > 0).size(), " kim=", g.snapshot().sigils.kim.level)
+	quit()

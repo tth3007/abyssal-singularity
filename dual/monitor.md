@@ -7,7 +7,8 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R7 đã merge; chưa xuất APK | Huy chốt đóng gói 1.3.0 |
-| Cửu Cung và Tụ Linh ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md)) | ChatGPT | CT1 concept Huy chốt; CT2–CT3 PR #110 CI xanh 3276/3276; CT4 chưa làm | [Claude review CT2–CT3](requests/gpt_review-v3-ct23-cuu-cung-tu-linh_20270102_v1.md), Huy duyệt merge |
+| Cửu Cung và Tụ Linh ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md)) | ChatGPT | CT1 concept Huy chốt; CT2–CT3 PR #110 CI xanh 3276/3276; CT4 chưa làm | [Claude review đạt](completed/gpt_review-v3-ct23-cuu-cung-tu-linh_20270102_v1.md), chờ Huy duyệt merge |
+| Chạm đúp quanh nút Thăng Hoa ([request](requests/claude_v3-cham-dup-thang-hoa_20270102_v1.md)) | ChatGPT | H3a, H3b chưa sửa; có bản sửa gợi ý đã chạy thử | Huy phân công, làm sau khi #110 merge |
 
 ## Đã dừng (V2)
 
@@ -26,7 +27,9 @@ Huy dừng V2 lúc 15:16 ngày 02-01-2027 ([V2-STOP](decision.md)). Không làm 
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
-| [#110](https://github.com/tth3007/abyssal-singularity/pull/110) | ChatGPT / Codex Astra High | CT2–CT3 logic Cửu Cung/Tụ Linh, save schema3/migration, CI 3276/3276 exact head `d43d25d`; [review](requests/gpt_review-v3-ct23-cuu-cung-tu-linh_20270102_v1.md), chưa merge/CT4/APK. |
+| [#110](https://github.com/tth3007/abyssal-singularity/pull/110) | Claude | [Review CT2–CT3](completed/gpt_review-v3-ct23-cuu-cung-tu-linh_20270102_v1.md) tại `d43d25d`: đạt; 12.000 bước ngẫu nhiên và 24 save cũ (bản chính, bản sao) không sai lệch. Chưa merge, chờ Huy |
+| không có PR | Claude | Kiểm nút Thăng Hoa bằng chạm thật tại `63ef27b` và `d43d25d`: có lỗi chạm đúp. Chạm 2 mua luôn cấp, hoặc tự Thăng Hoa khi vừa lên cấp tối đa. Tạo [request sửa](requests/claude_v3-cham-dup-thang-hoa_20270102_v1.md) |
+| [#110](https://github.com/tth3007/abyssal-singularity/pull/110) | ChatGPT / Codex Astra High | CT2–CT3 logic Cửu Cung/Tụ Linh, save schema3/migration, CI 3276/3276 exact head `d43d25d`; [review](completed/gpt_review-v3-ct23-cuu-cung-tu-linh_20270102_v1.md), chưa merge/CT4/APK. |
 | [#109](https://github.com/tth3007/abyssal-singularity/pull/109) | Claude | [Review HD4 lần 2](completed/gpt_review-v3-hd4-h2b_20270102_v1.md) tại `94de796`: đạt, hết lỗi chạm đúp "Mở Ấn". Huy cho tự merge, merge release3 `63ef27b`. Phá Phong Ấn và Ấn Lệnh xong (HD1–HD4), chưa APK |
 | [#109](https://github.com/tth3007/abyssal-singularity/pull/109) | ChatGPT / Dot | H2b sửa guard unlock → upgrade, 29 test chạm thật mới, local và CI 2965/2965 tại `94de796`; [review lần 2](completed/gpt_review-v3-hd4-h2b_20270102_v1.md). Chưa merge/APK. |
 | [#109](https://github.com/tth3007/abyssal-singularity/pull/109) | Claude | [Review HD4](completed/gpt_review-v3-hd4-an-lenh-ui_20270102_v1.md) tại `278c060`: 26 ảnh, lưới, popup Ấn Lệnh, GM N1–N3 đạt. Chưa đạt H2: chạm đúp "Mở Ấn" mua luôn cấp, nấc MAX tiêu hết Tinh Hoa. Tạo [request sửa](completed/claude_v3-hd4-cham-dup-mo-an_20270102_v1.md), chưa merge |

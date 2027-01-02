@@ -1,0 +1,53 @@
+extends SceneTree
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	root.content_scale_size = Vector2i(320, 568)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	root.size = Vector2i(720, 1600)
+	Input.emulate_touch_from_mouse = true
+	Input.emulate_mouse_from_touch = true
+	# scenario: start level; 50 = on Thang Hoa, 49 = one level before cap
+	for start in [50, 49]:
+		for mode in LinhAnState.BUY_MODES:
+			for wait in [0, 200, 400]:
+				if start == 49 and wait == 400: continue
+				var save := SaveFixture.new()
+				var st := save.player()
+				st.sigils.kim.level = start
+				st.sigils.kim.stones = BigDecimal.parse("5000")
+				st.essence = BigDecimal.parse("50000")
+				st.buy_mode = mode
+				if not save.seed_save(st): print("seed fail")
+				var main := preload("res://scenes/main.tscn").instantiate()
+				main.time_source = save.clock
+				main.save_root = save.directory
+				main.store_override = save.store
+				root.add_child(main)
+				await process_frame
+				await process_frame
+				var b: Button = main.view._rows[0]._button
+				var out := "start=%d mode=%d wait=%d" % [start, mode, wait]
+				for i in 2:
+					await _tap(b)
+					var a := save.committed().state
+					out += " | tap%d L=%d A=%d TH=%s stone=%s" % [i + 1, a.sigils.kim.level, a.sigils.kim.ascensions, a.essence.serialize(), a.sigils.kim.stones.serialize()]
+					if i == 0: OS.delay_msec(wait)
+				print("PROBE ", out)
+				main.free()
+				save.cleanup()
+	quit()
+
+func _tap(button: Button) -> void:
+	var pos := root.get_stretch_transform() * button.get_global_rect().get_center()
+	for down in [true, false]:
+		var t := InputEventScreenTouch.new()
+		t.index = 0
+		t.position = pos
+		t.pressed = down
+		Input.parse_input_event(t)
+		Input.flush_buffered_events()
+		await process_frame
+	await process_frame
