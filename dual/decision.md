@@ -466,3 +466,9 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-HD1-UI2 | Huy góp ý UI | Đổi tên hiển thị Linh Lệnh thành Ấn Lệnh, tăng padding chữ khỏi viền; đề xuất nút xem danh sách 54 mốc. Dấu phong chuyển ổ khóa, sau phá thành tick xanh; phong 3 hoàn tất mở Ấn, ẩn cả 3 dấu. Thay hiệu ứng dây xích chéo trên icon Ấn chưa mở bằng phương án mới đẹp hơn, trình Huy xem; chưa duyệt concept cuối. Không đổi luật/giá (HD2–HD3 đang chạy); HD4 mới đồng bộ tên hiển thị và tài liệu sau chốt. |
+
+## 2027-01-02 17:24 — Cửu Cung và Tụ Linh cho Phần 1 (task trực tiếp từ Huy, chưa có request)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-HD2 | Chọn "Cửu Cung + Tụ Linh" | Nhánh đích `release3`. Huy chọn hướng trên thẻ. Luật, số tạm và save schema 3 ở PR [#107](https://github.com/tth3007/abyssal-singularity/pull/107) (§1.13 đến §1.15), **chờ Huy duyệt merge**. Chưa được code, chưa tạo request. Không đổi phạm vi schema 2 mà ChatGPT đang làm. Lượt Vàng, Linh Triều, Thiên Tính, Hợp Thạch, Tương Sinh, Ấn Văn: xét sau. |
