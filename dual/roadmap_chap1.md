@@ -4,10 +4,10 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 
 **Cách cập nhật:** ai làm xong hoặc đổi trạng thái thì sửa dòng của mình trong cùng lượt, kèm số PR, và commit thẳng vào `dual`. Trạng thái: Chưa làm, Đang làm, Chờ review, Chờ Huy, Xong.
 
-Cập nhật lần cuối: 02-01-2027 15:20, ChatGPT.
+Cập nhật lần cuối: 02-01-2027 15:23, ChatGPT.
 
 ## Đang chờ Huy
-R4 đang làm từ release3 `569051d`; R6 UI độc lập đang làm song song theo Huy phân công 15:20. R6 tích hợp save sau khi R4 merge; R7 chưa bắt đầu.
+R4 code/CI xong PR #103, chờ Claude C6 review và Huy duyệt exact head. R6 UI độc lập đang làm song song; tích hợp sau R4 merge. R7 chưa bắt đầu.
 
 ## Claude
 
@@ -18,7 +18,7 @@ R4 đang làm từ release3 `569051d`; R6 UI độc lập đang làm song song t
 | C3 | Request và số đối chiếu cho ChatGPT | C1 | Xong |
 | C4 | Review bootstrap và CI | G1 | Xong, [đạt](completed/gpt_review-v3-bootstrap-r1_20270102_v1.md) tại `d8dfe54` |
 | C5 | Review logic và config, đối chiếu số | G2, G3 | C5a R2 xong, [đạt](completed/gpt_review-v3-linh-an-config-r2_20270102_v1.md) tại `72215b7`; C5b R3 xong, [đạt](completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md) tại `6f6b539` |
-| C6 | Review save và offline | G4 | Chưa làm |
+| C6 | Review save và offline | G4 | Chờ review [PR #103](requests/gpt_review-v3-linh-an-save-r4_20270102_v1.md) |
 | C7 | Kiểm duyệt ảnh UI VI (EN pending) | G6 | Chưa làm |
 | C8 | So nhịp của code thật với mô phỏng, báo Huy nếu lệch mốc 2 giờ | G3, G4, G6, G7 | Chờ hoàn thành chapter; tái sử dụng kết quả R3 nếu giá/công thức không đổi (V3-PACING-GATE) |
 
@@ -29,7 +29,7 @@ R4 đang làm từ release3 `569051d`; R6 UI độc lập đang làm song song t
 | G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Xong, PR #100 merge `c6e8b63` |
 | G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Xong, PR #101 merge `a16573a` |
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Xong, PR #102 merge `569051d` |
-| G4 | Save và offline | R4 | G3 | Đang làm, Codex Astra High, base `569051d` |
+| G4 | Save và offline | R4 | G3 | Code/CI xong PR #103, 1.003/1.003, head `e1f1e65`; chờ C6/Huy |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
 | G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | Đang làm độc lập song song G4, Dot, base `569051d` |
 | G7 | Công cụ QA | R7 | G4 | Chưa làm |
