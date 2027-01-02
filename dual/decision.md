@@ -481,7 +481,7 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | V3-P1-HD1-LOCK-A | Huy chốt A | Ấn chưa mở dùng vòng phong ấn tím mỏng, icon mờ, ổ khóa nhỏ góc dưới phải; bỏ dây xích chéo trên Ấn. Dấu phá phong là 3 ổ khóa, tick xanh khi phá, ẩn cả 3 khi mở. Footer giữ cũ trừ yêu cầu sau. |
 | V3-P1-HD1-COMPACT | Huy yêu cầu thu gọn Ấn Lệnh | Nút Danh sách đổi thành icon danh sách nhỏ; vẫn đủ hitbox 44. Thu gọn bố cục/chữ có padding; gửi concept mới để chốt. HD2–HD3 đang code, không thay logic hoặc save. |
 
-## 2027-01-02 17:27 — Merge PR #107, giao Cửu Cung và Tụ Linh ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md))
+## 2027-01-02 17:27 — Merge PR #107, giao Cửu Cung và Tụ Linh ([request](completed/claude_v3-cuu-cung-tu-linh_20270102_v1.md))
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
@@ -517,20 +517,20 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | V3-P1-HD4-START | Bắt đầu HD4 | #108 đã Claude đạt HD-A–E và Huy merge `f59ba3854ba957882e711f46ace11207be1d4aa6`. HD4 theo UI vòng 4 + GRID, sửa N1–N3 và H1–H2 (chặn chạm nhanh lần 2 đối với phá phong / nhận thưởng; no stale/accidental double commit), Dot trực tiếp từ latest release3, branch features/new-v3-an-lenh-hd4. Giữ correctness/save, test và ảnh VI 2 kích thước, review/merge theo workflow. Không mở CT, không APK/pacing. |
 
 
-## 2027-01-02 17:39 — CT1 concept ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md))
+## 2027-01-02 17:39 — CT1 concept ([request](completed/claude_v3-cuu-cung-tu-linh_20270102_v1.md))
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-CT1-ASSIGN | Huy chọn A – Duyệt CT1 concept trước | Vẽ CT1 VI 720×1600/1280 bằng Dot song song HD4, theo §1.13–1.15 và HD1 v4/HD4 GRID. Chốt hình trước khi code CT4. Chưa chạy CT2–CT3, chờ HD4 để tránh xung đột và chốt model, không tự code logic/save hay APK/pacing. |
 
 
-## 2027-01-02 17:46 — CT1 chốt ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md))
+## 2027-01-02 17:46 — CT1 chốt ([request](completed/claude_v3-cuu-cung-tu-linh_20270102_v1.md))
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-CT1-UI-FINAL | Huy chọn A – Chốt CT1 concept | Duyệt mẫu VI Tụ Linh/Cửu Cung cả 720×1600/1280, viền vàng Tụ Linh, 3×3 grid 8 đường và chỉ số tổng thưởng/đường gần mốc, tab Đổi Thạch/Cửu Cung, hiệu ứng header lóe nhẹ, nút ghim. Giữ HD1 v4, grid HD4 và khóa A; code CT4 theo mẫu. CT2–CT3 logic + save3 vẫn chờ HD4, chốt model theo workflow; không coi đây là duyệt xuất APK. |
 
-## 2027-01-02 18:03 — CT2–CT3 sau HD4 merge ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md))
+## 2027-01-02 18:03 — CT2–CT3 sau HD4 merge ([request](completed/claude_v3-cuu-cung-tu-linh_20270102_v1.md))
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
@@ -554,7 +554,7 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 |---|---|---|
 | MERGE-110 | Chọn "Merge PR #110" | Nhánh đích `release3`. PR [#110](https://github.com/tth3007/abyssal-singularity/pull/110) head `d43d25d`, đã merge `117ede7`. Logic Cửu Cung, Tụ Linh, save schema 3. Chưa có UI CT4, chưa xuất APK. |
 
-## 2027-01-02 18:55 — CT4 và H3a/H3b ([CT](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md), [H3](requests/claude_v3-cham-dup-thang-hoa_20270102_v1.md))
+## 2027-01-02 18:55 — CT4 và H3a/H3b ([CT](completed/claude_v3-cuu-cung-tu-linh_20270102_v1.md), [H3](completed/claude_v3-cham-dup-thang-hoa_20270102_v1.md))
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|

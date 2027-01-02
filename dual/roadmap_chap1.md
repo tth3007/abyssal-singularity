@@ -4,7 +4,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 
 **Cách cập nhật:** ai làm xong hoặc đổi trạng thái thì sửa dòng của mình trong cùng lượt, kèm số PR, và commit thẳng vào `dual`. Trạng thái: Chưa làm, Đang làm, Chờ review, Chờ Huy, Xong.
 
-Cập nhật lần cuối: 02-01-2027 17:12, Claude.
+Cập nhật lần cuối: 02-01-2027 19:09, ChatGPT.
 
 ## Đang chờ Huy
 R1–R7 đã merge, C8 đạt. Chờ Huy phân công Phá Phong Ấn và Linh Lệnh, và quyết định lúc xuất APK 1.3.0.
@@ -46,7 +46,7 @@ R1–R7 đã merge, C8 đạt. Chờ Huy phân công Phá Phong Ấn và Linh L�
 
 ## Bổ sung: Phá Phong Ấn và Linh Lệnh
 
-Hợp đồng §1.10 đến §1.12, [request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md).
+Hợp đồng §1.10 đến §1.12, [request](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md).
 
 | Mã | Bên làm | Việc | Cần xong trước | Trạng thái |
 |---|---|---|---|---|
@@ -57,14 +57,14 @@ Hợp đồng §1.10 đến §1.12, [request](requests/claude_v3-pha-phong-linh-
 
 ## Bổ sung: Cửu Cung và Tụ Linh
 
-Hợp đồng §1.13 đến §1.15, [request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md).
+Hợp đồng §1.13 đến §1.15, [request](completed/claude_v3-cuu-cung-tu-linh_20270102_v1.md).
 
 | Mã | Bên làm | Việc | Cần xong trước | Trạng thái |
 |---|---|---|---|---|
 | CT1 | ChatGPT | Concept UI VI, Huy duyệt | | Xong, Huy duyệt concept |
 | CT2, CT3 | ChatGPT | Config, logic, save schema 3 | HD2, HD3 | Xong, PR #110 merge `117ede7` |
-| CT4 | ChatGPT | UI và GM QA | CT1, CT3, HD4 | Chưa làm |
-| CT-R | Claude | Review logic, save và UI | CT2 đến CT4 | CT2, CT3 đạt; CT4 chưa tới |
+| CT4 | ChatGPT | UI và GM QA | CT1, CT3, HD4 | Code/CI xong PR #111, H3a/H3b; chờ review/merge |
+| CT-R | Claude | Review logic, save và UI | CT2 đến CT4 | CT2, CT3 đạt; [CT4+H3 chờ review](requests/gpt_review-v3-ct4-h3_20270102_v1.md) |
 
 ## Ngoài Phần 1
 Tự đổi Thạch thuộc Phần 2 Tái Sinh. Dị Điểm và Thiên Thực chưa thiết kế.
