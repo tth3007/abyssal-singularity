@@ -189,3 +189,10 @@ PR #78 đã merge release2 `3c69270`.
 | UI-FONT-R1–R4 | Huy duyệt task | Header số dư 13/12 (màn thấp), thu nhập 11, hệ số 11/10; danh sách Ấn 10, tiêu đề 12; cập nhật UI spec. Giữ bố cục, hàng/vùng chạm 44, icon, formatter và logic. Dot trực tiếp, kiểm VI/EN 720×1600/1280, CI và Claude review; chưa xuất APK. AUTO-LATE vẫn hoãn. |
 
 | UI-FONT-R1–R4-DONE | Code + CI đạt, chờ kiểm duyệt | PR #94 head `ca274373bc3915f5c2b78bc545c810a80a82360d`, quality 53247091794 và Android 53247091796 success; 12 ảnh thật VI/EN, [gpt_review-main-ui-font-size_20270102_v1.md](requests/gpt_review-main-ui-font-size_20270102_v1.md). Không đổi gameplay, save, formatter; chưa APK. |
+
+## 2027-01-02 11:46 — Core V3 / tách nhánh (task trực tiếp từ Huy, chưa có request)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| CORE3-BRANCH | Đã duyệt và tạo nhánh | Tạo `release3` từ release2 đã merge `70652d018a0b4aa55c028dd2803b36c89e52e385` (QA 1.2.4). V3 viết lại core/tính năng; giữ concept UI, khung, viền, kích cỡ và icon V2. V2 tiếp tục độc lập; không merge V3 vào release2 hoặc release. PR #94 đang chờ review ở V2, chưa có trong baseline V3. Nếu đạt sẽ cân nhắc nhận riêng thay đổi UI sau. |
+| CORE3-DESIGN | Định hướng, chưa chốt contract | Thiết kế lại vòng chơi; đề xuất tu luyện/kết hợp Ấn có vai trò riêng, lối chơi theo tổ hợp và tiến hóa, Thiên Thực chiến đấu về sau. Chưa chốt chi tiết tính năng, công thức, giá, mốc, save, APK hay CI V3. Không tự code logic chưa được duyệt. Các request cũ V2 vẫn đúng phạm vi V2. |
