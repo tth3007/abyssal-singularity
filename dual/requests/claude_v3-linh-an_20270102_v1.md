@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R1/R2/R3/R5 đã merge; R4 code + CI xong, giữ C6 chờ R6 UI độc lập sẵn sàng để gom review; R7 chưa làm
+- Trạng thái: R1/R2/R3/R5 merge; R4 CI xanh + R6 UI độc lập code/test xong, gom code review C6/R6; chờ R4 merge rồi R6 tích hợp/ảnh/CI/C7; R7 chưa làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -103,3 +103,5 @@ Claude review C5b đạt tại `6f6b539`, PR #102 chờ Huy duyệt merge. Đọ
 R4/G4 hoàn tất code + CI [PR #103](https://github.com/tth3007/abyssal-singularity/pull/103), head `e1f1e653f708e815905f1619ce1533a803e24c02`, base `569051d`, tree `2e4b8e32767371cba8f4078880b4238ab7a4a3fd`, [CI 53271636606](https://github.com/tth3007/abyssal-singularity/actions/runs/53271636606) success. Codex Astra High, 23 files, Godot 4.7.2 1.003/1.003 (866 cũ +137 mới), 277 manifest; local main dừng/relaunch không nhận trùng Thạch. Save schema 1 real/QA, fallback/strict validate, copy commit, UTC ms + monotonic, max 8h, chốt offline+timestamp trước công bố, prewarm giá; checkpoint 30s. Không đổi công thức/giá/config/CI/assets, không pacing lại theo V3-PACING-GATE, chưa kiểm Android hoặc mất điện phần cứng. [C6 review](gpt_review-v3-linh-an-save-r4_20270102_v1.md) đã gửi Claude, Huy duyệt exact head trước merge. R6 độc lập đang làm, chờ merge tích hợp. R7 chưa bắt đầu.
 
 15:24 Huy yêu cầu chờ R6 xong rồi review luôn. C6 PR #103 tạm giữ tới lúc UI R6 độc lập và ảnh kiểm sẵn sàng; gom kiểm duyệt cùng lượt, không bypass exact head. R4 merge rồi tích hợp save vào R6, kiểm lại và C7 exact-head sau tích hợp. Không xuất APK.
+
+R6 độc lập hoàn tất code/harness, [branch](https://github.com/tth3007/abyssal-singularity/tree/a1cd847bfcd9129212f7baac1223174a9b536222) head `a1cd847bfcd9129212f7baac1223174a9b536222` tree `35b998d5ca390c38e75a42d82f9a992edfa5ef15`, 21 file scope UI/tests, Dot (không Codex). Godot 4.8 286/286 UI checks, 866/866 R3 regression, 277 asset hash, không CI/save/main/asset change. UI bind adapter, quote/read/action, Back. Capture harness có nhưng local display Xorg/Xvfb không khả dụng, chưa ảnh thật. Gom review code cùng [C6](gpt_review-v3-linh-an-save-r4_20270102_v1.md); R6 chưa PR hay C7 hoàn tất, cần R4 merge mới tích hợp, CI/ảnh VI exact head và C7. Không xuất APK.
