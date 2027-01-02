@@ -66,10 +66,12 @@ func setup(item: SigilDefinition, index: int) -> void:
 func _pressed() -> void:
 	if _action.is_empty() or _button.disabled:
 		return
+	# The final seal immediately changes this button to an upgrade action.
+	# Keep its guard across that transition, without rate-limiting normal upgrades.
+	var now := Time.get_ticks_msec()
+	if now < _next_tap:
+		return
 	if _action == "unlock":
-		var now := Time.get_ticks_msec()
-		if now < _next_tap:
-			return
 		_next_tap = now + TAP_GUARD_MS
 	intent.emit(_action, definition.id)
 

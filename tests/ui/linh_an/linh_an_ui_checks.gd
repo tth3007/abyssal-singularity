@@ -171,6 +171,7 @@ func _run() -> void:
 	await _test_real_touch()
 	view.free()
 	await _touch_seal()
+	await _test_open_rapid_tap()
 	await _test_claim_main()
 	await preload("res://tests/ui/linh_an/linh_an_lifecycle_checks.gd").new().run(self, check)
 	print("R6 standalone UI: %d/%d" % [checks - failures, checks])
@@ -357,3 +358,72 @@ func _test_claim_main() -> void:
 	check(save.committed().state.broken_seals == 2, "next seal after guard")
 	main.free()
 	check(save.cleanup(), "clean milestone fixture")
+
+
+## H2b: a paid final seal changes the same button's action from unlock to upgrade.
+func _test_open_rapid_tap() -> void:
+	for mode: int in LinhAnState.BUY_MODES:
+		var save := SaveFixture.new()
+		var initial := save.player()
+		initial.broken_seals = 2
+		initial.essence = BigDecimal.parse("1000" if mode != 100 else "100000")
+		initial.sigils.kim.stones = BigDecimal.parse("50")
+		initial.buy_mode = mode
+		check(save.seed_save(initial), "H2b seed funded final seal mode %s" % mode)
+		var main := preload("res://scenes/main.tscn").instantiate()
+		main.time_source = save.clock
+		main.save_root = save.directory
+		main.store_override = save.store
+		root.add_child(main)
+		await process_frame
+		await process_frame
+		var button: Button = main.view._rows[1]._button
+		await _gesture(button, 0)
+		var opened := save.committed().state
+		var balance := opened.essence
+		var expected := initial.essence.subtract(BigDecimal.parse("20"))
+		check(opened.sigils.moc.level == 1 and opened.broken_seals == 0 and
+			balance.compare(expected) == 0 and opened.sigils.kim.stones.serialize() == "40",
+			"H2b only final seal paid mode %s" % mode)
+		var quote: LinhAnQuote = main.session.quote("upgrade", "moc", mode)
+		check(quote != null and quote.can_apply and not button.disabled,
+			"H2b next upgrade is affordable mode %s" % mode)
+		var paid_bytes := save.bytes()
+		var paid_writes := save.store.writes
+		await _gesture(button, 0)
+		var after_double := save.committed().state
+		check(after_double.sigils.moc.level == 1 and after_double.essence.compare(balance) == 0 and
+			save.bytes() == paid_bytes and save.store.writes == paid_writes,
+			"H2b rapid second touch cannot buy or save mode %s" % mode)
+		OS.delay_msec(400)
+		await _gesture(button, 0)
+		var after_wait := save.committed().state
+		check(after_wait.sigils.moc.level == 1 + quote.levels and
+			after_wait.essence.compare(balance.subtract(quote.cost)) == 0,
+			"H2b intentional touch after guard buys exact quote mode %s" % mode)
+		main.free()
+		check(save.cleanup(), "H2b clean fixture mode %s" % mode)
+
+	# Rapid upgrade clicks on an already-open sigil are not rate limited.
+	var save := SaveFixture.new()
+	var initial := save.player()
+	initial.essence = BigDecimal.parse("1000")
+	check(save.seed_save(initial), "H2b seed pre-opened upgrade")
+	var main := preload("res://scenes/main.tscn").instantiate()
+	main.time_source = save.clock
+	main.save_root = save.directory
+	main.store_override = save.store
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	var button: Button = main.view._rows[0]._button
+	var expected := initial.essence
+	for level in range(2, 5):
+		var quote: LinhAnQuote = main.session.quote("upgrade", "kim", 1)
+		expected = expected.subtract(quote.cost)
+		await _gesture(button, 0)
+		var committed := save.committed().state
+		check(committed.sigils.kim.level == level and committed.essence.compare(expected) == 0,
+			"H2b ordinary rapid upgrade remains responsive level %d" % level)
+	main.free()
+	check(save.cleanup(), "H2b clean ordinary upgrade fixture")
