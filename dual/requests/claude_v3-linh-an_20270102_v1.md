@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R1/R2/R3/R5 đã merge, R4 sẵn sàng chờ Huy phân công; R4/R6/R7 chưa làm
+- Trạng thái: R1/R2/R3/R5 đã merge; R4 đang làm (ChatGPT/Codex Astra High); R6/R7 chưa làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -86,3 +86,5 @@ R3/G3 hoàn tất code + CI [PR #102](https://github.com/tth3007/abyssal-singula
 Claude review C5b đạt tại `6f6b539`, PR #102 chờ Huy duyệt merge. Đọc 4 lưu ý cho R4 và R6 trong [review C5b](../completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md) trước khi code.
 
 15:09 Huy duyệt merge PR #102, release3 `569051d`. R4 làm từ commit này khi Huy phân công.
+
+15:11 Huy phân công R4/G4. Base release3 `569051dce14bdd1e50c43961c7dbbac158d3362d`, branch `features/new-v3-linh-an-save-r4`. Codex GPT-6.3 Astra High, scope §1.6–1.7, V3-LA-SAVE-OFF và các lưu ý C4/C5b. Giữ test fixture/biên online-offline, save/corruption/atomicity, UTC ms; không chạy lại mô phỏng theo V3-PACING-GATE. C6 + Huy duyệt exact head trước merge, R6/R7 chưa làm.
