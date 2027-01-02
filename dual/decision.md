@@ -264,3 +264,11 @@ Nhánh đích: `release3`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-LA-ASSIGN | Duyệt task team | Huy phân công ChatGPT, yêu cầu vẽ UI và trình đề xuất để xem trước; không code UI trước khi Huy duyệt concept. Bắt đầu R5/G5 trên dual, code PR target release3. R1–R4/R7 không thay đổi scope. |
+
+## 2027-01-02 13:59 — [claude_v3-linh-an_20270102_v1.md](requests/claude_v3-linh-an_20270102_v1.md), concept R5 vòng 2
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-VI | Duyệt VI trước, EN PENDING | Không cần code/xuất ảnh UI EN trong Phần 1 đợt hiện tại; giữ khả năng localization sau, không ghi EN là đã xong. Quyết định này thay phần yêu cầu ảnh EN của R6/điều kiện xong trong request. |
+| V3-LA-HDR2 | Duyệt chỉnh header | Bỏ toàn bộ chữ header (không đổi số liệu/đơn vị), giữ icon và số; Đổi Thạch dùng icon, nút nhỏ gọn hơn; Cài đặt nằm sau nút Đổi Thạch trong hàng header. Giữ line ngang và lưới 3×3. |
+| V3-LA-EXCHANGE2 | Duyệt chỉnh concept bảng Đổi Thạch | Đổi icon Đổi Thạch, thu gọn phần dưới. Mẫu v2 cần Huy xem trước R6. Chưa duyệt bộ icon Ấn/Thạch hoặc layout cuối. |
