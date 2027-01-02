@@ -601,3 +601,5 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-114 | Huy chọn A – Duyệt merge và ký APK | [PR #114](https://github.com/tth3007/abyssal-singularity/pull/114) exact head `162de13fc4a96cbffe6dcd9df2b36f1be3a5f0ee`, CI 2/2 xanh (4314/4314, build + resource smoke + ký fixture). Khi Claude review đạt thì merge release3 và ký QA 1.3.0/vc19 theo V3-APK-130. Không phát hành public; Dot verify artifact signed và giao APK. |
+
+PR #114 Huy đã merge lúc 20:16, release3 `dcfc28184698bc229868ef76a2effc087a742ce7`, tree đúng `bf1348aedb164de97ed38d2be83986eebad17c3a`. Build Android push 53302613112 đạt, job sign-qa bị environment protection từ chối `release3`. Đã báo Huy thêm nhánh và giữ các nhánh cũ; chưa xuất APK ký ổn định.

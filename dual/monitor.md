@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | Phần 1 và H5 đã merge; [PR #114](https://github.com/tth3007/abyssal-singularity/pull/114) đóng gói QA 1.3.0/vc19 | CI 2/2 xanh, 4314/4314; [review](requests/gpt_review-v3-android-qa-130_20270102_v1.md), Claude review đạt tại `162de13`; chờ Huy xác nhận merge, sau đó ký ổn định |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | Phần 1 và H5 đã merge; [PR #114](https://github.com/tth3007/abyssal-singularity/pull/114) đóng gói QA 1.3.0/vc19 | Đã merge `dcfc281` sau [review đạt](completed/gpt_review-v3-android-qa-130_20270102_v1.md); build push 53302613112 đạt ; Huy thêm `release3` vào `qa-signing`, sau đó rerun riêng job ký |
 | Chạm đúp "Thử lại" ở màn lỗi save đổi nhầm Ấn Tụ Linh ([request](requests/claude_v3-cham-dup-thu-lai_20270102_v1.md)) | ChatGPT | H6 chưa làm; rất nhẹ, không chặn APK | Huy phân công |
 
 ## Đã dừng (V2)
