@@ -390,3 +390,9 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-LA-R7-ASSIGN | Huy phân công R7 | "Vậy start r7 luôn đi bạn". Base latest release3 `6378fa22d8c178ddc4abf1de0d20b82e91c35f5b`, nhánh riêng `features/new-v3-linh-an-qa-r7`, Dot. R7 chỉ QA V3: chỉnh Tinh Hoa/9 Thạch, cấp/Thăng Hoa, tua thời gian, reset QA; validate và lưu nguyên tử, chỉ namespace QA, không đụng save real/V1/V2, public không có GM. Xây service/harness độc lập không sửa các file R6 đang làm, sau R6 merge mới nối UI/main; concept GM xem trước khi code UI. Giữ formula/save schema, test hồi quy, không pacing lại, không APK cho tới khi Huy yêu cầu. |
+
+## 2027-01-02 16:23 — Concept GM R7 (request claude_v3-linh-an_20270102_v1)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-GM-UI | Huy chọn A – Chốt GM 3 tab | Giữ concept khung/viền/font/padding V2, VI only. 3 tab: **Kịch bản** (preset QA hợp lệ), **Tài nguyên** (Tinh Hoa + 9 Thạch, input trống không số placeholder), **Ấn & thời gian** (chọn Ấn, cấp và Thăng Hoa, tua 5 phút/1 giờ/8 giờ). Reset QA có xác nhận và Đóng GM ghim cuối body. Icon GM nhỏ trong Cài đặt, chỉ QA V3, không xuất hiện ở public/real; một save QA đang chơi, không switch save. Kéo dọc đúng chuẩn, không đụng header/footer. Cho phép code UI GM theo mẫu này; R7 độc lập, nối sau R6 merge. |
