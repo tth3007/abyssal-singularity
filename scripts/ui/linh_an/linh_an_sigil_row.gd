@@ -7,6 +7,8 @@ const S = preload("res://scripts/ui/linh_an/linh_an_ui_skin.gd")
 const HEIGHT := 56
 const WIDTH := 290
 var definition: SigilDefinition
+# Inject the parent input gate so a swallowed tap cannot arm the row guard.
+var action_allowed: Callable
 var _index: int
 var _icon: TextureRect
 var _focus_button: LinhAnScrollButton
@@ -91,6 +93,8 @@ func setup(item: SigilDefinition, index: int) -> void:
 
 func _pressed() -> void:
 	if _action.is_empty() or _button.disabled:
+		return
+	if action_allowed.is_valid() and not bool(action_allowed.call()):
 		return
 	# Guard any transition of this same CTA (unlock, ascend, or upgrade to cap).
 	# Consecutive upgrades with unchanged action remain immediate.

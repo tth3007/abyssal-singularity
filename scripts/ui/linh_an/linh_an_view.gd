@@ -13,6 +13,7 @@ const HEADER_HEIGHT := 124.0
 const BODY_Y := 140.0
 const FOOTER_HEIGHT := 50.0
 const FOOTER_GAP := 8.0
+const CLOSE_GUARD_MS := 350
 
 var _adapter: LinhAnUIAdapter
 var _surface: Control
@@ -44,6 +45,8 @@ var _gm_enabled := false
 var _save_warning: Panel
 var _last_key := ""
 var _refresh_elapsed := 0.0
+# Suppress click-through after the player closes a modal with a button.
+var _closed_until := 0
 
 
 func bind(adapter: LinhAnUIAdapter, gm_enabled := false) -> void:
@@ -91,13 +94,13 @@ func _build() -> void:
 	_exchange.name = "ExchangeView"
 	_overlay.add_child(_exchange)
 	_exchange.setup(_adapter)
-	_exchange.closed.connect(close_popup)
+	_exchange.closed.connect(_close_by_tap)
 	_exchange.intent.connect(_dispatch)
 	_claims = LinhAnClaimView.new()
 	_claims.name = "AnLenhView"
 	_overlay.add_child(_claims)
 	_claims.setup(_adapter)
-	_claims.closed.connect(close_popup)
+	_claims.closed.connect(_close_by_tap)
 	_claims.intent.connect(_dispatch)
 	_claims.hide()
 	_settings = S.panel(_overlay, Rect2(10, 0, 300, 160))
@@ -108,7 +111,7 @@ func _build() -> void:
 	S.label(_settings, "Ngôn ngữ", Rect2(16, 55, 126, 37), 11)
 	S.label(_settings, "Tiếng Việt", Rect2(150, 55, 133, 37), 11, S.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	var close := S.button(_settings, Rect2(105, 106, 90, 44), "Đóng", false, false)
-	close.pressed.connect(close_popup)
+	close.pressed.connect(_close_by_tap)
 	if _gm_enabled:
 		_settings.size.y = 210
 		close.position.y = 156
@@ -197,6 +200,7 @@ func _build_body() -> void:
 		var row := LinhAnSigilRow.new()
 		list.add_child(row)
 		row.setup(_adapter.config.sigils[i], i)
+		row.action_allowed = func() -> bool: return not _blocking and not _overlay.visible and not _close_guarded()
 		row.intent.connect(func(action: String, id: String) -> void: _dispatch(action, id, _adapter.mode()))
 		_rows.append(row)
 
@@ -309,7 +313,7 @@ func refresh(force := false) -> void:
 
 
 func _dispatch(action: String, id: String, selection: int) -> void:
-	if _blocking or _settings.visible:
+	if _blocking or _settings.visible or _close_guarded():
 		return
 	var exchange_action := action in ["percent", "keep", "exchange", "exchange_all"]
 	if action == "claim":
@@ -344,7 +348,7 @@ func _release_focus() -> void:
 
 
 func open_claims() -> void:
-	if _blocking or _overlay.visible:
+	if _blocking or _overlay.visible or _close_guarded():
 		return
 	_release_focus()
 	_overlay.color = Color(0, 0, 0, 0.88)
@@ -354,7 +358,7 @@ func open_claims() -> void:
 
 
 func open_exchange() -> void:
-	if _blocking or _overlay.visible:
+	if _blocking or _overlay.visible or _close_guarded():
 		return
 	_release_focus()
 	_settings.hide()
@@ -366,7 +370,7 @@ func open_exchange() -> void:
 
 
 func open_settings() -> void:
-	if _blocking or _overlay.visible:
+	if _blocking or _overlay.visible or _close_guarded():
 		return
 	_release_focus()
 	_exchange.hide()
@@ -389,6 +393,19 @@ func unmount_gm(control: Control) -> void:
 	_surface.remove_child(control)
 	control.queue_free()
 	set_blocking_overlay(false)
+
+
+func _close_guarded() -> bool:
+	return Time.get_ticks_msec() < _closed_until
+
+
+func _close_by_tap() -> void:
+	if _blocking or not _overlay.visible:
+		return
+	# Arm before removing the input blocker. No purchase, focus, mode or modal
+	# open may reach the main screen until the tap sequence has ended.
+	_closed_until = Time.get_ticks_msec() + CLOSE_GUARD_MS
+	close_popup()
 
 
 func close_popup() -> void:
