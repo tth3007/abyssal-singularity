@@ -1,7 +1,7 @@
 # Roadmap — Core V3
 | ID | Scope | Status |
 |---|---|---|
-| V3-000 | Asset-only baseline + docs, user-approved | PENDING MERGE |
+| V3-000 | Asset-only baseline + docs, user-approved | DONE (PR #95, `8b20ee7`) |
 | V3-001 | Vision / concept và vòng chơi chính | PENDING |
 | V3-002 | GDD, công thức, mốc và mô phỏng pacing | PENDING |
 | V3-003 | Kiến trúc, data, save namespace, offline và tests | PENDING |
