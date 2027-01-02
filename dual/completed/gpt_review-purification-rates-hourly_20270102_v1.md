@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Hoàn thành, **Đạt** R1–R3 tại `ad07c45`. Chưa merge, chờ Huy duyệt.
+- Trạng thái: Hoàn thành, **Đạt** R1–R3 tại `ad07c45`. Huy duyệt, đã merge `6372251`.
 - [PR #92](https://github.com/tth3007/abyssal-singularity/pull/92), head `ad07c4513817e6429afa26569658dc991d2f8375`, base `199c97263fb5073885f5c0f86b75770a54697750`, tested tree `bffd58bbf5fab0ecbfe8f250f73a0773ae462d69`, mergeable.
 - CI exact head 2/2 xanh [Project quality 53238839575](https://github.com/tth3007/abyssal-singularity/actions/runs/53238839575), [Android 53238839583](https://github.com/tth3007/abyssal-singularity/actions/runs/53238839583).
 - [Artifact gốc 18441561974](https://github.com/tth3007/abyssal-singularity/actions/runs/53238839575/artifacts/18441561974); ZIP SHA256 `965528e8d3456d834f24f2d5ae4bdd5e1b77fc0fa0c75a2bfa8c2f30d2bc9bde` đã xác minh, 20 PNG gốc từ CI đúng head, so khớp từng blob; không dùng ảnh máy hay save của Huy.

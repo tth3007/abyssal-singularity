@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Hoàn thành; Claude review đạt tại `ad07c45`, chờ Huy duyệt merge.
+- Trạng thái: Hoàn thành; Claude review đạt tại `ad07c45`, Huy duyệt, đã merge `6372251`.
 - Dựa trên: `release2` commit `199c97263fb5073885f5c0f86b75770a54697750` (đã có PR #91)
 
 ## Mục đích

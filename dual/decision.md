@@ -155,3 +155,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | TH-B-CODE | Duyệt task team R1–R3 | Huy phân công ChatGPT triển khai B: R1 Codex GPT-6.3 Astra High; R2/R3 Dot. Một PR vào release2, không đổi giá hay save schema, online/offline snapshot giữ nguyên, icon đầu ra và /giờ đồng bộ Nguyên Năng. CI chính xác, Claude review logic/UI rồi Huy duyệt merge vì đổi số cân bằng. Chưa xuất APK. |
+
+## 2027-01-02 10:08 — [gpt_review-purification-rates-hourly_20270102_v1.md](completed/gpt_review-purification-rates-hourly_20270102_v1.md), PR #92
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-92 | Duyệt "Merge", đã merge | PR #92 head `ad07c45` merge vào `release2` tại `6372251`. Hệ số TH-B2 và hiển thị TH-B3 đã vào code. Chưa xuất APK, chờ Huy yêu cầu. |
