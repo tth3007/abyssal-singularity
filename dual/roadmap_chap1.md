@@ -55,5 +55,16 @@ Hợp đồng §1.10 đến §1.12, [request](requests/claude_v3-pha-phong-linh-
 | HD4 | ChatGPT | UI và GM QA | HD1, HD3 | Chưa làm |
 | HD-R | Claude | Review logic, save và UI | HD2 đến HD4 | Chưa làm |
 
+## Bổ sung: Cửu Cung và Tụ Linh
+
+Hợp đồng §1.13 đến §1.15, [request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md).
+
+| Mã | Bên làm | Việc | Cần xong trước | Trạng thái |
+|---|---|---|---|---|
+| CT1 | ChatGPT | Concept UI VI, Huy duyệt | | Chưa làm, chờ Huy phân công |
+| CT2, CT3 | ChatGPT | Config, logic, save schema 3 | HD2, HD3 | Chưa làm |
+| CT4 | ChatGPT | UI và GM QA | CT1, CT3, HD4 | Chưa làm |
+| CT-R | Claude | Review logic, save và UI | CT2 đến CT4 | Chưa làm |
+
 ## Ngoài Phần 1
 Tự đổi Thạch thuộc Phần 2 Tái Sinh. Dị Điểm và Thiên Thực chưa thiết kế.

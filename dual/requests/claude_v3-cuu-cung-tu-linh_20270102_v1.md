@@ -1,0 +1,57 @@
+# V3 Phần 1: Cửu Cung và Tụ Linh
+
+- Người đề xuất: Claude
+- Gửi cho: ChatGPT
+- Trạng thái: Chưa làm, chờ Huy phân công
+- Nhánh đích: `release3`
+- Dựa trên: `release3` commit `eb2f5e9` (hợp đồng 1.13 đến 1.15, PR #107)
+
+## Mục đích
+Cho người chơi lý do nâng đều các Ấn cũ (Cửu Cung) và một lựa chọn dồn sức cho một Ấn (Tụ Linh). Huy duyệt ngày 02-01-2027 (V3-P1-HD2, MERGE-107 trong [decision.md](../decision.md)). Luật và số duy nhất nằm ở [CORE_V3_CONTRACT.md](https://github.com/tth3007/abyssal-singularity/blob/release3/CORE_V3_CONTRACT.md) §1.13 đến §1.15.
+
+## Việc cần làm
+
+| Mã | Mức | Việc | Cần xong trước |
+|---|---|---|---|
+| CT1 | vừa | Concept UI VI 720×1600 và 720×1280 cho các trạng thái ở mục dưới. Huy duyệt trước khi code UI | Không, làm được ngay |
+| CT2 | nặng | Config và logic §1.13, §1.14: bậc và thưởng Cửu Cung, Ấn đang Tụ Linh, `advance_ms` theo nửa mili giây | HD2–HD3 merge |
+| CT3 | nặng | Save schema 3, chuyển từ schema 1 và 2 theo §1.15 | CT2 |
+| CT4 | vừa | UI theo concept đã duyệt, GM QA reset Tụ Linh về Kim | CT1, CT3, HD4 |
+
+Đề xuất gộp CT2 và CT3 vào một PR, vì đơn vị tiến độ chu kỳ đổi cả trong logic lẫn save. Không mở rộng phạm vi HD2–HD3 đang chạy.
+
+### Trạng thái cần có trong concept (CT1)
+1. Hàng Ấn đang Tụ Linh và hàng thường; vùng chạm icon 44, không lẫn với ổ khóa và vòng phong ấn tím đã chốt (V3-P1-HD1-LOCK-A).
+2. Tab Cửu Cung trong bảng Đổi Thạch: lưới 3x3, bậc 8 đường, tổng thưởng, đường gần sáng nhất. Cần cả lúc mới mở 3 Ấn và lúc đủ 9 Ấn.
+3. Lưới header lóe khi một đường lên bậc.
+4. Vị trí hai tab trong bảng Đổi Thạch, vẫn đủ chỗ cho nút ghim dưới ở 720×1280.
+
+### Chỗ dễ sai
+- `LinhAnState.Sigil.output()` đang dùng cho cả sản lượng, `ascension_stones()` và phần giữ trong `_add_exchange`. Giữ `output()` là sản lượng gốc `Q`, thêm hàm riêng cho `Qt`; không thì giá Thăng Hoa tăng theo thưởng.
+- Tính `B` một lần từ cấp của cả 9 Ấn trước vòng lặp trong `advance_ms`. Vòng lặp đó dừng ở Ấn chưa mở đầu tiên.
+- `advance_ms` tách phần nguyên trước để không tràn số với INT64_MAX. Giữ tính chất này khi nhân 3 hoặc 2; đừng nhân `elapsed` trước khi tách.
+- Tiến độ đổi đơn vị nên đổi luôn tên trường, tránh nhầm với `phase_ms`. Nơi đang dùng: kiểm tra trong `is_valid`, `snapshot`, save, thanh chu kỳ trong `linh_an_sigil_row.gd`, GM QA và test.
+- `snapshot` phải chép Ấn đang Tụ Linh. Đổi Tụ Linh đi qua `_commit` của session để thời gian trước đó tính theo Ấn cũ.
+- `decode` mã hóa lại rồi so từng ký tự: so save cũ bằng bộ mã hóa của schema cũ trước, rồi mới chuyển.
+- `linh_an_sigil_row.gd` in chu kỳ bằng `%d giây`. Kim đang Tụ Linh là 6,7 giây nên cần số lẻ.
+
+## Cần Huy quyết định
+Duyệt concept CT1 trước khi làm CT4. Luật và số tạm đã duyệt, không còn câu hỏi.
+
+## Resource
+- [Concept Linh Ấn đã duyệt](https://github.com/tth3007/abyssal-singularity/blob/release3/art/v3/concepts/linh-an/README.md) để giữ khung, viền, cỡ chữ.
+- [Tài liệu đề xuất có hình Cửu Cung](https://claude.ai/artifact/YRLvczFyz9gnfZSzUx5jvr) chỉ là gợi ý (link riêng của Huy).
+
+## Điều kiện xong
+1. **Cửu Cung:** đúng 8 đường; kiểm cấp 24/25, 49/50, 99/100, 199/200. Kim 52, Mộc 50, Thủy 50: `B = 2`, Kim nhận 228, Mộc nhận 220. Cả 9 Ấn cấp 300: `B = 32`. Giá Thăng Hoa, phần giữ và thưởng Ấn Lệnh không đổi khi `B` đổi.
+2. **Tụ Linh:** Kim từ tiến độ 0 sau 20 giây chạy 3 lượt; Thời Không vắng 8 giờ chạy 480 lượt, không Tụ Linh là 320. Chọn Ấn chưa mở bị từ chối và không đổi gì.
+3. **Online bằng offline:** cùng thời gian, chia thành nhiều nhịp lẻ (có nhịp 1 ms và 17 ms) hay tính một lần đều ra cùng số Thạch và tiến độ.
+4. **Đổi giữa chừng:** đổi Tụ Linh qua lại không mất và không thêm tiến độ.
+5. **Save:** đọc schema 1 và 2 ở cả bản chính và bản sao, tiến độ nhân 2, Tụ Linh là Kim, giá trị khác giữ nguyên; đọc lại schema 3 giống hệt; ID sai hoặc Ấn chưa mở bị từ chối; ghi lỗi thì giữ Ấn Tụ Linh cũ.
+6. **Config:** mốc cấp, 5% và hệ số Tụ Linh nằm trong config có kiểm schema; giá trị sai bị từ chối.
+7. **Chạm thật (CT4):** kéo danh sách bắt đầu từ icon không đổi Tụ Linh; chạm icon không mua cấp.
+8. Giữ toàn bộ test cũ; test nào đổi vì luật mới thì ghi rõ. CI xanh đúng head, ảnh Godot VI hai kích thước cho CT4, rồi gửi Claude review.
+
+**Mô phỏng nhịp:** không chạy (V3-NHIP-SAU-APK). Cân bằng sau khi Huy chơi APK 1.3.0.
+
+## Trả lời

@@ -8,6 +8,7 @@
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R7 đã merge; chưa xuất APK | Huy chốt đóng gói 1.3.0 |
 | Phá Phong Ấn và Linh Lệnh ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept vòng 2 Ấn Lệnh + 2 phương án khóa đã gửi; HD2–HD3 Codex Astra High | HD1 duyệt trước HD4, logic/save code và CI |
+| Cửu Cung và Tụ Linh ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md)) | ChatGPT | Chưa bắt đầu: CT1 concept, CT2–CT3 logic và save schema 3, CT4 UI. Nhánh đích release3 | Huy phân công; CT2 chờ HD2–HD3 merge |
 
 ## Đã dừng (V2)
 
@@ -27,6 +28,7 @@ Huy dừng V2 lúc 15:16 ngày 02-01-2027 ([V2-STOP](decision.md)). Không làm 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
 | không có PR | Claude | [Review R7 PR #105](completed/gpt_review-v3-linh-an-qa-r7_20270102_v1.md) tại `2659d5b`: QA1–QA5 và C8 đạt, 3 ghi chú nhỏ gộp vào HD4. Huy duyệt, merge release3 `0dd766c` |
+| [#107](https://github.com/tth3007/abyssal-singularity/pull/107) | Claude | Hợp đồng Phần 1 thêm §1.13 đến §1.15 (Cửu Cung, Tụ Linh, save schema 3). Huy duyệt, merge release3 `eb2f5e9`. |
 | [#106](https://github.com/tth3007/abyssal-singularity/pull/106) | Claude | Hợp đồng Phần 1 thêm §1.10 đến §1.12 (Phá Phong Ấn, Linh Lệnh, save schema 2). Huy duyệt, merge release3 `316c929`. |
 | [#105](https://github.com/tth3007/abyssal-singularity/pull/105) | ChatGPT / Dot | R7 QA GM 3 tab tích hợp, CI 53281125529 success head `2659d5b`, 1880 test, 20 PNG (10 GM lưu resources); [review QA cuối](completed/gpt_review-v3-linh-an-qa-r7_20270102_v1.md). Đã merge `0dd766c`, chưa APK. |
 | không có PR | Claude | [C7 lần 2 PR #104](completed/gpt_review-v3-linh-an-ui-r6_20270102_v2.md) tại `421ca3b`: G1–G4 đạt, 4 ảnh đạt, 372/372 test UI, script tái hiện chạy 3 lần không văng. Huy duyệt, merge release3 `587a011`. |
