@@ -252,3 +252,6 @@ Nhánh đích: `release3`.
 | V3-LA-NAC | Đổi Thạch theo nấc 25%, 50%, 100% | Huy, 12:48: người chơi tự chọn nấc. 100% là đổi hết, không tự giữ lại (bổ sung cho V3-LA-DOI). |
 | V3-LA-ICON | Vẽ lại icon Ấn hình lục giác | Huy, 12:49: "Icon ấn sẽ vẽ lại, ấn hình lục giác motip như cũ". Kim và Thổ chưa có motip cũ. |
 | V3-LA-REQUEST | Chưa tạo request cho ChatGPT | Huy, 12:47: còn bổ sung thêm. Chỉ tạo khi Huy báo xong và duyệt bảng số. |
+| V3-LA-THANGHOA | Luật Thăng Hoa | Huy, 13:25: đủ cấp thì Thăng Hoa, tốn Thạch và Tinh Hoa. Mỗi Ấn tối đa 50 cấp và 10 Thăng Hoa, mỗi Thăng Hoa mở thêm 25 cấp. Nâng cấp tăng sản lượng Thạch, Thăng Hoa tăng tỉ lệ đổi Tinh Hoa. Giá và mức thưởng chưa duyệt. |
+| V3-LA-TEN | Tên Thạch | Huy, 13:25: Kim Hoàng Thạch, Mộc Lục Thạch, Thủy Lam Thạch, Hỏa Viêm Thạch, Thổ Hồng Thạch, Nhật Dương Thạch, Nguyệt Âm Thạch, Tinh Xích Thạch, Thời Không Hỗn Độn Thạch. |
+| V3-LA-HEADER | Đường ngang trong header | Huy, 13:25: có line ngang tách rõ Tinh Hoa với 9 loại tài nguyên. |
