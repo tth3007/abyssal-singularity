@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R7 đã merge; chưa xuất APK | Huy chốt đóng gói 1.3.0 |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | Phần 1 và H5 đã merge; [PR #114](https://github.com/tth3007/abyssal-singularity/pull/114) đóng gói QA 1.3.0/vc19 | CI Android và review |
 | Chạm đúp "Thử lại" ở màn lỗi save đổi nhầm Ấn Tụ Linh ([request](requests/claude_v3-cham-dup-thu-lai_20270102_v1.md)) | ChatGPT | H6 chưa làm; rất nhẹ, không chặn APK | Huy phân công |
 
 ## Đã dừng (V2)

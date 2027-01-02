@@ -7,7 +7,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027 19:09, ChatGPT.
 
 ## Đang chờ Huy
-R1–R7 đã merge, C8 đạt. Chờ Huy phân công Phá Phong Ấn và Linh Lệnh, và quyết định lúc xuất APK 1.3.0.
+R1–R7, HD1–HD4, CT1–CT4, H5 đã merge. Huy duyệt xuất APK QA 1.3.0/vc19, PR #114 đang CI; H6 không chặn APK.
 
 ## Claude
 
@@ -42,7 +42,7 @@ R1–R7 đã merge, C8 đạt. Chờ Huy phân công Phá Phong Ấn và Linh L�
 | H2 | Duyệt PR đổi CI | C4 | Xong 14:33, CI nới một lần ở R2 |
 | H3 | Duyệt concept UI và icon/motif; EN pending | G5 | Xong 14:05 |
 | H4 | Duyệt merge logic, save, UI | C5, C6, C7 | Xong: #102, #103, #104 |
-| H5 | Quyết định xuất APK, chốt versionCode, package và khóa ký, chơi thử | G7, C8 | Chưa tới; versionName đã chốt 1.3.0 (V3-APK-VERSION) |
+| H5 | Quyết định xuất APK, chốt versionCode, package và khóa ký, chơi thử | G7, C8 | Đã duyệt 20:05 (V3-APK-130); 1.3.0/vc19, package QA riêng, khóa QA hiện có. PR #114 đang CI. |
 
 ## Bổ sung: Phá Phong Ấn và Linh Lệnh
 
