@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R1/R2/R3/R5 đã merge; R4 save/offline và R6 UI độc lập đang làm song song; R7 chưa làm
+- Trạng thái: R1/R2/R3/R5 đã merge; R4 code + CI xong chờ C6 và Huy merge; R6 UI độc lập đang làm; R7 chưa làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -99,3 +99,5 @@ Claude review C5b đạt tại `6f6b539`, PR #102 chờ Huy duyệt merge. Đọ
 15:16 Huy duyệt quy tắc nút Back (V3-LA-BACK), Claude đã thêm vào R6 và điều kiện xong số 8. Không đổi phạm vi R4 đang làm.
 
 15:20 Huy phân công R6 song song R4 (V3-LA-R6-PARALLEL). Dot trực tiếp, base release3 `569051dce14bdd1e50c43961c7dbbac158d3362d`, nhánh `features/new-v3-linh-an-ui-r6`. Dựng UI độc lập dùng R3 quote/data và harness test VI, không sửa file main/bootstrap/save R4 đang làm. V3-LA-BACK, concept VI vòng 2, UI spec; EN PENDING. Sau R4 merge mới nối UI/save, đồng bộ latest release3, chạy test tích hợp và CI exact head, gửi ảnh game thật cho C7 review. Không xuất APK, R7 chưa bắt đầu.
+
+R4/G4 hoàn tất code + CI [PR #103](https://github.com/tth3007/abyssal-singularity/pull/103), head `e1f1e653f708e815905f1619ce1533a803e24c02`, base `569051d`, tree `2e4b8e32767371cba8f4078880b4238ab7a4a3fd`, [CI 53271636606](https://github.com/tth3007/abyssal-singularity/actions/runs/53271636606) success. Codex Astra High, 23 files, Godot 4.7.2 1.003/1.003 (866 cũ +137 mới), 277 manifest; local main dừng/relaunch không nhận trùng Thạch. Save schema 1 real/QA, fallback/strict validate, copy commit, UTC ms + monotonic, max 8h, chốt offline+timestamp trước công bố, prewarm giá; checkpoint 30s. Không đổi công thức/giá/config/CI/assets, không pacing lại theo V3-PACING-GATE, chưa kiểm Android hoặc mất điện phần cứng. [C6 review](gpt_review-v3-linh-an-save-r4_20270102_v1.md) đã gửi Claude, Huy duyệt exact head trước merge. R6 độc lập đang làm, chờ merge tích hợp. R7 chưa bắt đầu.
