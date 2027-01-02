@@ -442,3 +442,13 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-105 | Chọn "Merge" | Nhánh đích `release3`. PR [#105](https://github.com/tth3007/abyssal-singularity/pull/105) head `2659d5b`, đã merge `0dd766c`. Công cụ GM/QA R7. Ba ghi chú nhỏ N1–N3 làm cùng HD4. Chưa xuất APK. |
+
+## 2027-01-02 17:14 — Cân bằng nhịp Phần 1 sau APK (task trực tiếp từ Huy, chưa có request)
+
+Huy: "Nhịp game bạn note lại sẽ cân bằng sau khi xuất apk và trải nghiệm điều chỉnh sau. Trước mắt ưu tiên tính năng, code đã". Nhánh đích: `release3`.
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-NHIP-SAU-APK | Ưu tiên tính năng và code, cân bằng nhịp sau | Tính năng mới của Phần 1 chưa cần mô phỏng nhịp trước khi code. Ghi lại chỗ cần chỉnh, cân bằng sau khi xuất APK 1.3.0 và Huy chơi thử. Bổ sung cho V3-PACING-GATE. Luật và số mới vẫn cần Huy duyệt trong hợp đồng. Không phải lệnh xuất APK. |
+
+Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục tiêu khoảng 2 giờ (mô phỏng với Phá Phong Ấn và Linh Lệnh: 108 phút); đoạn chờ trước Ấn 8 và 9; lần Thăng Hoa đầu tiên. Ghi chú cho các ý mới đang chờ Huy chọn nằm trong [đề xuất](https://claude.ai/artifact/YRLvczFyz9gnfZSzUx5jvr) (link riêng của Huy).
