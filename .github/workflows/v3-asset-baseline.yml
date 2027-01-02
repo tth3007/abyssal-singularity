@@ -111,3 +111,55 @@ jobs:
           grep -F 'Core V3 ready | Linh An config: 9 sigils' "$RUNNER_TEMP/startup.log"
           check_godot tests --script res://tests/run.gd
           grep -F 'Core V3 PASS' "$RUNNER_TEMP/tests.log"
+
+      # V3-LA-CI-CAPTURE (Huy 02-01-2027): real rendered VI QA captures.
+      # Keep the original asset/scope and runtime checks above unchanged.
+      - name: Check Linh An UI interactions
+        shell: bash
+        run: |
+          godot --headless --script res://tests/ui/linh_an/linh_an_ui_checks.gd 2>&1 | tee "$RUNNER_TEMP/linh-an-ui-tests.log"
+          if grep -E '(ERROR|WARNING):' "$RUNNER_TEMP/linh-an-ui-tests.log"; then
+            exit 1
+          fi
+          grep -E 'R6 standalone UI: [0-9]+/[0-9]+' "$RUNNER_TEMP/linh-an-ui-tests.log"
+
+      - name: Capture Linh An UI (Vietnamese)
+        shell: bash
+        run: |
+          if ! command -v xvfb-run >/dev/null || ! command -v xauth >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri
+          fi
+          mkdir -p "$RUNNER_TEMP/linh-an-ui"
+          timeout 90s xvfb-run --auto-servernum --server-args="-screen 0 1080x1920x24 -nolisten tcp" \
+            env LIBGL_ALWAYS_SOFTWARE=1 godot --display-driver x11 --rendering-method gl_compatibility \
+            --audio-driver Dummy --script res://tests/ui/linh_an/linh_an_ui_capture.gd -- "$RUNNER_TEMP/linh-an-ui" \
+            2>&1 | tee "$RUNNER_TEMP/linh-an-ui-capture.log"
+          if grep -E '(ERROR|WARNING):' "$RUNNER_TEMP/linh-an-ui-capture.log"; then
+            exit 1
+          fi
+          python3 - "$RUNNER_TEMP/linh-an-ui" <<'PY'
+          import pathlib
+          import struct
+          import sys
+
+          folder = pathlib.Path(sys.argv[1])
+          for screen in ("linh-an", "doi-thach"):
+              for height in (1600, 1280):
+                  path = folder / f"{screen}-{height}-vi.png"
+                  with path.open("rb") as image:
+                      header = image.read(24)
+                  if header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
+                      raise SystemExit(f"Invalid PNG: {path}")
+                  if struct.unpack(">II", header[16:24]) != (720, height):
+                      raise SystemExit(f"Wrong screenshot dimensions: {path}")
+                  print(f"{path.name}: 720x{height}")
+          PY
+
+      - name: Upload exact-head VI captures
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linh-an-ui-vi-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/linh-an-ui/*.png
+          if-no-files-found: error
+          retention-days: 7
