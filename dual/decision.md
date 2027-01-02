@@ -577,3 +577,9 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-112 | Huy: "pass thì merge luôn" (19:05) | Nhánh đích `release3`. PR [#112](https://github.com/tth3007/abyssal-singularity/pull/112) head `f05ac2d`, đã merge `e3e3e95`. Chặn chạm đúp đóng bảng mua nhầm. Chưa xuất APK. |
+
+## 2027-01-02 19:38 — H5 chạm đúp Nhận thưởng offline ([request](requests/claude_v3-cham-dup-nhan-thuong-offline_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-H5-ASSIGN | Huy nói “Duyệt task” | H5 từ release3 `e3e3e9558e19cf086ea58c9ccf5e5e7742c797b6` sau #112 merge, Dot PR nhỏ `fixbugs/v3-offline-reward-double-tap`. Tái dùng guard H4 khi nhận phiếu offline cuối, không cản các phiếu tiếp theo. Test 1–9 Ấn hai kích thước, cạnh phải, sau 400ms, nhiều phiếu; không đổi logic/giá/save/layout/CI/pacing/APK. CI và Claude review. |
