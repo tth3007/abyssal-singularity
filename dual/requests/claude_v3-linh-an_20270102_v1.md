@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R5 concept VI và icon đã duyệt, PR #99 CI đạt, chờ merge; R1–R4/R7 chưa bắt đầu
+- Trạng thái: Đang làm R1 bootstrap (Codex Astra High), R5 đã merge; R2–R4/R6/R7 chưa làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -62,3 +62,5 @@ R5 concept v2: header cao gọn hơn, chỉ icon/số 3×3, nút Đổi Thạch 
 14:05 Huy chọn A – Chốt UI và icon. Mẫu VI vòng 2 là chuẩn, giữ EN pending. Bắt đầu chuẩn hóa 19 icon và concept V3 vào PR release3; R6 chờ R1–R4.
 
 R5 asset/contract hoàn tất, [PR #99](https://github.com/tth3007/abyssal-singularity/pull/99) exact head `6904c51625e10686225ff3c0ac060160d26228e0` CI V3 asset baseline 53264533928 success. 19 PNG 256×256 RGBA và 4 concept VI 720×1600/1280, manifest bổ sung hash, Godot 4.8 import 0 lỗi, không runtime/UI/gameplay; EN pending. [Concept được duyệt](https://github.com/tth3007/abyssal-singularity/tree/6904c51625e10686225ff3c0ac060160d26228e0/art/v3/concepts/linh-an), [assets](https://github.com/tth3007/abyssal-singularity/tree/6904c51625e10686225ff3c0ac060160d26228e0/assets/v3/linh_an). R5 chờ Huy duyệt merge; toàn request còn R1–R4/R6/R7, không chuyển completed.
+
+14:12 Huy chọn A – Merge + Codex R1 Astra High. R5 đã merge release3 `b6bf6f6958480d2fe26733056341f4f3ad9dbf0a`; R1/G1 bắt đầu từ đúng base này, branch features/new-v3-bootstrap-r1. Huy duyệt model, scope R1; PR CI đổi phải review C4 và xin Huy duyệt merge. R2–R4/R6/R7 chưa bắt đầu.
