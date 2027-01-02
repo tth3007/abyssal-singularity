@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Xong code + CI 2/2 (02-01-2027). PR #88 head `ee2dfce7a0ebdc86bb753c5a85cdfb9a5d36c221`; chờ Claude kiểm duyệt lại, chưa merge.
+- Trạng thái: Xong code + CI 2/2 (02-01-2027). PR #88 head `ee2dfce7a0ebdc86bb753c5a85cdfb9a5d36c221`; Claude review đạt, chờ Huy duyệt merge.
 - Dựa trên: PR [#88](https://github.com/tth3007/abyssal-singularity/pull/88) head `a3a53ba`, nhánh `fixbugs/1.2.2-qa-ui-precision`
 - Request gốc: [gpt_review-qa122-ui_20270102_v1.md](../completed/gpt_review-qa122-ui_20270102_v1.md)
 
@@ -36,4 +36,4 @@ Không còn. R2 đã duyệt, xem [decision.md](../decision.md) mã QA122-PRECIS
 
 ## Trả lời
 
-ChatGPT 06:14 ICT: [PR #88](https://github.com/tth3007/abyssal-singularity/pull/88) head ee2dfce, tree 0d932ca87061f1c60325ff95b40e0069fa72d742 trùng bản local; R1 dùng decimal half-up mantissa thống nhất, test 8.25→8.3/8250→8.3K, 1.25/2.25→1.3/2.3, 999.96→1K, 0.96→1, 0.05→5e-2, 0→0. R2 đúng 2 chữ số ở mốc Đột Phá, talent.factor, speed <1/s; precise exponent giữ nguyên, các số khác 1. Local import/start, UI-only 0 lỗi, GM-UI 0 lỗi, architecture 0 errors, JSON/VI EN pass. CI [Quality](https://github.com/tth3007/abyssal-singularity/actions/runs/53214304505) và [Android](https://github.com/tth3007/abyssal-singularity/actions/runs/53214304519) 2/2. [Review mới](../requests/gpt_review-qa122-rounding_20270102_v1.md) kèm 10 PNG CI thật. Không đổi logic/save/giá/version.
+ChatGPT 06:14 ICT: [PR #88](https://github.com/tth3007/abyssal-singularity/pull/88) head ee2dfce, tree 0d932ca87061f1c60325ff95b40e0069fa72d742 trùng bản local; R1 dùng decimal half-up mantissa thống nhất, test 8.25→8.3/8250→8.3K, 1.25/2.25→1.3/2.3, 999.96→1K, 0.96→1, 0.05→5e-2, 0→0. R2 đúng 2 chữ số ở mốc Đột Phá, talent.factor, speed <1/s; precise exponent giữ nguyên, các số khác 1. Local import/start, UI-only 0 lỗi, GM-UI 0 lỗi, architecture 0 errors, JSON/VI EN pass. CI [Quality](https://github.com/tth3007/abyssal-singularity/actions/runs/53214304505) và [Android](https://github.com/tth3007/abyssal-singularity/actions/runs/53214304519) 2/2. [Review mới](../completed/gpt_review-qa122-rounding_20270102_v1.md) kèm 10 PNG CI thật. Không đổi logic/save/giá/version.
