@@ -459,3 +459,10 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-HD23-ASSIGN | Huy chọn B – Góp ý UI, làm logic trước | HD1 concept VI đã gửi, chưa duyệt. HD2+HD3 một lượt Codex GPT-6.3 Astra High, nhánh features/new-v3-pha-phong-linh-lenh từ release3 0dd766c8bc8a46df5661eebd908a1a2a3c7a7554. Chỉ config/logic/transaction/migration schema 2 theo §1.10–1.12; chỉnh QA data hợp lệ mức cần thiết, chưa HD4/UI/N1–N3, không đổi số, asset, CI, V1/V2, không APK; Claude review và Huy duyệt exact head. V3-NHIP-SAU-APK, không chạy pacing trước APK. |
+
+
+## 2027-01-02 17:20 — HD1 concept vòng 2 ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-HD1-UI2 | Huy góp ý UI | Đổi tên hiển thị Linh Lệnh thành Ấn Lệnh, tăng padding chữ khỏi viền; đề xuất nút xem danh sách 54 mốc. Dấu phong chuyển ổ khóa, sau phá thành tick xanh; phong 3 hoàn tất mở Ấn, ẩn cả 3 dấu. Thay hiệu ứng dây xích chéo trên icon Ấn chưa mở bằng phương án mới đẹp hơn, trình Huy xem; chưa duyệt concept cuối. Không đổi luật/giá (HD2–HD3 đang chạy); HD4 mới đồng bộ tên hiển thị và tài liệu sau chốt. |
