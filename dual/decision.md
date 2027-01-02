@@ -252,20 +252,20 @@ Nhánh đích: `release3`.
 | V3-LA-NAC | Đổi Thạch theo nấc 25%, 50%, 100% | Huy, 12:48: người chơi tự chọn nấc. Bổ sung cho V3-LA-DOI; phần giữ lại theo V3-LA-GIU. |
 | V3-LA-ICON | Vẽ lại icon Ấn hình lục giác | Huy, 12:49: "Icon ấn sẽ vẽ lại, ấn hình lục giác motip như cũ". Kim và Thổ chưa có motip cũ. |
 | V3-LA-REQUEST | Chưa tạo request cho ChatGPT | Huy, 12:47: còn bổ sung thêm. Chỉ tạo khi Huy báo xong và duyệt bảng số. |
-| V3-LA-DUYET | Duyệt Phần 1 Linh Ấn | Huy, 13:38: "Duyệt phần 1". Gồm bảng số, mốc nhân đôi mỗi 25 cấp, giá và thưởng Thăng Hoa trong tài liệu đề xuất. Cho phép tạo request, **thay cho** V3-LA-REQUEST. Hợp đồng ở PR [#98](https://github.com/tth3007/abyssal-singularity/pull/98), Huy duyệt merge 13:43 đúng head `aca13ab`, đã merge `489c066`. Request: [claude_v3-linh-an_20270102_v1.md](requests/claude_v3-linh-an_20270102_v1.md). |
+| V3-LA-DUYET | Duyệt Phần 1 Linh Ấn | Huy, 13:38: "Duyệt phần 1". Gồm bảng số, mốc nhân đôi mỗi 25 cấp, giá và thưởng Thăng Hoa trong tài liệu đề xuất. Cho phép tạo request, **thay cho** V3-LA-REQUEST. Hợp đồng ở PR [#98](https://github.com/tth3007/abyssal-singularity/pull/98), Huy duyệt merge 13:43 đúng head `aca13ab`, đã merge `489c066`. Request: [claude_v3-linh-an_20270102_v1.md](completed/claude_v3-linh-an_20270102_v1.md). |
 | V3-LA-ROADMAP | Thêm roadmap_chap1.md | Huy, 13:38: liệt kê việc của Claude và ChatGPT để theo dõi. Đặt tại [roadmap_chap1.md](roadmap_chap1.md) trên `dual` để hai bên cập nhật ngay, không cần PR. |
 | V3-LA-GIU | Công tắc giữ lại Thạch: có, bật sẵn | Huy chọn 13:35. Khi bật, 25%, 50%, 100% chỉ tính trên phần dư sau khi giữ đủ Thạch để mở Ấn kế và Thăng Hoa. Người chơi tắt được để đổi hết. |
 | V3-LA-THANGHOA | Luật Thăng Hoa | Huy, 13:25: đủ cấp thì Thăng Hoa, tốn Thạch và Tinh Hoa. Mỗi Ấn tối đa 50 cấp và 10 Thăng Hoa, mỗi Thăng Hoa mở thêm 25 cấp. Nâng cấp tăng sản lượng Thạch, Thăng Hoa tăng tỉ lệ đổi Tinh Hoa. Giá và mức thưởng chưa duyệt. |
 | V3-LA-TEN | Tên Thạch | Huy, 13:25: Kim Hoàng Thạch, Mộc Lục Thạch, Thủy Lam Thạch, Hỏa Viêm Thạch, Thổ Hồng Thạch, Nhật Dương Thạch, Nguyệt Âm Thạch, Tinh Xích Thạch, Thời Không Hỗn Độn Thạch. |
 | V3-LA-HEADER | Đường ngang trong header | Huy, 13:25: có line ngang tách rõ Tinh Hoa với 9 loại tài nguyên. |
 
-## 2027-01-02 13:45 — [claude_v3-linh-an_20270102_v1.md](requests/claude_v3-linh-an_20270102_v1.md)
+## 2027-01-02 13:45 — [claude_v3-linh-an_20270102_v1.md](completed/claude_v3-linh-an_20270102_v1.md)
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-LA-ASSIGN | Duyệt task team | Huy phân công ChatGPT, yêu cầu vẽ UI và trình đề xuất để xem trước; không code UI trước khi Huy duyệt concept. Bắt đầu R5/G5 trên dual, code PR target release3. R1–R4/R7 không thay đổi scope. |
 
-## 2027-01-02 13:59 — [claude_v3-linh-an_20270102_v1.md](requests/claude_v3-linh-an_20270102_v1.md), concept R5 vòng 2
+## 2027-01-02 13:59 — [claude_v3-linh-an_20270102_v1.md](completed/claude_v3-linh-an_20270102_v1.md), concept R5 vòng 2
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
@@ -273,7 +273,7 @@ Nhánh đích: `release3`.
 | V3-LA-HDR2 | Duyệt chỉnh header | Bỏ toàn bộ chữ header (không đổi số liệu/đơn vị), giữ icon và số; Đổi Thạch dùng icon, nút nhỏ gọn hơn; Cài đặt nằm sau nút Đổi Thạch trong hàng header. Giữ line ngang và lưới 3×3. |
 | V3-LA-EXCHANGE2 | Duyệt chỉnh concept bảng Đổi Thạch | Đổi icon Đổi Thạch, thu gọn phần dưới. Mẫu v2 cần Huy xem trước R6. Chưa duyệt bộ icon Ấn/Thạch hoặc layout cuối. |
 
-## 2027-01-02 14:05 — [claude_v3-linh-an_20270102_v1.md](requests/claude_v3-linh-an_20270102_v1.md), R5/G5 concept chốt
+## 2027-01-02 14:05 — [claude_v3-linh-an_20270102_v1.md](completed/claude_v3-linh-an_20270102_v1.md), R5/G5 concept chốt
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
@@ -345,7 +345,7 @@ Nhánh đích: `release3`.
 |---|---|---|
 | V3-APK-VERSION | APK V3 xuất lần đầu là 1.3.0 | Huy: "Note lại phiên bản xuất apk lần đầu v3 là 1.3.0 đi bạn cho phân biệt v2". V2 giữ dãy 1.2.x. Mới chốt versionName; versionCode, package và khóa ký V3 chưa chốt. Đây không phải lệnh xuất APK, chỉ xuất khi Huy yêu cầu. |
 
-## 2027-01-02 15:16 — Nút Back V3 và dừng V2 (task trực tiếp từ Huy; nút Back thuộc request [claude_v3-linh-an_20270102_v1.md](requests/claude_v3-linh-an_20270102_v1.md), R6)
+## 2027-01-02 15:16 — Nút Back V3 và dừng V2 (task trực tiếp từ Huy; nút Back thuộc request [claude_v3-linh-an_20270102_v1.md](completed/claude_v3-linh-an_20270102_v1.md), R6)
 
 Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `release3`.
 
