@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R5 đã merge; R6 cần sửa F1–F5 và tích hợp; R7 chưa làm | Huy giao [request sửa R6](requests/claude_linh-an-ui-r6-fixes_20270102_v1.md) |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R3/R4/R5 đã merge; R6 F1–F5 và tích hợp #104 đang làm; R7 chưa làm | CI/ảnh/C7, Huy duyệt merge |
 
 ## Đã dừng (V2)
 
