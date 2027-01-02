@@ -7,7 +7,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027, Claude.
 
 ## Đang chờ Huy
-Duyệt concept UI R5/G5 trước khi R6. Huy đã phân công 13:45.
+Huy đã duyệt concept R5/G5 14:05. R1–R4 trước code R6.
 
 ## Claude
 
@@ -30,7 +30,7 @@ Duyệt concept UI R5/G5 trước khi R6. Huy đã phân công 13:45.
 | G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Chưa làm |
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chưa làm |
 | G4 | Save và offline | R4 | G3 | Chưa làm |
-| G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Chờ Huy (đã chỉnh concept v2 theo góp ý) |
+| G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Đang làm (concept Huy duyệt, lưu asset)  |
 | G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, VI (EN pending) | R6 | G3, G5, H3 | Chưa làm |
 | G7 | Công cụ QA | R7 | G4 | Chưa làm |
 
@@ -40,7 +40,7 @@ Duyệt concept UI R5/G5 trước khi R6. Huy đã phân công 13:45.
 |---|---|---|---|
 | H1 | Duyệt merge PR #98, phân công request | | Xong, Huy phân công 13:45 |
 | H2 | Duyệt PR đổi CI | C4 | Chưa tới |
-| H3 | Duyệt concept UI và icon/motif; EN pending | G5 | Chờ Huy |
+| H3 | Duyệt concept UI và icon/motif; EN pending | G5 | Xong 14:05 |
 | H4 | Duyệt merge logic, save, UI | C5, C6, C7 | Chưa tới |
 | H5 | Quyết định xuất APK, chốt version và package, chơi thử | G7, C8 | Chưa tới |
 
