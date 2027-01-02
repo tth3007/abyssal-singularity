@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đang làm HD4 (PR #109 code/local test xong, chạy CI exact head; HD1 chốt v4+grid, HD2–HD3 merge #108)
+- Trạng thái: HD1 chốt; HD2–HD3 merge #108; HD4 code/CI xong PR #109 exact head 278c060, chờ Claude review và Huy merge; chưa APK
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `316c929` (hợp đồng 1.10 đến 1.12, PR #106)
 
@@ -111,3 +111,7 @@ Theo V3-P1-HD1-COMPACT4 & V3-P1-HD1-LOCK-ALL. Vòng 4 thay toàn bộ bố cục
 
 ### HD4 — local test xong (17:49 ICT)
 [Draft PR #109](https://github.com/tth3007/abyssal-singularity/pull/109), head `bc90b3077e78ee09bf1980b11d81ffa39a4f2e9c`, tree `55714d921b5ef389f08b16fb16727e5dfccd07e7`, base `f59ba3854ba957882e711f46ace11207be1d4aa6`. Dot trực tiếp, 16 file, không Codex. HD1 v4 main/icon/chấm vàng, popup mục tiêu duy nhất + list, khóa A và stage, lưới 3×2 fixed, H1/H2 (guard rapid), GM N1–N3, doc UI/§1.12. Exact Godot4.7.2 local: 1754 core+150 QA+326 GM UI+62 Main+644 R6/HD4 UI=2936/2936; actual touch funded double seal/claim, rollback lỗi lưu, grid max, popup/back; asset manifest giữ nguyên. [CI 53286885134](https://github.com/tth3007/abyssal-singularity/actions/runs/53286885134) đang chạy; thêm 18 PNG thật vào capture script sẵn có, không đổi workflow. Chờ CI/ảnh exact head, Claude review rồi Huy duyệt merge. Chưa APK/pacing. CT1 concept đã chốt, CT2–CT3 chờ HD4.
+
+
+### HD4 — CI final xanh (17:55 ICT)
+[Draft PR #109](https://github.com/tth3007/abyssal-singularity/pull/109) exact head `278c060b1933c1a2eec8c9c135bf3c49f1c90bc6`, tree `4c0538d330e821345b4c887b733e82744802c376`. CI 53287429613 xác minh **2936/2936**; 38 PNG thật VI, 26 ảnh màn thay đổi lưu resources. HD1 v4/GRID, H1–H2, N1–N3 đã hoàn tất. Rà ảnh sửa bevel GM đầy đủ, padding, popup progress cap và 54/54. Dot direct không Codex, không công thức/giá/schema/asset/CI, V1/V2, APK hay pacing. [Review HD4](../requests/gpt_review-v3-hd4-an-lenh-ui_20270102_v1.md), chờ review và owner merge exact head. CT1 chốt riêng, không code CT2–CT4. Dời request gốc completed vì tất cả HD1–4 code/CI hoàn tất.

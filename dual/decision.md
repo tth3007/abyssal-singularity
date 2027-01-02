@@ -428,10 +428,10 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-HD1 | Chọn "Phá Phong Ấn + Linh Lệnh" | Nhánh đích `release3`. Huy duyệt hướng làm trước hai tính năng này, mở đủ 9 Ấn sau khoảng 108 phút theo mô phỏng, tổng giá mở Ấn giữ nguyên. Linh Triều, Tương Sinh, Ấn Văn xét sau. Luật, bảng thưởng và save schema 2 ở PR [#106](https://github.com/tth3007/abyssal-singularity/pull/106), **chờ Huy duyệt merge**. Chưa được code, chưa tạo request cho ChatGPT. |
-| MERGE-106 | Chọn "Duyệt và merge" | 17:09, nhánh đích `release3`. PR [#106](https://github.com/tth3007/abyssal-singularity/pull/106) head `a0eae5f`, đã merge `316c929`. Luật và số §1.10 đến §1.12 đã duyệt. Cho phép tạo request [claude_v3-pha-phong-linh-lenh_20270102_v1.md](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md): concept UI trước, code sau khi R7 xong. |
+| MERGE-106 | Chọn "Duyệt và merge" | 17:09, nhánh đích `release3`. PR [#106](https://github.com/tth3007/abyssal-singularity/pull/106) head `a0eae5f`, đã merge `316c929`. Luật và số §1.10 đến §1.12 đã duyệt. Cho phép tạo request [claude_v3-pha-phong-linh-lenh_20270102_v1.md](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md): concept UI trước, code sau khi R7 xong. |
 
 
-## 2027-01-02 17:11 — [Phá Phong Ấn và Linh Lệnh](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)
+## 2027-01-02 17:11 — [Phá Phong Ấn và Linh Lệnh](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md)
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
@@ -454,14 +454,14 @@ Huy: "Nhịp game bạn note lại sẽ cân bằng sau khi xuất apk và trả
 Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục tiêu khoảng 2 giờ (mô phỏng với Phá Phong Ấn và Linh Lệnh: 108 phút); đoạn chờ trước Ấn 8 và 9; lần Thăng Hoa đầu tiên. Ghi chú cho các ý mới đang chờ Huy chọn nằm trong [đề xuất](https://claude.ai/artifact/YRLvczFyz9gnfZSzUx5jvr) (link riêng của Huy).
 
 
-## 2027-01-02 17:17 — [Phá Phong Ấn và Linh Lệnh](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)
+## 2027-01-02 17:17 — [Phá Phong Ấn và Linh Lệnh](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md)
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-HD23-ASSIGN | Huy chọn B – Góp ý UI, làm logic trước | HD1 concept VI đã gửi, chưa duyệt. HD2+HD3 một lượt Codex GPT-6.3 Astra High, nhánh features/new-v3-pha-phong-linh-lenh từ release3 0dd766c8bc8a46df5661eebd908a1a2a3c7a7554. Chỉ config/logic/transaction/migration schema 2 theo §1.10–1.12; chỉnh QA data hợp lệ mức cần thiết, chưa HD4/UI/N1–N3, không đổi số, asset, CI, V1/V2, không APK; Claude review và Huy duyệt exact head. V3-NHIP-SAU-APK, không chạy pacing trước APK. |
 
 
-## 2027-01-02 17:20 — HD1 concept vòng 2 ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
+## 2027-01-02 17:20 — HD1 concept vòng 2 ([request](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
@@ -474,7 +474,7 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | V3-P1-HD2 | Chọn "Cửu Cung + Tụ Linh" | Nhánh đích `release3`. Huy chọn hướng trên thẻ. Luật, số tạm và save schema 3 ở PR [#107](https://github.com/tth3007/abyssal-singularity/pull/107) (§1.13 đến §1.15), **chờ Huy duyệt merge**. Chưa được code, chưa tạo request. Không đổi phạm vi schema 2 mà ChatGPT đang làm. Lượt Vàng, Linh Triều, Thiên Tính, Hợp Thạch, Tương Sinh, Ấn Văn: xét sau. |
 
 
-## 2027-01-02 17:26 — HD1 concept vòng 3 ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
+## 2027-01-02 17:26 — HD1 concept vòng 3 ([request](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
@@ -488,7 +488,7 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | MERGE-107 | Chọn "Duyệt, merge và tạo request" | Nhánh đích `release3`. PR [#107](https://github.com/tth3007/abyssal-singularity/pull/107) head `08274b8`, CI xanh, đã merge `eb2f5e9`. Luật và số tạm §1.13 đến §1.15 đã duyệt. Request đã tạo: concept UI trước, code sau Phá Phong Ấn và Linh Lệnh. Chưa phân công ChatGPT. |
 
 
-## 2027-01-02 17:31 — HD1 concept vòng 4 ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
+## 2027-01-02 17:31 — HD1 concept vòng 4 ([request](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
@@ -496,7 +496,7 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | V3-P1-HD1-LOCK-ALL | Huy chốt đồng bộ phong ấn A | Cả Ấn kế tiếp (đang phá) và Ấn sau nữa chưa mở có dấu phong ấn A trên icon; vẫn ba ổ khóa/tick ở hàng kế tiếp, mở xong bỏ phong và dấu. Footer 4 chapter khóa dùng A thay xích chéo, icon tab mở/selected giữ nguyên. |
 
 
-## 2027-01-02 17:35 — HD1 chốt cuối ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
+## 2027-01-02 17:35 — HD1 chốt cuối ([request](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
@@ -509,7 +509,7 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | MERGE-108 | Chọn "Merge PR #108" | Nhánh đích `release3`. PR [#108](https://github.com/tth3007/abyssal-singularity/pull/108) head `30b1785`, đã merge `f59ba38`. Logic Phá Phong Ấn, 54 mốc Ấn Lệnh, save schema 2. HD4 làm thêm ghi chú H1, H2 trong review. Chưa xuất APK. |
 
 
-## 2027-01-02 17:38 — HD4 hàng Ấn lưới ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
+## 2027-01-02 17:38 — HD4 hàng Ấn lưới ([request](completed/claude_v3-pha-phong-linh-lenh_20270102_v1.md))
 
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
