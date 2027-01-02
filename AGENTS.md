@@ -4,3 +4,6 @@
 - Đọc CORE_V3_CONTRACT.md, GDD.md, ROADMAP.md, ARCHITECTURE.md, DATA_DESIGN.md, UI_DESIGN.md, UI_IMPLEMENTATION_SPEC.md, CODE_QUALITY.md, MODEL_ROUTING.md và GIT_WORKFLOW.md. Tài liệu docs/legacy-v2 chỉ tham chiếu lịch sử; không có hiệu lực gameplay V3.
 - Chưa có hợp đồng gameplay, UI thực thi, main scene, save, schema, phiên bản APK V3 được duyệt. Chỉ triển khai từng phạm vi Huy duyệt. Chưa tự chọn công thức, mở tính năng, build APK.
 - Giữ asset gốc và visual theme; chỉ tạo scene/UI mới sau khi chốt. Test thực tế CI + QA tương ứng, tách logic/UI, không làm mất tài nguyên V2.
+
+## Quy tắc mặc định (Huy, 02-01-2027)
+Từ nay mọi công việc phát triển mới mặc định là Core V3: fetch latest `origin/release3`, tạo task branch từ đó và PR vào `release3`. Không tự làm hoặc chuyển task sang `release2`/`release` trừ khi Huy chỉ định phiên bản cũ rõ ràng. Git flow, quy tắc request/review/CI/merge và phân vai giữ như V2; đọc `GIT_WORKFLOW.md`, `dual/WORKFLOW.md` và `dual/decision.md` bản mới nhất trên nhánh dual. Các việc V2 đang mở được giữ nguyên phạm vi, không đưa commit sang V3.
