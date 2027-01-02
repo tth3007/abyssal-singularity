@@ -330,3 +330,9 @@ Nhánh đích: `release3`.
 ## 2027-01-02 15:09 — Quy tắc mô phỏng nhịp game (V3; request claude_v3-linh-an_20270102_v1 và các request sau)
 
 **V3-PACING-GATE (Huy duyệt 02-01-2027, 15:09 ICT):** ChatGPT, Codex và Claude chỉ chạy hoặc chạy lại mô phỏng nhịp game end-to-end khi thay đổi công thức, giá/cân bằng hoặc khi hoàn thành một chapter lớn. Nếu đầu vào và luật không đổi, tái sử dụng kết quả đã có (R3 hiện có kết quả), không chạy lại ở từng task hay hai bên làm trùng. UI, save/offline và thay đổi nhỏ không ảnh hưởng nhịp chỉ cần test chức năng, biên/hồi quy, kiểm thử công thức/giá/giao dịch/save/offline liên quan và CI theo scope như cũ; không bỏ test correctness hoặc gate CI/review. Ghi rõ lý do cần hoặc không cần mô phỏng trong request/review. Mô phỏng nhịp không thay thế test correctness; nếu task phát hiện thay đổi công thức/giá/cân bằng thì vẫn thuộc nhóm cần mô phỏng và phải được Huy duyệt thay đổi.
+
+## 2027-01-02 15:11 — R4/G4 Linh Ấn (request claude_v3-linh-an_20270102_v1)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-R4-ASSIGN | Huy phân công R4 | Huy: "Ok bạn làm r4 luôn". Nhánh đích release3, base `569051dce14bdd1e50c43961c7dbbac158d3362d` sau merge #102. Tiếp tục Codex Astra High theo routing critical save đã dùng R3. R4 §1.6–1.7, V3-LA-SAVE-OFF: save schema 1 real/QA riêng, UTC ms, monotonic foreground, atomic offline + timestamp, fallback backup, không mất/nhận hai lần, validate dữ liệu; không đụng V1/V2, game formula, giá, CI, UI hay APK. V3-PACING-GATE: không chạy lại mô phỏng nhịp, giữ đầy đủ test chức năng/hồi quy và C6 review + Huy duyệt merge exact head. |
