@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Đạt (02-01-2027), chờ Huy duyệt merge PR #89
+- Trạng thái: Đạt (02-01-2027), đã merge PR #89 (`66bbd2a`).
 - PR và head: [#89](https://github.com/tth3007/abyssal-singularity/pull/89), `275c5a30b8b1382bd905647dfde26a60f243d81e`, base `c4b33e0`. Tree code đã test `6fc9def9b6f1f79d0503204bbb7f9ffeed49d94f` khớp remote.
 - Request gốc: [claude_phantom-balanced-targets_20270102_v1.md](../completed/claude_phantom-balanced-targets_20270102_v1.md); [decision.md](../decision.md) P-AUTO1/P-AUTO2-CODE Huy duyệt.
 

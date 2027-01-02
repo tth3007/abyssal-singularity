@@ -99,3 +99,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | QA122-PRECISION-2 | Duyệt "Cho cả hai" | Bổ sung cho QA122-PRECISION: hệ số cố định (mốc Đột Phá, hệ số Thiên Phú) và Tốc Độ dưới 1/giây hiện tối đa **2 chữ số thập phân**. Các số thông thường khác vẫn tối đa 1. Chỉ đổi hiển thị. |
+
+## 2027-01-02 07:13 — [gpt_review-qa122-rounding_20270102_v1.md](completed/gpt_review-qa122-rounding_20270102_v1.md), [gpt_review-phantom-balanced-targets_20270102_v1.md](completed/gpt_review-phantom-balanced-targets_20270102_v1.md)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-88-89 | Duyệt "Merge cả hai", đã merge | PR #88 head `ee2dfce` merge `779e9f6`; PR #89 head `275c5a3` merge `66bbd2a`. Chưa xuất APK, chờ Huy yêu cầu. |

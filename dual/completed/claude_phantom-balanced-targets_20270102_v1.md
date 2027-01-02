@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Xong code + CI 2/2 (02-01-2027). [PR #89](https://github.com/tth3007/abyssal-singularity/pull/89) head `275c5a30b8b1382bd905647dfde26a60f243d81e`; Claude review đạt, chờ Huy duyệt merge.
+- Trạng thái: Xong code + CI 2/2 (02-01-2027). [PR #89](https://github.com/tth3007/abyssal-singularity/pull/89) head `275c5a30b8b1382bd905647dfde26a60f243d81e`; Claude review đạt, đã merge PR #89 (`66bbd2a`).
 - Dựa trên: `release2` commit `c4b33e0`
 - Request gốc: [gpt_phantom-balanced-targets_20270102_v1.md](../completed/gpt_phantom-balanced-targets_20270102_v1.md), Huy duyệt hướng A 05:38 ICT 02-01-2027 (P-AUTO1, P-AUTO2 trong [decision.md](../decision.md))
 
