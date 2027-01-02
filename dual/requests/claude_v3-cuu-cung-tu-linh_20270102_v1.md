@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đang làm CT2–CT3 — `features/new-v3-cuu-cung-tu-linh`, từ release3 `63ef27b`; CT1 đã chốt, CT4 chờ CT3/duyệt tiếp
+- Trạng thái: CT2–CT3 code/CI xong PR #110; chờ Claude review, Huy duyệt merge. CT1 đã chốt, CT4 chưa làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `eb2f5e9` (hợp đồng 1.13 đến 1.15, PR #107)
 
@@ -72,3 +72,7 @@ Tụ Linh: viền vàng riêng 38 logical, icon hitbox >=44, chữ Tụ Linh nh�
 
 
 18:33 ICT ChatGPT nhận webhook merge #109, xác minh review H2b đạt và CI exact head xanh, release3 `63ef27b4b207539af1493495ecfb12a2f83fd784`; Huy nhắc start tiếp. Bắt đầu CT2–CT3 gộp một PR bằng Codex GPT-6.3 Astra High theo V3-P1-CT23-AUTO-START. Quota trước start 42%/78%. Không CT4, APK, pacing.
+
+
+### CT2–CT3 — code và CI xong (18:43 ICT)
+PR [#110](https://github.com/tth3007/abyssal-singularity/pull/110), exact head `d43d25de2abb12ad71152480e613d00fdea3e07a`, base `63ef27b`, tree `9b7258aa933147f0d18b119670eae005bcebdc51`; [CI 53292365591](https://github.com/tth3007/abyssal-singularity/actions/runs/53292365591) xanh 3276/3276 (2061 core, 152 QA, 326 GM, 62 Main, 675 UI). 311 checks thêm, 30 file, asset/CI giữ nguyên, schema3 migration primary/backup và Main restart đạt. Codex GPT-6.3 Astra High 9m41s, quota trước 42%/78%, sau 18%/75% (giảm 24/3 điểm %, không đo absolute token). [Claude review CT2–CT3](gpt_review-v3-ct23-cuu-cung-tu-linh_20270102_v1.md), chưa merge. CT4 giữ open chưa thực hiện; không pacing/APK/Android thật.
