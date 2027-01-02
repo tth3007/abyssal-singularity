@@ -51,7 +51,7 @@ static func _invalid_cases(check: Callable) -> bool:
 	_expect_error(check, LinhAnConfigLoader.load_file("res://data/no_such_config.json"), "missing file")
 	for value: Variant in [null, [], 1, "text"]:
 		_expect_error(check, LinhAnConfigLoader.validate(value), "wrong root type")
-	for key: String in ["schema_version", "initial_sigil", "initial_essence", "sigils"]:
+	for key: String in ["schema_version", "initial_sigil", "initial_essence", "sigils", "milestones", "seal_percentages"]:
 		var missing := original.duplicate(true)
 		missing.erase(key)
 		_expect_error(check, LinhAnConfigLoader.validate(missing), "missing " + key)
@@ -97,6 +97,44 @@ static func _invalid_cases(check: Callable) -> bool:
 	var missing_field := original.duplicate(true)
 	missing_field["sigils"][2].erase("exchange_rate")
 	_expect_error(check, LinhAnConfigLoader.validate(missing_field), "missing rate")
+	for invalid: Variant in [null, "20", [20, 30], [20, 30, 50, 0], [20, 50, 30],
+			[10, 40, 50], [20.1, 29.9, 50], [true, 30, 50], ["20", 30, 50]]:
+		var changed := original.duplicate(true)
+		changed.seal_percentages = invalid
+		_expect_error(check, LinhAnConfigLoader.validate(changed), "seal percentages")
+	for price: String in ["41", "45", "9007199254740993123451"]:
+		var changed := original.duplicate(true)
+		changed.sigils[1].unlock_essence = price
+		_expect_error(check, LinhAnConfigLoader.validate(changed), "non-integral seal cost")
+	for invalid: Variant in [null, {}, [], original.milestones.slice(0, 5),
+			original.milestones + [original.milestones[5]]]:
+		var changed := original.duplicate(true)
+		changed.milestones = invalid
+		_expect_error(check, LinhAnConfigLoader.validate(changed), "milestone count/type")
+	for i in 6:
+		var field := "ascensions" if i == 3 else "level"
+		for key: String in [field, "reward"]:
+			var changed := original.duplicate(true)
+			changed.milestones[i].erase(key)
+			_expect_error(check, LinhAnConfigLoader.validate(changed), "missing " + key)
+		for invalid: Variant in [true, null, 0, -1, "10", 1.5, 99]:
+			var changed := original.duplicate(true)
+			changed.milestones[i][field] = invalid
+			_expect_error(check, LinhAnConfigLoader.validate(changed), "invalid milestone target")
+		for invalid: Variant in [true, null, "0", "1", 10, "01", "10.5"]:
+			var changed := original.duplicate(true)
+			changed.milestones[i].reward = invalid
+			_expect_error(check, LinhAnConfigLoader.validate(changed), "invalid reward")
+		for invalid: Variant in [null, [], original.milestones[(i + 1) % 6],
+				{"level": 10, "ascensions": 1, "reward": "10"}]:
+			var changed := original.duplicate(true)
+			changed.milestones[i] = invalid
+			_expect_error(check, LinhAnConfigLoader.validate(changed), "wrong milestone shape/order")
+	for invalid: String in ['"level": 0, "level": 10', '"level": 10.00000000000000001',
+			'"level": 10,', '"level": 10, "reward": "0"']:
+		var malformed := text.replace('"level": 10,', invalid + ',')
+		_expect_error(check, LinhAnConfigLoader.parse_text(malformed), "malformed JSON")
+	_expect_error(check, LinhAnConfigLoader.parse_text(text.replace("50]", "50,]")), "trailing comma")
 	# Valid huge decimal strings remain exact; schema does not silently round or retune.
 	var huge := original.duplicate(true)
 	huge["sigils"][8]["base_upgrade_cost"] = "9007199254740993123456"

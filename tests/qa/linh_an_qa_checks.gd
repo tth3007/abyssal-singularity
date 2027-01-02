@@ -16,7 +16,7 @@ func _check(condition: bool, label: String) -> void:
 
 
 func _run() -> void:
-	for suite: Callable in [_namespace, _wallet_progress, _time, _atomicity, _presets_reset]:
+	for suite: Callable in [_namespace, _wallet_progress, _time, _atomicity, _presets_reset, _progression]:
 		if suite.call() != true:
 			printerr("Incomplete QA suite: ", suite.get_method())
 			quit(1)
@@ -177,3 +177,32 @@ func _presets_reset() -> bool:
 	_check(state.is_valid(f.config), "reset validates")
 	_check(f.cleanup(), "clean test root")
 	return true
+
+
+func _progression() -> bool:
+	var f := LinhAnQaFixture.new()
+	if not f.session.start() or not f.session.set_essence("1000000"):
+		return false
+	for action: String in ["level", "ascensions", "prepare", "open", "reset"]:
+		if not f.session.set_progress("kim", 50, 1) or not f.session.unlock("moc", 1):
+			return false
+		for i in 4:
+			if not f.session.claim("kim", i + 1):
+				return false
+		_check(f.session.set_stones("kim", "1000") and f.session.advance_online_ms(1234)
+			and f.session.simulate_offline_ms(12345), "wallet and time preserve progress")
+		var before := f.committed().state
+		_check(before.broken_seals == 1 and before.sigils.kim.claimed == 4, "QA counters persisted")
+		match action:
+			"level": _check(f.session.set_progress("kim", 1, 0), "lower level")
+			"ascensions": _check(f.session.set_progress("kim", 50, 0), "lower ascensions")
+			"prepare": _check(f.session.prepare_kim_ascension(), "preset at cap")
+			"open": _check(f.session.open_all_sigils(), "open all with partial seal")
+			"reset": _check(f.session.reset_qa(), "reset mid-progress")
+		var saved := f.committed().state
+		_check(saved.is_valid(f.config) and saved.broken_seals == 0
+			and saved.sigils.kim.claimed == (4 if action == "open" else 0),
+			"valid schema 2 after " + action + ", preserve claims for untouched rows")
+		if not f.session.reset_qa() or not f.session.set_essence("1000000"):
+			return false
+	return f.cleanup()

@@ -50,6 +50,7 @@ func quote(action: String, id: String = "", selection: int = 1) -> LinhAnQuote:
 		"upgrade": return _game.quote_upgrade(id, selection)
 		"ascend": return _game.quote_ascension(id)
 		"unlock": return _game.quote_unlock(id)
+		"claim": return _game.quote_claim()
 		"exchange": return _game.quote_exchange(id)
 		"exchange_all": return _game.quote_exchange_all()
 	return null
@@ -160,8 +161,12 @@ func upgrade(id: String) -> bool:
 	return _commit(func(game: LinhAnGame) -> bool: return game.apply_upgrade(id, game.state.buy_mode))
 
 
-func unlock(id: String) -> bool:
-	return _commit(func(game: LinhAnGame) -> bool: return game.apply_unlock(id))
+func unlock(id: String, expected_seal: int) -> bool:
+	return _commit(func(game: LinhAnGame) -> bool: return game.apply_unlock(id, expected_seal))
+
+
+func claim(id: String, expected_milestone: int) -> bool:
+	return _commit(func(game: LinhAnGame) -> bool: return game.apply_claim(id, expected_milestone))
 
 
 func ascend(id: String) -> bool:

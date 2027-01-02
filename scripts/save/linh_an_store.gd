@@ -31,20 +31,20 @@ func read() -> LinhAnSave:
 		return null
 	var record := _select()
 	_opened = error.is_empty()
-	_expected = _encode(record.state, record.saved_utc_ms) if record != null else ""
+	_expected = record.source_payload if record != null else ""
 	return record
 
 
 func write(state: LinhAnState, utc_ms: int) -> bool:
 	error = ""
-	var payload := _encode(state, utc_ms)
+	var payload := LinhAnSave.encode(_config, _profile, state, utc_ms)
 	if not _opened or payload.is_empty():
 		return _fail("Invalid or unopened V3 save")
 	# Recheck the last committed generation, including before the first write.
 	var current := _select()
 	if not error.is_empty():
 		return false
-	var prior := _encode(current.state, current.saved_utc_ms) if current != null else ""
+	var prior := current.source_payload if current != null else ""
 	if prior != _expected:
 		return _fail("V3 save changed outside this session")
 	if not _stage(TEMP, payload):
@@ -101,10 +101,6 @@ func _select() -> LinhAnSave:
 	return null
 
 
-func _encode(state: LinhAnState, utc_ms: int) -> String:
-	return LinhAnSave.encode(_config, _profile, state, utc_ms)
-
-
 func _read_file(slot: String) -> LinhAnSave:
 	var file := FileAccess.open(_path.path_join(slot), FileAccess.READ)
 	if file == null:
@@ -132,7 +128,7 @@ func _stage(slot: String, payload: String) -> bool:
 	if not _write_file(slot, payload + "\n" + payload.sha256_text()):
 		return false
 	var record := _read_file(slot)
-	return record != null and _encode(record.state, record.saved_utc_ms) == payload
+	return record != null and record.source_payload == payload
 
 
 func _write_file(slot: String, text: String) -> bool:

@@ -42,7 +42,7 @@ func dispatch(action: String, id: String, selection: int) -> bool:
 	match action:
 		"upgrade": return game.apply_upgrade(id, selection)
 		"ascend": return game.apply_ascension(id)
-		"unlock": return game.apply_unlock(id)
+		"unlock": return game.apply_unlock(id, selection)
 		"exchange": return game.apply_exchange(id)
 		"exchange_all": return game.apply_exchange_all()
 		"percent": return game.set_percent(selection)

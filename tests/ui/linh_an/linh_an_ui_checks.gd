@@ -38,7 +38,12 @@ func _run() -> void:
 	check(view._rows[1]._button.get_node("Visual/Text").text == "Thăng Hoa", "ascension CTA")
 	check(view._rows[1]._button.disabled, "ascension missing funds")
 	check(view._rows[4]._button.get_node("Visual/Text").text == "Mở Ấn", "next unlock CTA")
+	check(not view._rows[4]._button.disabled, "3420 covers first Thổ seal (§1.10)")
+	fixture.game.state.essence = BigDecimal.parse("2159")
+	view.refresh(true)
 	check(view._rows[4]._button.disabled, "next unlock missing funds")
+	fixture.game.state.essence = BigDecimal.parse("3420")
+	view.refresh(true)
 	check(view._rows[5]._seal.visible and not view._rows[5]._button.visible, "later locked")
 	check(view._wallet_amounts[4].text == "—", "locked wallet")
 	_check_labels(view)
@@ -99,6 +104,10 @@ func _run() -> void:
 		fixture.game.state.sigils[id].stones = BigDecimal.parse("100000")
 	view.refresh(true)
 	check(not view._rows[4]._button.disabled, "next unlock ready")
+	for seal in [1, 2]:
+		view._rows[4]._button.pressed.emit()
+		check(fixture.game.state.broken_seals == seal and fixture.game.state.sigils.tho.level == 0,
+			"one unlock dispatch per seal")
 	view._rows[4]._button.pressed.emit()
 	check(fixture.game.state.sigils["tho"].level == 1, "unlock dispatch")
 	view.open_exchange()
@@ -134,6 +143,7 @@ func _run() -> void:
 	check(LinhAnUISkin.format_decimal("10000000000000000000000000000000000000001", true) == "1,01e40", "wide ceil exact")
 	await _test_real_touch()
 	view.free()
+	await _touch_seal()
 	await preload("res://tests/ui/linh_an/linh_an_lifecycle_checks.gd").new().run(self, check)
 	print("R6 standalone UI: %d/%d" % [checks - failures, checks])
 	quit(0 if failures == 0 else 1)
@@ -242,3 +252,27 @@ func _test_real_touch() -> void:
 	await process_frame
 	check(fixture.intents == intents_before, "Enter cannot buy behind exchange modal")
 	view.close_popup()
+
+
+## Existing R6 action through Main, including the adapter and the real store.
+func _touch_seal() -> void:
+	var save := SaveFixture.new()
+	var main := preload("res://scenes/main.tscn").instantiate()
+	main.time_source = save.clock
+	main.save_root = save.directory
+	main.store_override = save.store
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	var button: Button = main.view._rows[1]._button
+	await _gesture(button, 20)
+	check(save.committed().state.broken_seals == 0, "drag across unlock does not pay")
+	main.view._scroll.scroll_vertical = 0
+	await process_frame
+	await _gesture(button, 0)
+	await _gesture(button, 0)
+	var state := save.committed().state
+	check(state.broken_seals == 1 and state.essence.serialize() == "2"
+		and state.sigils.moc.level == 0 and button.disabled, "two taps with funds for one seal")
+	main.free()
+	check(save.cleanup(), "clean seal fixture")
