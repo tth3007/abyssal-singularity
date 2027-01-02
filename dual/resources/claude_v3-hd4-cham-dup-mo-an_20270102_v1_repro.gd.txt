@@ -1,0 +1,239 @@
+extends SceneTree
+
+## Standalone R6 check; does not alter tests/run.gd while R4 is in progress.
+const VIEW: PackedScene = preload("res://scenes/ui/linh_an/linh_an_view.tscn")
+var failures := 0
+var checks := 0
+var exits := 0
+var fixture: LinhAnUIFixture
+var view: LinhAnView
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func check(value: bool, description: String) -> void:
+	checks += 1
+	if not value:
+		failures += 1
+		print("FAIL: ", description)
+
+
+func _run() -> void:
+	root.content_scale_size = Vector2i(320, 568)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	root.size = Vector2i(720, 1600)
+	Input.emulate_touch_from_mouse = true
+	Input.emulate_mouse_from_touch = true
+	for mode in [1, 2, 3, 4]:
+		for wait in [0, 200, 400]:
+			var save := SaveFixture.new()
+			var st := save.player()
+			st.broken_seals = 2
+			st.essence = BigDecimal.parse("1000")
+			st.sigils.kim.stones = BigDecimal.parse("50")
+			st.buy_mode = LinhAnState.BUY_MODES[mode - 1]
+			if not save.seed_save(st): print("seed fail")
+			var main := preload("res://scenes/main.tscn").instantiate()
+			main.time_source = save.clock
+			main.save_root = save.directory
+			main.store_override = save.store
+			root.add_child(main)
+			await process_frame
+			await process_frame
+			var b: Button = main.view._rows[1]._button
+			await _gesture(b, 0)
+			var a := save.committed().state
+			var l1 := a.sigils.moc.level
+			var e1 := a.essence.serialize()
+			OS.delay_msec(wait)
+			await _gesture(b, 0)
+			a = save.committed().state
+			print("PROBE mode=%s wait=%d sau cham 1: moc=%d TH=%s | sau cham 2: moc=%d TH=%s" % [st.buy_mode, wait, l1, e1, a.sigils.moc.level, a.essence.serialize()])
+			main.free()
+			save.cleanup()
+	quit()
+
+
+func _check_labels(node: Node) -> void:
+	if node is Label and node.is_visible_in_tree() and not node.text.is_empty():
+		var font: Font = node.get_theme_font("font")
+		var font_size: int = node.get_theme_font_size("font_size")
+		var width := font.get_string_size(node.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		check(width <= node.size.x + 0.5, "visible label fits: " + node.text + " (" + str(width) + "/" + str(node.size.x) + ")")
+	for child in node.get_children():
+		_check_labels(child)
+
+
+## Real screen touch/mouse input through Godot's event pipeline, not signal emission.
+func _gesture(button: Button, drag: float) -> void:
+	var transform_ := root.get_stretch_transform()
+	var origin := transform_ * (button.get_global_rect().get_center())
+	var end := origin
+	var touch := InputEventScreenTouch.new()
+	touch.index = 0
+	touch.position = origin
+	touch.pressed = true
+	Input.parse_input_event(touch)
+	Input.flush_buffered_events()
+	await process_frame
+	if drag > 0:
+		for i in range(1, 4):
+			var current := origin - Vector2(0, drag * transform_.y.y * i / 3.0)
+			var moved := InputEventScreenDrag.new()
+			moved.index = 0
+			moved.position = current
+			moved.relative = current - end
+			moved.velocity = Vector2(0, -300)
+			Input.parse_input_event(moved)
+			Input.flush_buffered_events()
+			end = current
+			await process_frame
+	var release := InputEventScreenTouch.new()
+	release.index = 0
+	release.position = end
+	release.pressed = false
+	Input.parse_input_event(release)
+	Input.flush_buffered_events()
+	await process_frame
+	await process_frame
+
+
+func _test_real_touch() -> void:
+	view.close_popup()
+	Input.emulate_touch_from_mouse = true
+	Input.emulate_mouse_from_touch = true
+	fixture.mode = 1
+	fixture.game.state.essence = BigDecimal.parse("99999999999999999999")
+	for definition in fixture.config.sigils:
+		var row := fixture.game.state.sigils[definition.id]
+		row.level = 1
+		row.claimed = 0
+		row.ascensions = 0
+		row.stones = BigDecimal.parse("1000000")
+		row.phase_ms = 0
+	view.refresh(true)
+	await process_frame
+	await process_frame
+	var target := view._rows[2]._button
+	for drag: float in [12.0, 20.0, 100.0]:
+		view._scroll.scroll_vertical = 0
+		await process_frame
+		var intents_before := fixture.intents
+		await _gesture(target, drag)
+		check(view._scroll.scroll_vertical > 0, "real main swipe %d scrolls" % drag)
+		check(fixture.intents == intents_before, "real main swipe %d no purchase" % drag)
+	view._scroll.scroll_vertical = 0
+	await process_frame
+	var intents_before := fixture.intents
+	await _gesture(target, 0)
+	check(fixture.intents == intents_before + 1, "real main tap purchases once")
+	view.open_exchange()
+	await process_frame
+	await process_frame
+	var convert := view._exchange._rows[3]._convert
+	for drag: float in [12.0, 20.0, 100.0]:
+		view._exchange._table.scroll_vertical = 0
+		await process_frame
+		intents_before = fixture.intents
+		await _gesture(convert, drag)
+		check(view._exchange._table.scroll_vertical > 0, "real exchange swipe %d scrolls" % drag)
+		check(fixture.intents == intents_before, "real exchange swipe %d no conversion" % drag)
+	view._exchange._table.scroll_vertical = 0
+	await process_frame
+	intents_before = fixture.intents
+	await _gesture(convert, 0)
+	check(fixture.intents == intents_before + 1, "real exchange tap converts once")
+	# Force a stale underlying focus to reproduce F3; modal guard must reject.
+	target.grab_focus()
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.pressed = true
+	intents_before = fixture.intents
+	Input.parse_input_event(enter)
+	Input.flush_buffered_events()
+	await process_frame
+	enter.pressed = false
+	Input.parse_input_event(enter)
+	Input.flush_buffered_events()
+	await process_frame
+	check(fixture.intents == intents_before, "Enter cannot buy behind exchange modal")
+	view.close_popup()
+
+
+## Existing R6 action through Main, including the adapter and the real store.
+func _touch_seal() -> void:
+	var save := SaveFixture.new()
+	var main := preload("res://scenes/main.tscn").instantiate()
+	main.time_source = save.clock
+	main.save_root = save.directory
+	main.store_override = save.store
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	var button: Button = main.view._rows[1]._button
+	await _gesture(button, 20)
+	check(save.committed().state.broken_seals == 0, "drag across unlock does not pay")
+	main.view._scroll.scroll_vertical = 0
+	await process_frame
+	await _gesture(button, 0)
+	await _gesture(button, 0)
+	var state := save.committed().state
+	check(state.broken_seals == 1 and state.essence.serialize() == "2"
+		and state.sigils.moc.level == 0 and button.disabled, "two taps with funds for one seal")
+	main.free()
+	check(save.cleanup(), "clean seal fixture")
+
+
+## Actual touch, durable session, multiple ready goals and blocked double-tap.
+func _test_claim_main() -> void:
+	var save := SaveFixture.new()
+	var initial := save.player()
+	initial.sigils.kim.level = 50
+	initial.essence = BigDecimal.parse("1000")
+	check(save.seed_save(initial), "seed claim Main")
+	var main := preload("res://scenes/main.tscn").instantiate()
+	main.time_source = save.clock
+	main.save_root = save.directory
+	main.store_override = save.store
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	check(main.view._claim_dot.visible, "real Main earned dot")
+	await _gesture(main.view._claim_open, 0)
+	check(main.view._claims.visible, "actual open milestone popup")
+	var claim_button: Button = main.view._claims._claim
+	await _gesture(claim_button, 0)
+	await _gesture(claim_button, 0)
+	check(save.committed().state.sigils.kim.claimed == 1 and
+		save.committed().state.sigils.kim.stones.serialize() == "10", "H2 double claim only one durable reward")
+	OS.delay_msec(370)
+	await _gesture(claim_button, 0)
+	check(save.committed().state.sigils.kim.claimed == 2 and
+		save.committed().state.sigils.kim.stones.serialize() == "110", "next ready milestone after guard")
+	OS.delay_msec(370)
+	save.store.fault = "write"
+	await _gesture(claim_button, 0)
+	check(save.committed().state.sigils.kim.claimed == 2 and main.view._claim_dot.visible, "failed save keeps reward pending")
+	save.store.fault = ""
+	OS.delay_msec(370)
+	await _gesture(claim_button, 0)
+	check(save.committed().state.sigils.kim.claimed == 3 and
+		save.committed().state.sigils.kim.stones.serialize() == "710", "retry earns once")
+	check(not main.view._claim_dot.visible, "no ready milestone after claims")
+	main.view.handle_back()
+	check(not main.view._claims.visible, "main Back closes popup")
+	# Two *funded* seal stages must also require separate non-rapid taps.
+	var unlock_button: Button = main.view._rows[1]._button
+	main.view._scroll.scroll_vertical = 0
+	await process_frame
+	await _gesture(unlock_button, 0)
+	await _gesture(unlock_button, 0)
+	check(save.committed().state.broken_seals == 1, "H2 funded rapid double seal pays once")
+	OS.delay_msec(370)
+	await _gesture(unlock_button, 0)
+	check(save.committed().state.broken_seals == 2, "next seal after guard")
+	main.free()
+	check(save.cleanup(), "clean milestone fixture")

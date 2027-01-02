@@ -1,0 +1,18 @@
+diff --git a/scripts/ui/linh_an/linh_an_sigil_row.gd b/scripts/ui/linh_an/linh_an_sigil_row.gd
+index 4d04d48..3adecf5 100644
+--- a/scripts/ui/linh_an/linh_an_sigil_row.gd
++++ b/scripts/ui/linh_an/linh_an_sigil_row.gd
+@@ -66,10 +66,10 @@ func setup(item: SigilDefinition, index: int) -> void:
+ func _pressed() -> void:
+ 	if _action.is_empty() or _button.disabled:
+ 		return
++	var now := Time.get_ticks_msec()
++	if now < _next_tap:
++		return
+ 	if _action == "unlock":
+-		var now := Time.get_ticks_msec()
+-		if now < _next_tap:
+-			return
+ 		_next_tap = now + TAP_GUARD_MS
+ 	intent.emit(_action, definition.id)
+ 
