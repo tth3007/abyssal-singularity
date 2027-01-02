@@ -7,7 +7,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027, Claude.
 
 ## Đang chờ Huy
-Huy đã duyệt concept R5/G5 14:05. R1–R4 trước code R6.
+R5/G5 xong. PR #100 R1 code/CI xong, cần Claude C4 và Huy H2 duyệt merge. R2–R4 trước R6.
 
 ## Claude
 
@@ -16,7 +16,7 @@ Huy đã duyệt concept R5/G5 14:05. R1–R4 trước code R6.
 | C1 | Concept, công thức, mô phỏng nhịp, phác thảo bố cục | | Xong |
 | C2 | Hợp đồng Phần 1 vào `release3` | C1 | Xong, PR #98 merge `489c066` |
 | C3 | Request và số đối chiếu cho ChatGPT | C1 | Xong |
-| C4 | Review bootstrap và CI | G1 | Chưa làm |
+| C4 | Review bootstrap và CI | G1 | Chờ review: [PR #100](https://github.com/tth3007/abyssal-singularity/pull/100) |
 | C5 | Review logic và config, đối chiếu số | G2, G3 | Chưa làm |
 | C6 | Review save và offline | G4 | Chưa làm |
 | C7 | Kiểm duyệt ảnh UI VI (EN pending) | G6 | Chưa làm |
@@ -26,11 +26,11 @@ Huy đã duyệt concept R5/G5 14:05. R1–R4 trước code R6.
 
 | Mã | Việc | Mã trong request | Cần xong trước | Trạng thái |
 |---|---|---|---|---|
-| G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Đang làm, Codex GPT-6.3 Astra High |
+| G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Chờ review — PR #100, CI xanh, code xong |
 | G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Chưa làm |
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chưa làm |
 | G4 | Save và offline | R4 | G3 | Chưa làm |
-| G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Đang làm (concept Huy duyệt, lưu asset)  |
+| G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
 | G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, VI (EN pending) | R6 | G3, G5, H3 | Chưa làm |
 | G7 | Công cụ QA | R7 | G4 | Chưa làm |
 
