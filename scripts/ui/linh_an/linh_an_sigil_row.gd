@@ -59,9 +59,10 @@ func setup(item: SigilDefinition, index: int) -> void:
 	_focus_ring.add_theme_stylebox_override("panel", outline)
 	_focus_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	S.place(_focus_ring, self, Rect2(3, 3, 38, 38))
-	for point: Vector2 in [Vector2(19, -2), Vector2(-2, 19), Vector2(38, 19), Vector2(19, 38)]:
-		var gem := S.picture(_focus_ring, S.GEM, Rect2(point - Vector2(1, 1), Vector2(4, 4)))
-		gem.modulate = S.GOLD
+	for point: Vector2 in [Vector2(19, 0), Vector2(0, 19), Vector2(38, 19), Vector2(19, 38)]:
+		var gem := S.fill(_focus_ring, Rect2(point - Vector2(1.5, 1.5), Vector2(3, 3)), S.GOLD)
+		gem.pivot_offset = gem.size / 2
+		gem.rotation = PI / 4.0
 	_focus_caption = S.label(self, "Tụ Linh", Rect2(0, 42, 44, 12), 10, S.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 	_focus_ring.hide()
 	_focus_caption.hide()

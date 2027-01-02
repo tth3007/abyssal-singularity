@@ -45,9 +45,12 @@ func setup(config: LinhAnConfig) -> void:
 		var y := 237 + (i % 4) * 21
 		var x := col * 140
 		S.label(self, NAME[i], Rect2(x + 2, y, 61, 20), 10)
-		var icons: Array[TextureRect] = []
+		var icons: Array[ColorRect] = []
 		for j in config.line_levels.size():
-			icons.append(S.picture(self, S.GEM, Rect2(x + 65 + j * 10, y + 7, 7, 7)))
+			var diamond := S.fill(self, Rect2(x + 66 + j * 10, y + 7, 5.0, 5.0), Color.WHITE)
+			diamond.pivot_offset = diamond.size / 2
+			diamond.rotation = PI / 4.0
+			icons.append(diamond)
 		_gems.append(icons)
 		_tier_labels.append(S.label(self, "", Rect2(x + 107, y, 28, 20), 10, S.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
 	S.rule(self, 323, 280)
@@ -75,7 +78,7 @@ func refresh(state: LinhAnState) -> void:
 		total += tier
 		S.fit(_tier_labels[i], "%d/%d" % [tier, _config.line_levels.size()], 10, S.GOLD if tier > 0 else S.MUTED)
 		for j in _gems[i].size():
-			_gems[i][j].modulate = S.GOLD if j < tier else Color(0.4, 0.31, 0.48)
+			_gems[i][j].color = S.GOLD if j < tier else Color(0.4, 0.31, 0.48)
 		if tier == _config.line_levels.size():
 			continue
 		var available := true

@@ -358,6 +358,7 @@ func open_exchange() -> void:
 		return
 	_release_focus()
 	_settings.hide()
+	_overlay.color = Color(0, 0, 0, 0.88)
 	_overlay.show()
 	_exchange.show()
 	_exchange.layout(_surface.size.y, _unlocked(_adapter.snapshot()))
