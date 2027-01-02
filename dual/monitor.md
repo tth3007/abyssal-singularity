@@ -19,6 +19,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| [#97](https://github.com/tth3007/abyssal-singularity/pull/97) | ChatGPT | Thêm vai trò Senior Game Developer cho cả ChatGPT/Claude trong AGENTS.md và CLAUDE.md. Docs-only, CI 53252561808 xanh, merge vào release3 `60b9ea5`; không đổi workflow/scope. |
 | [#96](https://github.com/tth3007/abyssal-singularity/pull/96) | Claude | Đồng bộ tài liệu sang release3 (CORE3-SYNC): WORKFLOW đầy đủ, bảng chia model, ROADMAP; sửa README và mẫu request trên dual. Head `8ec00ed`, CI xanh, đã merge release3 `d68dc9a` theo Huy duyệt. |
 | [#95](https://github.com/tth3007/abyssal-singularity/pull/95) | ChatGPT | Huy duyệt merge release3 `8b20ee7` exact head `9f29db7`, CI 53251524684 success. 228 artwork/font giữ nguyên; xóa runtime cũ, archive 24 MD V2, bộ MD V3 pending. AGENTS/CLAUDE/GIT_WORKFLOW mặc định release3. |
 | không có PR | ChatGPT | Tạo release3 từ release2 `70652d0` theo Huy; các nhánh V1/V2 không đổi, không xuất APK. |
