@@ -161,3 +161,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-92 | Duyệt "Merge", đã merge | PR #92 head `ad07c45` merge vào `release2` tại `6372251`. Hệ số TH-B2 và hiển thị TH-B3 đã vào code. Chưa xuất APK, chờ Huy yêu cầu. |
+
+## 2027-01-02 10:09 — QA APK 1.2.4 (task trực tiếp từ Huy, PR #93)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| APK-1.2.4 | Duyệt xuất sau merge #92 | Huy xác nhận đã merge và yêu cầu xuất APK. PR #93 head `c747f6a41c9c5e7d2a90ed837a551b177ca026f1` chỉ tăng versionName 1.2.4/versionCode 18, đồng bộ tên và kiểm tra version artifact; áp dụng WF-APK-VERSION, CI xanh exact head mới tự merge vào release2, dùng khóa QA cũ và giao APK trực tiếp. Không đổi gameplay, save, khóa ký hay phát hành public. |
