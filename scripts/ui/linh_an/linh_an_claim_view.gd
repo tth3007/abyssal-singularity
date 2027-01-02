@@ -21,6 +21,7 @@ var _target_icon: TextureRect
 var _objective: Label
 var _progress: Label
 var _bar_fill: ColorRect
+var _bar_track: ColorRect
 var _reward_icon: TextureRect
 var _reward: Label
 var _claim: Button
@@ -52,7 +53,7 @@ func setup(adapter: LinhAnUIAdapter) -> void:
 	_target = S.panel(self, Rect2(12, 47, 276, 55))
 	_target_icon = S.picture(_target, S.texture("sigils", _adapter.config.sigils[0].id), Rect2(7, 8, 32, 32))
 	_objective = S.label(_target, "", Rect2(46, 3, 145, 23), 11, S.GOLD)
-	S.fill(_target, Rect2(46, 40, 94, 2.5), Color("#393044"))
+	_bar_track = S.fill(_target, Rect2(46, 40, 94, 2.5), Color("#393044"))
 	_bar_fill = S.fill(_target, Rect2(46, 40, 0, 2.5), S.GREEN)
 	_progress = S.label(_target, "", Rect2(146, 25, 41, 23), 10, S.MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
 	_reward_icon = S.picture(_target, S.texture("stones", _adapter.config.sigils[0].id), Rect2(202, 4, 15, 15))
@@ -73,11 +74,11 @@ func setup(adapter: LinhAnUIAdapter) -> void:
 		button.tooltip_text = definition.name_vi
 		button.accessibility_name = "Xem Ấn Lệnh " + definition.name_vi
 		var art := button.get_node("Visual") as Control
-		_tile_icons.append(S.picture(art, S.texture("sigils", definition.id), Rect2((w - 26) / 2, 2, 26, 26)))
+		_tile_icons.append(S.picture(art, S.texture("sigils", definition.id), Rect2((w - 23) / 2, 2, 23, 23)))
 		var seal := LinhAnSeal.new()
-		S.place(seal, art, Rect2((w - 26) / 2, 2, 26, 26))
+		S.place(seal, art, Rect2((w - 23) / 2, 2, 23, 23))
 		_tile_seals.append(seal)
-		S.label(art, definition.name_vi.trim_suffix(" Ấn"), Rect2(3, 27, w - 6, 12), 10,
+		S.label(art, definition.name_vi.trim_suffix(" Ấn"), Rect2(3, 25, w - 6, 13), 10,
 			S.INK, HORIZONTAL_ALIGNMENT_CENTER)
 		button.pressed.connect(func() -> void: _select(i))
 		_tiles.append(button)
@@ -156,13 +157,16 @@ func _update_target() -> void:
 	_claim.visible = has_target
 	_progress.visible = has_target
 	_bar_fill.visible = has_target
+	_bar_track.visible = has_target
 	if not has_target:
-		_objective.position = Vector2(14, 10)
+		_objective.position = Vector2(14, 11)
 		_objective.size = Vector2(248, 30)
+		_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		S.fit(_objective, "Hoàn tất 54 mốc", 13, S.GREEN)
 		return
 	_objective.position = Vector2(46, 3)
 	_objective.size = Vector2(145, 23)
+	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var definition := _adapter.config.find_sigil(_quote.sigil_id)
 	var milestone := _adapter.config.milestones[_quote.milestone - 1]
 	_target_icon.texture = S.texture("sigils", definition.id)
@@ -172,8 +176,9 @@ func _update_target() -> void:
 	var percent := clampi(_quote.progress.multiply(BigDecimal.parse("100")).divide_floor(_quote.goal).serialize().to_int(), 0, 100)
 	_bar_fill.size.x = 94.0 * percent / 100.0
 	_bar_fill.color = S.GREEN if _quote.can_apply else S.GOLD
+	var capped := _quote.goal if _quote.progress.compare(_quote.goal) > 0 else _quote.progress
 	var progress_text := "%d%%" % percent if milestone.requires_ascension else (
-		"%s/%s" % [_quote.progress.serialize(), _quote.goal.serialize()])
+		"%s/%s" % [capped.serialize(), _quote.goal.serialize()])
 	S.fit(_progress, progress_text, 10, S.GREEN if _quote.can_apply else S.MUTED)
 	_claim.disabled = not _quote.can_apply
 	S.button_style(_claim, false, true)

@@ -124,12 +124,15 @@ func _build_sigil_time() -> void:
 		stack.add_child(title)
 		button.toggle_mode = true
 		button.button_group = group
-		var selected_style := StyleBoxFlat.new()
-		selected_style.bg_color = Color("#251637")
-		selected_style.set_border_width_all(1)
-		selected_style.border_color = GOLD
-		for type: String in ["pressed", "hover_pressed"]:
-			button.add_theme_stylebox_override(type, selected_style)
+		# Two-line tiles need a full-height bevel rather than RuneBuyMode's
+		# intentionally compressed visual. Duplicate style resources, never
+		# alter the shared theme, and keep the native button hitbox unchanged.
+		for type: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			var style := button.get_theme_stylebox(type).duplicate() as StyleBoxTexture
+			if style != null:
+				style.expand_margin_top = 0
+				style.expand_margin_bottom = 0
+				button.add_theme_stylebox_override(type, style)
 		grid.add_child(button)
 		button.set_pressed_no_signal(definition.id == _selected)
 		button.pressed.connect(func() -> void: _select_sigil(definition.id, grid))

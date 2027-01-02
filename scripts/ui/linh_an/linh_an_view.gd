@@ -337,6 +337,7 @@ func open_claims() -> void:
 	if _blocking or _overlay.visible:
 		return
 	_release_focus()
+	_overlay.color = Color(0, 0, 0, 0.88)
 	_overlay.show()
 	_claims.show()
 	_claims.begin(_adapter.snapshot(), _claim_quote, _surface.size.y)
@@ -384,6 +385,7 @@ func close_popup() -> void:
 	_exchange.hide()
 	_claims.hide()
 	_settings.hide()
+	_overlay.color = Color(0, 0, 0, 0.66)
 	_overlay.hide()
 
 
