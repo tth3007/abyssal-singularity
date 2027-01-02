@@ -196,3 +196,9 @@ PR #78 đã merge release2 `3c69270`.
 |---|---|---|
 | CORE3-BRANCH | Đã duyệt và tạo nhánh | Tạo `release3` từ release2 đã merge `70652d018a0b4aa55c028dd2803b36c89e52e385` (QA 1.2.4). V3 viết lại core/tính năng; giữ concept UI, khung, viền, kích cỡ và icon V2. V2 tiếp tục độc lập; không merge V3 vào release2 hoặc release. PR #94 đang chờ review ở V2, chưa có trong baseline V3. Nếu đạt sẽ cân nhắc nhận riêng thay đổi UI sau. |
 | CORE3-DESIGN | Định hướng, chưa chốt contract | Thiết kế lại vòng chơi; đề xuất tu luyện/kết hợp Ấn có vai trò riêng, lối chơi theo tổ hợp và tiến hóa, Thiên Thực chiến đấu về sau. Chưa chốt chi tiết tính năng, công thức, giá, mốc, save, APK hay CI V3. Không tự code logic chưa được duyệt. Các request cũ V2 vẫn đúng phạm vi V2. |
+
+## 2027-01-02 11:48 — Core V3 / phạm vi gameplay (task trực tiếp từ Huy, chưa có request)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| CORE3-SCOPE-B | Chọn B — Thiết kế lại toàn bộ tính năng | Không ràng buộc V3 phải giữ 10 Ấn, tên/chức năng chương hoặc cơ chế Ấn Đồ/Tái Sinh/Dị Điểm của V2. Giữ nguyên concept thẩm mỹ UI V2 (asset/icon, khung viền, sizing, padding); chỉ thay nội dung/cơ chế theo concept mới được duyệt. V3 trên release3, V1/V2 không đổi. Đặc tả từng tính năng, công thức, giá/mốc vẫn cần chốt trước triển khai. |
