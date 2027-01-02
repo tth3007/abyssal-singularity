@@ -316,7 +316,7 @@ func set_blocking_overlay(active: bool) -> void:
 		_release_focus()
 		close_popup()
 	_blocking = active
-	_overlay.visible = active
+	_overlay.visible = active or _exchange.visible or _settings.visible
 
 
 func handle_back() -> void:

@@ -1,6 +1,7 @@
 extends Node
 
 const VIEW: PackedScene = preload("res://scenes/ui/linh_an/linh_an_view.tscn")
+const OFFLINE_POPUP_MIN_MS := 60_000
 
 var session: LinhAnSession
 var time_source: TimeSource
@@ -67,7 +68,7 @@ func _show_game() -> void:
 	view.refresh(true)
 	_sync_warning()
 	var receipt := session.take_offline_result()
-	if receipt != null and receipt.has_rewards():
+	if receipt != null and receipt.has_rewards() and receipt.elapsed_ms >= OFFLINE_POPUP_MIN_MS:
 		_receipt_queue.append(receipt)
 	if _current_receipt == null and not _receipt_queue.is_empty():
 		_current_receipt = _receipt_queue.pop_front()
@@ -94,12 +95,12 @@ func _intent(action: String, id: String, selection: int) -> bool:
 	return success
 
 
-func _show_recovery(message: String) -> void:
+func _show_recovery(message: String, title := "Không thể mở game") -> void:
 	_recovering = true
 	_waiting_offline = false
 	if view != null:
 		view.set_blocking_overlay(true)
-	status.show_recovery(message)
+	status.show_recovery(message, title)
 
 
 func _retry() -> void:
@@ -111,7 +112,7 @@ func _retry() -> void:
 		if (session.paused or session.suspend()) and session.resume():
 			_show_game()
 		else:
-			_show_recovery("Không thể tiếp tục phiên chơi.\nVui lòng thử lại.")
+			_show_recovery("Không thể tiếp tục phiên chơi.\nVui lòng thử lại.", "Không thể lưu game")
 	else:
 		_start()
 
@@ -155,7 +156,7 @@ func _notification(what: int) -> void:
 				return
 			var was_paused := session.paused
 			if not session.resume():
-				_show_recovery("Không thể tiếp tục phiên chơi.\nVui lòng thử lại.")
+				_show_recovery("Không thể tiếp tục phiên chơi.\nVui lòng thử lại.", "Không thể lưu game")
 			elif was_paused:
 				_show_game()
 
@@ -169,7 +170,7 @@ func _handle_back() -> void:
 
 func _exit_requested() -> void:
 	if not _recovering and session != null and not session.suspend():
-		_show_recovery("Không thể lưu trước khi thoát.\nVui lòng thử lại.")
+		_show_recovery("Không thể lưu trước khi thoát.\nVui lòng thử lại.", "Không thể lưu game")
 		return
 	# Recovery 'Thoát' must not replace an invalid/uncommitted save.
 	_exiting = true

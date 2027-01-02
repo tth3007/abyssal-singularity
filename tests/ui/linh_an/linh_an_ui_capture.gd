@@ -19,11 +19,12 @@ func _capture(path: String, screen: String, dimensions: Vector2i) -> bool:
 	return image.save_png("%s/%s-%d-vi.png" % [path, screen, dimensions.y]) == OK
 
 
-func _main(save_root: String, clock: SaveFixture.Clock) -> Node:
+func _main(save_root: String, clock: SaveFixture.Clock, store_override: LinhAnStore = null) -> Node:
 	var main := MAIN.instantiate()
 	main.save_root = save_root
 	main.qa_profile = true
 	main.time_source = clock
+	main.store_override = store_override
 	root.add_child(main)
 	return main
 
@@ -76,6 +77,17 @@ func _run() -> void:
 			return
 		main._acknowledge_offline()
 		main.free()
+		var fault_store := SaveFixture.FaultStore.new(fixture.config, true, directory)
+		var resume_main := _main(directory, clock, fault_store)
+		resume_main.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+		clock.wall += 60_000
+		fault_store.fault = "write"
+		resume_main.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+		if not resume_main._recovering or not await _capture(path, "save-recovery-resume", dimensions):
+			printerr("Resume recovery screen missing")
+			quit(1)
+			return
+		resume_main.free()
 		var profile := directory.path_join("qa")
 		for slot: String in [LinhAnStore.PRIMARY, LinhAnStore.BACKUP]:
 			var file := FileAccess.open(profile.path_join(slot), FileAccess.WRITE)

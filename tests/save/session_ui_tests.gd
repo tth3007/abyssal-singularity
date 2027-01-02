@@ -98,7 +98,7 @@ func _recovery() -> bool:
 		"F5 successful durable write clears warning")
 	check.call(committed().state.buy_mode == 10, "F4 UI mode persists in actual save")
 	main.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
-	clock.wall += 10000
+	clock.wall += 60000
 	store.fault = "write"
 	var committed_before := bytes()
 	main.notification(Node.NOTIFICATION_APPLICATION_RESUMED)

@@ -133,6 +133,8 @@ func _run() -> void:
 	check(LinhAnUISkin.format_decimal("1000.5", true) == "1,01K", "fractional remainder ceil")
 	check(LinhAnUISkin.format_decimal("10000000000000000000000000000000000000001", true) == "1,01e40", "wide ceil exact")
 	await _test_real_touch()
+	view.free()
+	await preload("res://tests/ui/linh_an/linh_an_lifecycle_checks.gd").new().run(self, check)
 	print("R6 standalone UI: %d/%d" % [checks - failures, checks])
 	quit(0 if failures == 0 else 1)
 

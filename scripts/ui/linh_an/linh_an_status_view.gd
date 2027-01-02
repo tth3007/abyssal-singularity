@@ -11,6 +11,7 @@ var _surface: Control
 var _panel: Panel
 var _dim: ColorRect
 var _height := 0.0
+var _generation := 0
 
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func _ready() -> void:
 
 
 func _reset(height: float) -> Panel:
+	_generation += 1
 	if _panel != null:
 		_panel.free()
 	_height = height
@@ -74,13 +76,13 @@ func show_offline(result: LinhAnOfflineResult, config: LinhAnConfig) -> void:
 		S.rule(p, y + 30, 260, 20, false)
 		y += 32
 	var confirm := S.button(p, Rect2(73, height - 51, 154, 44), "Nhận thưởng", false, true)
-	confirm.pressed.connect(func() -> void: acknowledged.emit())
+	_connect_action(confirm, acknowledged)
 	confirm.grab_focus()
 
 
-func show_recovery(message: String) -> void:
+func show_recovery(message: String, title := "Không thể mở game") -> void:
 	var p := _reset(190)
-	S.label(p, "Không thể mở game", Rect2(15, 7, 270, 34), 15, S.RED, HORIZONTAL_ALIGNMENT_CENTER)
+	S.label(p, title, Rect2(15, 7, 270, 34), 15, S.RED, HORIZONTAL_ALIGNMENT_CENTER)
 	S.rule(p, 44, 280, 10)
 	var lines := message.split("\n")
 	for i in range(lines.size()):
@@ -88,6 +90,15 @@ func show_recovery(message: String) -> void:
 	S.label(p, "Dữ liệu đã lưu được giữ nguyên.", Rect2(12, 108, 276, 22), 10, S.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	var retry := S.button(p, Rect2(18, 138, 128, 44), "Thử lại", false, true)
 	var exit := S.button(p, Rect2(154, 138, 128, 44), "Thoát", false, false)
-	retry.pressed.connect(func() -> void: retry_requested.emit())
-	exit.pressed.connect(func() -> void: exit_requested.emit())
+	_connect_action(retry, retry_requested)
+	_connect_action(exit, exit_requested)
 	retry.grab_focus()
+
+
+func _connect_action(button: Button, action: Signal) -> void:
+	# Godot must finish the input event before changing/freeing the panel.
+	# Stale queued taps from the retired panel must not acknowledge another receipt.
+	var generation := _generation
+	button.pressed.connect(func() -> void:
+		if visible and generation == _generation:
+			action.emit(), CONNECT_DEFERRED)
