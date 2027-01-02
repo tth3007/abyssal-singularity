@@ -529,3 +529,9 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-CT1-UI-FINAL | Huy chọn A – Chốt CT1 concept | Duyệt mẫu VI Tụ Linh/Cửu Cung cả 720×1600/1280, viền vàng Tụ Linh, 3×3 grid 8 đường và chỉ số tổng thưởng/đường gần mốc, tab Đổi Thạch/Cửu Cung, hiệu ứng header lóe nhẹ, nút ghim. Giữ HD1 v4, grid HD4 và khóa A; code CT4 theo mẫu. CT2–CT3 logic + save3 vẫn chờ HD4, chốt model theo workflow; không coi đây là duyệt xuất APK. |
+
+## 2027-01-02 18:03 — CT2–CT3 sau HD4 merge ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-CT23-AUTO-START | Huy giao bắt đầu tự động sau HD4 merge | Huy: “Vậy bạn theo dõi pr hd4 nào claude merge start luôn nha”. Theo dõi PR #109; sau Claude review đạt và PR merge thật vào release3 thì tự bắt đầu CT2+CT3 chung một PR từ latest release3, không chờ Huy nhắc lại. Logic Cửu Cung/Tụ Linh, config và save schema 3 theo §1.13–1.15; model routing cho logic/save critical theo quy trình (Astra High như HD2–HD3), kiểm quota trước khi start. Không làm trùng, không CT4, không đổi giá/công thức, không APK/pacing; CI/review và duyệt merge exact head giữ nguyên. |
