@@ -4,10 +4,10 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 
 **Cách cập nhật:** ai làm xong hoặc đổi trạng thái thì sửa dòng của mình trong cùng lượt, kèm số PR, và commit thẳng vào `dual`. Trạng thái: Chưa làm, Đang làm, Chờ review, Chờ Huy, Xong.
 
-Cập nhật lần cuối: 02-01-2027, Claude (C6).
+Cập nhật lần cuối: 02-01-2027 16:10, ChatGPT.
 
 ## Đang chờ Huy
-R4 đã merge. Giao ChatGPT sửa F1–F5 và tích hợp R6. Sau đó C7. R7 chưa bắt đầu.
+R4 #103 đã merge `6378fa2`, Huy duyệt sửa F1–F5 và tích hợp R6 trên PR #104. Đang làm; sau CI/ảnh/C7 xin duyệt merge. R7 chưa bắt đầu.
 
 ## Claude
 
@@ -29,9 +29,9 @@ R4 đã merge. Giao ChatGPT sửa F1–F5 và tích hợp R6. Sau đó C7. R7 ch
 | G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Xong, PR #100 merge `c6e8b63` |
 | G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Xong, PR #101 merge `a16573a` |
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Xong, PR #102 merge `569051d` |
-| G4 | Save và offline | R4 | G3 | Xong, PR #103 merge `6378fa2` |
+| G4 | Save và offline | R4 | G3 | Xong, C6 đạt, PR #103 merge `6378fa2` |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
-| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | UI độc lập 286/286; draft PR #104, CI xanh; R4 đã merge, chờ tích hợp, CI/C7; sửa F1–F5 |
+| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | Đang làm F1–F5 và tích hợp R4 trên draft PR #104; Dot |
 | G7 | Công cụ QA | R7 | G4 | Chưa làm |
 
 ## Huy
