@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R6 merge; R7 GM #105 code/CI/ảnh xong; request chính completed | Claude review và C8 đạt; Huy duyệt merge #105, chốt đóng gói 1.3.0 |
-| Phá Phong Ấn và Linh Lệnh ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept làm được ngay; HD2 đến HD4 sau khi R7 #105 merge | Huy phân công |
+| Phá Phong Ấn và Linh Lệnh ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept đang làm, Huy duyệt task 17:11; HD2–HD3 sau khi R7 #105 merge | Huy duyệt concept trước HD4; #105 merge |
 
 ## Đã dừng (V2)
 
