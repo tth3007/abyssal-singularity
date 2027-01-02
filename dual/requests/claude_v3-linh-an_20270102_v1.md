@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: R1/R2/R5 đã merge; R3–R4/R6/R7 chưa làm
+- Trạng thái: R3/G3 đang làm (Codex Astra High); R1/R2/R5 đã merge; R4/R6/R7 chưa làm
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `489c066` (đã có hợp đồng Phần 1, PR #98)
 
@@ -76,3 +76,5 @@ R2/G2 hoàn tất code + CI [PR #101](https://github.com/tth3007/abyssal-singula
 Claude review C5a đạt tại `72215b7`, PR #101 chờ Huy duyệt merge. Đọc 3 lưu ý cho R3 và R6 trong [review C5a](../completed/gpt_review-v3-linh-an-config-r2_20270102_v1.md) trước khi code.
 
 14:53 Huy duyệt merge PR #101, release3 `a16573a`. R3 làm từ commit này khi Huy phân công.
+
+14:53 Huy phân công R3; 14:54 chọn A – Codex Astra High. Nhánh features/new-v3-linh-an-logic-r3, base `a16573a572f2a4f54e90aea8cd1d19800481d8ee`. Phạm vi đúng R3; cache giá, transaction nguyên tử, không sửa config/game values/CI, state riêng, không chạy main khi init lỗi; R4 save/offline và R6 UI làm sau. Kiểm mọi nhóm số đối chiếu liên quan R3, C5b rồi Huy duyệt merge exact head.
