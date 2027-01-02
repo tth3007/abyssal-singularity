@@ -58,3 +58,10 @@ Duyệt concept CT1 trước khi làm CT4. Luật và số tạm đã duyệt, k
 
 
 17:39 Huy chọn A – Duyệt CT1 concept trước. V3-P1-CT1-ASSIGN: CT1 song song HD4 trên dual, không code CT2–CT4.
+
+
+### CT1 — concept VI v1 (17:44 ICT, chờ Huy duyệt)
+Đã vẽ 720×1600 và 720×1280 từ asset/font/theme gốc, bám HD1 v4 và HD4 GRID. Mockup không phải runtime; không code CT2–4.
+- [1600 · Tụ Linh / 3 Ấn / lóe header](../resources/claude_v3-cuu-cung-tu-linh_20270102_v1_CT1-board-A-1600-VI.jpg) · [1600 · 9 Ấn / Đổi Thạch 2 tab](../resources/claude_v3-cuu-cung-tu-linh_20270102_v1_CT1-board-B-1600-VI.jpg)
+- [1280 · Tụ Linh / 3 Ấn / lóe header](../resources/claude_v3-cuu-cung-tu-linh_20270102_v1_CT1-board-A-1280-VI.jpg) · [1280 · 9 Ấn / Đổi Thạch 2 tab](../resources/claude_v3-cuu-cung-tu-linh_20270102_v1_CT1-board-B-1280-VI.jpg)
+Tụ Linh: viền vàng riêng 38 logical, icon hitbox >=44, chữ Tụ Linh nhỏ; Ấn thường không viền vàng, Ấn chưa mở vòng phong ấn A tím và lock góc. Giữ grid hàng Ấn 3×2 và sản lượng Qt/cycle hiển thị. Cửu Cung: tab bên phải Đổi Thạch, grid 3×3 icon+cấp, các đường đã sáng và bậc theo 8 đường (25/50/100/200), tổng B/32 và % thưởng, ghi đường gần sáng nhất + cấp còn thiếu; tự động, không nút mua. Nút Đóng và Đổi ghim đúng tab ở 1280. Header lóe vàng nhẹ trên đường vừa lên bậc, không block. Ví dụ cấp [52,50,50] B=2 (+10%), Qt Kim228/6,7s; 9 Ấn [102,100,96,50,49,50,25,24,25] B=7 (+35%), Ngang2 thiếu Thổ +1 tới 50. Chờ Huy chốt UI. CT2–CT3 sau HD4, không pacing lại trước APK theo V3-NHIP-SAU-APK.
