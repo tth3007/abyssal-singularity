@@ -111,3 +111,10 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | APK-1.2.3 | Duyệt xuất; đã giao | Huy yêu cầu xuất APK sau #88/#89. PR #90 chỉ tăng versionName 1.2.3/versionCode 17, head `fe65d46`, CI 2/2; tự merge theo WF-APK-VERSION tại `223882a`. CI push quality 53223231061 + Android 53223231079 đều xanh; artifact 18434533286; APK SHA256 `88c7686259d32b94fc580c0e871ab6f06cf4785297ef30d9e17d09f97184688e`, cert QA cũ khớp, đã giao bản gốc 07:44 ICT. Chờ QA máy thật. |
+
+## 2027-01-02 07:55–07:57 — QA 1.2.3 (task trực tiếp từ Huy)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| QA123-OFFLINE | Duyệt sửa | Thêm line dọc mảnh ở giữa hai ô thưởng offline trong cùng khung; mở rộng các hàng hai cột theo thưởng thật, không đổi giá trị/claim. |
+| QA123-PURIFICATION | Duyệt B 07:57 | Dòng xanh mỗi tier hiển thị tốc độ tăng của **chính tài nguyên đó**, không phải sản lượng sinh tier kế tiếp. Tinh Giới +0; Tinh Vân = output Tinh Giới; Tinh Cầu = output Tinh Vân; Tinh Thể = output Tinh Cầu; header Nguyên Năng = output Tinh Thể. Không đổi công thức, giá, số dữ liệu hay formatter đã chốt. Huy nhắc Tinh Cầu phải sửa đồng bộ. |
