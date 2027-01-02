@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Mới, chờ Huy giao ChatGPT
+- Trạng thái: Đang làm — fixbugs/v3-popup-close-double-tap
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `628f4d9` (đã gồm PR [#111](https://github.com/tth3007/abyssal-singularity/pull/111)); lỗi có từ trước, tái hiện được ở `117ede7`
 
@@ -35,3 +35,5 @@ Không có. Không đổi công thức, giá, save, bố cục hay CI.
 Không chạy mô phỏng nhịp (V3-PACING-GATE).
 
 ## Trả lời
+
+19:21 Huy duyệt task, nhận H4 bằng Dot theo V3-P1-H4-ASSIGN.
