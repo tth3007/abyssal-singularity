@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | Phần 1 và H5 đã merge; [PR #114](https://github.com/tth3007/abyssal-singularity/pull/114) đóng gói QA 1.3.0/vc19 | Đã merge `dcfc281` sau [review đạt](completed/gpt_review-v3-android-qa-130_20270102_v1.md); build push 53302613112 đạt ; Huy thêm `release3` vào `qa-signing`, sau đó rerun riêng job ký |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | Phần 1 và H5 đã merge; [PR #114](https://github.com/tth3007/abyssal-singularity/pull/114) đóng gói QA 1.3.0/vc19 | Đã merge `dcfc281` sau [review đạt](completed/gpt_review-v3-android-qa-130_20270102_v1.md); [APK đã ký](https://github.com/tth3007/abyssal-singularity/actions/runs/53302613112); Huy cài và chơi thử trên Android thật |
 | Chạm đúp "Thử lại" ở màn lỗi save đổi nhầm Ấn Tụ Linh ([request](requests/claude_v3-cham-dup-thu-lai_20270102_v1.md)) | ChatGPT | H6 chưa làm; rất nhẹ, không chặn APK | Huy phân công |
 
 ## Đã dừng (V2)
@@ -26,6 +26,7 @@ Huy dừng V2 lúc 15:16 ngày 02-01-2027 ([V2-STOP](decision.md)). Không làm 
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| [#114](https://github.com/tth3007/abyssal-singularity/pull/114) | Claude | [Review đóng gói APK](completed/gpt_review-v3-android-qa-130_20270102_v1.md) tại `162de13`: đạt. Huy duyệt, merge release3 `dcfc281`. Huy mở quyền nhánh trong `qa-signing`, chạy lại job ký: đạt. [APK QA 1.3.0/vc19](https://github.com/tth3007/abyssal-singularity/actions/runs/53302613112) ký đúng certificate đã pin, SHA-256 `4cf40f39575eb646ad7715d98beb9812cc221a661c1f447b89616bf858c919e4`, tải được đến 01-02-2027. Chưa test Android thật |
 | [#113](https://github.com/tth3007/abyssal-singularity/pull/113) | Claude | [Review H5](completed/gpt_review-v3-h5-offline-ack_20270102_v1.md) tại `9f8c5f4`: đạt, script tái hiện từ 11 lỗi còn 0, chạy lại đủ 4314 test. Huy cho tự merge, merge release3 `9e3a670`, chưa APK. Tìm thêm lỗi cũ H6 rất nhẹ, tạo [request sửa](requests/claude_v3-cham-dup-thu-lai_20270102_v1.md) |
 | [#113](https://github.com/tth3007/abyssal-singularity/pull/113) | ChatGPT / Dot | H5 shared guard phiếu offline cuối, 36 tổ hợp/194 checks, UI + regression CI 4314/4314 tại `9f8c5f4`; [review](completed/gpt_review-v3-h5-offline-ack_20270102_v1.md), chưa merge/APK. |
 | [#112](https://github.com/tth3007/abyssal-singularity/pull/112) | Claude | [Review H4](completed/gpt_review-v3-h4-popup-close_20270102_v1.md) tại `f05ac2d`: đạt, script tái hiện từ 8 lỗi còn 0, test UI 1518/1518. Huy cho tự merge, merge release3 `e3e3e95`, chưa APK. Tìm thêm lỗi cũ H5, tạo [request sửa](completed/claude_v3-cham-dup-nhan-thuong-offline_20270102_v1.md) |
