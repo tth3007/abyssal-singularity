@@ -285,3 +285,11 @@ Nhánh đích: `release3`.
 |---|---|---|
 | MERGE-99 | Duyệt và merge | Huy chọn A – Merge + Codex R1 Astra High. PR #99 head `6904c51625e10686225ff3c0ac060160d26228e0` CI 53264533928 success; merge release3 `b6bf6f6958480d2fe26733056341f4f3ad9dbf0a`. R5/G5 assets + concept VI chính thức, EN pending. |
 | V3-LA-R1 | Duyệt Codex R1 | GPT-6.3 Astra High; chỉ R1/G1 bootstrap composition root, BigNumber chính xác, nguồn thời gian thay được, test runner, CI giữ manifest và kiểm runtime. Base release3 `b6bf6f6958480d2fe26733056341f4f3ad9dbf0a`, branch `features/new-v3-bootstrap-r1`. Không triển khai R2–R7, không UI hoàn chỉnh, save hoặc APK. CI đổi nên Claude review C4 và Huy duyệt exact head trước merge. |
+
+## 2027-01-02 14:26 — Core V3: Auto cho 9 Ấn (task trực tiếp từ Huy, thuộc Phần 2 Tái Sinh)
+
+Đề xuất: [V3: Đề xuất Auto cho 9 Ấn](https://claude.ai/artifact/QYcYw41CN7hQdmkCtgJkXT). Chưa được code, chưa tạo request. Phần 1 không đổi.
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-AUTO-BAC | Chọn "Mở dần 4 bậc" | Auto là thưởng Tái Sinh, mở theo thứ tự: tự đổi Thạch, tự nâng cấp, tự Thăng Hoa, sau cùng tự mở Ấn. Mốc Tái Sinh cụ thể của từng bậc chốt khi thiết kế Phần 2. |
