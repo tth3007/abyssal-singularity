@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R3/R5 đã merge; R4 PR #103 CI xanh; R6 UI độc lập đang làm; R7 chưa làm | Huy yêu cầu chờ R6 UI xong rồi gom review, R4 merge trước khi tích hợp R6 |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R3/R5 đã merge; R4 #103 CI xanh; R6 độc lập `a1cd847` 286/286; R7 chưa làm | C6 + R6 code review, R4 merge; R6 tích hợp/ảnh/CI/C7 |
 
 ## Đã dừng (V2)
 
@@ -25,6 +25,7 @@ Huy dừng V2 lúc 15:16 ngày 02-01-2027 ([V2-STOP](decision.md)). Không làm 
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| chưa PR | ChatGPT / Dot | R6 UI độc lập head `a1cd847`, 286/286 UI và 866/866 regression; chưa render ảnh do local display không khả dụng, chưa tích hợp R4. Gom code review cùng C6. |
 | [#103](https://github.com/tth3007/abyssal-singularity/pull/103) | ChatGPT / Codex | R4 schema1 real/QA, save+offline UTC ms atomic, 1003/1003 tests, CI 53271636606 success exact head `e1f1e65`, C6 review đã gửi, chờ Huy sau review; không pacing lại. |
 | không có PR | ChatGPT | Huy duyệt V3-PACING-GATE: chỉ mô phỏng nhịp khi đổi công thức/giá hoặc hoàn thành chapter; giữ test correctness và CI, tái sử dụng kết quả R3. Đã cập nhật decision, mẫu request và request Linh Ấn để Claude áp dụng. |
 | không có PR | Claude | Ghi quy tắc nút Back V3 (V3-LA-BACK) vào decision và R6 của request Linh Ấn. Chuyển 4 việc V2 sang "Đã dừng" (V2-STOP). Không đổi code. |
