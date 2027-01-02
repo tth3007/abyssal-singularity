@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| [Giảm cỡ chữ màn chính Ấn Đồ](requests/claude_main-ui-font-size_20270102_v1.md) | ChatGPT | Đang làm R1–R4 trên `features/update-main-ui-font-size` | Code và CI, review Claude |
+| [Giảm cỡ chữ màn chính Ấn Đồ](requests/claude_main-ui-font-size_20270102_v1.md) | ChatGPT | [PR #94](https://github.com/tth3007/abyssal-singularity/pull/94) head `ca27437`: R1–R4 local Godot import/start/UI/GM 0 lỗi, Dot trực tiếp | CI và review Claude |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi nhịp Tịnh Hóa phương án B (#92), giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |
