@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: CT1–CT3 đã merge/chốt; CT4 code + CI xong PR #111, chờ Claude review/merge
+- Trạng thái: Xong CT1–CT4, PR #111 đã merge `628f4d9`
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `eb2f5e9` (hợp đồng 1.13 đến 1.15, PR #107)
 
@@ -81,4 +81,4 @@ PR [#110](https://github.com/tth3007/abyssal-singularity/pull/110), exact head `
 18:55 Huy chọn B – Gộp sửa cùng CT4 (V3-P1-CT4-H3-START). Dot thực hiện chung một PR, base release3 `117ede7`, không APK/pacing.
 
 
-19:09 ICT: CT4 + H3a/H3b code và CI xong [PR #111](https://github.com/tth3007/abyssal-singularity/pull/111), exact head `593b15bc0411c6588e4859363a133cde90790aa8`, [CI 53294989361](https://github.com/tth3007/abyssal-singularity/actions/runs/53294989361) success 3563/3563, 48 PNG runtime; 10 ảnh mới đưa resources theo [review](../requests/gpt_review-v3-ct4-h3_20270102_v1.md). Đã rà hai độ phân giải, giữ layout, sửa guard chuyển CTA. Dot trực tiếp không Codex; chưa merge/APK, chưa Android thật, không pacing. Chuẩn UI_IMPLEMENTATION_SPEC cập nhật.
+19:09 ICT: CT4 + H3a/H3b code và CI xong [PR #111](https://github.com/tth3007/abyssal-singularity/pull/111), exact head `593b15bc0411c6588e4859363a133cde90790aa8`, [CI 53294989361](https://github.com/tth3007/abyssal-singularity/actions/runs/53294989361) success 3563/3563, 48 PNG runtime; 10 ảnh mới đưa resources theo [review](../completed/gpt_review-v3-ct4-h3_20270102_v1.md). Đã rà hai độ phân giải, giữ layout, sửa guard chuyển CTA. Dot trực tiếp không Codex; chưa merge/APK, chưa Android thật, không pacing. Chuẩn UI_IMPLEMENTATION_SPEC cập nhật.

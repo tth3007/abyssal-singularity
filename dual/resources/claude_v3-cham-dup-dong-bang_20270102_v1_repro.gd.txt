@@ -1,0 +1,83 @@
+extends SceneTree
+# Chạm đúp "Đóng" / "×" của bảng Đổi Thạch. Đặt vào tests/ui/linh_an/, chạy godot --headless --script.
+# In ra dòng "LỖI" mỗi khi lần chạm thứ hai làm đổi save.
+const SaveFixture = preload("res://tests/save/save_fixture.gd")
+
+
+func _init() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var bad := 0
+	root.content_scale_size = Vector2i(320, 568)
+	Input.emulate_mouse_from_touch = true
+	for dims: Vector2i in [Vector2i(320, 568), Vector2i(320, 711)]:
+		root.size = dims
+		for opened in range(1, 10):
+			for close_text: String in ["×", "Đóng"]:
+				var save := SaveFixture.new()
+				var state := save.player()
+				state.essence = BigDecimal.parse("100000000")
+				var ids: Array = state.sigils.keys()
+				for i in opened:
+					state.sigils[ids[i]].level = 20
+				save.seed_save(state)
+				var main := preload("res://scenes/main.tscn").instantiate()
+				main.time_source = save.clock
+				main.save_root = save.directory
+				main.store_override = save.store
+				root.add_child(main)
+				await process_frame
+				await process_frame
+				main.view.open_exchange()
+				await process_frame
+				var button: Button = main.view._exchange._close
+				if close_text == "×":
+					for child in main.view._exchange.get_children():
+						if child is Button and child.text == "×":
+							button = child
+				var before := save.bytes()
+				await _gesture(button, 0)
+				await _gesture(button, 0)
+				if save.bytes() != before:
+					bad += 1
+					print("LỖI ", dims, " mở ", opened, " Ấn, chạm đúp ", close_text, ": mất ",
+						state.essence.subtract(save.committed().state.essence).serialize(), " Tinh Hoa")
+				main.free()
+				save.cleanup()
+	print("Số trường hợp lỗi: ", bad)
+	quit(1 if bad else 0)
+
+
+func _gesture(button: Button, drag: float) -> void:
+	var transform_ := root.get_stretch_transform()
+	var origin := transform_ * (button.get_global_rect().get_center())
+	var end := origin
+	var touch := InputEventScreenTouch.new()
+	touch.index = 0
+	touch.position = origin
+	touch.pressed = true
+	Input.parse_input_event(touch)
+	Input.flush_buffered_events()
+	await process_frame
+	if drag > 0:
+		for i in range(1, 4):
+			var current := origin - Vector2(0, drag * transform_.y.y * i / 3.0)
+			var moved := InputEventScreenDrag.new()
+			moved.index = 0
+			moved.position = current
+			moved.relative = current - end
+			moved.velocity = Vector2(0, -300)
+			Input.parse_input_event(moved)
+			Input.flush_buffered_events()
+			end = current
+			await process_frame
+	var release := InputEventScreenTouch.new()
+	release.index = 0
+	release.position = end
+	release.pressed = false
+	Input.parse_input_event(release)
+	Input.flush_buffered_events()
+	await process_frame
+	await process_frame
