@@ -1,6 +1,6 @@
 # Core V3 — Contract
 
-**Trạng thái:** Phần 1 Linh Ấn đã được Huy duyệt ngày 02-01-2027 (mã V3-LA trong [decision.md](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/decision.md)). Phần 2 Tái Sinh, Phần 3 Dị Điểm, Phần 4 Thiên Thực vẫn PENDING, chưa được code.
+**Trạng thái:** Phần 1 Linh Ấn đã được Huy duyệt ngày 02-01-2027 (mã V3-LA; bổ sung 1.10 đến 1.12 theo mã V3-P1-HD1, có hiệu lực khi PR bổ sung được Huy duyệt merge, trong [decision.md](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/decision.md)). Phần 2 Tái Sinh, Phần 3 Dị Điểm, Phần 4 Thiên Thực vẫn PENDING, chưa được code.
 
 ## Quy tắc chung
 - Nhánh `release3` độc lập; thiết kế lại toàn bộ tính năng, loại bỏ gameplay/runtime UI V2. Giữ concept, khung viền, sizing, padding, icon/art, font và theme visual V2.
@@ -36,6 +36,7 @@ Game mới: Kim Ấn cấp 1, chưa Thăng Hoa, 10 Tinh Hoa, mọi Thạch bằn
 - **Thạch mỗi lượt:** `Q(L) = L × 2^floor(L / 25)`, số nguyên. Trả khi chu kỳ đầy, theo cấp tại lúc đó.
 - **Giá từ cấp L lên L+1:** `P(L) = ceil(C × 1,1^(L−1))`, chỉ trả bằng Tinh Hoa. Mua nhiều cấp thì cộng giá đã làm tròn của từng cấp.
 - **Mở Ấn n:** phải mở theo thứ tự. Trả `U(n)` Tinh Hoa và `S(n)` viên của **mỗi** loại Thạch thuộc các Ấn trước nó. Ấn mới có cấp 1, `A = 0`, chu kỳ bắt đầu từ 0.
+- **Phá phong:** giá Tinh Hoa `U(n)` trả theo 3 phong, xem 1.10. Tổng giá không đổi.
 - **Thăng Hoa:** khi `L = Lmax` và `A < 10`. Trả `10 × Q(Lmax)` viên Thạch của chính Ấn đó và `ceil(10 × C × 1,1^(Lmax−1))` Tinh Hoa. Sau đó `A` tăng 1, giữ nguyên cấp và tiến độ chu kỳ.
 - **Tỉ lệ đổi:** 1 Thạch = `R × (1 + 0,5 × A)` Tinh Hoa. Tinh Hoa giữ phần lẻ 0,5, không làm tròn.
 
@@ -76,6 +77,51 @@ x1, x10, x100 mua đúng số đó, hoặc số cấp còn lại tới `Lmax` n�
 
 ### 1.9 Kết quả mô phỏng
 Chỉ là mô phỏng online, chưa có Tái Sinh và chưa chơi trên máy thật. Bật công tắc giữ, luôn đổi 25% / 50% / 100%: mở đủ 9 Ấn sau 121 / 119 / 116 phút. Tắt công tắc và đổi liên tục: sau 24 giờ vẫn dừng ở 6 Ấn. Tổng số lần Thăng Hoa là 16 sau 4 giờ và 32 sau 24 giờ, trên tổng 90. Số sẽ xem lại khi có Tái Sinh.
+
+### 1.10 Phá Phong Ấn
+Huy chọn làm ngày 02-01-2027 (V3-P1-HD1). Áp dụng cho Ấn kế tiếp; các Ấn sau nữa chưa phá được.
+
+- Giá `U(n)` chia 3 phong: 20%, 30%, 50%. Bảng giá hiện tại chia ra số nguyên, không làm tròn; config có giá chia ra số lẻ thì báo lỗi khi nạp.
+- Phong 1 và 2 chỉ trả Tinh Hoa. Phong 3 trả phần Tinh Hoa còn lại **và** `S(n)` viên mỗi loại Thạch cũ, rồi Ấn mở ngay ở cấp 1. Thiếu một trong hai thì nút tắt.
+- Phá theo thứ tự, mỗi lần chạm một phong, không hoàn lại, không thưởng Thạch.
+- Phần giữ Thạch ở 1.4 không đổi: vẫn giữ đủ `S` của Ấn kế tiếp từ phong 1.
+
+| Ấn | Phong 1 | Phong 2 | Phong 3 |
+|---|---|---|---|
+| Mộc | 8 | 12 | 20 |
+| Thủy | 60 | 90 | 150 |
+| Hỏa | 360 | 540 | 900 |
+| Thổ | 2.160 | 3.240 | 5.400 |
+| Nhật | 12.960 | 19.440 | 32.400 |
+| Nguyệt | 77.760 | 116.640 | 194.400 |
+| Tinh | 466.560 | 699.840 | 1.166.400 |
+| Thời Không | 2.799.360 | 4.199.040 | 6.998.400 |
+
+### 1.11 Linh Lệnh
+Huy chọn làm ngày 02-01-2027 (V3-P1-HD1). Mỗi Ấn có 6 mốc, làm theo thứ tự, tổng 54 mốc. Thưởng là Thạch của chính Ấn đó, số cố định.
+
+| Mốc | Điều kiện | Thưởng (viên) | Tương đương |
+|---|---|---|---|
+| 1 | Cấp 10 | 10 | 1 lượt ở cấp 10 |
+| 2 | Cấp 25 | 100 | 2 lượt ở cấp 25 |
+| 3 | Cấp 50 | 600 | 3 lượt ở cấp 50 |
+| 4 | Thăng Hoa lần 1 | 1.000 | 5 lượt ở cấp 50 |
+| 5 | Cấp 75 | 3.000 | 5 lượt ở cấp 75 |
+| 6 | Cấp 100 | 8.000 | 5 lượt ở cấp 100 |
+
+- Nhận bằng tay, mỗi lần chạm một mốc, mỗi mốc một lần. Nhận muộn không được nhiều hơn. Đạt nhiều mốc cùng lúc thì nhận lần lượt.
+- Chỉ hiện một mục tiêu. Mốc đã đạt mà chưa nhận luôn được ưu tiên, Ấn đứng trước trước. Nếu không có, chọn mốc kế tiếp của Ấn đã mở có tiến độ cao nhất, bằng nhau thì Ấn đứng trước. Mục tiêu đang hiện giữ nguyên tới khi nhận xong, trừ khi có mốc khác đã đạt; không cần lưu mục tiêu đang hiện.
+- Tiến độ mốc cấp = `L / cấp của mốc`. Tiến độ mốc Thăng Hoa = phần nhỏ hơn giữa Thạch đang có và Tinh Hoa đang có so với giá Thăng Hoa, tối đa 1; khi chưa tới cấp 50 thì mốc này chưa xuất hiện vì mốc 3 phải nhận trước.
+- Hết 54 mốc thì trả lại dòng tiêu đề Linh Ấn.
+
+### 1.12 Save và UI của 1.10, 1.11
+- **Save schema 2:** thêm số phong đã phá của Ấn kế tiếp (0 đến 2, về 0 khi Ấn mở; bằng 0 khi đủ 9 Ấn) và số mốc đã nhận của mỗi Ấn (0 đến 6, không vượt số mốc đã đạt; Ấn khóa bằng 0). Dữ liệu sai theo 1.7.
+- **Chuyển từ schema 1:** đọc đúng luật schema 1, số phong và số mốc đã nhận bằng 0, giữ nguyên mọi giá trị khác, rồi ghi theo quy trình an toàn ở 1.7. Mốc đã đạt từ trước vẫn nhận được. Bản sao schema 1 cũng phải đọc được.
+- Phá phong và nhận thưởng là giao dịch theo 1.7: thưởng và dấu đã nhận nằm trong cùng một lần ghi, lưu lỗi thì không nhận. Chạm nhanh hai lần không trả hoặc nhận hai lần.
+- Offline không phá phong, không nhận thưởng.
+- Công cụ GM QA phải đặt lại hai trường mới khi chỉnh cấp, Thăng Hoa hoặc reset, để không tạo save sai.
+- **UI:** Linh Lệnh thay dòng tiêu đề "Linh Ấn (4/9)", vùng chạm 44, gồm tên mục tiêu, tiến độ, thưởng và nút Nhận; số Ấn đã mở cần chỗ hiện khác hoặc bỏ. Hàng Ấn kế tiếp có 3 dấu phong, giá phong hiện tại và nút Phá phong; ở phong 3 hiện cả Tinh Hoa và Thạch, nút thành Mở Ấn. Hàng vẫn cao 56. Hiệu ứng nứt phong ngắn, không chặn thao tác. Đây là thay đổi bố cục đã chốt nên cần ChatGPT vẽ concept và Huy duyệt trước khi code UI.
+- **Nhịp mô phỏng (bật giữ, luôn đổi 25% / 50% / 100%, nhận thưởng ngay):** mở đủ 9 Ấn sau 111 / 108 / 106 phút. Thay cho số ở 1.9 khi hai tính năng này có trong code.
 
 ## CI đã chốt
 - CI R1 đã merge; Huy duyệt V3-CI-R2 mở một lần cho code/scene/test và JSON trong các thư mục đã định, giữ asset manifest/cây asset và kiểm runtime. Mọi thay đổi CI vẫn cần duyệt chính xác.
