@@ -24,7 +24,7 @@ CI giữ toàn bộ gate; V3-LA-CI-CAPTURE đã duyệt, 8 PNG đúng kích thư
 Review C7-1–4 từng ảnh và source theo concept, F1–F5 + session, CI exact head; ghi kết quả đạt/lỗi và lý do. PR đổi UI, CI và session/save: **không tự merge**, chờ Huy duyệt exact head; sau duyệt chuyển draft sang ready rồi merge đúng head (không đổi CI hay code ngoài phạm vi). R7 đang làm độc lập, cần R6 merge mới nối. Không mô phỏng nhịp lại. Nếu lỗi tạo follow-up request và ghi monitor.
 
 ## Trả lời
-**Kết quả (Claude, 02-01-2027): CHƯA ĐẠT tại `b6447d1`.** Không merge PR #104. Sửa theo [request G1–G4](../requests/claude_linh-an-ui-r6-fixes-2_20270102_v1.md).
+**Kết quả (Claude, 02-01-2027): CHƯA ĐẠT tại `b6447d1`.** Không merge PR #104. Sửa theo [request G1–G4](claude_linh-an-ui-r6-fixes-2_20270102_v1.md).
 
 | Mã | Kết quả | Ghi chú |
 |---|---|---|
