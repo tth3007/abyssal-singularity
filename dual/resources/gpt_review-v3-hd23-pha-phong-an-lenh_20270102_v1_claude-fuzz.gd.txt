@@ -1,0 +1,126 @@
+extends SceneTree
+# Mô hình tính riêng bằng số nguyên (Tinh Hoa nhân 2), so với session thật có chèn lỗi ghi.
+const U := [0,40,300,1800,10800,64800,388800,2332800,13996800]
+const S := [0,10,30,60,100,200,300,450,700]
+const LV := [10,25,50,0,75,100]
+const RW := [10,100,600,1000,3000,8000]
+const T := [10,20,30,40,50,60,70,80,90]
+var ids := ["kim","moc","thuy","hoa","tho","nhat","nguyet","tinh","thoi_khong"]
+var bad := 0
+var n := 0
+var stat := {}
+func ck(c, m):
+	n += 1
+	if not c:
+		bad += 1
+		if bad < 15: printerr("FAIL ", m)
+func hit(k): stat[k] = stat.get(k, 0) + 1
+var ess: int
+var L: Array; var A: Array; var ST: Array; var PH: Array; var CL: Array
+var seals: int
+var vis: int
+func opened() -> int: return L.filter(func(x): return x > 0).size()
+func out(i) -> int: return L[i] << (L[i] / 25)
+func adv(ms):
+	for i in opened():
+		var p = PH[i] + ms
+		ST[i] += (p / (T[i]*1000)) * out(i); PH[i] = p % (T[i]*1000)
+func reached(i, m) -> bool: return A[i] >= 1 if m == 3 else L[i] >= LV[m]
+func e2(b) -> int:
+	var s: String = b.serialize()
+	return int(s.trim_suffix(".5")) * 2 + int(s.ends_with(".5"))
+func target(g) -> Array: # [index, milestone0, ready]
+	var best := -1; var bp := -1.0
+	for i in opened():
+		if CL[i] < 6 and reached(i, CL[i]): return [i, CL[i], true]
+	if vis >= 0 and L[vis] > 0 and CL[vis] < 6: return [vis, CL[vis], false]
+	for i in opened():
+		if CL[i] == 6: continue
+		var p := 0.0
+		if CL[i] == 3:
+			var q = g.quote("ascend", ids[i])
+			p = minf(1.0, minf(float(ST[i]) / (10.0 * out(i)), float(ess) / float(e2(q.cost))))
+		else: p = float(L[i]) / LV[CL[i]]
+		if p > bp + 1e-13: bp = p; best = i
+	return [best, CL[best] if best >= 0 else -1, false]
+func same(g, w):
+	var st = g.snapshot()
+	ck(e2(st.essence) == ess and st.broken_seals == seals, w + " essence/seal")
+	for i in 9:
+		var r = st.sigils[ids[i]]
+		ck(r.level == L[i] and r.ascensions == A[i] and r.stones.serialize() == str(ST[i]) and r.phase_ms == PH[i] and r.claimed == CL[i], w + " row " + ids[i])
+func _initialize():
+	var sd := int(OS.get_cmdline_user_args()[0]); seed(sd)
+	var F = load("res://tests/save/save_fixture.gd")
+	var cfg = LinhAnConfigLoader.load_file().config
+	var root := "/tmp/chk/fz/%d" % sd
+	DirAccess.make_dir_recursive_absolute(root)
+	var clock = F.Clock.new(); var store = F.FaultStore.new(cfg, false, root)
+	var g = LinhAnSession.new(cfg, SessionClock.new(clock), store)
+	g.start(); ess = 20; L=[1,0,0,0,0,0,0,0,0]; A=[0,0,0,0,0,0,0,0,0]; ST=A.duplicate(); PH=A.duplicate(); CL=A.duplicate(); seals=0; vis=-1
+	var t0 := Time.get_ticks_msec(); var steps := 0
+	while Time.get_ticks_msec() - t0 < 45000 and steps < 6000 and bad < 15:
+		steps += 1
+		var dt := randi_range(1, 60000); clock.ticks += dt; clock.wall += dt; adv(dt)
+		g._next_checkpoint = 1 << 60 # chỉ giao dịch mới ghi, để kiểm lỗi ghi rõ ràng
+		g.tick()
+		store.fault = ["", "", "", "", "write", "truncate", "player.bak", "player.sav"].pick_random()
+		var ok_io: bool = store.fault == ""
+		var i := randi() % 9
+		match randi() % 9:
+			0, 1, 2: # phá phong, có lúc sai phong hoặc sai Ấn
+				var k := opened()
+				if k == 9:
+					ck(not g.unlock(ids[i], 1) and seals == 0, "no seal at 9"); continue
+				var which := k if randi() % 5 else i
+				var want := seals + 1 if randi() % 5 else randi_range(0, 4)
+				var price: int = U[k] * [20, 30, 50][seals] / 100
+				var fund := ess >= price * 2
+				if seals == 2:
+					for j in k: fund = fund and ST[j] >= S[k]
+				var exp := which == k and want == seals + 1 and fund and ok_io
+				if which == k and seals < 3:
+					var q = g.quote("unlock", ids[k])
+					ck(q.cost.serialize() == str(price) and q.stones.size() == (k if seals == 2 else 0) and q.can_apply == fund, "seal quote")
+				ck(g.unlock(ids[which], want) == exp, "unlock result")
+				if exp:
+					ess -= price * 2; hit("seal%d" % (seals + 1))
+					if seals == 2:
+						for j in k: ST[j] -= S[k]
+						L[k] = 1; seals = 0
+					else: seals += 1
+				elif which == k and want == seals + 1 and fund: hit("seal_io_fail")
+			3, 4: # nhận mốc
+				var t := target(g); var q = g.quote("claim")
+				if t[0] < 0: ck(q == null, "all claimed"); hit("all54"); continue
+				vis = t[0]
+				ck(q != null and q.sigil_id == ids[t[0]] and q.milestone == t[1] + 1 and q.can_apply == t[2] and q.reward.serialize() == str(RW[t[1]]), "target")
+				var mi: int = t[1] + 1 if randi() % 4 else randi_range(0, 7)
+				var exp2: bool = t[2] and mi == t[1] + 1 and ok_io
+				ck(g.claim(q.sigil_id, mi) == exp2, "claim result")
+				if exp2:
+					ST[t[0]] += RW[t[1]]; CL[t[0]] += 1; vis = -1; hit("claim"); hit("m%d" % (t[1]+1))
+					ck(not g.claim(q.sigil_id, mi), "double claim")
+				elif t[2] and mi == t[1] + 1: hit("claim_io_fail")
+			5, 6: # mua cấp: giá lấy từ quote (không đổi trong PR này)
+				i = randi() % opened()
+				var q = g.quote("upgrade", ids[i], g.buy_mode())
+				if g.upgrade(ids[i]): ess -= e2(q.cost); L[i] += q.levels; hit("up")
+			7:
+				var q = g.quote("exchange_all")
+				if g.exchange_all():
+					ess += e2(q.gain)
+					for id in q.stones: ST[ids.find(id)] -= int(q.stones[id].serialize())
+			8:
+				if randi() % 2:
+					i = randi() % opened()
+					var q = g.quote("ascend", ids[i])
+					if g.ascend(ids[i]): ess -= e2(q.cost); ST[i] -= int(q.stones[ids[i]].serialize()); A[i] += 1; hit("asc")
+				elif ok_io: g.set_buy_mode([1, 10, 100, -1].pick_random())
+		same(g, "step")
+		if randi() % 40 == 0: # khởi động lại kèm offline
+			store.fault = ""
+			ck(g.suspend(), "suspend")
+			var off := randi_range(0, 4000000); clock.wall += off; adv(off)
+			g = LinhAnSession.new(cfg, SessionClock.new(clock), store); ck(g.start(), "restart"); vis = -1; hit("restart"); same(g, "restart")
+	print("FUZZ seed=%d steps=%d checks=%d bad=%d open=%d seals=%d %s" % [sd, steps, n, bad, opened(), seals, stat]); quit()

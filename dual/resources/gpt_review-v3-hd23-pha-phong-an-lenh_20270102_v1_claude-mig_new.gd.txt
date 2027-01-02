@@ -1,0 +1,42 @@
+extends SceneTree
+var bad := 0
+var n := 0
+func ck(c, m):
+	n += 1
+	if not c: bad += 1; printerr("FAIL ", m)
+func _initialize():
+	var C = load("res://tests/save/save_fixture.gd")
+	var cfg = LinhAnConfigLoader.load_file().config
+	for s in range(12):
+		for mode in ["primary", "backup"]:
+			var src := "/tmp/chk/leg/%d/real" % s
+			var root := "/tmp/chk/mig/%s%d" % [mode, s]
+			DirAccess.make_dir_recursive_absolute(root + "/real")
+			var slot = "player.sav" if mode == "primary" else "player.bak"
+			var raw := FileAccess.get_file_as_bytes(src + "/" + slot)
+			for f in ["player.sav", "player.bak"]:
+				DirAccess.copy_absolute(src + "/" + f, root + "/real/" + f)
+			if mode == "backup":
+				var w := FileAccess.open(root + "/real/player.sav", FileAccess.WRITE); w.store_string("hong"); w.close()
+			var d = JSON.parse_string(raw.slice(0, raw.size() - 65).get_string_from_ascii())
+			ck(d.schema_version == 1, "src is v1")
+			var clock = C.Clock.new(); clock.wall = int(d.saved_utc_ms)
+			var g = LinhAnSession.new(cfg, SessionClock.new(clock), LinhAnStore.new(cfg, false, root))
+			ck(g.start(), "start " + root + g.error)
+			var st = g.snapshot()
+			ck(st.essence.serialize() == d.essence and st.percent == int(d.percent) and st.keep == d.keep and st.buy_mode == int(d.buy_mode) and st.broken_seals == 0, "root fields")
+			for id in st.sigils:
+				var r = st.sigils[id]; var o = d.sigils[id]
+				ck(r.level == int(o.level) and r.ascensions == int(o.ascensions) and r.phase_ms == int(o.phase_ms) and r.stones.serialize() == o.stones and r.claimed == 0, "row " + id)
+			ck(FileAccess.get_file_as_bytes(root + "/real/player.bak") == raw, "v1 kept as backup")
+			ck(FileAccess.get_file_as_string(root + "/real/player.sav").contains('"schema_version":2'), "v2 written")
+			var total := 0
+			while true:
+				var q = g.quote("claim")
+				if q == null or not q.can_apply: break
+				ck(g.claim(q.sigil_id, q.milestone), "claim"); total += 1
+			var want := 0
+			for r in st.sigils.values():
+				want += int(r.level >= 10) + int(r.level >= 25) + int(r.level >= 50) + int(r.ascensions >= 1) + int(r.level >= 75) + int(r.level >= 100)
+			ck(total == want, "claims %d/%d" % [total, want])
+	print("MIGRATION checks=%d bad=%d" % [n, bad]); quit()
