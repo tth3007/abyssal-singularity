@@ -4,13 +4,14 @@ extends VBoxContainer
 signal stat_requested(index: int)
 signal wallet_requested(index: int)
 
-const KEYS := ["currency.essence", "currency.soul_shards", "currency.dark_matter"]
+const KEYS := ["currency.essence", "currency.soul_shards", "currency.dark_matter", "purification.energy"]
 const ICONS := [
 	preload("res://assets/ui/concept/essence.png"),
 	preload("res://assets/ui/concept/soul_stones.png"),
 	preload("res://assets/ui/icons/mvp2/dark_matter.png"),
+	preload("res://assets/ui/icons/mvp2/purification/energy.png"),
 ]
-const ACCENTS := [Color("#eec980"), Color("#bdeafd"), Color("#c59aff")]
+const ACCENTS := [Color("#eec980"), Color("#bdeafd"), Color("#c59aff"), Color("#84d8f7")]
 const AMOUNT_SIZE := 15
 const SECONDARY_SIZE := 12
 
@@ -20,6 +21,11 @@ var _amounts: Array[Label] = []
 var _secondary: Array[Label] = []
 var _stats: Array[Button] = []
 var _compact := false
+var _split := false
+var _essence_rail: HBoxContainer
+var _energy_rule: VSeparator
+var _essence_row: HBoxContainer
+var _essence_stack: VBoxContainer
 var _touch_targets: HeaderTouchTargets
 var _converged := false
 var _reserved: Control
@@ -38,7 +44,8 @@ func _ready() -> void:
 	case.theme_type_variation = &"HeaderEssenceFrame"
 	add_child(case)
 	var group := UiParts.stack(case, 0)
-	_build_wallet(group, 0)
+	_essence_rail = UiParts.row(group, 0)
+	_build_wallet(_essence_rail, 0)
 	var separator := HSeparator.new()
 	separator.mouse_filter = MOUSE_FILTER_IGNORE
 	group.add_child(separator)
@@ -55,6 +62,14 @@ func _ready() -> void:
 	_gold_reserved.mouse_filter = MOUSE_FILTER_IGNORE
 	_gold_reserved.size_flags_horizontal = SIZE_EXPAND_FILL
 	stone_row.add_child(_gold_reserved)
+	_energy_rule = VSeparator.new()
+	_energy_rule.mouse_filter = MOUSE_FILTER_IGNORE
+	_energy_rule.custom_minimum_size.y = 30
+	_energy_rule.size_flags_vertical = SIZE_SHRINK_CENTER
+	_essence_rail.add_child(_energy_rule)
+	_build_wallet(_essence_rail, 3)
+	wallets[3].hide()
+	_energy_rule.hide()
 	_touch_targets = HeaderTouchTargets.new()
 	add_child(_touch_targets)
 	_touch_targets.configure(self, wallets + _stats)
@@ -66,8 +81,8 @@ func set_touch_guard(guard: Callable) -> void:
 
 func _build_wallet(parent: Container, index: int) -> void:
 	var button := UiParts.button("")
-	button.theme_type_variation = &"StatRow" if index == 0 else &"ResourceWallet"
-	button.name = ["EssenceWallet", "StoneWallet", "MatterWallet"][index]
+	button.theme_type_variation = &"StatRow" if index in [0, 3] else &"ResourceWallet"
+	button.name = ["EssenceWallet", "StoneWallet", "MatterWallet", "EnergyWallet"][index]
 	button.custom_minimum_size = Vector2(0, 30)
 	button.size_flags_horizontal = SIZE_EXPAND_FILL
 	button.pressed.connect(wallet_requested.emit.bind(index))
@@ -79,20 +94,32 @@ func _build_wallet(parent: Container, index: int) -> void:
 	row.offset_left = 6
 	row.offset_right = -6
 	row.resized.connect(_fit_wallets.call_deferred)
-	var image := UiParts.icon(ICONS[index], 24 if index == 0 else 20)
+	var image := UiParts.icon(ICONS[index], 24 if index in [0, 3] else 20)
 	_crystals.append(image)
 	image.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(image)
-	var amount := _value(row, AMOUNT_SIZE, Color("#f3e8f5"))
+	var text_parent: Container = row
+	if index in [0, 3]:
+		var stack := UiParts.stack(row, 0)
+		stack.mouse_filter = MOUSE_FILTER_IGNORE
+		stack.size_flags_horizontal = SIZE_EXPAND_FILL
+		stack.size_flags_vertical = SIZE_SHRINK_CENTER
+		if index == 0:
+			_essence_row = row
+			_essence_stack = stack
+			stack.hide()
+		else:
+			text_parent = stack
+	var amount := _value(text_parent, AMOUNT_SIZE, Color("#f3e8f5"))
 	amount.size_flags_horizontal = SIZE_EXPAND_FILL
 	amount.size_flags_vertical = SIZE_SHRINK_CENTER
 	amount.mouse_filter = MOUSE_FILTER_IGNORE
 	_amounts.append(amount)
-	var secondary := _value(row, SECONDARY_SIZE, Color("#adf55b"))
+	var secondary := _value(text_parent, SECONDARY_SIZE, Color("#adf55b"))
 	secondary.size_flags_horizontal = SIZE_EXPAND_FILL
 	secondary.size_flags_stretch_ratio = 1.12 if index == 0 else 1.1
 	secondary.size_flags_vertical = SIZE_SHRINK_CENTER
-	secondary.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	secondary.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if index == 3 else HORIZONTAL_ALIGNMENT_RIGHT
 	secondary.mouse_filter = MOUSE_FILTER_IGNORE
 	_secondary.append(secondary)
 
@@ -143,9 +170,19 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 	wallet_details.append(UiParts.wallet_number(rate.serialize()) if converged else "—")
 	_full_wallet_values.append(UiParts.wallet_number(matter.serialize()))
 	_full_wallet_details.append(wallet_details[2])
+	var energy: Dictionary = view.get("energy_wallet", {})
+	var energy_visible := not energy.is_empty()
+	_set_energy_visible(energy_visible)
+	var energy_balance: Dictionary = energy.get("balance", BigNumber.new().serialize())
+	var energy_rate: Dictionary = energy.get("rate", BigNumber.new().serialize())
+	wallet_values.append(UiParts.compact_number(energy_balance))
+	wallet_details.append(UiParts.compact_number(energy_rate))
+	_full_wallet_values.append(UiParts.wallet_number(energy_balance))
+	_full_wallet_details.append(UiParts.wallet_number(energy_rate))
+	UiParts.fit_text(_secondary[3], tr("header.income_format") % wallet_details[3], SECONDARY_SIZE)
 	for index: int in wallets.size():
 		wallets[index].accessibility_name = tr(KEYS[index]) + " · " + _full_wallet_values[index]
-		wallets[index].accessibility_description = tr(KEYS[index] + "_help")
+		wallets[index].accessibility_description = tr("purification.help" if index == 3 else KEYS[index] + "_help")
 		wallets[index].tooltip_text = wallets[index].accessibility_name
 		_amounts[index].text = wallet_values[index]
 	UiParts.fit_text(_secondary[0], tr("header.income_format") % income, SECONDARY_SIZE)
@@ -168,6 +205,21 @@ func refresh(view: Dictionary, quote: Dictionary) -> void:
 		button.tooltip_text = button.accessibility_name
 
 
+func _set_energy_visible(enabled: bool) -> void:
+	if enabled == _split:
+		return
+	_split = enabled
+	_energy_rule.visible = enabled
+	wallets[3].visible = enabled
+	var target: Container = _essence_stack if enabled else _essence_row
+	for label: Label in [_amounts[0], _secondary[0]]:
+		label.reparent(target, false)
+	_essence_stack.visible = enabled
+	_secondary[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if enabled else HORIZONTAL_ALIGNMENT_RIGHT
+	wallets[0].custom_minimum_size.y = 44 if enabled else (26 if _compact else 30)
+	wallets[3].custom_minimum_size.y = 44
+
+
 func _fit_stat(button: Button) -> void:
 	var preferred := 11 if _compact else 12
 	var limit := button.size.x - button.get_theme_stylebox(&"normal").get_minimum_size().x
@@ -179,7 +231,7 @@ func _fit_stat(button: Button) -> void:
 
 
 func _fit_wallets() -> void:
-	if _amounts.size() != 3:
+	if _amounts.size() != 4:
 		return
 	var matter := _amounts[2]
 	var rate := _secondary[2]
@@ -229,8 +281,8 @@ func open_wallet(index: int, popover: StatPopover) -> void:
 
 func set_compact(compact: bool) -> void:
 	_compact = compact
-	for wallet: Button in wallets:
-		wallet.custom_minimum_size.y = 26 if compact else 30
+	for index: int in wallets.size():
+		wallets[index].custom_minimum_size.y = 44 if _split and index in [0, 3] else (26 if compact else 30)
 	for index: int in _crystals.size():
 		_crystals[index].custom_minimum_size = Vector2.ONE * (20 if compact or index > 0 else 24)
 	for button: Button in _stats:

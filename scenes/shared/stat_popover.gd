@@ -147,7 +147,7 @@ func refresh_wallet(values: Array[String], details: Array[String]) -> void:
 		return
 	var key := _wallet_key
 	UiParts.fit_text(_name, tr(key), 15)
-	_description.text = tr(key + "_help")
+	_description.text = tr("purification.help" if key == "purification.energy" else key + "_help")
 	_wallet_rows.refresh(_wallet_index, values[_wallet_index], details[_wallet_index], _description.text)
 	_layout()
 

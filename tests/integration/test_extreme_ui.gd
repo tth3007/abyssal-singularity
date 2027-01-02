@@ -62,14 +62,25 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 						purification.tiers[id].output_per_second = BigNumber.parse(values[index][1]).serialize()
 						index += 1
 					page.refresh(purification, game, true)
+					var header_view := game.ui_snapshot("x1", "singularity")
+					header_view.energy_wallet = {"balance": purification.energy,
+						"rate": purification.tiers.crystal.output_per_second}
+					shell._header.refresh(header_view, ResetPreview.rebirth_snapshot(game))
 					await suite._settle()
 					suite._check(page._amplification.text == ("×5,9" if locale == "vi" else "×5.9")
-						and page._rows["nebula"].rate.text == (page.tr("singularity.rate") % ("8,3" if locale == "vi" else "8.3"))
-						and page._rows["star_orb"].rate.text == (page.tr("singularity.rate") % ("5,9K" if locale == "vi" else "5.9K"))
-						and page._rows["star_realm"].rate.text == page.tr("singularity.rate") % "3e-3",
-						"QA122: Tinh Cầu rate and tiny nonzero rate match one-decimal notation.")
-					_audit(suite, page, "QA122 purification %s %s" % [dims.y, locale])
-					await suite._capture("qa122-purification-%s-%s" % [dims.y, locale])
+						and page._rows["star_realm"].rate.text == page.tr("singularity.rate") % "0"
+						and page._rows["nebula"].rate.text == page.tr("singularity.rate") % "3e-3"
+						and page._rows["star_orb"].rate.text == (page.tr("singularity.rate") % ("8,3" if locale == "vi" else "8.3"))
+						and page._rows["crystal"].rate.text == (page.tr("singularity.rate") % ("5,9K" if locale == "vi" else "5.9K"))
+						and shell._header._secondary[3].text == (page.tr("header.income_format") % ("304,4K" if locale == "vi" else "304.4K"))
+						and page._rows.keys() == ["crystal", "star_orb", "nebula", "star_realm"],
+						"QA123: each row displays its incoming rate; only energy summary uses Crystal output.")
+					_audit(suite, page, "QA123 purification %s %s" % [dims.y, locale])
+					_audit(suite, shell._header, "QA123 shared energy header %s %s" % [dims.y, locale])
+					suite._check(shell._header.wallets[3].visible and shell._header._energy_rule.visible
+						and absf(shell._header.wallets[0].size.x - shell._header.wallets[3].size.x) <= 1.0,
+						"Energy and Essence are equally sized, separated header cells.")
+					await suite._capture("qa123-purification-%s-%s" % [dims.y, locale])
 			await suite._tap(shell._navigation.tabs[0])
 			await suite._tap(shell._runes._orbit._buttons[0])
 			_audit(suite, shell._dialog._dialog, "rune detail %s %s" % [locale, dims.y])
