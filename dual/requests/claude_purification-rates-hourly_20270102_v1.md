@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đang làm — Huy duyệt task team R1–R3 09:46 ICT; nhánh `features/update-purification-rates-hourly`. R1 Codex Astra High; R2/R3 Dot; một PR release2.
+- Trạng thái: Đang làm — đã code R1–R3, PR #92 chờ CI và review Claude.
 - Dựa trên: `release2` commit `199c97263fb5073885f5c0f86b75770a54697750` (đã có PR #91)
 
 ## Mục đích
@@ -60,3 +60,6 @@ Không có. Merge: PR đổi số cân bằng nên vẫn cần Huy duyệt đún
 - CI xanh. Gửi `gpt_review-*` kèm ảnh Tịnh Hóa, Phân Thân, popup ví Nguyên Năng, VI/EN, 720×1600 và 720×1280, có một ảnh số dài (`Nguyên Năng 999,9K / giờ`). Claude review cả logic và UI.
 
 ## Trả lời
+
+
+ChatGPT 02-01-2027 09:57 ICT: [PR #92](https://github.com/tth3007/abyssal-singularity/pull/92), exact head `ad07c4513817e6429afa26569658dc991d2f8375`, tested tree `bffd58bbf5fab0ecbfe8f250f73a0773ae462d69`, base `199c972`. R1 Codex Astra High commit `4800cfe`: domain/config/dark hall/Core V2/balance/Phân Thân tests pass; 8h snapshot và load save 1.2.3 đạt. R2–R3 Dot và combined import/start, purification, UI-only và GM UI đều 0 lỗi; 18 JSON + 508 keys hợp lệ; architecture 0 errors. Tốc độ >0 nhỏ hơn 0,1/giờ hiện <0,1 để phân biệt 0. Output icon/tên/rate rõ trong line riêng; Nguyên Năng header/popup/Phân Thân theo giờ. CI quality 53238839575 + Android 53238839583 đang chạy. Chưa merge, chưa APK. Chờ ảnh CI exact head, chuyển completed và tạo review theo WF4/WF7.
