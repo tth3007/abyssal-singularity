@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Số liệu Tịnh Hóa và hiển thị /giờ (TH-B1–B3) | Huy chọn, rồi ChatGPT code | [Claude đã phân tích](completed/gpt_purification-balance-audit_20270102_v1.md): đề xuất phương án B, đặc tả hiển thị đã có. Chưa tạo request code | Huy chọn phương án A, B hoặc C |
+| Tịnh Hóa: hệ số phương án B và hiển thị /giờ | ChatGPT code | [Request R1–R3](requests/claude_purification-rates-hourly_20270102_v1.md), Huy đã chọn B lúc 09:27 | Huy phân công ChatGPT |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |

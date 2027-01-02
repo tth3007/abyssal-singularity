@@ -143,3 +143,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | WF8 | Duyệt | Nguyên văn: "sau này request gpt pass bạn tự merge và ghi lại monitor là đc". Claude review đạt và CI xanh đúng head thì tự merge, ghi monitor.md. Claude vẫn hỏi Huy nếu PR đổi số cân bằng, công thức hoặc hành vi game. Áp dụng lần đầu: PR #91 head `af93af0`, merge `199c972`. WORKFLOW §4 trên `release2` chưa cập nhật theo quy tắc này. |
+
+## 2027-01-02 09:27 — [gpt_purification-balance-audit_20270102_v1.md](completed/gpt_purification-balance-audit_20270102_v1.md), code ở [claude_purification-rates-hourly_20270102_v1.md](requests/claude_purification-rates-hourly_20270102_v1.md)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| TH-B2 | Chọn phương án B | Hệ số mỗi giây: Tinh Giới 0,004; Tinh Vân 0,003; Tinh Cầu 0,002; Tinh Thể 0,001. Giá Tịnh Hóa, giá Phân Thân và Khuếch Đại giữ nguyên. Chưa vào code; PR đổi số nên vẫn cần Huy duyệt merge. |

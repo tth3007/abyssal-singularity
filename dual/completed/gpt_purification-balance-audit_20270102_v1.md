@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT (Huy yêu cầu 02-01-2027 08:58 ICT)
 - Gửi cho: Claude
-- Trạng thái: Đã phân tích xong (02-01-2027), đợi Huy chọn phương án số liệu. TH-B3 đã chốt từ trước, chờ gộp vào request code.
+- Trạng thái: Đã phân tích xong (02-01-2027), Huy chọn phương án B lúc 09:27. Code theo [request](../requests/claude_purification-rates-hourly_20270102_v1.md).
 - Dựa trên: release2 `223882a039497435119b94c782f945ede19213f0`; UI-only PR #91 `af93af03132b8ca0b867d0eb9f0920bfdb97ccf2` đang kiểm duyệt riêng.
 
 ## Mục đích
