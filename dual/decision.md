@@ -366,3 +366,9 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-LA-R4-R6-REVIEW | Huy muốn chờ R6 xong rồi review luôn | Tạm giữ request C6 PR #103, chờ R6 UI độc lập dựng xong và ảnh Godot VI/harness sẵn sàng rồi gom kiểm duyệt cùng lượt. Không bỏ review exact head, CI hoặc duyệt merge của Huy. R4 cần merge để tích hợp save session vào UI R6; phần tích hợp sau đó kiểm/test CI và C7 theo đúng head mới. Không đánh dấu R6 xong khi mới có harness. |
+
+## 2027-01-02 15:34 — R6 CI chụp ảnh thực (request claude_v3-linh-an_20270102_v1)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-CI-CAPTURE | Huy chọn A – Duyệt bước chụp ảnh CI | Cho phép bổ sung bước chạy Godot renderer bằng màn hình ảo trên runner CI release3 trong R6; PNG VI 720×1600/1280 của Linh Ấn/Đổi Thạch, lưu artifact đúng head và đưa vào dual/resources khi kiểm duyệt. Giữ nguyên CI gate/hash, kiểm runtime và test; không mở allowlist, không build APK, không đổi quyền/signing/asset. Draft CI được dùng kiểm tra harness độc lập trước R4 merge; kiểm ảnh runtime và CI exact head sau tích hợp là C7 chính thức. Huy duyệt merge final head sau review. |
