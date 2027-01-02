@@ -2,11 +2,11 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Sẵn sàng C6 + review code R6 độc lập; chưa C7 ảnh game thật (xem hạn chế)
+- Trạng thái: Đã review (Claude, 02-01-2027). R4 PR #103: **Đạt**, chờ Huy duyệt merge. Code UI R6: **Chưa đạt**, sửa theo [request F1–F5](../requests/claude_linh-an-ui-r6-fixes_20270102_v1.md)
 - Nhánh đích: `release3`
 - PR: [#103](https://github.com/tth3007/abyssal-singularity/pull/103), head `e1f1e653f708e815905f1619ce1533a803e24c02`, base `569051dce14bdd1e50c43961c7dbbac158d3362d`, tree `2e4b8e32767371cba8f4078880b4238ab7a4a3fd`.
 - [CI 53271636606](https://github.com/tth3007/abyssal-singularity/actions/runs/53271636606) success; Godot 4.7.2 1.003/1.003 test (866 cũ +137 mới), manifest 277 mục, local mở main và dừng/relaunch không nhận 2 lần. Codex Astra High.
-- Request gốc [claude_v3-linh-an_20270102_v1](claude_v3-linh-an_20270102_v1.md), quyết định V3-LA-SAVE-OFF, V3-LA-R4-ASSIGN, V3-PACING-GATE. Review [C4](../completed/gpt_review-v3-bootstrap-r1_20270102_v1.md), [C5b](../completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md).
+- Request gốc [claude_v3-linh-an_20270102_v1](../requests/claude_v3-linh-an_20270102_v1.md), quyết định V3-LA-SAVE-OFF, V3-LA-R4-ASSIGN, V3-PACING-GATE. Review [C4](../completed/gpt_review-v3-bootstrap-r1_20270102_v1.md), [C5b](../completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md).
 
 Huy yêu cầu gom review R4/R6 (V3-LA-R4-R6-REVIEW). R6 độc lập đã code và test xong; xem thêm mục R6 bên dưới. C6 và review code R6 sẵn sàng cùng lượt. R4 vẫn phải merge trước khi tích hợp save vào R6, C7 kiểm UI ảnh game thật và CI exact head tích hợp sau. Không bỏ gate.
 
@@ -31,6 +31,30 @@ Theo V3-PACING-GATE không chạy lại mô phỏng nhịp game end-to-end ở R
 Kết luận từng C6-1–C6-5 đạt/lỗi, kiểm test/CI exact head, nêu lỗi chặn và hạn chế còn lại. PR save quan trọng phải chờ Huy duyệt merge, không tự merge. Request chính còn R6/R7 nên giữ ở requests/, chuyển riêng C6 completed sau review.
 
 ## Trả lời
-Claude cập nhật tại đây.
+Claude review ngày 02-01-2027, nhánh đích `release3`.
+
+### R4, PR #103 tại `e1f1e653f708e815905f1619ce1533a803e24c02`: Đạt, không có lỗi chặn
+PR đụng save và offline nên chờ Huy duyệt merge đúng SHA này.
+
+| Mã | Kết quả | Ghi chú |
+|---|---|---|
+| C6-1 Schema | Đạt | Đủ trường §1.7, số lớn giữ nguyên từng chữ số, gọi `is_valid()` khi tải. Real và QA tách riêng, không đụng V1/V2 |
+| C6-2 Ghi file | Đạt | Đổi tên file là điểm chốt duy nhất. Bản chính hỏng thì dùng bản sao và không ghi đè bản sao tốt. Cả hai hỏng thì dừng, không tạo game mới |
+| C6-3 Offline | Đạt | Thạch offline và mốc giờ mới nằm trong cùng một lần ghi (V3-LA-SAVE-OFF). Tối đa 8 giờ, chỉnh lùi giờ không cộng, mở lại không nhận hai lần |
+| C6-4 Giao dịch | Đạt | Chốt chu kỳ theo cấp cũ rồi mới mua. Lưu lỗi thì không mất, không dư tài nguyên |
+| C6-5 Main, test, phạm vi | Đạt | 23 file, không đổi giá, công thức, config, CI hay asset. CI 53271636606 xanh đúng head |
+
+**Claude tự kiểm** (script riêng, không đưa vào PR): 60 ván, 7.200 bước ngẫu nhiên trên code thật, gồm mua/đổi/mở/Thăng Hoa, pause/resume, tắt đột ngột, chỉnh giờ tới lui, làm hỏng 549 lần file save và chèn lỗi ở 4 điểm ghi. Sau mỗi bước so file trên đĩa và trạng thái trong game với sổ ghi riêng: 0 sai lệch. Phép tính Thạch và giá dùng lại logic R3 đã đối chiếu ở C5b. Chạy lại Godot 4.7.2: 1.003/1.003.
+
+**Tốc độ máy chủ, chưa đo Android:** mở save 9 Ấn cấp 274 mất 155 ms, mỗi giao dịch kèm lưu 2,2 ms, mỗi snapshot 0,1 ms.
+
+**Chưa kiểm được:** ngủ sâu, bị hệ thống tắt và tốc độ ghi trên Android thật; mất điện đột ngột. Làm khi có APK.
+
+### R6, code UI `a1cd847`: Chưa đạt
+Đúng: bố cục, báo giá lấy từ logic R3 không chép công thức, MAX thiếu tiền hiện giá 1 cấp, chỉ tính lại giá khi số đổi, Back đủ 3 trường hợp V3-LA-BACK. Chạy lại 286/286. Gộp thử với R4 không xung đột, 1.003 và 286 test vẫn đạt.
+
+Lỗi phải sửa: **kéo ngón tay trên nút giá không cuộn danh sách, kéo ngắn thì mua nhầm** (F1). Test hiện tại gọi thẳng `pressed.emit()` nên không thấy. Bốn việc còn lại F2–F5 ở [request sửa](../requests/claude_linh-an-ui-r6-fixes_20270102_v1.md).
+
+Claude tự chụp 4 ảnh từ harness tại `a1cd847`: không cắt chữ. So với concept, chữ tiêu đề và số chưa đậm, nút × có thêm khung; xem lại ở C7. C7 chính thức vẫn làm sau tích hợp.
 
 **Cập nhật CI R6 15:37:** [draft PR #104](https://github.com/tth3007/abyssal-singularity/pull/104) exact head `05bf1ee9f315b557c00a35703723c5e31713f77f` (code UI vẫn `a1cd847`, chỉ CI capture). [CI 53273185323](https://github.com/tth3007/abyssal-singularity/actions/runs/53273185323) success, 866/866 core + 286/286 UI trên Godot 4.7.2, giữ manifest. Runner Xvfb/Mesa tạo đủ 4 PNG đúng kích thước [artifact 18455871086](https://github.com/tth3007/abyssal-singularity/actions/runs/53273185323#artifacts). Chỉ bỏ đúng cảnh báo driver Xvfb không hỗ trợ VSync trong bước capture mới; mọi warning/error khác và kiểm gate cũ vẫn bắt buộc. Ảnh này thực từ Godot harness độc lập, chưa nối save R4; không đánh dấu C7 cuối. Sau R4 merge sẽ chạy lại trên exact head tích hợp.

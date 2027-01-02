@@ -4,10 +4,10 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 
 **Cách cập nhật:** ai làm xong hoặc đổi trạng thái thì sửa dòng của mình trong cùng lượt, kèm số PR, và commit thẳng vào `dual`. Trạng thái: Chưa làm, Đang làm, Chờ review, Chờ Huy, Xong.
 
-Cập nhật lần cuối: 02-01-2027 15:32, ChatGPT.
+Cập nhật lần cuối: 02-01-2027, Claude (C6).
 
 ## Đang chờ Huy
-R4 PR #103 xanh và R6 UI độc lập 286/286 sẵn sàng gom review code C6/R6. Local chưa render được ảnh Godot; cần R4 merge, tích hợp R6, ảnh VI + CI exact head, C7. R7 chưa bắt đầu.
+Duyệt merge R4 PR #103 (C6 đạt tại `e1f1e65`), rồi giao ChatGPT sửa F1–F5 và tích hợp R6. Sau đó C7. R7 chưa bắt đầu.
 
 ## Claude
 
@@ -18,7 +18,7 @@ R4 PR #103 xanh và R6 UI độc lập 286/286 sẵn sàng gom review code C6/R6
 | C3 | Request và số đối chiếu cho ChatGPT | C1 | Xong |
 | C4 | Review bootstrap và CI | G1 | Xong, [đạt](completed/gpt_review-v3-bootstrap-r1_20270102_v1.md) tại `d8dfe54` |
 | C5 | Review logic và config, đối chiếu số | G2, G3 | C5a R2 xong, [đạt](completed/gpt_review-v3-linh-an-config-r2_20270102_v1.md) tại `72215b7`; C5b R3 xong, [đạt](completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md) tại `6f6b539` |
-| C6 | Review save/offline và code UI R6 độc lập | G4, R6 UI độc lập | Chờ review [PR #103 + R6](requests/gpt_review-v3-linh-an-save-r4_20270102_v1.md) |
+| C6 | Review save/offline và code UI R6 độc lập | G4, R6 UI độc lập | Xong: R4 [đạt](completed/gpt_review-v3-linh-an-save-r4_20270102_v1.md) tại `e1f1e65`; UI R6 chưa đạt, [request sửa F1–F5](requests/claude_linh-an-ui-r6-fixes_20270102_v1.md) |
 | C7 | Kiểm duyệt ảnh UI VI (EN pending) | G6 | Chưa làm |
 | C8 | So nhịp của code thật với mô phỏng, báo Huy nếu lệch mốc 2 giờ | G3, G4, G6, G7 | Chờ hoàn thành chapter; tái sử dụng kết quả R3 nếu giá/công thức không đổi (V3-PACING-GATE) |
 
@@ -29,9 +29,9 @@ R4 PR #103 xanh và R6 UI độc lập 286/286 sẵn sàng gom review code C6/R6
 | G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Xong, PR #100 merge `c6e8b63` |
 | G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Xong, PR #101 merge `a16573a` |
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Xong, PR #102 merge `569051d` |
-| G4 | Save và offline | R4 | G3 | Code/CI xong PR #103, 1.003/1.003, head `e1f1e65`; chờ C6/Huy |
+| G4 | Save và offline | R4 | G3 | Code/CI xong PR #103, 1.003/1.003, head `e1f1e65`; C6 đạt, chờ Huy duyệt merge |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
-| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | UI độc lập 286/286; draft PR #104 capture CI đang chạy; chờ R4 merge/tích hợp, CI/C7 |
+| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | UI độc lập 286/286; draft PR #104, CI xanh; chờ R4 merge/tích hợp, CI/C7; sửa F1–F5 |
 | G7 | Công cụ QA | R7 | G4 | Chưa làm |
 
 ## Huy
