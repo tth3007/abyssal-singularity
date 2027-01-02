@@ -258,3 +258,9 @@ Nhánh đích: `release3`.
 | V3-LA-THANGHOA | Luật Thăng Hoa | Huy, 13:25: đủ cấp thì Thăng Hoa, tốn Thạch và Tinh Hoa. Mỗi Ấn tối đa 50 cấp và 10 Thăng Hoa, mỗi Thăng Hoa mở thêm 25 cấp. Nâng cấp tăng sản lượng Thạch, Thăng Hoa tăng tỉ lệ đổi Tinh Hoa. Giá và mức thưởng chưa duyệt. |
 | V3-LA-TEN | Tên Thạch | Huy, 13:25: Kim Hoàng Thạch, Mộc Lục Thạch, Thủy Lam Thạch, Hỏa Viêm Thạch, Thổ Hồng Thạch, Nhật Dương Thạch, Nguyệt Âm Thạch, Tinh Xích Thạch, Thời Không Hỗn Độn Thạch. |
 | V3-LA-HEADER | Đường ngang trong header | Huy, 13:25: có line ngang tách rõ Tinh Hoa với 9 loại tài nguyên. |
+
+## 2027-01-02 13:45 — [claude_v3-linh-an_20270102_v1.md](requests/claude_v3-linh-an_20270102_v1.md)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-ASSIGN | Duyệt task team | Huy phân công ChatGPT, yêu cầu vẽ UI và trình đề xuất để xem trước; không code UI trước khi Huy duyệt concept. Bắt đầu R5/G5 trên dual, code PR target release3. R1–R4/R7 không thay đổi scope. |
