@@ -4,10 +4,10 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 
 **Cách cập nhật:** ai làm xong hoặc đổi trạng thái thì sửa dòng của mình trong cùng lượt, kèm số PR, và commit thẳng vào `dual`. Trạng thái: Chưa làm, Đang làm, Chờ review, Chờ Huy, Xong.
 
-Cập nhật lần cuối: 02-01-2027 16:20, ChatGPT.
+Cập nhật lần cuối: 02-01-2027 16:26, ChatGPT.
 
 ## Đang chờ Huy
-R6 F1–F5 tích hợp đang CI PR #104; R7 QA độc lập bắt đầu song song (R4 đã merge), nối sau R6. Chờ C7/review session rồi Huy duyệt merge.
+R6 F1–F5 tích hợp CI xanh PR #104, 8 PNG VI đã lưu; C7 + review session đang chờ Claude rồi Huy duyệt merge. R7 GM 3 tab đang làm độc lập.
 
 ## Claude
 
@@ -18,8 +18,8 @@ R6 F1–F5 tích hợp đang CI PR #104; R7 QA độc lập bắt đầu song so
 | C3 | Request và số đối chiếu cho ChatGPT | C1 | Xong |
 | C4 | Review bootstrap và CI | G1 | Xong, [đạt](completed/gpt_review-v3-bootstrap-r1_20270102_v1.md) tại `d8dfe54` |
 | C5 | Review logic và config, đối chiếu số | G2, G3 | C5a R2 xong, [đạt](completed/gpt_review-v3-linh-an-config-r2_20270102_v1.md) tại `72215b7`; C5b R3 xong, [đạt](completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md) tại `6f6b539` |
-| C6 | Review save/offline và code UI R6 độc lập | G4, R6 UI độc lập | Xong: R4 [đạt](completed/gpt_review-v3-linh-an-save-r4_20270102_v1.md) tại `e1f1e65`; UI R6 chưa đạt, [request sửa F1–F5](requests/claude_linh-an-ui-r6-fixes_20270102_v1.md) |
-| C7 | Kiểm duyệt ảnh UI VI (EN pending) | G6 | Chưa làm |
+| C6 | Review save/offline và code UI R6 độc lập | G4, R6 UI độc lập | Xong: R4 [đạt](completed/gpt_review-v3-linh-an-save-r4_20270102_v1.md) tại `e1f1e65`; UI R6 chưa đạt, [request sửa F1–F5](completed/claude_linh-an-ui-r6-fixes_20270102_v1.md) |
+| C7 | Kiểm duyệt ảnh UI VI (EN pending) + review F4/F5 session | G6 | Chờ [review](requests/gpt_review-v3-linh-an-ui-r6_20270102_v1.md) exact head `b6447d1` |
 | C8 | So nhịp của code thật với mô phỏng, báo Huy nếu lệch mốc 2 giờ | G3, G4, G6, G7 | Chờ hoàn thành chapter; tái sử dụng kết quả R3 nếu giá/công thức không đổi (V3-PACING-GATE) |
 
 ## ChatGPT
@@ -31,7 +31,7 @@ R6 F1–F5 tích hợp đang CI PR #104; R7 QA độc lập bắt đầu song so
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Xong, PR #102 merge `569051d` |
 | G4 | Save và offline | R4 | G3 | Xong, C6 đạt, PR #103 merge `6378fa2` |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
-| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | Đang làm F1–F5 và tích hợp R4 trên draft PR #104; Dot |
+| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | Code/CI xong PR #104, 1027 + 307 test, 8 PNG; chờ C7/Huy |
 | G7 | Công cụ QA | R7 | G4; tích hợp G6 | Đang làm độc lập song song R6, Dot, base `6378fa2` |
 
 ## Huy
