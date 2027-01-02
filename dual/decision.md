@@ -522,3 +522,10 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-CT1-ASSIGN | Huy chọn A – Duyệt CT1 concept trước | Vẽ CT1 VI 720×1600/1280 bằng Dot song song HD4, theo §1.13–1.15 và HD1 v4/HD4 GRID. Chốt hình trước khi code CT4. Chưa chạy CT2–CT3, chờ HD4 để tránh xung đột và chốt model, không tự code logic/save hay APK/pacing. |
+
+
+## 2027-01-02 17:46 — CT1 chốt ([request](requests/claude_v3-cuu-cung-tu-linh_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-P1-CT1-UI-FINAL | Huy chọn A – Chốt CT1 concept | Duyệt mẫu VI Tụ Linh/Cửu Cung cả 720×1600/1280, viền vàng Tụ Linh, 3×3 grid 8 đường và chỉ số tổng thưởng/đường gần mốc, tab Đổi Thạch/Cửu Cung, hiệu ứng header lóe nhẹ, nút ghim. Giữ HD1 v4, grid HD4 và khóa A; code CT4 theo mẫu. CT2–CT3 logic + save3 vẫn chờ HD4, chốt model theo workflow; không coi đây là duyệt xuất APK. |
