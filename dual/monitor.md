@@ -19,7 +19,7 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
-| [#96](https://github.com/tth3007/abyssal-singularity/pull/96) | Claude | Đồng bộ tài liệu sang release3 (CORE3-SYNC): WORKFLOW đầy đủ, bảng chia model, ROADMAP; sửa README và mẫu request trên dual. Head `8ec00ed`, Huy cho tự merge khi CI xanh. |
+| [#96](https://github.com/tth3007/abyssal-singularity/pull/96) | Claude | Đồng bộ tài liệu sang release3 (CORE3-SYNC): WORKFLOW đầy đủ, bảng chia model, ROADMAP; sửa README và mẫu request trên dual. Head `8ec00ed`, CI xanh, đã merge release3 `d68dc9a` theo Huy duyệt. |
 | [#95](https://github.com/tth3007/abyssal-singularity/pull/95) | ChatGPT | Huy duyệt merge release3 `8b20ee7` exact head `9f29db7`, CI 53251524684 success. 228 artwork/font giữ nguyên; xóa runtime cũ, archive 24 MD V2, bộ MD V3 pending. AGENTS/CLAUDE/GIT_WORKFLOW mặc định release3. |
 | không có PR | ChatGPT | Tạo release3 từ release2 `70652d0` theo Huy; các nhánh V1/V2 không đổi, không xuất APK. |
 | [#94](https://github.com/tth3007/abyssal-singularity/pull/94) | ChatGPT | [R1–R4 code + CI xong](completed/claude_main-ui-font-size_20270102_v1.md): font header và Ấn Đồ, test 0 lỗi, 12 ảnh, chờ Claude review exact head; chưa APK. |
