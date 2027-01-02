@@ -202,3 +202,9 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | CORE3-SCOPE-B | Chọn B — Thiết kế lại toàn bộ tính năng | Không ràng buộc V3 phải giữ 10 Ấn, tên/chức năng chương hoặc cơ chế Ấn Đồ/Tái Sinh/Dị Điểm của V2. Giữ nguyên concept thẩm mỹ UI V2 (asset/icon, khung viền, sizing, padding); chỉ thay nội dung/cơ chế theo concept mới được duyệt. V3 trên release3, V1/V2 không đổi. Đặc tả từng tính năng, công thức, giá/mốc vẫn cần chốt trước triển khai. |
+
+## 2027-01-02 11:48 — Core V3 / nền asset-only (task trực tiếp từ Huy)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| CORE3-CLEAN | Duyệt dọn nền V3 | Huy yêu cầu xóa code logic và UI cũ, chỉ giữ assets để gắn lại sau. Thực hiện trên nhánh công việc từ release3, PR chỉ vào release3. Giữ dữ liệu nghệ thuật gốc và nguồn/license nếu có; không sửa/xóa release2, release, save hoặc APK cũ. Không triển khai logic/gameplay mới ở bước này. |
