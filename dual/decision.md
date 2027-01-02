@@ -188,7 +188,7 @@ PR #78 đã merge release2 `3c69270`.
 |---|---|---|
 | UI-FONT-R1–R4 | Huy duyệt task | Header số dư 13/12 (màn thấp), thu nhập 11, hệ số 11/10; danh sách Ấn 10, tiêu đề 12; cập nhật UI spec. Giữ bố cục, hàng/vùng chạm 44, icon, formatter và logic. Dot trực tiếp, kiểm VI/EN 720×1600/1280, CI và Claude review; chưa xuất APK. AUTO-LATE vẫn hoãn. |
 
-| UI-FONT-R1–R4-DONE | Code + CI đạt, chờ kiểm duyệt | PR #94 head `ca274373bc3915f5c2b78bc545c810a80a82360d`, quality 53247091794 và Android 53247091796 success; 12 ảnh thật VI/EN, [gpt_review-main-ui-font-size_20270102_v1.md](requests/gpt_review-main-ui-font-size_20270102_v1.md). Không đổi gameplay, save, formatter; chưa APK. |
+| UI-FONT-R1–R4-DONE | Code + CI đạt, chờ kiểm duyệt | PR #94 head `ca274373bc3915f5c2b78bc545c810a80a82360d`, quality 53247091794 và Android 53247091796 success; 12 ảnh thật VI/EN, [gpt_review-main-ui-font-size_20270102_v1.md](completed/gpt_review-main-ui-font-size_20270102_v1.md). Không đổi gameplay, save, formatter; chưa APK. |
 
 ## 2027-01-02 11:46 — Core V3 / tách nhánh (task trực tiếp từ Huy, chưa có request)
 

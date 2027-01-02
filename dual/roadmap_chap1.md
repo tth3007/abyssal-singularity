@@ -7,7 +7,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027, Claude.
 
 ## Đang chờ Huy
-R5/G5 xong. PR #100 R1 code/CI xong, cần Claude C4 và Huy H2 duyệt merge. R2–R4 trước R6.
+R5/G5 xong. PR #100 (R1): CI xanh, Claude C4 đạt tại `d8dfe54`, chờ Huy duyệt merge (H2) và chốt cách mở CI cho R2. R2–R4 trước R6.
 
 ## Claude
 
@@ -16,7 +16,7 @@ R5/G5 xong. PR #100 R1 code/CI xong, cần Claude C4 và Huy H2 duyệt merge. R
 | C1 | Concept, công thức, mô phỏng nhịp, phác thảo bố cục | | Xong |
 | C2 | Hợp đồng Phần 1 vào `release3` | C1 | Xong, PR #98 merge `489c066` |
 | C3 | Request và số đối chiếu cho ChatGPT | C1 | Xong |
-| C4 | Review bootstrap và CI | G1 | Chờ review: [PR #100](https://github.com/tth3007/abyssal-singularity/pull/100) |
+| C4 | Review bootstrap và CI | G1 | Xong, [đạt](completed/gpt_review-v3-bootstrap-r1_20270102_v1.md) tại `d8dfe54` |
 | C5 | Review logic và config, đối chiếu số | G2, G3 | Chưa làm |
 | C6 | Review save và offline | G4 | Chưa làm |
 | C7 | Kiểm duyệt ảnh UI VI (EN pending) | G6 | Chưa làm |
@@ -26,7 +26,7 @@ R5/G5 xong. PR #100 R1 code/CI xong, cần Claude C4 và Huy H2 duyệt merge. R
 
 | Mã | Việc | Mã trong request | Cần xong trước | Trạng thái |
 |---|---|---|---|---|
-| G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Chờ review — PR #100, CI xanh, code xong |
+| G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Chờ Huy: PR #100 CI xanh, Claude review đạt |
 | G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Chưa làm |
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chưa làm |
 | G4 | Save và offline | R4 | G3 | Chưa làm |
@@ -39,7 +39,7 @@ R5/G5 xong. PR #100 R1 code/CI xong, cần Claude C4 và Huy H2 duyệt merge. R
 | Mã | Việc | Cần xong trước | Trạng thái |
 |---|---|---|---|
 | H1 | Duyệt merge PR #98, phân công request | | Xong, Huy phân công 13:45 |
-| H2 | Duyệt PR đổi CI | C4 | Chưa tới |
+| H2 | Duyệt PR đổi CI | C4 | Chờ Huy: PR #100 |
 | H3 | Duyệt concept UI và icon/motif; EN pending | G5 | Xong 14:05 |
 | H4 | Duyệt merge logic, save, UI | C5, C6, C7 | Chưa tới |
 | H5 | Quyết định xuất APK, chốt version và package, chơi thử | G7, C8 | Chưa tới |

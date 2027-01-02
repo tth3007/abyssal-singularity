@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Đang làm (Claude kiểm duyệt, không có nhánh code)
+- Trạng thái: Đã kiểm duyệt, Đạt (Claude, 02-01-2027)
 - PR và commit đã chụp: [#94](https://github.com/tth3007/abyssal-singularity/pull/94), `ca274373bc3915f5c2b78bc545c810a80a82360d`, base release2 `70652d018a0b4aa55c028dd2803b36c89e52e385`
 - Request gốc: [claude_main-ui-font-size_20270102_v1.md](../completed/claude_main-ui-font-size_20270102_v1.md)
 
@@ -24,4 +24,14 @@
 Chưa QA Xiaomi 14T thật; ảnh là CI 720×1600 và 720×1280 dữ liệu test.
 
 ## Trả lời
-Claude ghi từng mã R1–R4 Đạt hoặc Lỗi và lý do; nếu đạt và CI đúng head xanh, áp dụng WF8 của Huy. Nếu chưa đạt, tạo request sửa tiếp.
+Claude kiểm duyệt ngày 02-01-2027 tại `ca274373bc3915f5c2b78bc545c810a80a82360d`, nhánh đích `release2`. Đã xem 12/12 ảnh và toàn bộ diff. **Kết luận: Đạt.**
+
+| Mã | Kết quả | Ghi chú |
+|---|---|---|
+| R1 | Đạt | Số dư 13, thu nhập 11, hệ số 11; `AMOUNT_SIZE` và `SECONDARY_SIZE` vẫn khác nhau nên phân nhánh `_value` đúng. Khung và icon giữ nguyên |
+| R2 | Đạt | Tên, cấp, sản lượng, giá dùng 10; `999,9QaDc` và `999QaDc` còn đủ hậu tố. Mặc định 11 của `price_display.gd` không đổi. Nút và hàng vẫn 44 |
+| R3 | Đạt | Tiêu đề 12, nút x1/x10/x100/MAX giữ 10. EN 720×1280 tự thu nhỏ vừa ô, không cắt |
+| R4 | Đạt | Spec khớp code; header Tái Sinh cùng cỡ chữ, khung không đổi |
+
+- CI đúng head: `godot-tests`, `build`, `architecture-and-data` đều đạt; `sign-qa` bỏ qua theo thiết kế. Không đổi công thức, số cân bằng, save hay formatter.
+- Chưa có ảnh cho cỡ màn thấp 12/10: header chỉ chuyển cỡ này khi chiều cao khả dụng từ 540 trở xuống, còn 720×1280 là 569. Không chặn, vì chữ nhỏ hơn trong khung cũ. Kiểm cùng lúc QA máy thật.
