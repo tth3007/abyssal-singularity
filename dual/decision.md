@@ -320,3 +320,9 @@ Nhánh đích: `release3`.
 | V3-LA-R3-ASSIGN | Huy phân công chuyển R3 | PR #101 đã merge `a16573a572f2a4f54e90aea8cd1d19800481d8ee` đúng head C5a đạt. R3 chỉ domain logic theo §1.3–1.5: chu kỳ, sản xuất Thạch, mua cấp x1/x10/x100/MAX, mở Ấn tuần tự, Thăng Hoa, đổi từng loại/tất cả và phần giữ; transaction nguyên tử, không mutation config, cache giá để MAX không tính mỗi frame, kiểm số đối chiếu. Main chỉ xử lý khi init thành công. R4 save/offline (gồm V3-LA-SAVE-OFF), R6 UI và auto Tái Sinh vẫn ngoài phạm vi R3. Model triển khai đang chờ chốt. |
 
 | V3-LA-R3-MODEL | Duyệt GPT-6.3 Astra High | Huy chọn A lúc 14:54. R3/G3 Codex Cloud từ release3 `a16573a572f2a4f54e90aea8cd1d19800481d8ee`, nhánh `features/new-v3-linh-an-logic-r3`. Không tự đổi formula/data/CI; C5b review và Huy duyệt exact head trước merge. |
+
+## 2027-01-02 15:09 — Merge PR #102
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-102 | Chọn "Merge" | Nhánh đích `release3`. PR [#102](https://github.com/tth3007/abyssal-singularity/pull/102) head `6f6b539`, đã merge `569051d`. Logic Linh Ấn R3, chưa có save, offline, UI, APK. |

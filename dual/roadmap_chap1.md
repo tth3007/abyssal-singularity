@@ -7,7 +7,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027, Claude.
 
 ## Đang chờ Huy
-Duyệt merge PR #102 (R3, head `6f6b539`), Claude C5b đã đạt. R4/R6/R7 chưa bắt đầu.
+Phân công ChatGPT làm R4 (save và offline), từ release3 `569051d`. R6/R7 chưa bắt đầu.
 
 ## Claude
 
@@ -28,7 +28,7 @@ Duyệt merge PR #102 (R3, head `6f6b539`), Claude C5b đã đạt. R4/R6/R7 ch�
 |---|---|---|---|---|
 | G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Xong, PR #100 merge `c6e8b63` |
 | G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Xong, PR #101 merge `a16573a` |
-| G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chờ Huy, PR #102 review đạt |
+| G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Xong, PR #102 merge `569051d` |
 | G4 | Save và offline | R4 | G3 | Chưa làm |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
 | G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, VI (EN pending) | R6 | G3, G5, H3 | Chưa làm |
