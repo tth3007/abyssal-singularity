@@ -12,8 +12,8 @@ const ICONS := [
 	preload("res://assets/ui/icons/mvp2/purification/energy.png"),
 ]
 const ACCENTS := [Color("#eec980"), Color("#bdeafd"), Color("#c59aff"), Color("#84d8f7")]
-const AMOUNT_SIZE := 15
-const SECONDARY_SIZE := 12
+const AMOUNT_SIZE := 13
+const SECONDARY_SIZE := 11
 
 var wallets: Array[Button] = []
 var _crystals: Array[TextureRect] = []
@@ -141,7 +141,7 @@ func _build_stats(parent: VBoxContainer) -> void:
 		button.icon = StatPopover.ICONS[index]
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.add_theme_constant_override(&"icon_max_width", 19)
-		button.add_theme_font_size_override(&"font_size", 14)
+		button.add_theme_font_size_override(&"font_size", SECONDARY_SIZE)
 		button.add_theme_color_override(&"font_color", Color("#f3e8f5"))
 		button.clip_text = true
 		button.pressed.connect(stat_requested.emit.bind(index))
@@ -221,7 +221,7 @@ func _set_energy_visible(enabled: bool) -> void:
 
 
 func _fit_stat(button: Button) -> void:
-	var preferred := 11 if _compact else 12
+	var preferred := 10 if _compact else 11
 	var limit := button.size.x - button.get_theme_stylebox(&"normal").get_minimum_size().x
 	limit -= button.get_theme_constant(&"icon_max_width") + button.get_theme_constant(&"h_separation") + 2
 	var width := button.get_theme_font(&"font").get_string_size(button.text,
@@ -255,7 +255,7 @@ func _fit_wallets() -> void:
 func _fit_amounts() -> void:
 	for label: Label in _amounts:
 		if label.is_visible_in_tree():
-			UiParts.fit_text(label, label.text, 14 if _compact else AMOUNT_SIZE)
+			UiParts.fit_text(label, label.text, 12 if _compact else AMOUNT_SIZE)
 
 
 func _value(parent: Container, font_size: int, color: Color) -> Label:

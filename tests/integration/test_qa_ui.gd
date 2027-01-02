@@ -26,6 +26,7 @@ func run(tree: SceneTree) -> PackedStringArray:
 	_check_orbit(_gm)
 	var positions := [_gm._header.get_rect(), _gm._runes.get_rect(), _gm._navigation.get_rect()]
 	await _capture("entry")
+	await _capture_font_fresh()
 	await _tap(_gm.find_child("GmEntry", true, false))
 	await _tap(_find("Return"))
 	_check(positions == [_gm._header.get_rect(), _gm._runes.get_rect(), _gm._navigation.get_rect()],
@@ -322,6 +323,24 @@ func _convergence() -> void:
 		"Narrow English milestones fit without horizontal scrolling")
 	await _tap(modal._close)
 	await _tap(shell._navigation.tabs[0])
+
+func _capture_font_fresh() -> void:
+	for locale: String in ["vi", "en"]:
+		_gm._set_language(locale)
+		for dims: Vector2i in [Vector2i(720, 1600), Vector2i(720, 1280)]:
+			_resize(dims)
+			await _settle()
+			var row: RuneOverviewRow = _gm._runes._rows[0]
+			_check(row.custom_minimum_size.y == 44 and row.action.size.y >= 44 and row.detail.size.y >= 44,
+				"UI-FONT: fresh row and touch targets retain 44 px")
+			_check(row._name.get_theme_font_size(&"font_size") == 10
+				and _gm._runes._orbit_title.get_theme_font_size(&"font_size") <= 12
+				and row.action.get_theme_font_size(&"font_size") <= 10, "UI-FONT: compact fresh typography")
+			await _capture("font-fresh-%s-%s" % [dims.y, locale])
+	_resize(Vector2i(360, 800))
+	_gm._set_language("vi")
+	await _settle()
+
 
 func _resize(size: Vector2i) -> void:
 	_tree.root.size = size

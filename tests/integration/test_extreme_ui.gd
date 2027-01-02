@@ -27,13 +27,18 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 			_audit(suite, shell._header, "header %s %s" % [locale, dims.y])
 			_audit(suite, shell._runes, "runes %s %s" % [locale, dims.y])
 			for row: RuneOverviewRow in shell._runes._rows:
+				suite._check(row._name.get_theme_font_size(&"font_size") == 10
+					and row.action.get_theme_font_size(&"font_size") <= 10 and row.action.size.y >= 44,
+					"UI-FONT: long value and action retain compact text and 44 px target.")
 				var income: Label = row._labels[2]
 				suite._check(income.text.ends_with("QaDc") and income.tooltip_text == UiParts.wallet_number(big)
 					and income.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING
-					and income.get_theme_font_size(&"font_size") >= 10,
+					and income.get_theme_font_size(&"font_size") == 10,
 					"N9g income preserves complete suffix without ellipsis at %s %s" % [locale, dims.y])
 			await suite._capture("extreme-runes-%s-%s" % [dims.y, locale])
 			await suite._tap(shell._navigation.tabs[1])
+			await suite._settle()
+			await suite._capture("font-rebirth-%s-%s" % [dims.y, locale])
 			for i: int in 4:
 				await suite._tap(shell._awakening._subtabs.buttons[i])
 				_audit(suite, shell._awakening, "rebirth %s %s %s" % [i, locale, dims.y])

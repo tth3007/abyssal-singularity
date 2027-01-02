@@ -86,17 +86,17 @@ func build(rune: Dictionary) -> void:
 	_seal.medallion = true
 	_portrait.add_child(_seal)
 	_seal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_name = UiParts.label("", 11)
+	_name = UiParts.label("", 10)
 	_name.clip_text = true
 	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name.mouse_filter = MOUSE_FILTER_IGNORE
 	detail.add_child(_name)
 	_name.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_name.offset_left = 27
-	_name.resized.connect(func() -> void: UiParts.fit_text(_name, _name.text, 11))
+	_name.resized.connect(func() -> void: UiParts.fit_text(_name, _name.text, 10))
 	for i: int in range(1, 4):
 		var cell := _cell(i)
-		var value := UiParts.label("—", 11)
+		var value := UiParts.label("—", 10)
 		value.clip_text = true
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -107,7 +107,7 @@ func build(rune: Dictionary) -> void:
 		if i == 3:
 			value.resized.connect(_fit_income)
 		else:
-			value.resized.connect(func() -> void: UiParts.fit_text(value, value.text, 11))
+			value.resized.connect(func() -> void: UiParts.fit_text(value, value.text, 10))
 		_labels.append(value)
 	var action_cell := _cell(4)
 	action = UiParts.button("")
@@ -139,7 +139,7 @@ func refresh(view: Dictionary) -> void:
 	var state: Dictionary = view.runes[entry.id]
 	var quote: Dictionary = view.rune_actions[entry.id]
 	_refresh_cycle(state, view)
-	UiParts.fit_text(_name, UiParts.rune_name(entry).trim_suffix(" Ấn").trim_suffix(" Rune"), 11)
+	UiParts.fit_text(_name, UiParts.rune_name(entry).trim_suffix(" Ấn").trim_suffix(" Rune"), 10)
 	detail.accessibility_name = UiParts.rune_name(entry)
 	var mastery: Dictionary = view.get("mastery_details", {}).get(entry.id, {})
 	_laurel.texture = MasteryBadges.TEXTURES.get(mastery.get("tier", "")) if state.unlocked else null
@@ -148,9 +148,9 @@ func refresh(view: Dictionary) -> void:
 		detail.accessibility_name += " · " + tr("mastery.action") % [tr("stat.mastery"), roundi(mastery.bonus * 100)]
 	_seal.display(SealOverlay.State.OPEN if state.unlocked else SealOverlay.State.SEALED, view.reduced_motion)
 	_portrait.modulate = Color.WHITE if state.unlocked else Color("#a79ab7")
-	UiParts.fit_text(_labels[0], "%d/%d" % [state.level, quote.cap] if state.unlocked else "—", 11)
+	UiParts.fit_text(_labels[0], "%d/%d" % [state.level, quote.cap] if state.unlocked else "—", 10)
 	var rank_text := "%d/%d" % [state.ascension, quote.rank_cap] if quote.has("rank_cap") else str(state.ascension)
-	UiParts.fit_text(_labels[1], rank_text if state.unlocked else "—", 11)
+	UiParts.fit_text(_labels[1], rank_text if state.unlocked else "—", 10)
 	_income_value = view.get("rune_income", {}).get(entry.id, {}) if state.unlocked else {}
 	_fit_income()
 	_kind = "ascend" if quote.maxed else ("buy" if state.unlocked else "unlock")
@@ -174,19 +174,19 @@ func _fit_income() -> void:
 	if _labels.size() < 3:
 		return
 	if _income_value.is_empty():
-		UiParts.fit_text(_labels[2], "—", 11)
+		UiParts.fit_text(_labels[2], "—", 10)
 	else:
-		PriceDisplay.fit_amount_label(_labels[2], _income_value)
+		PriceDisplay.fit_amount_label(_labels[2], _income_value, 10)
 
 
 func _fit_action() -> void:
 	if not _price_value.is_empty():
-		PriceDisplay.fit(action, _price_value)
+		PriceDisplay.fit(action, _price_value, 10)
 		return
 	var font := action.get_theme_font(&"font")
 	var budget := action.size.x - maxf(action.get_theme_stylebox(&"normal").get_minimum_size().x, action.get_theme_stylebox(&"disabled").get_minimum_size().x) - 2.0
-	var width := font.get_string_size(action.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	var fitted := 11 if width <= 0.0 or budget <= 0.0 else clampi(int(11 * budget / width), 8, 11)
+	var width := font.get_string_size(action.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	var fitted := 10 if width <= 0.0 or budget <= 0.0 else clampi(int(10 * budget / width), 8, 10)
 	action.add_theme_font_size_override(&"font_size", fitted)
 
 

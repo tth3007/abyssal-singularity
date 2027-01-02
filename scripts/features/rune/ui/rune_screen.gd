@@ -103,7 +103,7 @@ func _build_controls(stack: VBoxContainer) -> void:
 	stack.add_child(padding)
 	var header := UiParts.stack(padding, 1)
 	_control_header = header
-	_orbit_title = UiParts.label("", 13)
+	_orbit_title = UiParts.label("", 12)
 	_orbit_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_orbit_title.size_flags_vertical = SIZE_SHRINK_CENTER
 	_orbit_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -113,7 +113,7 @@ func _build_controls(stack: VBoxContainer) -> void:
 	var controls := UiParts.row(header, 3)
 	_buy_controls = controls
 	controls.alignment = BoxContainer.ALIGNMENT_CENTER
-	_orbit_title.resized.connect(func() -> void: UiParts.fit_text(_orbit_title, _orbit_title.text, 13))
+	_orbit_title.resized.connect(func() -> void: UiParts.fit_text(_orbit_title, _orbit_title.text, 12))
 	var group := ButtonGroup.new()
 	for mode: String in MODES:
 		var label := "MAX" if mode == "max" else mode
@@ -136,7 +136,7 @@ func refresh(view: Dictionary, mode: String, rebirth_ready: bool) -> void:
 	var unlocked := 0
 	for state: Dictionary in view.runes.values():
 		unlocked += int(state.unlocked)
-	UiParts.fit_text(_orbit_title, tr("orbit.title") % [unlocked, entries.size()], 13)
+	UiParts.fit_text(_orbit_title, tr("orbit.title") % [unlocked, entries.size()], 12)
 	for index: int in MODES.size():
 		_modes[index].set_pressed_no_signal(MODES[index] == mode)
 	_active_pairs = _pair_chips.refresh(view.get("pair_states", {}))
