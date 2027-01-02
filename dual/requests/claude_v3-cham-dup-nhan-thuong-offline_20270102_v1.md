@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Mới, chờ Huy phân công
+- Trạng thái: Đang làm — fixbugs/v3-offline-reward-double-tap
 - Nhánh đích: `release3`
 - Dựa trên: PR [#112](https://github.com/tth3007/abyssal-singularity/pull/112) head `f05ac2d`. Làm sau khi PR này merge, vì dùng lại guard của nó.
 
@@ -33,3 +33,5 @@ Không có. Không đổi công thức, giá, save, bố cục hay CI.
 Không chạy mô phỏng nhịp (V3-PACING-GATE).
 
 ## Trả lời
+
+19:38 Huy duyệt task H5, Dot nhận việc theo V3-P1-H5-ASSIGN sau #112 merge.
