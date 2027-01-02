@@ -1,0 +1,35 @@
+diff --git a/scripts/ui/linh_an/linh_an_status_view.gd b/scripts/ui/linh_an/linh_an_status_view.gd
+index 983abbd..2c633d5 100644
+--- a/scripts/ui/linh_an/linh_an_status_view.gd
++++ b/scripts/ui/linh_an/linh_an_status_view.gd
+@@ -74,7 +74,7 @@ func show_offline(result: LinhAnOfflineResult, config: LinhAnConfig) -> void:
+ 		S.rule(p, y + 30, 260, 20, false)
+ 		y += 32
+ 	var confirm := S.button(p, Rect2(73, height - 51, 154, 44), "Nhận thưởng", false, true)
+-	confirm.pressed.connect(func() -> void: acknowledged.emit())
++	confirm.pressed.connect(func() -> void: acknowledged.emit(), CONNECT_DEFERRED)
+ 	confirm.grab_focus()
+ 
+ 
+@@ -88,6 +88,6 @@ func show_recovery(message: String) -> void:
+ 	S.label(p, "Dữ liệu đã lưu được giữ nguyên.", Rect2(12, 108, 276, 22), 10, S.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+ 	var retry := S.button(p, Rect2(18, 138, 128, 44), "Thử lại", false, true)
+ 	var exit := S.button(p, Rect2(154, 138, 128, 44), "Thoát", false, false)
+-	retry.pressed.connect(func() -> void: retry_requested.emit())
+-	exit.pressed.connect(func() -> void: exit_requested.emit())
++	retry.pressed.connect(func() -> void: retry_requested.emit(), CONNECT_DEFERRED)
++	exit.pressed.connect(func() -> void: exit_requested.emit(), CONNECT_DEFERRED)
+ 	retry.grab_focus()
+diff --git a/scripts/ui/linh_an/linh_an_view.gd b/scripts/ui/linh_an/linh_an_view.gd
+index dc81f8e..85c3971 100644
+--- a/scripts/ui/linh_an/linh_an_view.gd
++++ b/scripts/ui/linh_an/linh_an_view.gd
+@@ -316,7 +316,7 @@ func set_blocking_overlay(active: bool) -> void:
+ 		_release_focus()
+ 		close_popup()
+ 	_blocking = active
+-	_overlay.visible = active
++	_overlay.visible = active or _exchange.visible or _settings.visible
+ 
+ 
+ func handle_back() -> void:

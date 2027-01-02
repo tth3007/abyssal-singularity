@@ -1,0 +1,42 @@
+extends SceneTree
+var clock
+var store
+var dir
+func _initialize(): call_deferred("_run")
+func frames(n):
+	for i in n: await process_frame
+func tap(b: Control):
+	var p = root.get_stretch_transform() * b.get_global_rect().get_center()
+	for d in [true, false]:
+		var t := InputEventScreenTouch.new(); t.index=0; t.position=p; t.pressed=d
+		Input.parse_input_event(t); Input.flush_buffered_events(); await frames(2)
+func find_btn(n: Node, text: String):
+	if n is Button and n.accessibility_name == text and n.is_visible_in_tree(): return n
+	for c in n.get_children():
+		var r = find_btn(c, text)
+		if r: return r
+	return null
+func lv(m): return m.session.snapshot().sigils.kim.level
+func _run():
+	root.content_scale_size = Vector2i(320,568)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	root.size = Vector2i(720,1600)
+	Input.emulate_touch_from_mouse = true
+	Input.emulate_mouse_from_touch = true
+	var f = load("res://tests/save/save_fixture.gd").new()
+	clock=f.clock; store=f.store
+	var s = f.player(); s.essence = BigDecimal.parse("100000")
+	f.seed_save(s)
+	var m = load("res://scenes/main.tscn").instantiate()
+	m.time_source=clock; m.save_root=f.directory; m.store_override=store
+	root.add_child(m); await frames(3)
+	# failing resume, real tap on retry
+	m.notification(Node.NOTIFICATION_APPLICATION_PAUSED); clock.wall += 20000; store.fault="write"
+	m.notification(Node.NOTIFICATION_APPLICATION_RESUMED); await frames(2)
+	print("T4 loi luu, bam Thu lai that 5 lan; recovering=", m._recovering)
+	for i in 5:
+		await tap(find_btn(m.status,"Thử lại")); print("   lan ", i, " recovering=", m._recovering)
+	store.fault=""
+	await tap(find_btn(m.status,"Thử lại")); print("   luu lai duoc: recovering=", m._recovering, " waiting=", m._waiting_offline)
+	m.free(); f.cleanup(); print("HET"); quit()
