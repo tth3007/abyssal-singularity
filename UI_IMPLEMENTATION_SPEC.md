@@ -1,5 +1,11 @@
 # UI Implementation — Core V3
 Giữ visual spec V2 như Huy chốt: font Noto Serif, viền tím-bạc, artwork gốc, line ngang/dọc, các góc khung không bị kéo dãn, padding chuẩn, nút và icon cân đối. Theme gốc là visual resource độc lập. Tất cả runtime scene/script cũ đã được bỏ.
 - Dùng asset theo đúng aspect; không tô nền hoặc viền thừa lên icon. Cỡ frame/line/padding tham chiếu chính xác tài liệu V2 trong archive, không tự đoán kích thước khác.
-- Bố cục nội dung mới PENDING. Khi có UI mới, xác định kích thước cụ thể, thứ tự thông tin, trạng thái khoá/disabled/selected, scroll và số liệu trước khi build.
-- Test bằng Godot ảnh VI/EN 720×1600/1280, không text overflow, không cắt icon/góc; dùng hình concept thật trong art, không dùng ảnh/save người chơi.
+- Bố cục Linh Ấn đã chốt; các phần khác PENDING. Khi có UI mới, xác định kích thước cụ thể, thứ tự thông tin, trạng thái khoá/disabled/selected, scroll và số liệu trước khi build.
+- Test bằng Godot ảnh VI 720×1600/1280 (EN pending), không text overflow, không cắt icon/góc; dùng hình concept thật trong art, không dùng ảnh/save người chơi.
+
+## Linh Ấn VI, concept vòng 2 (Huy duyệt 14:05 ICT)
+- Kích thước logical tham chiếu rộng 320; panel x=7, rộng 306, padding dương. Header h=124 ở y=9, dòng đầu icon Tinh Hoa 28px + số, Đổi Thạch và Cài đặt cạnh phải có frame visual 30×30, vùng chạm riêng tối thiểu 44; ngăn ngang kim cương. Lưới 3×3, hàng 24px, mỗi cell chỉ icon/số (icon khoảng 20px), toàn lưới là một vùng chạm. Không chữ tên tài nguyên.
+- Body cố định tiêu đề Linh Ấn + x1/x10/x100/MAX; không có Ấn Đồ. Hàng 56px, icon ~38px; level/max, Thăng Hoa, sản lượng Thạch/chu kỳ, thanh tiến độ 2–3px màu Ấn, giá và nút nâng 76px. Đủ cấp tối đa chỉ Thăng Hoa nếu còn lượt; hiển thị giá Tinh Hoa + Thạch, thiếu thì disable. Ấn kế tiếp giá và yêu cầu cụ thể, Ấn sau phong ấn. Footer 5 icon, 4 khóa. Giữ scroll ngoài danh sách; header/footer và hành động không cuộn theo list.
+- Đổi Thạch panel khoảng 300px rộng. Icon đổi vàng→tím, title căn giữa, 25/50/100, công tắc giữ mặc định ON. Bảng 4 cột Thạch/icon+số, Tỉ lệ, Giữ/cần, Đổi (+Tinh Hoa). Từng hàng tối thiểu 44px vùng chạm; màu đỏ số thiếu giữ, nút đổi disable nếu D=0. Nút đổi tất cả tính đúng nấc và Đóng ghim dưới. Danh sách cuộn khi nhiều Thạch. Không đổi luật giữ hoặc công thức.
+- Concept PNG [720×1600 Linh Ấn](art/v3/concepts/linh-an/Linh-An-V3-concept-v2.png), [Đổi Thạch](art/v3/concepts/linh-an/Doi-Thach-V3-concept-v2.png); [720×1280 Linh Ấn](art/v3/concepts/linh-an/Linh-An-V3-compact-v2.png), [Đổi Thạch](art/v3/concepts/linh-an/Doi-Thach-V3-compact-v2.png). Ảnh là concept, không phải runtime test.
