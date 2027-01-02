@@ -384,3 +384,9 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-LA-R6-F1-F5 | Huy chọn A – Merge R4, sửa F1–F5 | PR #103 C6 đạt exact head `e1f1e653f708e815905f1619ce1533a803e24c02`, Claude đã merge release3 `6378fa22d8c178ddc4abf1de0d20b82e91c35f5b`. Duyệt toàn bộ F1 kéo/tap không mua nhầm, F2 giá/lượng cần làm tròn lên chỉ hiển thị, F3 chặn input phía dưới popup, F4 quote chỉ đọc và offline receipt chỉ công bố sau save thành công, F5 lỗi lưu VI Thử lại/Thoát và clear cảnh báo khi lưu thành công; tích hợp R6 với session. Tiếp tục Dot trên nhánh `features/new-v3-linh-an-ui-r6` draft PR #104 từ head `05bf1ee`, đồng bộ release3 sau R4, không force push. Giữ CI capture được duyệt, mọi test/gate, chụp ảnh VI thật 2 kích thước, C7 + review session và Huy duyệt exact head. Không đổi công thức/save schema, không R7/APK; V3-PACING-GATE không mô phỏng lại. |
+
+## 2027-01-02 16:20 — R7/G7 QA song song R6 (request claude_v3-linh-an_20270102_v1)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-R7-ASSIGN | Huy phân công R7 | "Vậy start r7 luôn đi bạn". Base latest release3 `6378fa22d8c178ddc4abf1de0d20b82e91c35f5b`, nhánh riêng `features/new-v3-linh-an-qa-r7`, Dot. R7 chỉ QA V3: chỉnh Tinh Hoa/9 Thạch, cấp/Thăng Hoa, tua thời gian, reset QA; validate và lưu nguyên tử, chỉ namespace QA, không đụng save real/V1/V2, public không có GM. Xây service/harness độc lập không sửa các file R6 đang làm, sau R6 merge mới nối UI/main; concept GM xem trước khi code UI. Giữ formula/save schema, test hồi quy, không pacing lại, không APK cho tới khi Huy yêu cầu. |
