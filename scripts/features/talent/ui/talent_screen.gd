@@ -185,7 +185,7 @@ func show_error(message: String) -> void:
 
 
 func _formatted(value: float) -> String:
-	return UiParts.coefficient_number(value)
+	return UiParts.coefficient_number(value, true)
 
 
 func _effect_text(id: String) -> String:

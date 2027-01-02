@@ -439,7 +439,7 @@ msgid "stat.exponent_help"
 msgstr "Applies to the amplified sum of Rune output."
 
 msgid "stat.exponent_example"
-msgstr "100^1.10 ≈ 158.49"
+msgstr "100^1.1 ≈ 158.5"
 
 msgid "stat.exponent_source"
 msgstr "Soul Hall, Combination, Formations and Talents"

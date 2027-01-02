@@ -124,10 +124,10 @@ func _extended_amounts() -> void:
 			var occupied := speed.get_theme_constant(&"icon_max_width") + speed.get_theme_constant(&"h_separation") \
 				+ speed.get_theme_stylebox(&"normal").get_minimum_size().x
 			_driver._check(speed_width + occupied <= speed.size.x
-				and speed.text == ("1,99 / giây" if locale == "vi" else "1.99 / s"),
+				and speed.text == ("2 / giây" if locale == "vi" else "2 / s"),
 				"Localized speed fits at %s (%s)." % [portrait, locale])
 			_driver._check(header.full_stat_values[2] == speed.text,
-				"Header and speed popup share identical two-decimal output.")
+				"Header and speed popup share identical one-decimal output.")
 			var popup := _shell._stat_popover
 			popup.open(2, speed, header.full_stat_values)
 			await _tree.process_frame

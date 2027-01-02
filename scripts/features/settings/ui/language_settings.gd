@@ -25,7 +25,8 @@ var _close: Button
 var _warning_row: HBoxContainer
 var _warning_rule: Control
 var _warning_label: Label
-var _warning_choice: Button
+var _warning_on: Button
+var _warning_off: Button
 
 
 func _ready() -> void:
@@ -60,8 +61,8 @@ func _ready() -> void:
 	_motion_label = _row_label(motion)
 	var choices := UiParts.row(motion, CHOICE_GAP)
 	var group := ButtonGroup.new()
-	_motion_on = _motion_choice(choices, group, false)
-	_motion_off = _motion_choice(choices, group, true)
+	_motion_on = _toggle_choice(choices, group, motion_selected.emit.bind(false))
+	_motion_off = _toggle_choice(choices, group, motion_selected.emit.bind(true))
 	_motion_help = UiParts.wrapped("", 13, true)
 	_motion_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var help_inset := MarginContainer.new()
@@ -73,12 +74,10 @@ func _ready() -> void:
 	content.add_child(UiParts.diamond_rule())
 	_warning_row = _settings_row(content, preload("res://assets/ui/icons/mvp2/purification/phantom.png"))
 	_warning_label = _row_label(_warning_row)
-	_warning_choice = UiParts.button("")
-	_warning_choice.theme_type_variation = &"SettingsToggle"
-	_warning_choice.custom_minimum_size = Vector2(VALUE_WIDTH, CONTROL_HEIGHT)
-	_warning_choice.toggle_mode = true
-	_warning_choice.toggled.connect(warning_selected.emit)
-	_warning_row.add_child(_warning_choice)
+	var warning_choices := UiParts.row(_warning_row, CHOICE_GAP)
+	var warning_group := ButtonGroup.new()
+	_warning_on = _toggle_choice(warning_choices, warning_group, warning_selected.emit.bind(true))
+	_warning_off = _toggle_choice(warning_choices, warning_group, warning_selected.emit.bind(false))
 	_warning_rule = UiParts.diamond_rule()
 	content.add_child(_warning_rule)
 	_warning_row.hide()
@@ -115,9 +114,13 @@ func refresh(reduced_motion: bool, active: bool, phantom_warning := true, phanto
 	_warning_row.visible = phantom_available
 	_warning_rule.visible = phantom_available
 	_warning_label.text = tr("phantom.warning_setting")
-	_warning_choice.text = tr("settings.effects_on" if phantom_warning else "settings.effects_off")
-	_warning_choice.set_pressed_no_signal(phantom_warning)
-	_warning_choice.disabled = not active
+	_warning_on.text = tr("settings.effects_on")
+	_warning_off.text = tr("settings.effects_off")
+	for button: Button in [_warning_on, _warning_off]:
+		button.accessibility_name = "%s · %s" % [_warning_label.text, button.text]
+		button.disabled = not active
+	_warning_on.set_pressed_no_signal(phantom_warning)
+	_warning_off.set_pressed_no_signal(not phantom_warning)
 	_title.text = tr("nav.settings")
 	_close.text = tr("action.close")
 	_close.accessibility_name = _close.text
@@ -143,7 +146,7 @@ func refresh(reduced_motion: bool, active: bool, phantom_warning := true, phanto
 	_motion_off.set_pressed_no_signal(reduced_motion)
 
 
-func _motion_choice(row: HBoxContainer, group: ButtonGroup, reduced: bool) -> Button:
+func _toggle_choice(row: HBoxContainer, group: ButtonGroup, selected: Callable) -> Button:
 	var button := UiParts.button("")
 	button.theme_type_variation = &"SettingsToggle"
 	button.custom_minimum_size = Vector2((VALUE_WIDTH - CHOICE_GAP) * 0.5, CONTROL_HEIGHT)
@@ -153,7 +156,7 @@ func _motion_choice(row: HBoxContainer, group: ButtonGroup, reduced: bool) -> Bu
 	button.button_group = group
 	button.toggled.connect(func(active: bool) -> void:
 		if active:
-			motion_selected.emit(reduced)
+			selected.call()
 	)
 	row.add_child(button)
 	return button

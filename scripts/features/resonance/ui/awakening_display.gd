@@ -25,11 +25,11 @@ static func form_name(id: String) -> String:
 
 
 static func form_bonus(form: Dictionary) -> String:
-	return format("awakening.bonus." + form.effect, [UiParts.coefficient_number(form.bonus) if form.effect == "exponent" else percent(form.bonus)])
+	return format("awakening.bonus." + form.effect, [UiParts.coefficient_number(form.bonus, true) if form.effect == "exponent" else percent(form.bonus)])
 
 
 static func percent(value: float) -> String:
-	return UiParts.localized_decimal(String.num(value * 100.0, 2).trim_suffix(".0"))
+	return UiParts.localized_decimal(String.num(value * 100.0, 1).trim_suffix(".0"))
 
 
 static func framed(color: Color, base: StyleBox) -> StyleBox:

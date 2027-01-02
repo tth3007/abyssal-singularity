@@ -51,6 +51,25 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 				_audit(suite, shell._singularity, "singularity %s %s %s" % [i, locale, dims.y])
 				if i == 1:
 					await suite._capture("extreme-purification-%s-%s" % [dims.y, locale])
+					var purification: Dictionary = game.ui_snapshot("x1", "singularity").purification
+					purification.energy = BigNumber.parse("5.72e9").serialize()
+					purification.amplification = 5.8785
+					var values := [["3", "0.003"], ["8250", "8.25"], ["5870000", "5870"], ["304400000", "304400"]]
+					var page := shell._singularity._purification
+					var index := 0
+					for id: String in page.ART.keys():
+						purification.tiers[id].owned = BigNumber.parse(values[index][0]).serialize()
+						purification.tiers[id].output_per_second = BigNumber.parse(values[index][1]).serialize()
+						index += 1
+					page.refresh(purification, game, true)
+					await suite._settle()
+					suite._check(page._amplification.text == ("×5,9" if locale == "vi" else "×5.9")
+						and page._rows["nebula"].rate.text == (page.tr("singularity.rate") % ("8,3" if locale == "vi" else "8.3"))
+						and page._rows["star_orb"].rate.text == (page.tr("singularity.rate") % ("5,9K" if locale == "vi" else "5.9K"))
+						and page._rows["star_realm"].rate.text == page.tr("singularity.rate") % "3e-3",
+						"QA122: Tinh Cầu rate and tiny nonzero rate match one-decimal notation.")
+					_audit(suite, page, "QA122 purification %s %s" % [dims.y, locale])
+					await suite._capture("qa122-purification-%s-%s" % [dims.y, locale])
 			await suite._tap(shell._navigation.tabs[0])
 			await suite._tap(shell._runes._orbit._buttons[0])
 			_audit(suite, shell._dialog._dialog, "rune detail %s %s" % [locale, dims.y])

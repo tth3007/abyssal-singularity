@@ -12,6 +12,7 @@ static func verify(driver: RefCounted, tree: SceneTree, game: GameManagerNode,
 	var session := dialog.get_parent() as SessionDialogs
 	var cell: Label = session._requirements._rows[0].amounts if row == 0 else dialog._table._cells[row + 1][1]
 	var before := cell.text
+	var prior_essence := BigNumber.deserialize(game.snapshot().economy.essence)
 	var cell_rect := cell.get_global_rect()
 	var save_directory := GameBootstrap.save_directory
 	driver._check(game.save_game() == SaveResult.Code.SAVED, "Persist the starting reset fixture.")
@@ -27,8 +28,14 @@ static func verify(driver: RefCounted, tree: SceneTree, game: GameManagerNode,
 	game._process(step)
 	await tree.process_frame
 	await tree.process_frame
-	driver._check((cell.text != before if row == 0 else cell.text == before),
-		"Production updates Essence but leaves derived Ascension Power unchanged during a touch.")
+	if row == 0:
+		var current := BigNumber.deserialize(game.snapshot().economy.essence)
+		var requirement := game.preview_rebirth().requirements[0]
+		var expected := "%s / %s" % [UiParts.localized_number(requirement.current), UiParts.localized_number(requirement.required)]
+		driver._check(current.compare(prior_essence) > 0 and cell.text == expected,
+			"Live Essence increases and the label matches the rounded current quote during touch.")
+	else:
+		driver._check(cell.text == before, "Production leaves derived Ascension Power unchanged during a touch.")
 	driver._check(dialog._confirm.get_global_rect() == button_rect and dialog._panel.get_global_rect() == panel_rect
 		and cell.get_global_rect() == cell_rect,
 		"Live production must preserve confirmation bounds while touch is held. Button %s → %s, panel %s → %s, cell %s → %s." % [

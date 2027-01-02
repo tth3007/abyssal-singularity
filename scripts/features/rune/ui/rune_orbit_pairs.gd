@@ -69,7 +69,7 @@ func refresh(states: Dictionary) -> Array[Vector2i]:
 
 func _update_chip(index: int, pair: Dictionary) -> void:
 	var chip := _chips[index]
-	var value := UiParts.coefficient_number(pair.value)
+	var value := UiParts.coefficient_number(pair.value, pair.effect == "exponent_bonus" or pair.effect == "upgrade_cost_multiplier")
 	var effect := tr("resonance.effect." + pair.effect) % value
 	var title := "%s · %s" % [UiParts.rune_name(pair.first_rune), UiParts.rune_name(pair.second_rune)]
 	var color: Color = pair.second_rune.color

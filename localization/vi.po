@@ -439,7 +439,7 @@ msgid "stat.exponent_help"
 msgstr "Áp dụng cho tổng sản lượng Ấn đã khuếch đại."
 
 msgid "stat.exponent_example"
-msgstr "100^1,10 ≈ 158,49"
+msgstr "100^1,1 ≈ 158,5"
 
 msgid "stat.exponent_source"
 msgstr "Hồn Điện, Tổ Hợp, Linh Trận và Thiên Phú"

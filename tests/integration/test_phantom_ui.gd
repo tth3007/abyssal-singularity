@@ -73,3 +73,80 @@ static func run(suite: RefCounted, shell: MainShell) -> void:
 	await preload("res://tests/integration/test_dual_priority_b.gd").run(suite, shell)
 	await preload("res://tests/integration/test_extreme_ui.gd").run(suite, shell)
 	await preload("res://tests/integration/test_dual_proposals_ui.gd").run(suite, shell)
+	await _warning_settings(suite, shell)
+	await _rounding_review(suite, shell)
+
+
+
+static func _warning_settings(suite: RefCounted, shell: MainShell) -> void:
+	await suite._tap(shell._navigation.tabs[0])
+	for dims: Vector2i in [Vector2i(720, 1600), Vector2i(720, 1280)]:
+		for locale: String in ["vi", "en"]:
+			suite._resize(dims)
+			shell._set_language(locale)
+			await suite._tap(shell._runes._orbit._settings)
+			await suite._settle()
+			var settings := shell._settings
+			suite._check(settings._warning_row.visible and settings._warning_on.size == settings._motion_on.size
+				and settings._warning_off.size == settings._motion_off.size,
+				"Phantom warning uses the same two buttons as effects.")
+			await suite._tap(settings._warning_off)
+			suite._check(not shell._game.phantoms.warning_enabled() and settings._warning_off.button_pressed
+				and not settings._warning_on.button_pressed, "Warning off updates live preference.")
+			await suite._tap(settings._warning_on)
+			suite._check(shell._game.phantoms.warning_enabled() and settings._warning_on.button_pressed
+				and not settings._warning_off.button_pressed, "Warning on updates live preference.")
+			await suite._capture("qa122-settings-%s-%s" % [dims.y, locale])
+			await suite._tap(settings._close)
+	suite._resize(Vector2i(360, 800))
+	shell._set_language("vi")
+
+
+
+static func _rounding_review(suite: RefCounted, shell: MainShell) -> void:
+	var game := shell._game
+	for locale: String in ["vi", "en"]:
+		suite._resize(Vector2i(720, 1600))
+		shell._set_language(locale)
+		await suite._tap(shell._navigation.tabs[0])
+		shell._session.command("scenario", "ts10-transcendence")
+		shell._session.command("cycle", "10")
+		shell._session.command("essence", "1e100")
+		await suite._settle()
+		var fixed := "1,25" if locale == "vi" else "1.25"
+		await suite._tap(shell._navigation.tabs[2])
+		await suite._tap(shell._singularity._tabs.buttons[0])
+		await suite._tap(shell._singularity._milestones_button)
+		suite._check(shell._dialog._breakthrough_panel._array._rows[0].caption.text.contains(fixed),
+			"DP1 milestone fixed coefficient remains exact.")
+		await suite._capture("qa122-rounding-milestone-" + locale)
+		await suite._tap(shell._dialog._dialog._close)
+		await suite._tap(shell._singularity._action)
+		suite._check(shell._dialog._breakthrough_panel._unlock_box.visible
+			and shell._dialog._breakthrough_panel._unlock_text.text.contains(fixed), "DP1 unlock preview uses the same precise fixed coefficient.")
+		await suite._capture("qa122-rounding-breakthrough-" + locale)
+		await suite._tap(shell._dialog._dialog._close)
+		await suite._tap(shell._navigation.tabs[0])
+		await suite._tap(shell._runes._orbit._talent)
+		shell._talent._select("huyet_no")
+		await suite._settle()
+		var row := shell._talent._comparison._rows[0]
+		suite._check(row[1] == "1" and row[2] == ("1,15" if locale == "vi" else "1.15"),
+			"Huyet No first purchase comparison preserves 15 percent.")
+		await suite._capture("qa122-rounding-talent-" + locale)
+		await suite._tap(shell._talent._close)
+		var view := game.ui_snapshot("x1", "runes")
+		view.stats.speed = 0.12
+		shell._header.refresh(view, ResetPreview.rebirth_snapshot(game))
+		await suite._settle()
+		var expected := shell.tr("header.speed_format") % ("0,12" if locale == "vi" else "0.12")
+		suite._check(shell._header._stats[2].text == expected, "Header speed below one retains two decimals.")
+		await suite._tap(shell._header._stats[2])
+		suite._check(shell._stat_popover._value.text == expected, "Speed popup shares header precision.")
+		await suite._capture("qa122-rounding-speed-" + locale)
+		shell._stat_popover.dismiss(false)
+		shell._refresh()
+	suite._resize(Vector2i(360, 800))
+	shell._set_language("vi")
+	shell._session.command("scenario", "phantom-all")
+	await suite._settle()
