@@ -10,6 +10,8 @@ static func run(check: Callable) -> bool:
 	var config := loaded.config
 	check.call(config.schema_version == 1 and config.initial_sigil == "kim", "initial schema and ID")
 	check.call(config.initial_essence.serialize() == "10", "initial essence")
+	check.call(config.line_levels == [25, 50, 100, 200] and config.bonus_percent_per_tier == 5
+		and config.focus_units_per_ms == 3, "approved line and focus parameters")
 	check.call(config.sigils.size() == 9, "exact count")
 	check.call(config.find_sigil("unknown") == null, "lookup unknown ID")
 	# Independent expected values from CORE_V3_CONTRACT §1.2, in canonical order.
@@ -51,7 +53,8 @@ static func _invalid_cases(check: Callable) -> bool:
 	_expect_error(check, LinhAnConfigLoader.load_file("res://data/no_such_config.json"), "missing file")
 	for value: Variant in [null, [], 1, "text"]:
 		_expect_error(check, LinhAnConfigLoader.validate(value), "wrong root type")
-	for key: String in ["schema_version", "initial_sigil", "initial_essence", "sigils", "milestones", "seal_percentages"]:
+	for key: String in ["schema_version", "initial_sigil", "initial_essence", "sigils", "milestones",
+			"seal_percentages", "line_levels", "bonus_percent_per_tier", "focus_units_per_ms"]:
 		var missing := original.duplicate(true)
 		missing.erase(key)
 		_expect_error(check, LinhAnConfigLoader.validate(missing), "missing " + key)
@@ -63,6 +66,19 @@ static func _invalid_cases(check: Callable) -> bool:
 		var modified := original.duplicate(true)
 		modified[change[0]] = change[1]
 		_expect_error(check, LinhAnConfigLoader.validate(modified), "bad root " + String(change[0]))
+	for invalid: Variant in [null, {}, "25", [25, 50, 100], [25, 50, 100, 200, 300],
+			[25, 50, 50, 200], [25, 100, 50, 200], [24, 50, 100, 200], [25, 50, 100, 201],
+			[true, 50, 100, 200], [25, "50", 100, 200], [25, 50, 100.1, 200]]:
+		var changed := original.duplicate(true)
+		changed.line_levels = invalid
+		_expect_error(check, LinhAnConfigLoader.validate(changed), "line thresholds")
+	for field: String in ["bonus_percent_per_tier", "focus_units_per_ms"]:
+		for invalid: Variant in [null, true, "3", "5", -1, 0, 2, 4, 5.5, 1e30]:
+			var changed := original.duplicate(true)
+			changed[field] = invalid
+			_expect_error(check, LinhAnConfigLoader.validate(changed), field)
+		var duplicate := text.replace('"' + field + '":', '"' + field + '": 0, "' + field + '":')
+		_expect_error(check, LinhAnConfigLoader.parse_text(duplicate), "duplicate " + field)
 	var shortened := original.duplicate(true)
 	shortened["sigils"].pop_back()
 	_expect_error(check, LinhAnConfigLoader.validate(shortened), "eight sigils")

@@ -181,6 +181,13 @@ func exchange_all() -> bool:
 	return _commit(func(game: LinhAnGame) -> bool: return game.apply_exchange_all())
 
 
+func set_focus(id: String) -> bool:
+	# Invalid selections are no-ops even with a pending foreground tick.
+	if _game == null or not _game.can_focus(id):
+		return false
+	return _commit(func(game: LinhAnGame) -> bool: return game.set_focus(id))
+
+
 func set_percent(percent: int) -> bool:
 	return _commit(func(game: LinhAnGame) -> bool: return game.set_percent(percent))
 

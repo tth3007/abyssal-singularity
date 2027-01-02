@@ -63,10 +63,18 @@ func _run() -> void:
 	_check_labels(view)
 	var count := fixture.quote_calls
 	view.refresh()
-	fixture.game.state.sigils["kim"].phase_ms += 1
+	fixture.game.state.sigils["kim"].phase_units += 1
 	view.refresh()
 	check(fixture.quote_calls == count, "no quote recomputation on phase-only changes")
 	check(view._rows[0]._fill.size.x > 95.0, "phase progress updated")
+	check(view._rows[0]._production.text == "+285 / 6,7 giây"
+		and view._rows[1]._production.text == "+210 / 20 giây", "Qt and effective cycle duration")
+	fixture.game.set_focus("moc")
+	view.refresh()
+	check(view._rows[0]._production.text == "+285 / 10 giây"
+		and view._rows[1]._production.text == "+210 / 13,3 giây", "focus refreshes existing rows")
+	fixture.game.set_focus("kim")
+	view.refresh()
 	view.open_exchange()
 	await process_frame
 	check(view._exchange.visible and view._overlay.visible, "exchange visible")
@@ -234,7 +242,7 @@ func _test_real_touch() -> void:
 		row.claimed = 0
 		row.ascensions = 0
 		row.stones = BigDecimal.parse("1000000")
-		row.phase_ms = 0
+		row.phase_units = 0
 	view.refresh(true)
 	await process_frame
 	await process_frame

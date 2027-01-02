@@ -7,7 +7,8 @@ const BACKUP := LinhAnStore.BACKUP
 
 func run(assertion: Callable) -> bool:
 	check = assertion
-	return _schema() and _migration() and _transactions() and cleanup()
+	return _schema() and _migration(1) and cleanup() and _migration(2) \
+		and _transactions() and cleanup()
 
 
 func _schema() -> bool:
@@ -16,16 +17,16 @@ func _schema() -> bool:
 	original.sigils.kim.level = 100
 	original.sigils.kim.ascensions = 2
 	original.sigils.kim.claimed = 6
-	original.sigils.kim.phase_ms = 9999
+	original.sigils.kim.phase_units = 9999
 	var payload := encode(original)
 	var decoded := LinhAnSave.decode(config, "real", payload)
 	check.call(decoded != null and decoded.state.broken_seals == 2
 		and decoded.state.sigils.kim.claimed == 6 and encode(decoded.state) == payload
-		and encode(original.snapshot(config)) == payload, "schema 2 snapshot and canonical round trip")
+		and encode(original.snapshot(config)) == payload, "schema 3 snapshot and canonical round trip")
 	for pair: Array in [
 		['"broken_seals":2,', ''], ['"broken_seals":2', '"broken_seals":2,"broken_seals":2'],
 		['"claimed":6,', ''], ['"claimed":6', '"claimed":6,"claimed":6'],
-		['"claimed":0', '"claimed":1'], ['"schema_version":2', '"schema_version":1']
+		['"claimed":0', '"claimed":1'], ['"schema_version":3', '"schema_version":1']
 	]:
 		var invalid := payload.replace(pair[0], pair[1])
 		check.call(invalid != payload and LinhAnSave.decode(config, "real", invalid) == null,
@@ -49,8 +50,8 @@ func _schema() -> bool:
 	return true
 
 
-## Independent R4 writer fixture, including values that cannot pass through float.
-func _legacy() -> String:
+## Independent v1/v2 fixtures, including values that cannot pass through float.
+func _legacy(version: int, migrated := false) -> String:
 	var rows := {}
 	for definition in config.sigils:
 		rows[definition.id] = {"unlocked": false, "level": 0, "ascensions": 0,
@@ -59,32 +60,60 @@ func _legacy() -> String:
 		"phase_ms": 9999, "stones": "900719925474099312345"}
 	rows.moc = {"unlocked": true, "level": 25, "ascensions": 0,
 		"phase_ms": 1234, "stones": "37"}
-	return JSON.stringify({"schema_version": 1, "profile": "real", "saved_utc_ms": clock.wall,
+	var data := {"schema_version": version, "profile": "real", "saved_utc_ms": clock.wall,
 		"language": "vi", "essence": "900719925474099312345.5", "percent": 25,
-		"keep": false, "buy_mode": -1, "sigils": rows})
+		"keep": false, "buy_mode": -1, "sigils": rows}
+	if version == 2:
+		rows.thuy = {"unlocked": true, "level": 25, "ascensions": 0,
+			"phase_ms": 29999, "stones": "0"}
+	if version == 2 or migrated:
+		data.broken_seals = 2 if version == 2 else 0
+		for id: String in rows:
+			rows[id].claimed = 0
+		if version == 2:
+			rows.kim.claimed = 4
+			rows.moc.claimed = 2
+	if migrated:
+		data.schema_version = 3
+		data.focused_id = "kim"
+		for id: String in rows:
+			rows[id].phase_units = 2 * rows[id].phase_ms
+			rows[id].erase("phase_ms")
+	return JSON.stringify(data)
 
 
-func _migration() -> bool:
-	var legacy := _legacy()
+func _migration(version: int) -> bool:
+	var legacy := _legacy(version)
 	var file := legacy + "\n" + legacy.sha256_text()
 	for pair: Array in [
 		['"level":69', '"level":69.0'], ['"level":69', '"level":69,"level":69'],
 		['"profile":"real"', '"profile":"qa"'], ['"ascensions":1', '"ascensions":0'],
 		['"buy_mode":-1', '"buy_mode":-1,"extra":false'], ['"phase_ms":9999', '"phase_ms":10000'],
-		['"schema_version":1', '"schema_version":2']
+		['"schema_version":%d' % version, '"schema_version":%d' % (3 - version)],
+		['"phase_ms":0', '"phase_ms":1'], ['"phase_ms":1234', '"phase_ms":1234.0'],
+		['"phase_ms":9999', '"phase_units":9999'], ['"phase_ms":9999', '"phase_ms":-1'],
+		['"phase_ms":9999', '"phase_ms":0,"phase_ms":9999'],
+		['"keep":false', '"focused_id":"kim","keep":false']
 	]:
 		var invalid := legacy.replace(pair[0], pair[1])
 		check.call(invalid != legacy and LinhAnSave.decode(config, "real", invalid) == null,
 			"legacy must validate before migration " + pair[1])
+	if version == 2:
+		for pair: Array in [
+			['"claimed":4', '"claimed":5'], ['"claimed":4,', ''],
+			['"broken_seals":2', '"broken_seals":2.0'], ['"broken_seals":2', '"broken_seals":3']
+		]:
+			var invalid := legacy.replace(pair[0], pair[1])
+			check.call(invalid != legacy and LinhAnSave.decode(config, "real", invalid) == null,
+				"schema 2 progression validation " + pair[1])
 	if store.read() != null or not store._write_file(PRIMARY, file):
 		return false
 	var old := store.read()
 	if old == null:
 		return false
 	var migrated := encode(old.state)
-	check.call(old.saved_utc_ms == clock.wall and old.state.broken_seals == 0
-		and migrated.replace('"broken_seals":0,', '').replace('"claimed":0,', '').replace(
-		'"schema_version":2', '"schema_version":1') == legacy, "preserve all legacy fields")
+	check.call(old.saved_utc_ms == clock.wall and old.source_payload == legacy
+		and migrated == _legacy(version, true), "preserve all v%d fields" % version)
 	for fault: String in ["write", "truncate", BACKUP, PRIMARY]:
 		store.fault = fault
 		var attempt := session()
@@ -94,10 +123,12 @@ func _migration() -> bool:
 	store.fault = ""
 	var game := session()
 	check.call(game.start() and committed().source_payload == migrated
-		and bytes(BACKUP).get_string_from_ascii() == file, "migrate primary, keep byte-identical v1")
-	if not store._write_file(PRIMARY, "corrupt"):
+		and bytes(BACKUP).get_string_from_ascii() == file, "migrate primary, keep byte-identical v%d" % version)
+	# A checksummed primary with locked focus is corrupt. Recover the old slot.
+	var corrupt := migrated.replace('"focused_id":"kim"', '"focused_id":"hoa"')
+	if not store._write_file(PRIMARY, corrupt + "\n" + corrupt.sha256_text()):
 		return false
-	clock.wall += 1
+	clock.wall += 1 if version == 1 else 6668
 	game = session()
 	store.fault = PRIMARY
 	check.call(not game.start() and bytes(BACKUP).get_string_from_ascii() == file,
@@ -107,9 +138,23 @@ func _migration() -> bool:
 		return false
 	var receipt := game.take_offline_result()
 	var current := committed()
-	check.call(current.source_payload.contains('"schema_version":2')
-		and current.saved_utc_ms == clock.wall and current.state.sigils.kim.phase_ms == 0
-		and current.state.sigils.moc.phase_ms == 1235 and current.state.sigils.kim.claimed == 0
+	if version == 2:
+		var state := current.state
+		check.call(state.focused_id == "kim" and state.broken_seals == 2
+			and state.sigils.kim.claimed == 4 and state.sigils.moc.claimed == 2
+			and state.sigils.kim.phase_units == 2 and state.sigils.moc.phase_units == 15804
+			and state.sigils.thuy.phase_units == 13334 and state.sigils.thuy.stones.serialize() == "52"
+			and state.sigils.kim.stones.serialize() == "900719925474099312923"
+			and receipt.elapsed_ms == 6668 and receipt.stones.kim.serialize() == "578"
+			and not game.claim("kim", 4), "v2 backup applies new speed and bonus, preserves claims")
+		var restart := session()
+		check.call(restart.start() and restart.take_offline_result().stones.is_empty()
+			and current.source_payload == encode(restart.snapshot())
+			and committed().source_payload == current.source_payload, "v2 to v3 restart idempotent")
+		return true
+	check.call(current.source_payload.contains('"schema_version":3')
+		and current.saved_utc_ms == clock.wall and current.state.sigils.kim.phase_units == 1
+		and current.state.sigils.moc.phase_units == 2470 and current.state.sigils.kim.claimed == 0
 		and current.state.sigils.kim.stones.serialize() == "900719925474099312621"
 		and receipt.elapsed_ms == 1 and receipt.stones.kim.serialize() == "276"
 		and game.take_offline_result() == null, "backup v1 offline carry exactly once")
@@ -123,7 +168,7 @@ func _transactions() -> bool:
 	var initial := player()
 	initial.essence = BigDecimal.parse("40")
 	initial.sigils.kim.level = 25
-	initial.sigils.kim.phase_ms = 4599
+	initial.sigils.kim.phase_units = 4599
 	if not seed_save(initial):
 		return false
 	var game := session()
@@ -149,7 +194,7 @@ func _transactions() -> bool:
 	if not game.start():
 		return false
 	var row := game.snapshot().sigils.kim
-	check.call(row.claimed == 1 and row.stones.serialize() == "10" and row.phase_ms == 4599
+	check.call(row.claimed == 1 and row.stones.serialize() == "10" and row.phase_units == 4599
 		and game.snapshot().broken_seals == 1 and game.snapshot().essence.serialize() == "32"
 		and not game.claim("kim", 1), "no replay on restart")
 	check.call(game.suspend() and not game.claim("kim", 2) and not game.unlock("moc", 2)

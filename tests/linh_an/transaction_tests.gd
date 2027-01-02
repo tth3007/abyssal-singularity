@@ -28,10 +28,10 @@ func _definitions() -> Array:
 
 func _snapshot(game: LinhAnGame) -> Array:
 	var state := game.state
-	var data := [state.essence.serialize(), state.percent, state.keep, state.broken_seals]
+	var data := [state.essence.serialize(), state.percent, state.keep, state.broken_seals, state.focused_id]
 	for id in state.sigils:
 		var row := state.sigils[id]
-		data.append([id, row.id, row.level, row.ascensions, row.phase_ms, row.claimed,
+		data.append([id, row.id, row.level, row.ascensions, row.phase_units, row.claimed,
 			row.stones.serialize() if row.stones != null else "<null>"])
 	return data
 
@@ -48,7 +48,7 @@ func _initial() -> bool:
 	_check.call(state.sigils.size() == 9 and state.is_valid(_config), "initial state")
 	for id in state.sigils:
 		var row := state.sigils[id]
-		_check.call(row.level == int(id == "kim") and row.ascensions == 0 and row.phase_ms == 0 \
+		_check.call(row.level == int(id == "kim") and row.ascensions == 0 and row.phase_units == 0 \
 			and row.stones.serialize() == "0", "initial " + id)
 	_reject(game, game.apply_exchange_all, "empty wallet")
 	_reject(game, game.apply_ascension.bind("kim"), "not at cap")
@@ -74,21 +74,21 @@ func _cycles() -> bool:
 	var row := game.state.sigils["kim"]
 	_reject(game, game.advance_ms.bind(-1), "negative elapsed")
 	_reject(game, game.advance_ms.bind(0), "zero elapsed")
-	game.advance_ms(9999)
-	_check.call(row.phase_ms == 9999 and row.stones.serialize() == "0", "no partial stones")
-	_check.call(game.apply_upgrade("kim", 1) and row.phase_ms == 9999, "upgrade preserves phase")
+	game.advance_ms(6666)
+	_check.call(row.phase_units == 19998 and row.stones.serialize() == "0", "no partial stones")
+	_check.call(game.apply_upgrade("kim", 1) and row.phase_units == 19998, "upgrade preserves phase")
 	game.advance_ms(1)
-	_check.call(row.phase_ms == 0 and row.stones.serialize() == "2", "level at payout")
+	_check.call(row.phase_units == 1 and row.stones.serialize() == "2", "level at payout")
 	game.advance_ms(36000001)
-	_check.call(row.phase_ms == 1 and row.stones.serialize() == "7202", "online over eight hours")
-	_check.call(game.state.sigils["moc"].phase_ms == 0 and game.state.essence.serialize() == "5",
+	_check.call(row.phase_units == 4 and row.stones.serialize() == "10802", "online over eight hours")
+	_check.call(game.state.sigils["moc"].phase_units == 0 and game.state.essence.serialize() == "5",
 		"no locked production or automatic action")
 	row.level = 300
 	row.ascensions = 10
-	row.phase_ms = 9999
+	row.phase_units = 19999
 	row.stones = BigDecimal.new()
 	game.advance_ms(9223372036854775807)
-	_check.call(row.phase_ms == 5806 and row.stones.serialize() == "1133367955888715366400",
+	_check.call(row.phase_units == 7420 and row.stones.serialize() == "1700051933833073049600",
 		"int64 elapsed and wider payout")
 	return true
 
@@ -154,7 +154,7 @@ func _unlock() -> bool:
 		for j in i:
 			var prior := game.state.sigils[_config.sigils[j].id]
 			prior.stones = BigDecimal.new()
-			prior.phase_ms = 123
+			prior.phase_units = 123
 		for seal in range(1, 4):
 			var quote := game.quote_unlock(d.id)
 			_check.call(quote.seal == seal and quote.cost.serialize() == str(costs[i - 1][seal - 1]),
@@ -196,11 +196,11 @@ func _unlock() -> bool:
 		var fresh := game.state.sigils[d.id]
 		_check.call(game.apply_unlock(d.id, 3) and game.state.broken_seals == 0
 			and game.state.essence.serialize() == "0"
-			and fresh.level == 1 and fresh.ascensions == 0 and fresh.phase_ms == 0 \
+			and fresh.level == 1 and fresh.ascensions == 0 and fresh.phase_units == 0 \
 			and fresh.stones.serialize() == "0", "open " + d.id)
 		for j in i:
 			var prior := game.state.sigils[_config.sigils[j].id]
-			_check.call(prior.stones.serialize() == str(int(prior != last)) and prior.phase_ms == 123,
+			_check.call(prior.stones.serialize() == str(int(prior != last)) and prior.phase_units == 123,
 				"charge S for " + prior.id)
 		_reject(game, game.apply_unlock.bind(d.id, 1), "repeat " + d.id)
 	var all := game.quote_exchange_all()
@@ -212,7 +212,7 @@ func _unlock() -> bool:
 func _ascend() -> bool:
 	var game := LinhAnGame.new(_config)
 	var row := game.state.sigils["kim"]
-	row.phase_ms = 4567
+	row.phase_units = 4567
 	for a in 10:
 		var cap := 50 + 25 * a
 		row.level = cap
@@ -225,7 +225,7 @@ func _ascend() -> bool:
 		_reject(game, game.apply_ascension.bind("kim"), "short stones A" + str(a))
 		row.stones = quote.stones["kim"]
 		_check.call(game.apply_ascension("kim") and row.level == cap and row.ascensions == a + 1 \
-			and row.phase_ms == 4567 and game.state.essence.serialize() == "0" \
+			and row.phase_units == 4567 and game.state.essence.serialize() == "0" \
 			and row.stones.serialize() == "0", "ascend A" + str(a))
 		_reject(game, game.apply_ascension.bind("kim"), "cannot ascend twice")
 	row.level = 300
@@ -282,9 +282,9 @@ func _invalid() -> bool:
 		moc.ascensions = a
 		_reject(game, game.apply_exchange_all, "corrupt ascension")
 	moc.ascensions = 0
-	moc.phase_ms = 20000
+	moc.phase_units = 40000
 	_reject(game, game.apply_upgrade.bind("kim", 1), "invalid phase")
-	moc.phase_ms = 0
+	moc.phase_units = 0
 	moc.stones = null
 	_reject(game, game.apply_exchange_all, "missing last balance")
 	moc.stones = BigDecimal.parse("0.5")

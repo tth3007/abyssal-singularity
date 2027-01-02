@@ -98,16 +98,16 @@ func _wallet_progress() -> bool:
 func _time() -> bool:
 	var f := LinhAnQaFixture.new()
 	_check(f.session.start(), "start")
-	# At Lv 1, one Kim stone per 10 seconds; carry a partial phase.
+	# At Lv 1, focused Kim produces three stones per 20 seconds; carry a partial phase.
 	_check(f.session.advance_online_ms(5500), "online partial")
-	_check(f.session.snapshot().sigils["kim"].phase_ms == 5500, "phase remainder")
+	_check(f.session.snapshot().sigils["kim"].phase_units == 16500, "phase remainder")
 	_check(f.session.advance_online_ms(4500), "online completes")
 	_check(f.session.snapshot().sigils["kim"].stones.serialize() == "1", "cycle output")
 	for duration: int in [300_000, 3_600_000, 28_800_000, 28_801_000]:
 		var before := f.session.snapshot().sigils["kim"].stones
 		var capped := mini(duration, LinhAnSession.OFFLINE_LIMIT_MS)
 		@warning_ignore("integer_division")
-		var expected := before.add(BigDecimal.parse(str(capped / 10000)))
+		var expected := before.add(BigDecimal.parse(str(capped * 3 / 20000)))
 		_check(f.session.simulate_offline_ms(duration), "simulate offline " + str(duration))
 		_check(f.committed().state.sigils["kim"].stones.compare(expected) == 0, "correct capped offline")
 		_check(f.committed().saved_utc_ms == f.clock.wall, "durable real UTC boundary")
@@ -138,18 +138,18 @@ func _atomicity() -> bool:
 		_check(f.encoded() == before, "durable unchanged")
 	f.store.fault = ""
 	_check(f.session.set_essence("25"), "retry after failure")
-	_check(f.session.snapshot().sigils["kim"].stones.serialize() == "4", "foreground retained once")
-	_check(f.session.snapshot().sigils["kim"].phase_ms == 5000, "foreground carry")
+	_check(f.session.snapshot().sigils["kim"].stones.serialize() == "6", "foreground retained once")
+	_check(f.session.snapshot().sigils["kim"].phase_units == 15000, "foreground carry")
 	before = f.encoded()
 	f.store.fault = "write"
 	_check(not f.session.simulate_offline_ms(300000), "offline failed commit")
 	_check(f.encoded() == before, "offline failure durable unchanged")
-	_check(f.session.snapshot().sigils["kim"].stones.serialize() == "4", "offline failure live unchanged")
+	_check(f.session.snapshot().sigils["kim"].stones.serialize() == "6", "offline failure live unchanged")
 	_check(not f.session.reset_qa(), "failed reset no publish")
 	_check(f.encoded() == before, "failed reset durable unchanged")
 	f.store.fault = ""
 	_check(f.session.simulate_offline_ms(300000), "retry offline")
-	_check(f.session.snapshot().sigils["kim"].stones.serialize() == "34", "offline retry once")
+	_check(f.session.snapshot().sigils["kim"].stones.serialize() == "51", "offline retry once")
 	_check(f.session.suspend(), "normal pause")
 	_check(not f.session.set_essence("999"), "cannot QA edit paused state")
 	_check(f.session.resume(), "normal resume")
@@ -169,8 +169,12 @@ func _presets_reset() -> bool:
 	_check(f.session.snapshot().sigils["kim"].level == 75, "Kim current cap")
 	_check(f.session.ascend("kim"), "ordinary ascend via normal session")
 	_check(f.session.snapshot().sigils["kim"].ascensions == 2, "same QA save game state")
+	_check(f.session.set_focus("moc") and f.session.set_progress("moc", 25, 0)
+		and f.session.set_progress("thuy", 25, 0) and f.session.snapshot().total_tiers(f.config) == 1
+		and f.session.snapshot().focused_id == "moc", "GM edit recalculates tiers and keeps focus")
 	_check(f.session.reset_qa(), "fresh QA reset")
 	var state := f.committed().state
+	_check(state.focused_id == "kim" and state.total_tiers(f.config) == 0, "GM reset focus and tiers")
 	_check(state.essence.serialize() == "10" and state.sigils["kim"].level == 1, "fresh initial")
 	_check(state.sigils["thoi_khong"].level == 0 and state.sigils["kim"].ascensions == 0,
 		"reset all progression")
@@ -202,7 +206,7 @@ func _progression() -> bool:
 		var saved := f.committed().state
 		_check(saved.is_valid(f.config) and saved.broken_seals == 0
 			and saved.sigils.kim.claimed == (4 if action == "open" else 0),
-			"valid schema 2 after " + action + ", preserve claims for untouched rows")
+			"valid schema 3 after " + action + ", preserve claims for untouched rows")
 		if not f.session.reset_qa() or not f.session.set_essence("1000000"):
 			return false
 	return f.cleanup()

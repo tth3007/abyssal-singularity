@@ -5,8 +5,11 @@ const DEFAULT_PATH := "res://data/linh_an/sigils.json"
 const SCHEMA_VERSION := 1
 const ORDER := ["kim", "moc", "thuy", "hoa", "tho", "nhat", "nguyet", "tinh", "thoi_khong"]
 const ROOT_KEYS := ["schema_version", "initial_sigil", "initial_essence", "sigils",
-	"seal_percentages", "milestones"]
-# Approved schema constraints (§1.10–11). Never substitute defaults for missing data.
+	"seal_percentages", "milestones", "line_levels", "bonus_percent_per_tier", "focus_units_per_ms"]
+# Approved schema constraints (§1.10–11, §1.13–14). Never substitute defaults for missing data.
+const LINE_LEVELS := [25, 50, 100, 200]
+const BONUS_PERCENT := 5
+const FOCUS_UNITS := 3
 const SEAL_PERCENTAGES := [20, 30, 50]
 const MILESTONE_TARGETS := [10, 25, 50, 1, 75, 100]
 const REWARDS := ["10", "100", "600", "1000", "3000", "8000"]
@@ -76,6 +79,16 @@ static func validate(value: Variant) -> Result:
 	config.schema_version = SCHEMA_VERSION
 	config.initial_sigil = String(root["initial_sigil"])
 	config.initial_essence = initial
+	if not root.line_levels is Array or root.line_levels.size() != LINE_LEVELS.size() \
+			or not _whole_number(root.bonus_percent_per_tier, BONUS_PERCENT, BONUS_PERCENT) \
+			or not _whole_number(root.focus_units_per_ms, FOCUS_UNITS, FOCUS_UNITS):
+		return _failure("Invalid Cuu Cung or Tu Linh parameters")
+	for i in LINE_LEVELS.size():
+		if not _whole_number(root.line_levels[i], LINE_LEVELS[i], LINE_LEVELS[i]):
+			return _failure("Invalid Cuu Cung threshold at index %d" % i)
+		config.line_levels.append(int(root.line_levels[i]))
+	config.bonus_percent_per_tier = int(root.bonus_percent_per_tier)
+	config.focus_units_per_ms = int(root.focus_units_per_ms)
 	var ratios := _seal_ratios(root.seal_percentages)
 	if ratios.is_empty() or not _load_milestones(root.milestones, config):
 		return _failure("Invalid seal percentages or Linh Lenh milestones")

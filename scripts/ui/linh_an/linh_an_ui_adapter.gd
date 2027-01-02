@@ -48,6 +48,7 @@ func dispatch(action: String, id: String = "", selection: int = 0) -> bool:
 ## economic change and must not invalidate MAX or exchange quote computation.
 func fingerprint(state: LinhAnState) -> String:
 	var keys := PackedStringArray([state.essence.serialize(), str(mode()), str(state.percent), str(state.keep)])
+	keys.append(state.focused_id)
 	keys.append(str(state.broken_seals))
 	for definition in config.sigils:
 		var row := state.sigils[definition.id]

@@ -22,13 +22,15 @@ static func _production(game: LinhAnGame, check: Callable) -> bool:
 		check.call(kim.output() == Ref.OUTPUT_PER_CYCLE[key], "output L" + key)
 	# Reuse timing vectors only as elapsed online ms. No wall clock or offline credit.
 	for sample: Dictionary in Ref.OFFLINE:
+		# Original vectors describe normal speed. Focus another open sigil.
+		game.state.focused_id = "moc" if sample.an == "kim" else "kim"
 		var row := game.state.sigils[sample.an]
 		row.level = sample.level
 		row.ascensions = 0
 		row.stones = BigDecimal.new()
-		row.phase_ms = sample.phase_s * 1000
+		row.phase_units = sample.phase_s * 2000
 		var changed := game.advance_ms(sample.elapsed_s * 1000)
-		check.call(changed == (sample.elapsed_s > 0) and row.phase_ms == sample.phase_after_s * 1000 \
+		check.call(changed == (sample.elapsed_s > 0) and row.phase_units == sample.phase_after_s * 2000 \
 			and row.stones.serialize() == str(sample.stones) and sample.cycles * row.output() == sample.stones,
 			"online " + str(sample))
 	return true

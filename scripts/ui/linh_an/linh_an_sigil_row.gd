@@ -76,7 +76,7 @@ func _pressed() -> void:
 	intent.emit(_action, definition.id)
 
 
-func refresh(adapter: LinhAnUIAdapter, state: LinhAnState, previous: String) -> void:
+func refresh(adapter: LinhAnUIAdapter, state: LinhAnState, previous: String, bonus: int) -> void:
 	var row := state.sigils[definition.id]
 	var unlocked := row.level > 0
 	var quote: LinhAnQuote
@@ -105,7 +105,7 @@ func refresh(adapter: LinhAnUIAdapter, state: LinhAnState, previous: String) -> 
 	_button.visible = unlocked or quote != null
 	_action = ""
 	if unlocked:
-		_update_open(adapter, state, row)
+		_update_open(adapter, state, row, bonus)
 	elif quote != null:
 		_update_next(adapter, state, quote)
 	else:
@@ -119,7 +119,7 @@ func refresh(adapter: LinhAnUIAdapter, state: LinhAnState, previous: String) -> 
 	progress(row)
 
 
-func _update_open(adapter: LinhAnUIAdapter, state: LinhAnState, row: LinhAnState.Sigil) -> void:
+func _update_open(adapter: LinhAnUIAdapter, state: LinhAnState, row: LinhAnState.Sigil, bonus: int) -> void:
 	_title.position.y = 2
 	# Three fixed columns; long names fit without shifting level/ascension.
 	_title.size.x = 76
@@ -128,7 +128,10 @@ func _update_open(adapter: LinhAnUIAdapter, state: LinhAnState, row: LinhAnState
 	S.fit(_asc_count, str(row.ascensions), 10, S.GOLD)
 	_production.position = Vector2(62, 19)
 	_production.size.x = 143
-	S.fit(_production, "+" + S.format_decimal(str(row.output())) + " / %d giây" % definition.cycle_seconds, 10, S.PALETTE[_index])
+	var seconds := float(definition.cycle_units()) / (1000 * state.units_per_ms(row.id, adapter.config))
+	var duration := String.num(seconds, 1).trim_suffix(".0").replace(".", ",")
+	S.fit(_production, "+%s / %s giây" % [S.format_decimal(str(row.production(bonus))), duration],
+		10, S.PALETTE[_index])
 	var quote: LinhAnQuote
 	if row.at_ascension():
 		quote = adapter.quote("ascend", definition.id)
@@ -209,7 +212,7 @@ func _update_next(adapter: LinhAnUIAdapter, state: LinhAnState, quote: LinhAnQuo
 
 
 func progress(row: LinhAnState.Sigil) -> void:
-	_fill.size.x = 159.0 * float(row.phase_ms) / float(definition.cycle_seconds * 1000)
+	_fill.size.x = 159.0 * float(row.phase_units) / float(definition.cycle_units())
 
 ## Brief non-blocking acknowledgement after a durable final seal commit.
 func flash_open() -> void:

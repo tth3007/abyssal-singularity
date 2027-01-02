@@ -16,7 +16,7 @@ func _all_rewards() -> bool:
 	for row: LinhAnState.Sigil in game.state.sigils.values():
 		row.level = 300
 		row.ascensions = 10
-		row.phase_ms = 9876
+		row.phase_units = 9876
 		row.stones = BigDecimal.parse("9007199254740993123456")
 	var rewards := ["10", "100", "600", "1000", "3000", "8000"]
 	var expected := game.state.snapshot(_config)

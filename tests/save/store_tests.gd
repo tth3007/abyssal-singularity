@@ -15,17 +15,23 @@ func _schema() -> bool:
 	var huge := "1234567890".repeat(20)
 	original.essence = BigDecimal.parse(huge + ".5")
 	original.sigils.kim.stones = BigDecimal.parse(huge)
-	original.sigils.kim.phase_ms = 9999
+	original.sigils.kim.phase_units = 19999
 	original.buy_mode = LinhAnState.BUY_MAX
 	var text := encode(original)
 	var decoded := LinhAnSave.decode(config, "real", text)
 	check.call(decoded.saved_utc_ms == clock.wall and decoded.state.essence.serialize() == huge + ".5" \
 		and decoded.state.sigils.kim.stones.serialize() == huge, "exact save amounts")
-	check.call(text.contains('"language":"vi"') and encode(decoded.state) == text, "VI schema 2")
+	check.call(text.contains('"language":"vi"') and encode(decoded.state) == text, "VI schema 3")
 	check.call(LinhAnSave.decode(config, "qa", text) == null, "foreign profile")
 	for pair: Array in [
-		['"schema_version":2', '"schema_version":3'], ['"schema_version":2', '"schema_version":true'],
-		['"schema_version":2', '"schema_version":1.0'], ['"language":"vi"', '"language":"en"'],
+		['"schema_version":3', '"schema_version":4'], ['"schema_version":3', '"schema_version":true'],
+		['"schema_version":3', '"schema_version":1.0'], ['"language":"vi"', '"language":"en"'],
+		['"focused_id":"kim",', ''], ['"focused_id":"kim"', '"focused_id":false'],
+		['"focused_id":"kim"', '"focused_id":"moc"'], ['"focused_id":"kim"', '"focused_id":"alien"'],
+		['"focused_id":"kim"', '"focused_id":"kim","focused_id":"kim"'],
+		['"phase_units":19999', '"phase_units":1,"phase_units":19999'],
+		['"phase_units":19999,', ''], ['"phase_units":19999', '"phase_units":false'],
+		['"phase_units":19999', '"phase_ms":9999'], ['"phase_units":19999', '"phase_units":19999.0'],
 		['"keep":true', '"keep":1'], ['"keep":true,', ''], ['"keep":true', '"keep":true,"x":0'],
 		['"percent":50', '"percent":51'], ['"percent":50', '"percent":50,"percent":50'],
 		['"buy_mode":-1', '"buy_mode":0'], ['"buy_mode":-1', '"buy_mode":"1"'],
@@ -36,8 +42,8 @@ func _schema() -> bool:
 		['"level":1', '"level":-1'], ['"level":1', '"level":true'], ['"level":1', '"level":1.5'],
 		['"ascensions":0', '"ascensions":1'], ['"ascensions":0', '"ascensions":11'],
 		['"unlocked":true', '"unlocked":false'], ['"unlocked":false', '"unlocked":1'],
-		['"phase_ms":9999', '"phase_ms":10000'], ['"phase_ms":9999', '"phase_ms":-1'],
-		['"phase_ms":9999', '"phase_ms":0.001'], ['"phase_ms":0', '"phase_ms":1']
+		['"phase_units":19999', '"phase_units":20000'], ['"phase_units":19999', '"phase_units":-1'],
+		['"phase_units":19999', '"phase_units":0.001'], ['"phase_units":0', '"phase_units":1']
 	]:
 		var invalid := text.replace(pair[0], pair[1])
 		check.call(invalid != text and LinhAnSave.decode(config, "real", invalid) == null,

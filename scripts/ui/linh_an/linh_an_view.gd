@@ -275,6 +275,7 @@ func refresh(force := false) -> void:
 	_essence.tooltip_text = "Tinh Hoa: " + state.essence.serialize()
 	S.fit(_count, "Linh Ấn (%d/9)" % _unlocked(state), 14)
 	var previous := ""
+	var bonus := state.production_bonus(_adapter.config)
 	var wallet_details := PackedStringArray()
 	for i in _rows.size():
 		var row := _rows[i]
@@ -285,7 +286,7 @@ func refresh(force := false) -> void:
 		_wallet_amounts[i].tooltip_text = row.definition.stone_name_vi + ": " + entry.stones.serialize()
 		_wallet_amounts[i].accessibility_name = _wallet_amounts[i].tooltip_text
 		wallet_details.append(_wallet_amounts[i].tooltip_text)
-		row.refresh(_adapter, state, previous)
+		row.refresh(_adapter, state, previous, bonus)
 		previous = row.definition.name_vi
 	_wallet_grid.tooltip_text = "Xem và đổi Thạch\n" + "\n".join(wallet_details)
 	_wallet_grid.accessibility_name = _wallet_grid.tooltip_text

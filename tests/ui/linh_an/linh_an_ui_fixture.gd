@@ -67,7 +67,7 @@ func sample() -> void:
 		row.level = levels[i]
 		row.ascensions = 1 if i == 0 else 0
 		row.stones = BigDecimal.parse(amounts[i])
-		row.phase_ms = phases[i]
+		row.phase_units = phases[i] * 2
 	assert(game.state.is_valid(config))
 
 
@@ -78,5 +78,5 @@ func large() -> void:
 		row.level = 300
 		row.ascensions = 10
 		row.stones = BigDecimal.parse("99999999999999999999999999999999999")
-		row.phase_ms = item.cycle_seconds * 500
+		row.phase_units = item.cycle_seconds * 1000
 	assert(game.state.is_valid(config))
