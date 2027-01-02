@@ -278,3 +278,10 @@ Nhánh đích: `release3`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-LA-UI-FINAL | Duyệt UI và icon | Huy chọn A – Chốt UI và icon: concept vòng 2 VI 720×1600/1280, 9 icon Ấn lục giác, 9 icon Thạch, icon Đổi Thạch vàng→tím. Header icon + số 3×3, hai nút icon Đổi Thạch/Cài đặt, popup 4 cột Thạch / Tỉ lệ / Giữ-cần / Đổi. Giữ 25/50/100, công tắc giữ mặc định ON và nút Đổi tất cả; list cuộn. Thiên Phú chưa mở. EN PENDING, không yêu cầu ảnh EN. Cho phép dùng bộ art đã duyệt cho V3; code R6 sau khi đủ R1–R4 dependencies. |
+
+## 2027-01-02 14:12 — Linh Ấn R5 merge và R1 bootstrap (request claude_v3-linh-an_20270102_v1)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-99 | Duyệt và merge | Huy chọn A – Merge + Codex R1 Astra High. PR #99 head `6904c51625e10686225ff3c0ac060160d26228e0` CI 53264533928 success; merge release3 `b6bf6f6958480d2fe26733056341f4f3ad9dbf0a`. R5/G5 assets + concept VI chính thức, EN pending. |
+| V3-LA-R1 | Duyệt Codex R1 | GPT-6.3 Astra High; chỉ R1/G1 bootstrap composition root, BigNumber chính xác, nguồn thời gian thay được, test runner, CI giữ manifest và kiểm runtime. Base release3 `b6bf6f6958480d2fe26733056341f4f3ad9dbf0a`, branch `features/new-v3-bootstrap-r1`. Không triển khai R2–R7, không UI hoàn chỉnh, save hoặc APK. CI đổi nên Claude review C4 và Huy duyệt exact head trước merge. |
