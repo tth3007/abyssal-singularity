@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R3/R5 đã merge; R4 #103 CI xanh; R6 độc lập `a1cd847` 286/286; R7 chưa làm | C6 + R6 code review, R4 merge; R6 tích hợp/ảnh/CI/C7 |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R3/R5 đã merge; R4 #103 CI xanh; R6 draft #104 capture CI đang chạy; R7 chưa làm | C6 + R6 code review, R4 merge; R6 tích hợp/ảnh/CI/C7 |
 
 ## Đã dừng (V2)
 
