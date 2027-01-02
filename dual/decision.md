@@ -239,3 +239,11 @@ PR #78 đã merge release2 `3c69270`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | CORE3-SENIOR | Duyệt vai trò | Ba ba tháp (ChatGPT) và Claude đều làm việc với vai trò Senior Game Developer: thiết kế modular, maintainable, tối ưu Android, correctness gameplay/save/economy, UX, root cause, review và test hồi quy. Giữ phân vai, Git flow, gate duyệt; không tự đổi contract. Ghi AGENTS.md và CLAUDE.md trên release3 qua PR #97, head `e7a32e213f08980dc6679bc0fb0935fb11f0ac0d`. |
+
+## 2027-01-02 12:47 — Core V3 Phần 1: Linh Ấn (task trực tiếp từ Huy, chưa có request)
+
+Nhánh đích: `release3`.
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-DOI | Chọn "Đổi tay, tự đổi mở sau" | Phần 1 người chơi tự đổi Thạch thành Tinh Hoa bằng tay, có nút Đổi tất cả. Tự đổi là phần thưởng mở ở Tái Sinh. Công dụng khác của Thạch, thời gian mở đủ 9 Ấn, công thức và số vẫn chờ Huy chốt; chưa được code hay tạo request. |
