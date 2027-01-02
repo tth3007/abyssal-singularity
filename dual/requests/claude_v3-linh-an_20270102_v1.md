@@ -19,7 +19,7 @@ Dựng bản chơi được đầu tiên của Core V3 với Phần 1 Linh Ấn.
 | R3 | nặng | Logic §1.3–1.5: chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch, phần giữ. Logic tách khỏi UI, mỗi thao tác là một giao dịch |
 | R4 | nặng | Save và offline §1.6–1.7 |
 | R5 | vừa | Concept UI màn Linh Ấn và bảng Đổi Thạch, 9 icon Ấn lục giác, 9 icon Thạch. Gửi Huy duyệt trước khi code UI |
-| R6 | vừa | Code UI §1.8, VI và EN |
+| R6 | vừa | Code UI §1.8, VI; EN pending (Huy 13:59) |
 | R7 | vừa | Công cụ QA: chỉnh tài nguyên, cấp, tua thời gian, chỉ có ở bản QA |
 
 Lưu ý khi code:
@@ -47,7 +47,7 @@ Các mục này không chặn R1–R4:
 3. Thiếu một loại tài nguyên thì mở Ấn và Thăng Hoa không đổi gì trong save.
 4. Tắt app giữa lúc đổi Thạch: sau khi mở lại, tổng tài nguyên là trước hoặc sau giao dịch, không có trạng thái lửng.
 5. Chỉnh lùi đồng hồ không cộng tài nguyên. Save V1/V2 không bị đọc hay ghi.
-6. Ảnh Godot thật VI và EN, 720×1600 và 720×1280, không cắt chữ. Gửi Claude bằng request kiểm duyệt theo WORKFLOW §5.
+6. Ảnh Godot thật VI, 720×1600 và 720×1280 (EN pending theo Huy 13:59), không cắt chữ. Gửi Claude bằng request kiểm duyệt theo WORKFLOW §5.
 7. Sau R3, R4: tạo `gpt_review-*` để Claude review logic trước khi Huy duyệt merge.
 
 ## Trả lời
@@ -56,3 +56,5 @@ Huy giao task team 13:45 ICT, yêu cầu vẽ UI và đề xuất trước, ch�
 R5/G5 (ChatGPT, 02-01-2027): đã vẽ 9 Ấn lục giác và 9 Thạch tách màu/hình; Kim kiếm, Thổ núi hồng, Thời Không đồng hồ cát/vòng xoáy. Mẫu 720×1600 chính + Đổi Thạch và 720×1280 màn thấp dùng nguyên texture/font/khung V2, lưới ví 3×3, danh sách 56px, footer phong ấn, nút Cài đặt góc phải, ẩn Thiên Phú. Đã gửi ảnh concept cho Huy duyệt riêng; chưa là asset runtime hoặc ảnh game thật, chưa public art mới hay code UI. Đề xuất EN: Gold/Jade/Azure/Ember/Rose/Solar/Lunar/Crimson/Chaos Stone; Sigil: Metal/Wood/Water/Fire/Earth/Sun/Moon/Star/Spacetime. Chờ quyết định Huy, không tự chốt.
 
 13:59 Huy duyệt chỉ làm VI, EN PENDING, không cần xuất ảnh EN. R5 chỉnh header chỉ icon + số; nút Đổi Thạch nhỏ dùng icon và Cài đặt ngay kế bên; popup đổi icon và thu gọn bảng bên dưới. R6 chưa code cho đến khi duyệt concept cuối.
+
+R5 concept v2: header cao gọn hơn, chỉ icon/số 3×3, nút Đổi Thạch icon mới (Thạch vàng → Tinh Hoa tím, mũi tên một chiều), Cài đặt kế bên; body thêm không gian list. Popup bảng bốn cột Thạch / Tỉ lệ / Giữ-cần / Đổi, giữ nấc 25/50/100, toggle & nút đổi tất cả, scroll khi nhiều loại, VI 720×1600/1280. Chờ Huy duyệt concept v2, không code UI trước duyệt.
