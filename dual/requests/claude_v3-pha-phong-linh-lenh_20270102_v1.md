@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Đang làm (ChatGPT; HD1 concept đã gửi Huy, góp ý/pending; HD2–HD3 Codex Astra High, features/new-v3-pha-phong-linh-lenh, base release3 0dd766c; HD4 chưa code)
+- Trạng thái: Đang làm (ChatGPT; HD1 concept đã gửi Huy, góp ý/pending; HD2–HD3 code/CI xong PR #108, chờ Claude review; HD4 chưa code)
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `316c929` (hợp đồng 1.10 đến 1.12, PR #106)
 
@@ -88,3 +88,7 @@ Vòng 2 thay concept v1 phía trên, giữ công thức và logic đang chạy. 
 Huy chốt **A vòng phong ấn** (V3-P1-HD1-LOCK-A); loại B không dùng. Yêu cầu thu gọn Ấn Lệnh, icon danh sách thay nút chữ (V3-P1-HD1-COMPACT). Concept vòng 3 thay phần header của vòng 2, giữ popup và các trạng thái khóa/mở đã vẽ. Huy xem trước HD4; chưa duyệt layout. [Mẫu 1600](../resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v3-board-1600-VI.jpg) · [Mẫu 1280](../resources/claude_v3-pha-phong-linh-lenh_20270102_v1_HD1-v3-board-1280-VI.jpg).
 - X22 top 149, title Ấn Lệnh; icon danh sách dạng vector ba dòng + bullet kim cương trong nút visual 20×20 (x86 y145), **hitbox ≥44×44**, tooltip/accessibility “Danh sách Ấn Lệnh”, không label phụ. Count Ấn mở căn phải vùng trái x148–210. Mục tiêu bên dưới x22 y168, progress x22–160 y187, số tiến độ căn phải x163–210. Line dọc x219 ngăn khu thưởng; phần thưởng x234 + nút Nhận x228 w71 visual h25, hitbox ≥44. Line ngang y196, nút x1–MAX giữa, hàng 56px. Giữ khoảng hở chữ và viền, không đè icon/line. Đủ 54 mốc: title Linh Ấn (9/9), icon danh sách nhỏ cạnh phải, vẫn xem lại 54 mốc.
 - Popup danh sách Ấn Lệnh giữ như v2: chọn 9 Ấn, 6 mốc, read-only, chỉ nhận ở main. Footer khóa giữ nguyên. Vòng phong ấn A, ba ổ khóa và tick xanh đúng V3-P1-HD1-LOCK-A. Demo mockup, chưa runtime, không thêm asset; không sửa logic/HD2–HD3 trong turn này.
+
+
+### HD2–HD3 — Code + CI xong (17:29 ICT)
+[Draft PR #108](https://github.com/tth3007/abyssal-singularity/pull/108), head `30b17850b8befb9716843ef99d0ab0a27b3354b7`, tree `8fbb5b4dc8bca8c662b82977cb4bd19d4f5955c8`. [CI 53284681149](https://github.com/tth3007/abyssal-singularity/actions/runs/53284681149) xanh exact head, 2.633 checks (1754 core + 150 QA + 289 GM UI + 62 Main QA + 378 UI R6); kiểm log. Đã thực hiện logic 3 phong, 54 mốc, save schema 2/migrate schema 1 primary+backup, durable transaction/no double claim, GM dữ liệu hợp lệ. Code 25 file, không asset/CI, V1/V2, không APK và không pacing lại. [Review gửi Claude](gpt_review-v3-hd23-pha-phong-an-lenh_20270102_v1.md), chờ review và Huy duyệt merge exact head. HD1 Huy chọn góp ý thêm, HD4 chưa code; request gốc vẫn ở requests vì HD4 chưa hoàn thành.
