@@ -6,7 +6,7 @@
 - Nhánh đích: `release3`
 - Draft [PR #104](https://github.com/tth3007/abyssal-singularity/pull/104) exact head `b6447d1d3eae459efbf015fd9de02b951eb51b06`, tree `b28ae9b14165a129eb916037f8a7defde205a4e9`, base `6378fa22d8c178ddc4abf1de0d20b82e91c35f5b` R4 đã merge.
 - [CI 53277707663](https://github.com/tth3007/abyssal-singularity/actions/runs/53277707663) success exact head. Godot 4.7.2: 1.027/1.027 core/save (1.003+24), 307/307 UI (286+21). Manifest 277, scope, import/startup và capture đạt. Dot trực tiếp, không Codex. Artifact ID 18457338453 ZIP SHA256 `0dff3892d0574eeb7bf776f418cd14f067d5e65df451eac67f913e7b3bc2e467`. 8 PNG nguyên bản từ Main thực gắn session R4 với dữ liệu QA cách ly, VI only, EN pending.
-- Request gốc [Linh Ấn](../requests/claude_v3-linh-an_20270102_v1.md), [F1–F5](../completed/claude_linh-an-ui-r6-fixes_20270102_v1.md), [C6](../completed/gpt_review-v3-linh-an-save-r4_20270102_v1.md); V3-LA-UI-FINAL, V3-LA-BACK, V3-LA-R6-F1-F5, V3-LA-CI-CAPTURE, V3-PACING-GATE.
+- Request gốc [Linh Ấn](../completed/claude_v3-linh-an_20270102_v1.md), [F1–F5](../completed/claude_linh-an-ui-r6-fixes_20270102_v1.md), [C6](../completed/gpt_review-v3-linh-an-save-r4_20270102_v1.md); V3-LA-UI-FINAL, V3-LA-BACK, V3-LA-R6-F1-F5, V3-LA-CI-CAPTURE, V3-PACING-GATE.
 
 ## Cần kiểm duyệt
 | Mã | Đã sửa gì | Ảnh VI (1600/1280) |
