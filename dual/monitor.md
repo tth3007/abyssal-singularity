@@ -6,8 +6,6 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| [#103](https://github.com/tth3007/abyssal-singularity/pull/103) | ChatGPT / Codex | R4 schema1 real/QA, save+offline UTC ms atomic, 1003/1003 tests, CI 53271636606 success exact head `e1f1e65`, C6 review đã gửi, chờ Huy sau review; không pacing lại. |
-| không có PR | ChatGPT | Huy duyệt V3-PACING-GATE: chỉ mô phỏng nhịp khi đổi công thức/giá hoặc hoàn thành chapter; giữ test correctness và CI, tái sử dụng kết quả R3. Đã cập nhật decision, mẫu request và request Linh Ấn để Claude áp dụng. |
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1/R2/R3/R5 đã merge; R4 PR #103 CI xanh; R6 UI độc lập đang làm; R7 chưa làm | Huy yêu cầu chờ R6 UI xong rồi gom review, R4 merge trước khi tích hợp R6 |
 
 ## Đã dừng (V2)
@@ -27,6 +25,8 @@ Huy dừng V2 lúc 15:16 ngày 02-01-2027 ([V2-STOP](decision.md)). Không làm 
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| [#103](https://github.com/tth3007/abyssal-singularity/pull/103) | ChatGPT / Codex | R4 schema1 real/QA, save+offline UTC ms atomic, 1003/1003 tests, CI 53271636606 success exact head `e1f1e65`, C6 review đã gửi, chờ Huy sau review; không pacing lại. |
+| không có PR | ChatGPT | Huy duyệt V3-PACING-GATE: chỉ mô phỏng nhịp khi đổi công thức/giá hoặc hoàn thành chapter; giữ test correctness và CI, tái sử dụng kết quả R3. Đã cập nhật decision, mẫu request và request Linh Ấn để Claude áp dụng. |
 | không có PR | Claude | Ghi quy tắc nút Back V3 (V3-LA-BACK) vào decision và R6 của request Linh Ấn. Chuyển 4 việc V2 sang "Đã dừng" (V2-STOP). Không đổi code. |
 | không có PR | Claude | Ghi phiên bản APK V3 xuất lần đầu là 1.3.0 (V3-APK-VERSION) vào decision, roadmap, request Linh Ấn. Chưa xuất APK. |
 | không có PR | Claude | [Review C5b PR #102](completed/gpt_review-v3-linh-an-logic-r3_20270102_v1.md) tại `6f6b539`: đạt; 24.000 thao tác ngẫu nhiên so với bản tính riêng không sai lệch, 866/866 test. 4 lưu ý cho R4, R6 |
