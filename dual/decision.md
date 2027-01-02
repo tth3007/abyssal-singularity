@@ -294,3 +294,4 @@ Nhánh đích: `release3`.
 |---|---|---|
 | V3-AUTO-BAC | Chọn "Mở dần 4 bậc" | Auto là thưởng Tái Sinh, mở theo thứ tự: tự đổi Thạch, tự nâng cấp, tự Thăng Hoa, sau cùng tự mở Ấn. Mốc Tái Sinh cụ thể của từng bậc chốt khi thiết kế Phần 2. |
 | V3-AUTO-OFFLINE | Chọn "Không, chỉ khi mở game" | Auto không chạy khi tắt game. Ấn vẫn tạo Thạch tối đa 8 giờ; quay lại thì auto xử lý ở nhịp online đầu tiên. |
+| V3-AUTO-GIU | Chọn "Vẫn đổi hết" | Khi người chơi tắt Giữ Thạch cần dùng, Tự đổi vẫn đổi hết Thạch, không tạm dừng. Mô phỏng: kẹt ở 6 Ấn cho tới khi bật lại; Huy đã biết khi chọn. |
