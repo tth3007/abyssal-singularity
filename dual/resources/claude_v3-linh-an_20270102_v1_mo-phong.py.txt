@@ -1,0 +1,75 @@
+"""Core V3 Phan 1, ban 3 (CHUA DUYET): them Thang Hoa (TH).
+Huy chot: cap toi da 50+25*TH, toi da 10 TH, TH ton Thach + Tinh Hoa, nang cap tang Thach, TH tang ti le doi Tinh Hoa.
+De xuat: giu nguyen cap khi TH; Thach TH = KT luot san luong o cap toi da; Tinh Hoa TH = KE * gia cap ke tiep;
+ti le doi = R*(1+BO*TH). Mo An: U Tinh Hoa + S Thach moi loai cu. Nguoi choi doi nac 100/50/25 lon nhat ma con du phan can giu."""
+import math
+R=[1,5,25,100,500,2500,10000,50000,250000]
+C=[5,8,15,90,540,3240,19440,116640,699840]
+U0=[0,40,300,1800,10800,64800,388800,2332800,13996800]
+S0=[0,10,30,60,100,200,300,450,700]
+q=lambda l:l*2**(l//25)
+cap=lambda a:50+25*a
+def run(U=U0,S=S0,BO=.5,KT=10,KE=10,g=1.1,mode='giu',check=10,warm=600,maxh=2,BMUL=False,th=True,ham=False):
+    L=[1]+[0]*8;A=[0]*9;st=[0]*9;age=[0]*9;E=10.;t=0;op=[0]+[None]*8;gap=last=0;ths=[];snap={}
+    bon=lambda a:(1+BO)**a if BMUL else 1+BO*a
+    rate=lambda n,l,a:q(l)*R[n]*bon(a)/(10*(n+1))
+    price=lambda n,l:C[n]*g**(l-1)
+    tE=lambda n:math.ceil(KE*price(n,L[n])); tS=lambda n:KT*q(L[n])
+    while t<maxh*3600:
+        t+=10;nx=L.index(0) if 0 in L else 9
+        for n in range(nx):
+            age[n]+=10
+            if age[n]%(10*(n+1))==0: st[n]+=q(L[n])
+        if not(t>warm and t%check):
+          while True:
+            nx=L.index(0) if 0 in L else 9
+            need=S[nx] if nx<9 else 0
+            canopen=lambda:nx<9 and E>=U[nx] and all(st[j]>=need for j in range(nx))
+            atcap=lambda n:th and L[n]==cap(A[n]) and A[n]<10
+            if not canopen():
+                for n in range(nx):
+                    keep=need+(tS(n) if atcap(n) else 0)
+                    if mode[:1]=='S' if isinstance(mode,str) else False:  # cong tac giu: doi nac% cua phan du
+                        d=st[n]-keep
+                        if d>0: x=min(d,max(1,int(d*float(mode[1:]))));st[n]-=x;E+=x*R[n]*bon(A[n])
+                        continue
+                    for p in ((1,.5,.25) if mode=='giu' else (mode,)):
+                        x=min(st[n],max(1,int(st[n]*p)))
+                        if x and (mode!='giu' or st[n]-x>=keep): st[n]-=x;E+=x*R[n]*bon(A[n]);break
+            if canopen():
+                E-=U[nx]
+                for j in range(nx): st[j]-=need
+                L[nx]=1;op[nx]=t;gap=max(gap,t-last);last=t;continue
+            while True:
+                inc=sum(rate(n,L[n],A[n]) for n in range(nx));b=None
+                for n in range(nx):
+                    r0=rate(n,L[n],A[n])
+                    if L[n]<cap(A[n]):
+                        c=price(n,L[n]);k=25-L[n]%25
+                        s=min(c/(rate(n,L[n]+1,A[n])-r0),c*(g**k-1)/(g-1)/(rate(n,L[n]+k,A[n])-r0));o=(s,n,math.ceil(c),0)
+                    elif atcap(n) and st[n]>=tS(n):
+                        c=tE(n);s=min(c/(rate(n,L[n],A[n]+1)-r0),(c+price(n,L[n])*(g**25-1)/(g-1))/(rate(n,L[n]+25,A[n]+1)-r0));o=(-1 if ham else s,n,c,1)
+                    else: continue
+                    if b is None or o<b: b=o
+                if b is None or (nx<9 and E<U[nx] and b[0]>(U[nx]-E)/inc) or b[2]>E: break
+                E-=b[2];n=b[1];gap=max(gap,t-last);last=t
+                if b[3]: st[n]-=tS(n);A[n]+=1;ths.append((t,n,A[n]))
+                else: L[n]+=1
+            break
+        for h in (2,4,8,24,72):
+            if t==h*3600: snap[h]=(sum(A),max(L),f'{E:.1e}')
+    return op,L,A,ths,gap,snap
+def show(tag,r):
+    o,L,A,T,gap,sn=r
+    print(f'{tag:32s}',*[('-' if x is None else round(x/60)) for x in o],'| TH dau %s, so TH luc mo 9: %s'%(round(T[0][0]/60) if T else '-',sum(1 for x in T if o[8] and x[0]<=o[8])),'| gap %d'%(gap/60),'|',sn)
+if __name__=='__main__':
+    show('khong TH',run(th=False,maxh=8))
+    for bo in (.25,.5,1): show(f'+{bo}/TH',run(BO=bo,maxh=24))
+    show('x1.5^TH',run(BO=.5,BMUL=True,maxh=24))
+    show('+0.5, ham TH ngay khi du',run(ham=True,maxh=24))
+    show('+0.5, moi 30p',run(check=1800,maxh=24))
+    for m in (.25,.5,1.0): show(f'+0.5, luon doi {m}',run(mode=m,maxh=24))
+    for m in ('S.25','S.5','S1'): show(f'cong tac giu, nac {m[1:]}',run(mode=m,maxh=24))
+    r=run(maxh=4);print('TH (phut, An, lan):',[(round(t/60),n+1,a) for t,n,a in r[3]][:12])
+    print('TH nhanh nhat (ham):',[(round(t/60),n+1,a) for t,n,a in run(ham=True,maxh=3)[3]][:10])
+    print('Thach TH',[10*q(cap(a)) for a in range(10)]); print('Tinh Hoa TH Kim',[math.ceil(50*1.1**(cap(a)-1)) for a in range(10)])

@@ -1,0 +1,49 @@
+# Roadmap Phần 1: Linh Ấn (Core V3)
+
+Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code: `release3`. Luật và số: `CORE_V3_CONTRACT.md` Phần 1, PR [#98](https://github.com/tth3007/abyssal-singularity/pull/98). Chi tiết việc của ChatGPT: [request](requests/claude_v3-linh-an_20270102_v1.md).
+
+**Cách cập nhật:** ai làm xong hoặc đổi trạng thái thì sửa dòng của mình trong cùng lượt, kèm số PR, và commit thẳng vào `dual`. Trạng thái: Chưa làm, Đang làm, Chờ review, Chờ Huy, Xong.
+
+Cập nhật lần cuối: 02-01-2027, Claude.
+
+## Đang chờ Huy
+1. Duyệt merge PR #98 (hợp đồng Phần 1).
+2. Phân công request cho ChatGPT.
+
+## Claude
+
+| Mã | Việc | Cần xong trước | Trạng thái |
+|---|---|---|---|
+| C1 | Concept, công thức, mô phỏng nhịp, phác thảo bố cục | | Xong |
+| C2 | Hợp đồng Phần 1 vào `release3` | C1 | Chờ Huy, PR #98 |
+| C3 | Request và số đối chiếu cho ChatGPT | C1 | Xong |
+| C4 | Review bootstrap và CI | G1 | Chưa làm |
+| C5 | Review logic và config, đối chiếu số | G2, G3 | Chưa làm |
+| C6 | Review save và offline | G4 | Chưa làm |
+| C7 | Kiểm duyệt ảnh UI, VI và EN | G6 | Chưa làm |
+| C8 | So nhịp của code thật với mô phỏng, báo Huy nếu lệch mốc 2 giờ | G3, G4 | Chưa làm |
+
+## ChatGPT
+
+| Mã | Việc | Mã trong request | Cần xong trước | Trạng thái |
+|---|---|---|---|---|
+| G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Chưa làm |
+| G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Chưa làm |
+| G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chưa làm |
+| G4 | Save và offline | R4 | G3 | Chưa làm |
+| G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Chưa làm |
+| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, VI/EN | R6 | G3, G5, H3 | Chưa làm |
+| G7 | Công cụ QA | R7 | G4 | Chưa làm |
+
+## Huy
+
+| Mã | Việc | Cần xong trước | Trạng thái |
+|---|---|---|---|
+| H1 | Duyệt merge PR #98, phân công request | | Chờ Huy |
+| H2 | Duyệt PR đổi CI | C4 | Chưa tới |
+| H3 | Duyệt concept UI và icon; chọn motip Kim, Thổ và tên tiếng Anh | G5 | Chưa tới |
+| H4 | Duyệt merge logic, save, UI | C5, C6, C7 | Chưa tới |
+| H5 | Quyết định xuất APK, chốt version và package, chơi thử | G7, C8 | Chưa tới |
+
+## Ngoài Phần 1
+Tự đổi Thạch thuộc Phần 2 Tái Sinh. Dị Điểm và Thiên Thực chưa thiết kế.

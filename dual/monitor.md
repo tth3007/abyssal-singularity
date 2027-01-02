@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 | ChatGPT / Huy | PR #95 đã merge vào release3 `8b20ee7`; asset-only, Git flow V2 | Huy chốt concept mới, gameplay PENDING |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | Claude / ChatGPT | Huy đã duyệt nội dung. Hợp đồng ở PR [#98](https://github.com/tth3007/abyssal-singularity/pull/98); [request](requests/claude_v3-linh-an_20270102_v1.md) đã tạo, chưa code | Huy duyệt merge #98, rồi phân công ChatGPT |
 | [Kiểm duyệt cỡ chữ màn chính](requests/gpt_review-main-ui-font-size_20270102_v1.md) | Claude | PR #94 head `ca27437`: CI xanh 2/2, 12 ảnh thật, code R1–R4 hoàn tất | Claude review exact head |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |

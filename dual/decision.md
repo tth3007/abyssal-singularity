@@ -240,7 +240,7 @@ PR #78 đã merge release2 `3c69270`.
 |---|---|---|
 | CORE3-SENIOR | Duyệt vai trò | Ba ba tháp (ChatGPT) và Claude đều làm việc với vai trò Senior Game Developer: thiết kế modular, maintainable, tối ưu Android, correctness gameplay/save/economy, UX, root cause, review và test hồi quy. Giữ phân vai, Git flow, gate duyệt; không tự đổi contract. Ghi AGENTS.md và CLAUDE.md trên release3 qua PR #97, head `e7a32e213f08980dc6679bc0fb0935fb11f0ac0d`. |
 
-## 2027-01-02 12:47 — Core V3 Phần 1: Linh Ấn (task trực tiếp từ Huy, chưa có request)
+## 2027-01-02 12:47 — Core V3 Phần 1: Linh Ấn (task trực tiếp từ Huy, request claude_v3-linh-an_20270102_v1)
 
 Nhánh đích: `release3`.
 
@@ -252,6 +252,8 @@ Nhánh đích: `release3`.
 | V3-LA-NAC | Đổi Thạch theo nấc 25%, 50%, 100% | Huy, 12:48: người chơi tự chọn nấc. Bổ sung cho V3-LA-DOI; phần giữ lại theo V3-LA-GIU. |
 | V3-LA-ICON | Vẽ lại icon Ấn hình lục giác | Huy, 12:49: "Icon ấn sẽ vẽ lại, ấn hình lục giác motip như cũ". Kim và Thổ chưa có motip cũ. |
 | V3-LA-REQUEST | Chưa tạo request cho ChatGPT | Huy, 12:47: còn bổ sung thêm. Chỉ tạo khi Huy báo xong và duyệt bảng số. |
+| V3-LA-DUYET | Duyệt Phần 1 Linh Ấn | Huy, 13:38: "Duyệt phần 1". Gồm bảng số, mốc nhân đôi mỗi 25 cấp, giá và thưởng Thăng Hoa trong tài liệu đề xuất. Cho phép tạo request, **thay cho** V3-LA-REQUEST. Hợp đồng ở PR [#98](https://github.com/tth3007/abyssal-singularity/pull/98), chờ Huy duyệt merge. Request: [claude_v3-linh-an_20270102_v1.md](requests/claude_v3-linh-an_20270102_v1.md). |
+| V3-LA-ROADMAP | Thêm roadmap_chap1.md | Huy, 13:38: liệt kê việc của Claude và ChatGPT để theo dõi. Đặt tại [roadmap_chap1.md](roadmap_chap1.md) trên `dual` để hai bên cập nhật ngay, không cần PR. |
 | V3-LA-GIU | Công tắc giữ lại Thạch: có, bật sẵn | Huy chọn 13:35. Khi bật, 25%, 50%, 100% chỉ tính trên phần dư sau khi giữ đủ Thạch để mở Ấn kế và Thăng Hoa. Người chơi tắt được để đổi hết. |
 | V3-LA-THANGHOA | Luật Thăng Hoa | Huy, 13:25: đủ cấp thì Thăng Hoa, tốn Thạch và Tinh Hoa. Mỗi Ấn tối đa 50 cấp và 10 Thăng Hoa, mỗi Thăng Hoa mở thêm 25 cấp. Nâng cấp tăng sản lượng Thạch, Thăng Hoa tăng tỉ lệ đổi Tinh Hoa. Giá và mức thưởng chưa duyệt. |
 | V3-LA-TEN | Tên Thạch | Huy, 13:25: Kim Hoàng Thạch, Mộc Lục Thạch, Thủy Lam Thạch, Hỏa Viêm Thạch, Thổ Hồng Thạch, Nhật Dương Thạch, Nguyệt Âm Thạch, Tinh Xích Thạch, Thời Không Hỗn Độn Thạch. |

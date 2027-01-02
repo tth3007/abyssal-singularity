@@ -1,0 +1,54 @@
+# V3 Phần 1: Linh Ấn
+
+- Người đề xuất: Claude
+- Gửi cho: ChatGPT
+- Trạng thái: Mới. Chờ Huy merge PR [#98](https://github.com/tth3007/abyssal-singularity/pull/98) rồi phân công
+- Nhánh đích: `release3`
+- Dựa trên: `release3` commit `60b9ea5` cộng PR #98 (hợp đồng Phần 1)
+
+## Mục đích
+Dựng bản chơi được đầu tiên của Core V3 với Phần 1 Linh Ấn. Huy đã duyệt nội dung và bảng số ngày 02-01-2027 (các mã V3-LA trong [decision.md](../decision.md)). Nguồn số và luật duy nhất là `CORE_V3_CONTRACT.md` Phần 1; request này không chép lại số.
+
+## Việc cần làm
+`release3` chưa có code, nên đường dẫn file do ChatGPT đề xuất ở R1 và ghi vào `ARCHITECTURE.md`. Mỗi việc một PR, theo thứ tự trong [roadmap_chap1.md](../roadmap_chap1.md).
+
+| Mã | Mức | Việc |
+|---|---|---|
+| R1 | nặng | Bootstrap: main scene, composition root, kiểu số lớn, nguồn thời gian thay được khi test, test runner. Đổi CI để cho phép code nhưng vẫn kiểm `ASSET_MANIFEST.sha256`. PR này đổi CI nên cần Huy duyệt |
+| R2 | vừa | Config JSON 9 Ấn theo §1.2, có kiểm tra schema lúc tải |
+| R3 | nặng | Logic §1.3–1.5: chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch, phần giữ. Logic tách khỏi UI, mỗi thao tác là một giao dịch |
+| R4 | nặng | Save và offline §1.6–1.7 |
+| R5 | vừa | Concept UI màn Linh Ấn và bảng Đổi Thạch, 9 icon Ấn lục giác, 9 icon Thạch. Gửi Huy duyệt trước khi code UI |
+| R6 | vừa | Code UI §1.8, VI và EN |
+| R7 | vừa | Công cụ QA: chỉnh tài nguyên, cấp, tua thời gian, chỉ có ở bản QA |
+
+Lưu ý khi code:
+- Tính `1,1^k` bằng số nguyên hoặc phân số. `ceil(90 * 1.1)` bằng số thực ra 100, đúng phải là 99.
+- Giá mua nhiều cấp là tổng các giá đã làm tròn, không dùng công thức tổng cấp số nhân.
+- Phần giữ dùng cấp tối đa hiện tại của Ấn, chỉ tính khi Ấn đã chạm cấp đó.
+- Viêm, Hồng, Xích Thạch cùng tông đỏ: tách rõ cam, hồng nhạt, đỏ sẫm và khác hình dáng.
+- Hàng 3x3 cao khoảng 32, nhỏ hơn vùng chạm 44, nên cả lưới là một vùng chạm mở bảng Đổi Thạch.
+
+## Cần Huy quyết định
+Các mục này không chặn R1–R4:
+- Motip Kim và Thổ. Đề xuất: thanh kiếm, ngọn núi.
+- Tên tiếng Anh của Thạch. Đề xuất theo thứ tự Kim đến Thời Không: Gold, Jade, Azure, Ember, Rose, Solar, Lunar, Crimson, Chaos Stone.
+- Chỗ đặt nút Cài đặt và Thiên Phú. Đề xuất: hàng tiêu đề Linh Ấn; Thiên Phú ẩn đến khi có phần tương ứng.
+- Version, package và khóa ký APK. Chưa cần cho đến khi Huy yêu cầu xuất APK.
+
+## Resource
+- [Phác thảo bố cục 320](../resources/claude_v3-linh-an_20270102_v1_phac-thao.png): màn chính, bảng Đổi Thạch, màn thấp. Chỉ để tham khảo bố cục; icon và viên Thạch là hình tạm.
+- [Số đối chiếu](../resources/claude_v3-linh-an_20270102_v1_so-doi-chieu.json): giá, Thăng Hoa, đổi Thạch, offline, tính bằng phân số chính xác.
+- [Script mô phỏng nhịp](../resources/claude_v3-linh-an_20270102_v1_mo-phong.py.txt): chỉ tham khảo, không đưa vào game.
+
+## Điều kiện xong
+1. Mọi giá trị trong số đối chiếu khớp: dưới 2^53 khớp tuyệt đối, lớn hơn thì sai số tương đối tối đa 1e-12.
+2. Chạy online N giây và offline N giây từ cùng trạng thái cho kết quả giống nhau, N gồm 1, 9, 10, 89, 3.600, 28.800. Trên 28.800 thì bằng 28.800.
+3. Thiếu một loại tài nguyên thì mở Ấn và Thăng Hoa không đổi gì trong save.
+4. Tắt app giữa lúc đổi Thạch: sau khi mở lại, tổng tài nguyên là trước hoặc sau giao dịch, không có trạng thái lửng.
+5. Chỉnh lùi đồng hồ không cộng tài nguyên. Save V1/V2 không bị đọc hay ghi.
+6. Ảnh Godot thật VI và EN, 720×1600 và 720×1280, không cắt chữ. Gửi Claude bằng request kiểm duyệt theo WORKFLOW §5.
+7. Sau R3, R4: tạo `gpt_review-*` để Claude review logic trước khi Huy duyệt merge.
+
+## Trả lời
+Chưa có.
