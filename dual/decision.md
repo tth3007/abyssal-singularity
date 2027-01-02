@@ -118,3 +118,10 @@ PR #78 đã merge release2 `3c69270`.
 |---|---|---|
 | QA123-OFFLINE | Duyệt sửa | Thêm line dọc mảnh ở giữa hai ô thưởng offline trong cùng khung; mở rộng các hàng hai cột theo thưởng thật, không đổi giá trị/claim. |
 | QA123-PURIFICATION | Duyệt B 07:57 | Dòng xanh mỗi tier hiển thị tốc độ tăng của **chính tài nguyên đó**, không phải sản lượng sinh tier kế tiếp. Tinh Giới +0; Tinh Vân = output Tinh Giới; Tinh Cầu = output Tinh Vân; Tinh Thể = output Tinh Cầu; header Nguyên Năng = output Tinh Thể. Không đổi công thức, giá, số dữ liệu hay formatter đã chốt. Huy nhắc Tinh Cầu phải sửa đồng bộ. |
+
+## 2027-01-02 08:09–08:10 — QA 1.2.3 (task trực tiếp từ Huy, PR #91)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| QA123-ORDER | Duyệt A | Chỉ đảo thứ tự hiển thị các hàng Tịnh Hóa: Tinh Thể → Tinh Cầu → Tinh Vân → Tinh Giới. Giữ tên, stable ID, thứ tự domain, giá, công thức, rate incoming theo QA123-PURIFICATION. |
+| QA123-HEADER | Duyệt chỉnh | Chuyển Nguyên Năng lên header chung, chia hàng Tinh Hoa thành hai ô bằng nhau với line dọc; bên trái Tinh Hoa, bên phải Nguyên Năng, số dư và rate. Trước unlock Tịnh Hóa giữ full-width Tinh Hoa. Giữ 3 hệ số và hàng ví Hồn Thạch/Dị Chất; bỏ số Nguyên Năng lặp ở Tịnh Hóa, giữ hệ số Khuếch Đại. Không đổi logic; kiểm khung nhỏ VI/EN. |
