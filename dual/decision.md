@@ -595,3 +595,9 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-APK-130 | Huy chọn A – Duyệt, xuất APK 1.3.0 | `release3` 9e3a670; versionName 1.3.0, versionCode 19, package riêng `org.abyssalsingularity.v3.qa`, feature `qa` và save QA V3 riêng, dùng certificate QA hiện có; mở CI Android (PR chỉ ký disposable, stable chỉ push release3 qua qa-signing). Không ghi đè V1/V2, không public, không sửa H6 trước APK, không đổi gameplay/UI/save/pacing. [PR #114](https://github.com/tth3007/abyssal-singularity/pull/114). Kiểm tra CI đúng head, metadata/key pin, rồi giao APK trực tiếp. |
+
+## 2027-01-02 20:14 — Duyệt merge PR #114 và ký APK QA V3
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-114 | Huy chọn A – Duyệt merge và ký APK | [PR #114](https://github.com/tth3007/abyssal-singularity/pull/114) exact head `162de13fc4a96cbffe6dcd9df2b36f1be3a5f0ee`, CI 2/2 xanh (4314/4314, build + resource smoke + ký fixture). Khi Claude review đạt thì merge release3 và ký QA 1.3.0/vc19 theo V3-APK-130. Không phát hành public; Dot verify artifact signed và giao APK. |
