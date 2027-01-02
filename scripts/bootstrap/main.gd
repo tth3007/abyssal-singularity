@@ -179,6 +179,9 @@ func _acknowledge_offline() -> void:
 	if not _receipt_queue.is_empty():
 		_show_game()
 		return
+	# Only the last receipt exposes gameplay. Arm the shared tap-through
+	# guard before removing the status layer, not between queued receipts.
+	view.guard_after_overlay_dismissal()
 	status.hide()
 	view.set_blocking_overlay(false)
 	view.refresh(true)

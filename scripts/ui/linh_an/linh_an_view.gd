@@ -402,10 +402,14 @@ func _close_guarded() -> bool:
 func _close_by_tap() -> void:
 	if _blocking or not _overlay.visible:
 		return
-	# Arm before removing the input blocker. No purchase, focus, mode or modal
-	# open may reach the main screen until the tap sequence has ended.
-	_closed_until = Time.get_ticks_msec() + CLOSE_GUARD_MS
+	guard_after_overlay_dismissal()
 	close_popup()
+
+
+func guard_after_overlay_dismissal() -> void:
+	## Shared by the view and the composition root's final offline receipt.
+	## Arm before removing the blocker; Back and internal closes do not arm it.
+	_closed_until = Time.get_ticks_msec() + CLOSE_GUARD_MS
 
 
 func close_popup() -> void:
