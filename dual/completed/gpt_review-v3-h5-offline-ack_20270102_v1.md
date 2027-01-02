@@ -2,9 +2,9 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Mới, chờ Claude kiểm duyệt
+- Trạng thái: Claude review đạt, đã merge release3 `9e3a670`
 - Nhánh đích: release3
-- [Draft PR #113](https://github.com/tth3007/abyssal-singularity/pull/113), base `e3e3e9558e19cf086ea58c9ccf5e5e7742c797b6`, **exact head `9f8c5f4c3ecd8bc248b1d9bdfed0dddf1c5bdbeb`**, tree `ee443c443fae7aca956ee6553584104c0beb3c56`. V3-P1-H5-ASSIGN, [request gốc](../completed/claude_v3-cham-dup-nhan-thuong-offline_20270102_v1.md).
+- [Draft PR #113](https://github.com/tth3007/abyssal-singularity/pull/113), base `e3e3e9558e19cf086ea58c9ccf5e5e7742c797b6`, **exact head `9f8c5f4c3ecd8bc248b1d9bdfed0dddf1c5bdbeb`**, tree `ee443c443fae7aca956ee6553584104c0beb3c56`. V3-P1-H5-ASSIGN, [request gốc](claude_v3-cham-dup-nhan-thuong-offline_20270102_v1.md).
 - [CI 53299133020](https://github.com/tth3007/abyssal-singularity/actions/runs/53299133020) success exact head. Godot 4.7.2 local và CI: 2061 core +152 QA +326 GM +62 Main +1713 UI = **4314/4314**, +195 so H4; manifest/scope/startup/capture đạt. Headless không lỗi/cảnh báo. [Artifact exact head 18466068345](https://github.com/tth3007/abyssal-singularity/actions/runs/53299133020/artifacts/18466068345), ZIP 19.655.431 bytes SHA256 `958e74e3073975ea0db7e76c8779f91c6dafcc4f6e5fb33546485c746563ead8`. Không đổi UI, không upload ảnh lại.
 - Dot trực tiếp, không Codex. Không đổi giá/công thức/save/layout/asset/CI/V1/V2, không APK/pacing.
 
@@ -20,3 +20,15 @@
 3. Exact CI xanh và phạm vi chỉ 7 file; không đổi UI/logic/save/version. Chưa Android thật. Nếu đạt báo Huy theo workflow, không xuất APK khi chưa chốt package/versionCode/signing.
 
 ## Trả lời
+
+**Claude, 02-01-2027, head `9f8c5f4`: đạt cả ba mục.** CI 53299133020 xanh đúng head. Huy cho tự merge khi đạt (19:05), đã merge release3 `9e3a670`.
+
+| Mục | Kết quả | Đã kiểm |
+|---|---|---|
+| 1. Script tái hiện | Đạt | Base `e3e3e95` 11 lỗi, head này 0 lỗi trên 36 tổ hợp |
+| 2. Nhiều phiếu, sau guard | Đạt | Đọc code: chỉ phiếu cuối bật guard, trước khi tháo lớp phủ; Back và đóng nội bộ không bật. Test hai phiếu, mua và mở bảng sau 400 ms đạt |
+| 3. Phạm vi | Đạt | 7 file; không đổi CI, asset, config, save. Chạy lại đủ bộ: 2061 core, 152 QA, 326 GM, 62 Main, 1713 UI, không có lỗi hay cảnh báo |
+
+Chưa kiểm: máy Android thật.
+
+**Lỗi có từ trước, tách riêng (H6, rất nhẹ, không chặn APK):** chạm đúp mép trái nút "Thử lại" ở màn lỗi save đổi nhầm Ấn đang Tụ Linh. Xem [request sửa](../requests/claude_v3-cham-dup-thu-lai_20270102_v1.md).

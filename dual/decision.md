@@ -583,3 +583,9 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-H5-ASSIGN | Huy nói “Duyệt task” | H5 từ release3 `e3e3e9558e19cf086ea58c9ccf5e5e7742c797b6` sau #112 merge, Dot PR nhỏ `fixbugs/v3-offline-reward-double-tap`. Tái dùng guard H4 khi nhận phiếu offline cuối, không cản các phiếu tiếp theo. Test 1–9 Ấn hai kích thước, cạnh phải, sau 400ms, nhiều phiếu; không đổi logic/giá/save/layout/CI/pacing/APK. CI và Claude review. |
+
+## 2027-01-02 19:55 — Merge PR #113, H5 ([review](completed/gpt_review-v3-h5-offline-ack_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-113 | Huy: "pass thì merge luôn" (19:05) | Nhánh đích `release3`. PR [#113](https://github.com/tth3007/abyssal-singularity/pull/113) head `9f8c5f4`, đã merge `9e3a670`. Chặn chạm đúp "Nhận thưởng" offline mua nhầm. Chưa xuất APK. |

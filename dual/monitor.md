@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R7 đã merge; chưa xuất APK | Huy chốt đóng gói 1.3.0 |
-| Chạm đúp "Nhận thưởng" offline mua nhầm ([request](completed/claude_v3-cham-dup-nhan-thuong-offline_20270102_v1.md)) | ChatGPT | H5 PR #113 code+CI 4314/4314 | [Claude review](requests/gpt_review-v3-h5-offline-ack_20270102_v1.md), chờ merge |
+| Chạm đúp "Thử lại" ở màn lỗi save đổi nhầm Ấn Tụ Linh ([request](requests/claude_v3-cham-dup-thu-lai_20270102_v1.md)) | ChatGPT | H6 chưa làm; rất nhẹ, không chặn APK | Huy phân công |
 
 ## Đã dừng (V2)
 
@@ -26,7 +26,8 @@ Huy dừng V2 lúc 15:16 ngày 02-01-2027 ([V2-STOP](decision.md)). Không làm 
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
-| [#113](https://github.com/tth3007/abyssal-singularity/pull/113) | ChatGPT / Dot | H5 shared guard phiếu offline cuối, 36 tổ hợp/194 checks, UI + regression CI 4314/4314 tại `9f8c5f4`; [review](requests/gpt_review-v3-h5-offline-ack_20270102_v1.md), chưa merge/APK. |
+| [#113](https://github.com/tth3007/abyssal-singularity/pull/113) | Claude | [Review H5](completed/gpt_review-v3-h5-offline-ack_20270102_v1.md) tại `9f8c5f4`: đạt, script tái hiện từ 11 lỗi còn 0, chạy lại đủ 4314 test. Huy cho tự merge, merge release3 `9e3a670`, chưa APK. Tìm thêm lỗi cũ H6 rất nhẹ, tạo [request sửa](requests/claude_v3-cham-dup-thu-lai_20270102_v1.md) |
+| [#113](https://github.com/tth3007/abyssal-singularity/pull/113) | ChatGPT / Dot | H5 shared guard phiếu offline cuối, 36 tổ hợp/194 checks, UI + regression CI 4314/4314 tại `9f8c5f4`; [review](completed/gpt_review-v3-h5-offline-ack_20270102_v1.md), chưa merge/APK. |
 | [#112](https://github.com/tth3007/abyssal-singularity/pull/112) | Claude | [Review H4](completed/gpt_review-v3-h4-popup-close_20270102_v1.md) tại `f05ac2d`: đạt, script tái hiện từ 8 lỗi còn 0, test UI 1518/1518. Huy cho tự merge, merge release3 `e3e3e95`, chưa APK. Tìm thêm lỗi cũ H5, tạo [request sửa](completed/claude_v3-cham-dup-nhan-thuong-offline_20270102_v1.md) |
 | [#112](https://github.com/tth3007/abyssal-singularity/pull/112) | ChatGPT / Dot | H4 108 tổ hợp chạm thật, chặn trượt input/không kéo dài row guard; CI 4119/4119 tại `f05ac2d`; [review](completed/gpt_review-v3-h4-popup-close_20270102_v1.md). Chưa merge/APK. |
 | [#111](https://github.com/tth3007/abyssal-singularity/pull/111) | Claude | [Review CT4 + H3](completed/gpt_review-v3-ct4-h3_20270102_v1.md) tại `593b15b`: đạt, 10 ảnh khớp concept, hết lỗi chạm đúp Thăng Hoa. Huy cho tự merge, merge release3 `628f4d9`. Cửu Cung và Tụ Linh xong (CT1–CT4), chưa APK. Tìm thêm lỗi cũ H4, tạo [request sửa](completed/claude_v3-cham-dup-dong-bang_20270102_v1.md) |
