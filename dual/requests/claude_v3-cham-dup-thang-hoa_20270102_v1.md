@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Mới, chờ Huy phân công
+- Trạng thái: Đang làm cùng CT4 — features/new-v3-cuu-cung-tu-linh-ui-ct4
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `117ede7` (đã gồm PR [#110](https://github.com/tth3007/abyssal-singularity/pull/110)); lỗi có từ `63ef27b`
 
@@ -37,3 +37,6 @@ Không có. Không đổi công thức, giá, save hay bố cục.
 Không chạy mô phỏng nhịp (V3-PACING-GATE).
 
 ## Trả lời
+
+
+18:55 Huy chọn B – Gộp sửa cùng CT4 (V3-P1-CT4-H3-START). Dot thực hiện chung một PR, base release3 `117ede7`, không APK/pacing.
