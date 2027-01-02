@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | Claude / ChatGPT | Huy đã giao [request](requests/claude_v3-linh-an_20270102_v1.md). R5 đã merge; R1 [PR #100](https://github.com/tth3007/abyssal-singularity/pull/100) code/CI xong, [Claude C4 đạt](completed/gpt_review-v3-bootstrap-r1_20270102_v1.md) | Huy H2 duyệt merge và chốt CI cho R2; R2–R4/R6/R7 chưa làm |
-| [Cỡ chữ màn chính V2, PR #94](completed/gpt_review-main-ui-font-size_20270102_v1.md) | Claude | Kiểm duyệt đạt tại `ca27437`, CI xanh | Merge vào `release2` |
+| [Cỡ chữ màn chính V2, PR #94](completed/gpt_review-main-ui-font-size_20270102_v1.md) | Claude | Kiểm duyệt đạt tại `ca27437`, CI xanh | Huy chọn merge vào `release2` hay đóng PR |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi nhịp Tịnh Hóa phương án B (#92), giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |
