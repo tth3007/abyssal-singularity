@@ -65,15 +65,17 @@ x1, x10, x100 mua đúng số đó, hoặc số cấp còn lại tới `Lmax` n�
 - Tinh Hoa và Thạch dùng kiểu số lớn ngay từ đầu.
 
 ### 1.8 UI
-- **Header:** hàng trên là Tinh Hoa và nút Đổi Thạch; đường ngang có hạt kim cương; lưới 3x3 gồm icon, tên Thạch, số dư. Loại chưa mở thì mờ. Chạm vào lưới mở bảng Đổi Thạch.
+- **Header (Huy duyệt 14:05):** hàng trên chỉ icon + số Tinh Hoa, hai nút icon nhỏ Đổi Thạch và Cài đặt ngay sau; đường ngang có hạt kim cương; lưới 3x3 chỉ icon và số dư, không tên. Loại chưa mở thì mờ; cả lưới là vùng chạm mở bảng Đổi Thạch. Icon có tên truy cập/tooltip.
 - **Body:** không có Ấn Đồ. Danh sách 9 Ấn, hàng cao 56: icon, tên, cấp trên cấp tối đa, số lần Thăng Hoa, Thạch mỗi lượt và chu kỳ, thanh chu kỳ, nút nâng cấp. Ở cấp tối đa nút thành Thăng Hoa kèm hai loại giá. Ấn kế tiếp hiện giá mở; các Ấn sau chỉ hiện điều kiện.
 - **Footer:** giữ 5 icon như V2; 4 mục sau vẫn phong ấn.
-- **Icon:** vẽ lại 9 icon Ấn hình lục giác theo motip cũ và 9 icon Thạch.
-- Khung rộng 320, chữ nhỏ nhất 10, vùng chạm tối thiểu 44. [Phác thảo bố cục](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/resources/claude_v3-linh-an_20270102_v1_phac-thao.png).
+- **Icon:** 9 icon Ấn lục giác, 9 icon Thạch và icon Đổi Thạch vàng → tím đã chốt. Stable ID, asset `assets/v3/linh_an/`. Kim kiếm, Thổ núi hồng. Thiên Phú ẩn cho đến khi có tính năng.
+- **Bảng Đổi Thạch:** giữ 25%/50%/100%, công tắc Giữ Thạch cần dùng mặc định bật; bảng bốn cột Thạch (icon+số dư), Tỉ lệ, Giữ/cần, Đổi (nút + Tinh Hoa); màu đỏ nếu phần giữ chưa đủ, nút tắt khi không đổi được. Nút đổi tất cả và Đóng ghim dưới, danh sách cuộn khi cần.
+- **Ngôn ngữ:** VI triển khai trước; EN PENDING, không yêu cầu code hoặc ảnh EN trong Phần 1 đợt này. Kiến trúc localization vẫn mở để bổ sung sau.
+- Khung rộng 320, chữ nhỏ nhất 10, vùng chạm tối thiểu 44. [Concept VI vòng 2 đã duyệt](art/v3/concepts/linh-an/README.md), kiểm QA 720×1600 và 720×1280 VI.
 
 ### 1.9 Kết quả mô phỏng
 Chỉ là mô phỏng online, chưa có Tái Sinh và chưa chơi trên máy thật. Bật công tắc giữ, luôn đổi 25% / 50% / 100%: mở đủ 9 Ấn sau 121 / 119 / 116 phút. Tắt công tắc và đổi liên tục: sau 24 giờ vẫn dừng ở 6 Ấn. Tổng số lần Thăng Hoa là 16 sau 4 giờ và 32 sau 24 giờ, trên tổng 90. Số sẽ xem lại khi có Tái Sinh.
 
 ## Chưa chốt
-- Phần 2, 3, 4; version, package và khóa ký Android; chỗ đặt nút Cài đặt và Thiên Phú sau khi bỏ Ấn Đồ (đề xuất: hàng tiêu đề Linh Ấn); motip Kim và Thổ (đề xuất: thanh kiếm, ngọn núi); tên tiếng Anh của Ấn và Thạch.
+- Phần 2, 3, 4; version, package và khóa ký Android; tên tiếng Anh của Ấn và Thạch (EN PENDING).
 - CI hiện cấm `scripts/`, `scenes/`, `data/`, `tests/`. PR code đầu tiên phải đổi CI và cần Huy duyệt.
