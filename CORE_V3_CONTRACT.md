@@ -1,9 +1,79 @@
-# Core V3 — Contract (PENDING)
-## Đã chốt
-- Nhánh release3 độc lập; thiết kế lại toàn bộ tính năng, loại bỏ gameplay/runtime UI V2. Giữ concept, khung viền, sizing, padding, icon/art, font và theme visual V2.
-- Code và UI thực thi mới được dựng lại sau khi chốt. V1/V2 và APK/save hiện hữu không bị sửa.
+# Core V3 — Contract
+
+**Trạng thái:** Phần 1 Linh Ấn đã được Huy duyệt ngày 02-01-2027 (mã V3-LA trong [decision.md](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/decision.md)). Phần 2 Tái Sinh, Phần 3 Dị Điểm, Phần 4 Thiên Thực vẫn PENDING, chưa được code.
+
+## Quy tắc chung
+- Nhánh `release3` độc lập; thiết kế lại toàn bộ tính năng, loại bỏ gameplay/runtime UI V2. Giữ concept, khung viền, sizing, padding, icon/art, font và theme visual V2.
+- V1/V2 và APK/save hiện hữu không bị sửa. Không mặc định tái sử dụng cơ chế hay công thức V2; tên trên asset chỉ là tham chiếu.
+- Đề xuất thêm tính năng hoặc đổi số cần trình Huy duyệt, rồi cập nhật contract này trước code.
+- Chưa build APK. Version, versionCode, package và khóa ký Android V3 chưa chốt.
+
+## Phần 1. Linh Ấn
+
+### 1.1 Vòng chơi
+Mỗi Ấn tạo một loại Thạch theo chu kỳ. Người chơi đổi Thạch lấy Tinh Hoa để nâng cấp Ấn, hoặc giữ Thạch để mở Ấn mới và Thăng Hoa. Mục tiêu nhịp: chơi liên tục mở đủ 9 Ấn lần đầu sau khoảng 2 giờ.
+
+### 1.2 Bảng số
+
+| # | ID | Ấn | Thạch | Chu kỳ T (giây) | Tỉ lệ R | Giá mở U (Tinh Hoa) | Giá mở S (Thạch, mỗi loại cũ) | Giá gốc C |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `kim` | Kim Ấn | Hoàng Thạch | 10 | 1 | có sẵn | 0 | 5 |
+| 2 | `moc` | Mộc Ấn | Lục Thạch | 20 | 5 | 40 | 10 | 8 |
+| 3 | `thuy` | Thủy Ấn | Lam Thạch | 30 | 25 | 300 | 30 | 15 |
+| 4 | `hoa` | Hỏa Ấn | Viêm Thạch | 40 | 100 | 1.800 | 60 | 90 |
+| 5 | `tho` | Thổ Ấn | Hồng Thạch | 50 | 500 | 10.800 | 100 | 540 |
+| 6 | `nhat` | Nhật Ấn | Dương Thạch | 60 | 2.500 | 64.800 | 200 | 3.240 |
+| 7 | `nguyet` | Nguyệt Ấn | Âm Thạch | 70 | 10.000 | 388.800 | 300 | 19.440 |
+| 8 | `tinh` | Tinh Ấn | Xích Thạch | 80 | 50.000 | 2.332.800 | 450 | 116.640 |
+| 9 | `thoi_khong` | Thời Không Ấn | Hỗn Độn Thạch | 90 | 250.000 | 13.996.800 | 700 | 699.840 |
+
+Game mới: Kim Ấn cấp 1, chưa Thăng Hoa, 10 Tinh Hoa, mọi Thạch bằng 0.
+
+### 1.3 Công thức
+`L` là cấp, `A` là số lần Thăng Hoa (0 đến 10).
+
+- **Cấp tối đa:** `Lmax = 50 + 25 × A`, cao nhất 300.
+- **Thạch mỗi lượt:** `Q(L) = L × 2^floor(L / 25)`, số nguyên. Trả khi chu kỳ đầy, theo cấp tại lúc đó.
+- **Giá từ cấp L lên L+1:** `P(L) = ceil(C × 1,1^(L−1))`, chỉ trả bằng Tinh Hoa. Mua nhiều cấp thì cộng giá đã làm tròn của từng cấp.
+- **Mở Ấn n:** phải mở theo thứ tự. Trả `U(n)` Tinh Hoa và `S(n)` viên của **mỗi** loại Thạch thuộc các Ấn trước nó. Ấn mới có cấp 1, `A = 0`, chu kỳ bắt đầu từ 0.
+- **Thăng Hoa:** khi `L = Lmax` và `A < 10`. Trả `10 × Q(Lmax)` viên Thạch của chính Ấn đó và `ceil(10 × C × 1,1^(Lmax−1))` Tinh Hoa. Sau đó `A` tăng 1, giữ nguyên cấp và tiến độ chu kỳ.
+- **Tỉ lệ đổi:** 1 Thạch = `R × (1 + 0,5 × A)` Tinh Hoa. Tinh Hoa giữ phần lẻ 0,5, không làm tròn.
+
+`1,1` phải tính đúng như phân số 11/10. Dùng số thực thường thì `90 × 1,1` ra hơn 99 một chút và `ceil` thành 100, sai giá. Giá nhỏ hơn 2^53 phải khớp tuyệt đối với [số đối chiếu](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/resources/claude_v3-linh-an_20270102_v1_so-doi-chieu.json); lớn hơn thì sai số tương đối tối đa 1e-12. Giá hiển thị và giá trừ luôn là cùng một giá trị.
+
+### 1.4 Đổi Thạch
+- Đổi bằng tay, theo nấc 25%, 50% hoặc 100%; đổi từng loại hoặc tất cả. Mặc định 50%, game nhớ nấc đã chọn. Không đổi ngược Tinh Hoa về Thạch.
+- Công tắc **Giữ Thạch cần dùng** bật sẵn, người chơi tắt được.
+- Phần giữ của một loại = `S` của Ấn kế tiếp (0 khi đã đủ 9 Ấn), cộng `10 × Q(Lmax)` nếu Ấn của loại đó đang ở cấp tối đa và `A < 10`. Tắt công tắc thì bằng 0.
+- Số Thạch đổi: `D = max(0, số dư − phần giữ)`. Nếu `D = 0` thì đổi 0, ngược lại đổi `max(1, floor(D × nấc))`.
+- Tự đổi không có trong Phần 1; là phần thưởng ở Tái Sinh và cũng phải theo công tắc giữ.
+
+### 1.5 Mua cấp
+x1, x10, x100 mua đúng số đó, hoặc số cấp còn lại tới `Lmax` nếu ít hơn; thiếu Tinh Hoa thì nút tắt. MAX mua nhiều cấp nhất đủ tiền, không vượt `Lmax`. Không tự Thăng Hoa khi mua cấp.
+
+### 1.6 Thời gian và offline
+- Chu kỳ tính theo thời gian thật. Không cộng Thạch từng phần khi chu kỳ chưa đầy.
+- Offline tính một lần cho mỗi Ấn: `t = clamp(thời gian vắng, 0, 28.800 giây)`; `lượt = floor((tiến độ + t) / T)`; cộng `lượt × Q(L)`; tiến độ mới là phần dư.
+- Không tự mua, đổi, mở hay Thăng Hoa. Kết quả phải bằng chạy online cùng thời gian khi không thao tác.
+- Đồng hồ máy bị chỉnh lùi thì thời gian vắng là 0 và lấy giờ hiện tại làm mốc mới.
+
+### 1.7 Giao dịch và save
+- Mỗi lần đổi, mua, mở, Thăng Hoa là một giao dịch: kiểm đủ điều kiện, trừ và cộng cùng lúc, lỗi thì không đổi gì.
+- Save: schema riêng bắt đầu từ 1, thư mục `user://core_v3/real` và `user://core_v3/qa`. Không đọc, ghi, chuyển đổi hay xóa save V1/V2.
+- Nội dung: Tinh Hoa; với mỗi Ấn là đã mở, cấp, số lần Thăng Hoa, tiến độ chu kỳ, số dư Thạch; nấc đổi, công tắc giữ, nấc mua, ngôn ngữ; thời điểm lưu.
+- Ghi file tạm, kiểm lại, giữ bản sao trước khi thay. Dữ liệu sai thì dùng bản sao, không tự tạo game mới đè lên.
+- Tinh Hoa và Thạch dùng kiểu số lớn ngay từ đầu.
+
+### 1.8 UI
+- **Header:** hàng trên là Tinh Hoa và nút Đổi Thạch; đường ngang có hạt kim cương; lưới 3x3 gồm icon, tên Thạch, số dư. Loại chưa mở thì mờ. Chạm vào lưới mở bảng Đổi Thạch.
+- **Body:** không có Ấn Đồ. Danh sách 9 Ấn, hàng cao 56: icon, tên, cấp trên cấp tối đa, số lần Thăng Hoa, Thạch mỗi lượt và chu kỳ, thanh chu kỳ, nút nâng cấp. Ở cấp tối đa nút thành Thăng Hoa kèm hai loại giá. Ấn kế tiếp hiện giá mở; các Ấn sau chỉ hiện điều kiện.
+- **Footer:** giữ 5 icon như V2; 4 mục sau vẫn phong ấn.
+- **Icon:** vẽ lại 9 icon Ấn hình lục giác theo motip cũ và 9 icon Thạch.
+- Khung rộng 320, chữ nhỏ nhất 10, vùng chạm tối thiểu 44. [Phác thảo bố cục](https://github.com/tth3007/abyssal-singularity/blob/dual/dual/resources/claude_v3-linh-an_20270102_v1_phac-thao.png).
+
+### 1.9 Kết quả mô phỏng
+Chỉ là mô phỏng online, chưa có Tái Sinh và chưa chơi trên máy thật. Bật công tắc giữ, luôn đổi 25% / 50% / 100%: mở đủ 9 Ấn sau 121 / 119 / 116 phút. Tắt công tắc và đổi liên tục: sau 24 giờ vẫn dừng ở 6 Ấn. Tổng số lần Thăng Hoa là 16 sau 4 giờ và 32 sau 24 giờ, trên tổng 90. Số sẽ xem lại khi có Tái Sinh.
+
 ## Chưa chốt
-- Vòng chơi chính, tài nguyên, máy sản xuất/nhân vật, cơ chế nâng cấp, chương, reset, điều kiện mở khoá, công thức, giá, cân bằng, offline, automation, save và version Android.
-- Không mặc định tái sử dụng 10 Ấn, Tái Sinh, Dị Điểm, Hồn Điện, Tịnh Hóa, Phân Thân hay công thức V2. Tên trên asset chỉ là tham chiếu.
-- Đề xuất thêm tính năng cần trình Huy duyệt; khi chốt cập nhật GDD, DATA_DESIGN, ROADMAP và contract này trước code.
-- Chưa có gameplay chạy được. Không build APK hoặc migrate save. Đề xuất namespace và package QA V3 riêng phải chốt trước bootstrap.
+- Phần 2, 3, 4; version, package và khóa ký Android; chỗ đặt nút Cài đặt và Thiên Phú sau khi bỏ Ấn Đồ (đề xuất: hàng tiêu đề Linh Ấn); motip Kim và Thổ (đề xuất: thanh kiếm, ngọn núi); tên tiếng Anh của Ấn và Thạch.
+- CI hiện cấm `scripts/`, `scenes/`, `data/`, `tests/`. PR code đầu tiên phải đổi CI và cần Huy duyệt.
