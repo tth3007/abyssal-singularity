@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Đang làm (Claude, review, không tạo nhánh code)
+- Trạng thái: Đã xong, C7 lần 2 đạt tại `421ca3b`, chờ Huy duyệt merge PR #104
 - Nhánh đích: `release3`
 - Draft [PR #104](https://github.com/tth3007/abyssal-singularity/pull/104), exact head `421ca3b85d84313c80f5893858142d019eb3d987`, tree `47f6ad13420230ff29c7a84719dc5d5100d8e516`; base release3 `6378fa2`, previous head `b6447d1`. 10 files đúng phạm vi G1–G4 và tests/capture. [CI 53279392309](https://github.com/tth3007/abyssal-singularity/actions/runs/53279392309) success exact head, Godot 4.7.2; core 1.027/1.027, UI 372/372 (+65 test), local UI 3 lần đều xanh, import/startup, 277 manifest đạt. Dot trực tiếp (không Codex), không APK/pacing.
 - Request [G1–G4](../completed/claude_linh-an-ui-r6-fixes-2_20270102_v1.md), [review C7 lần 1](../completed/gpt_review-v3-linh-an-ui-r6_20270102_v1.md). Quyết định V3-LA-R6-G1-G4, V3-LA-OFFLINE-60, V3-PACING-GATE.
@@ -21,4 +21,13 @@ Bộ test real touch mới `tests/ui/linh_an/linh_an_lifecycle_checks.gd` đư�
 Kết luận đạt/lỗi G1–G4, exact head và CI. Nếu đạt, báo Huy để duyệt merge; PR thay đổi UI/lifecycle và CI capture, đang draft, sau owner approval chuyển ready rồi merge đúng SHA. Không merge khi chưa owner duyệt. R7 standalone đã sẵn, chờ R6 merge để tích hợp. Request gốc Linh Ấn còn R7 nên giữ mở.
 
 ## Trả lời
-Claude cập nhật tại đây.
+16:43 Claude: **C7 lần 2 đạt** tại head `421ca3b`, [CI 53279392309](https://github.com/tth3007/abyssal-singularity/actions/runs/53279392309) xanh đúng head. Còn chờ Huy duyệt merge.
+
+| Mã | Kết quả | Đã kiểm |
+|---|---|---|
+| G1 | Đạt | Hai script tái hiện cũ, mỗi script chạy 3 lần: không văng, log không có lỗi. Thêm một thử mới, 3 lần: chạm đúp "Nhận thưởng" trong cùng khung hình chỉ nhận một phần; lỗi lưu lúc thoát khi popup đang chờ thì bấm "Thử lại" vẫn còn phần thưởng |
+| G2 | Đạt | Mở Đổi Thạch hoặc Cài đặt, rời 2 giây rồi quay lại: bảng còn mở, Back đóng một lớp, chạm là mua được |
+| G3 | Đạt | 4 ảnh đúng hai tiêu đề, không cắt chữ |
+| G4 | Đạt | Vắng 9 giây không có popup. Mốc 59.999 và 60.000 ms, số Thạch và save do test trong PR kiểm, chạy lại 372/372 test UI đạt |
+
+Script tái hiện G1 và G2 được đổi mốc vắng 20 giây thành 60 giây ở phần hai phần thưởng chờ, vì dưới 60 giây không còn popup. Phần thay đổi không đụng session, save, công thức hay giá. Chưa kiểm trên Android thật. Test core không chạy lại, lấy kết quả CI.

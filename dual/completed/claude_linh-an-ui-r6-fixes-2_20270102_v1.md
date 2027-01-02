@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Code/CI hoàn tất, chờ C7 lần 2 và Huy duyệt merge
+- Trạng thái: Đã xong, C7 lần 2 đạt, chờ Huy duyệt merge
 - Nhánh đích: `release3`
 - Dựa trên: PR [#104](https://github.com/tth3007/abyssal-singularity/pull/104) head `b6447d1`, làm tiếp trên cùng nhánh
 
@@ -42,4 +42,4 @@ Không đổi công thức, giá hay save schema, nên không chạy lại mô p
 
 16:32 Huy: "Duyệt task đi bạn". G1–G4 được giao cùng PR #104 head `b6447d1d3eae459efbf015fd9de02b951eb51b06`; Dot, áp dụng V3-LA-OFFLINE-60, kiểm input thật, test regression, CI/ảnh exact head, C7 lần 2. Không APK/đổi formula/schema/giá hay pacing.
 
-G1–G4 hoàn tất đúng scope, [PR #104](https://github.com/tth3007/abyssal-singularity/pull/104) head `421ca3b85d84313c80f5893858142d019eb3d987`, tree `47f6ad13420230ff29c7a84719dc5d5100d8e516`, [CI 53279392309](https://github.com/tth3007/abyssal-singularity/actions/runs/53279392309) success Godot 4.7.2, 1027/1027 core +372/372 UI (65 mới, chạy 3 lần local đều đạt), 277 manifest. G1 actual touch retry/queue, G2 giữ popup, G3 title startup/lưu + 4 PNG mới, G4 59.999/60.000ms persisted credit, old receipt preserved. Không đổi session/schema/formula/giá. [C7 lần 2](../requests/gpt_review-v3-linh-an-ui-r6_20270102_v2.md) gửi Claude re-review chỉ G1–G4. Dot không Codex/pacing/APK. R7 standalone sẵn sàng, chờ merge R6.
+G1–G4 hoàn tất đúng scope, [PR #104](https://github.com/tth3007/abyssal-singularity/pull/104) head `421ca3b85d84313c80f5893858142d019eb3d987`, tree `47f6ad13420230ff29c7a84719dc5d5100d8e516`, [CI 53279392309](https://github.com/tth3007/abyssal-singularity/actions/runs/53279392309) success Godot 4.7.2, 1027/1027 core +372/372 UI (65 mới, chạy 3 lần local đều đạt), 277 manifest. G1 actual touch retry/queue, G2 giữ popup, G3 title startup/lưu + 4 PNG mới, G4 59.999/60.000ms persisted credit, old receipt preserved. Không đổi session/schema/formula/giá. [C7 lần 2](gpt_review-v3-linh-an-ui-r6_20270102_v2.md) gửi Claude re-review chỉ G1–G4. Dot không Codex/pacing/APK. R7 standalone sẵn sàng, chờ merge R6.
