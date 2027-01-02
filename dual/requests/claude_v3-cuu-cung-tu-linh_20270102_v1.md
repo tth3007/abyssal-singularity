@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: CT1 concept đã chốt (Huy 17:46 ICT); CT2–CT3 chưa chạy, chờ HD4; CT4 chờ CT3
+- Trạng thái: CT1 concept đã chốt; CT2–CT3 Huy giao tự bắt đầu khi HD4 #109 review đạt và merge release3 (18:03 ICT); CT4 chờ CT3
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `eb2f5e9` (hợp đồng 1.13 đến 1.15, PR #107)
 
@@ -67,3 +67,5 @@ Duyệt concept CT1 trước khi làm CT4. Luật và số tạm đã duyệt, k
 Tụ Linh: viền vàng riêng 38 logical, icon hitbox >=44, chữ Tụ Linh nhỏ; Ấn thường không viền vàng, Ấn chưa mở vòng phong ấn A tím và lock góc. Giữ grid hàng Ấn 3×2 và sản lượng Qt/cycle hiển thị. Cửu Cung: tab bên phải Đổi Thạch, grid 3×3 icon+cấp, các đường đã sáng và bậc theo 8 đường (25/50/100/200), tổng B/32 và % thưởng, ghi đường gần sáng nhất + cấp còn thiếu; tự động, không nút mua. Nút Đóng và Đổi ghim đúng tab ở 1280. Header lóe vàng nhẹ trên đường vừa lên bậc, không block. Ví dụ cấp [52,50,50] B=2 (+10%), Qt Kim228/6,7s; 9 Ấn [102,100,96,50,49,50,25,24,25] B=7 (+35%), Ngang2 thiếu Thổ +1 tới 50. Chờ Huy chốt UI. CT2–CT3 sau HD4, không pacing lại trước APK theo V3-NHIP-SAU-APK.
 
 17:46 Huy chọn A – Chốt CT1 concept (V3-P1-CT1-UI-FINAL). CT1 hoàn tất, không code CT2–CT4 trước khi đúng điều kiện và phân công.
+
+18:03 Huy giao tự bắt đầu CT2–CT3 ngay sau HD4 merge, V3-P1-CT23-AUTO-START. Chưa bắt đầu vì #109 còn chờ sửa H2b/review/merge. Không CT4 hay APK.
