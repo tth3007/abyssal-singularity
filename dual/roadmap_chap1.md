@@ -7,7 +7,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 Cập nhật lần cuối: 02-01-2027, Claude.
 
 ## Đang chờ Huy
-G2 đã merge (`a16573a`). Chờ Huy phân công R3 cho ChatGPT. R3–R4 trước R6.
+Huy đã phân công G3 (R3) và chọn Codex Astra High; G1/G2/G5 đã merge. R4 và R6 làm sau.
 
 ## Claude
 
@@ -28,7 +28,7 @@ G2 đã merge (`a16573a`). Chờ Huy phân công R3 cho ChatGPT. R3–R4 trướ
 |---|---|---|---|---|
 | G1 | Bootstrap project, số lớn, test runner, đổi CI | R1 | C2 | Xong, PR #100 merge `c6e8b63` |
 | G2 | Config JSON 9 Ấn và kiểm tra schema | R2 | G1 | Xong, PR #101 merge `a16573a` |
-| G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Chưa làm |
+| G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Đang làm, Codex GPT-6.3 Astra High |
 | G4 | Save và offline | R4 | G3 | Chưa làm |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
 | G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, VI (EN pending) | R6 | G3, G5, H3 | Chưa làm |
