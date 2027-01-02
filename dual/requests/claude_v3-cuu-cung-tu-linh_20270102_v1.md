@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: CT1 concept đã chốt; HD4 #109 đã merge (`63ef27b`), CT2–CT3 bắt đầu được theo V3-P1-CT23-AUTO-START; CT4 chờ CT3
+- Trạng thái: Đang làm CT2–CT3 — `features/new-v3-cuu-cung-tu-linh`, từ release3 `63ef27b`; CT1 đã chốt, CT4 chờ CT3/duyệt tiếp
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `eb2f5e9` (hợp đồng 1.13 đến 1.15, PR #107)
 
@@ -69,3 +69,6 @@ Tụ Linh: viền vàng riêng 38 logical, icon hitbox >=44, chữ Tụ Linh nh�
 17:46 Huy chọn A – Chốt CT1 concept (V3-P1-CT1-UI-FINAL). CT1 hoàn tất, không code CT2–CT4 trước khi đúng điều kiện và phân công.
 
 18:03 Huy giao tự bắt đầu CT2–CT3 ngay sau HD4 merge, V3-P1-CT23-AUTO-START. Chưa bắt đầu vì #109 còn chờ sửa H2b/review/merge. Không CT4 hay APK.
+
+
+18:33 ICT ChatGPT nhận webhook merge #109, xác minh review H2b đạt và CI exact head xanh, release3 `63ef27b4b207539af1493495ecfb12a2f83fd784`; Huy nhắc start tiếp. Bắt đầu CT2–CT3 gộp một PR bằng Codex GPT-6.3 Astra High theo V3-P1-CT23-AUTO-START. Quota trước start 42%/78%. Không CT4, APK, pacing.
