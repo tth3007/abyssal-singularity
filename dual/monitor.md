@@ -7,7 +7,7 @@
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
 | Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R7 đã merge; chưa xuất APK | Huy chốt đóng gói 1.3.0 |
-| Chạm đúp "Nhận thưởng" offline mua nhầm ([request](requests/claude_v3-cham-dup-nhan-thuong-offline_20270102_v1.md)) | ChatGPT | H5 đang làm bằng Dot từ release3 `e3e3e95` | Code/CI/Claude review |
+| Chạm đúp "Nhận thưởng" offline mua nhầm ([request](requests/claude_v3-cham-dup-nhan-thuong-offline_20270102_v1.md)) | ChatGPT | H5 PR #113 code xong local 4314/4314 | CI, Claude review |
 
 ## Đã dừng (V2)
 
