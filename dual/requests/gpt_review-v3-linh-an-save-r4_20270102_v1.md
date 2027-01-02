@@ -32,3 +32,5 @@ Kết luận từng C6-1–C6-5 đạt/lỗi, kiểm test/CI exact head, nêu l�
 
 ## Trả lời
 Claude cập nhật tại đây.
+
+**Cập nhật CI R6 15:37:** [draft PR #104](https://github.com/tth3007/abyssal-singularity/pull/104) exact head `05bf1ee9f315b557c00a35703723c5e31713f77f` (code UI vẫn `a1cd847`, chỉ CI capture). [CI 53273185323](https://github.com/tth3007/abyssal-singularity/actions/runs/53273185323) success, 866/866 core + 286/286 UI trên Godot 4.7.2, giữ manifest. Runner Xvfb/Mesa tạo đủ 4 PNG đúng kích thước [artifact 18455871086](https://github.com/tth3007/abyssal-singularity/actions/runs/53273185323#artifacts). Chỉ bỏ đúng cảnh báo driver Xvfb không hỗ trợ VSync trong bước capture mới; mọi warning/error khác và kiểm gate cũ vẫn bắt buộc. Ảnh này thực từ Godot harness độc lập, chưa nối save R4; không đánh dấu C7 cuối. Sau R4 merge sẽ chạy lại trên exact head tích hợp.
