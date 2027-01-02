@@ -16,7 +16,7 @@ jobs:
     env:
       GODOT_VERSION: "4.7.2"
       ANDROID_BUILD_TOOLS: "35.0.1"
-      APK_NAME: Abyssal-Singularity-disposable-non-upgradeable-1.2.2.apk
+      APK_NAME: Abyssal-Singularity-disposable-non-upgradeable-1.2.3.apk
     steps:
       - uses: actions/checkout@v4.2.2
         with:
@@ -85,8 +85,8 @@ jobs:
       - name: Build with a disposable debug key
         shell: bash
         run: |
-          grep -Fx 'config/version="1.2.2"' project.godot
-          grep -Fx 'version/name="1.2.2"' export_presets.cfg
+          grep -Fx 'config/version="1.2.3"' project.godot
+          grep -Fx 'version/name="1.2.3"' export_presets.cfg
           mkdir -p "$HOME/.config/godot" "$RUNNER_TEMP/apk"
           cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF_CONFIG
           [gd_resource type="EditorSettings" format=3]
@@ -114,7 +114,7 @@ jobs:
           tools="$ANDROID_SDK_ROOT/build-tools/$ANDROID_BUILD_TOOLS"
           "$tools/zipalign" -c -v 4 "$apk" > "$RUNNER_TEMP/zipalign.txt"
           "$tools/aapt" dump badging "$apk" | tee "$apk_dir/metadata.txt"
-          grep -Eq "^package: name='org\.abyssalsingularity\.game' versionCode='$ANDROID_VERSION_CODE' versionName='1\.2\.2'" "$apk_dir/metadata.txt"
+          grep -Eq "^package: name='org\.abyssalsingularity\.game' versionCode='$ANDROID_VERSION_CODE' versionName='1\.2\.3'" "$apk_dir/metadata.txt"
           grep -Fx "native-code: 'arm64-v8a'" "$apk_dir/metadata.txt"
           grep -Eq "^application-icon-[0-9]+:'res/mipmap-anydpi-v26/icon\.xml'$" "$apk_dir/metadata.txt"
           "$tools/apksigner" verify --verbose --print-certs "$apk" | tee "$apk_dir/signature.txt"
@@ -153,7 +153,7 @@ jobs:
       - name: Upload verified APK and evidence
         uses: actions/upload-artifact@v4.6.2
         with:
-          name: Abyssal-Singularity-disposable-non-upgradeable-1.2.2
+          name: Abyssal-Singularity-disposable-non-upgradeable-1.2.3
           path: ${{ runner.temp }}/apk/
           retention-days: 30
           if-no-files-found: error
@@ -167,7 +167,7 @@ jobs:
     timeout-minutes: 10
     env:
       ANDROID_BUILD_TOOLS: "35.0.1"
-      APK_NAME: Abyssal-Singularity-qa-1.2.2.apk
+      APK_NAME: Abyssal-Singularity-qa-1.2.3.apk
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -179,7 +179,7 @@ jobs:
           java-version: "17"
       - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
         with:
-          name: Abyssal-Singularity-disposable-non-upgradeable-1.2.2
+          name: Abyssal-Singularity-disposable-non-upgradeable-1.2.3
           path: ${{ runner.temp }}/verified-apk
       - name: Install pinned Android build tools
         shell: bash
@@ -195,7 +195,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/qa-apk"
           bash tools/validation/sign_android_qa.sh "$QA_BUILD_TOOLS" .github/qa-signing-cert.sha256 \
-            "$RUNNER_TEMP/verified-apk/Abyssal-Singularity-disposable-non-upgradeable-1.2.2.apk" \
+            "$RUNNER_TEMP/verified-apk/Abyssal-Singularity-disposable-non-upgradeable-1.2.3.apk" \
             "$RUNNER_TEMP/qa-apk/$APK_NAME"
       - name: Verify stable QA APK and record evidence
         shell: bash
@@ -217,7 +217,7 @@ jobs:
       - name: Upload verified stable QA APK and evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: Abyssal-Singularity-qa-1.2.2
+          name: Abyssal-Singularity-qa-1.2.3
           path: ${{ runner.temp }}/qa-apk/
           retention-days: 30
           if-no-files-found: error
