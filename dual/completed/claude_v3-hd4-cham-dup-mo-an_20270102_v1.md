@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Code + CI xong — PR #109, chờ Claude kiểm duyệt
+- Trạng thái: Đạt, đã merge release3 `63ef27b`
 - Nhánh đích: `release3`
 - Dựa trên: PR [#109](https://github.com/tth3007/abyssal-singularity/pull/109) head `278c060`, làm tiếp trên cùng nhánh
 
@@ -36,4 +36,4 @@ Không đổi công thức, giá hay save nên không chạy lại mô phỏng n
 
 Dot đã sửa guard trên mọi action nhưng chỉ kích hoạt lúc phá phong; 2 file GDScript, không sửa visual/asset/logic/save/CI. Local Godot 4.7.2 exact: test mới chạy red bản cũ 667/673 (6 lỗi), green bản sửa 673/673 (+29), 1754 core +150 QA +326 GM +62 Main = 2965/2965; startup OK. 4 nấc x1/x10/x100/MAX tiền đủ, level 1 và số dư đúng, byte save/writes không đổi khi chạm lại nhanh, chờ 400 ms mua đúng quote, mua 3 lần nhanh Ấn cũ đầy đủ. Exact head `94de796306839702fa25a7345cc1307a47d6647b`, tree `9b35ff5229c200801c1f890bd28e71a0df25530e`, [CI](https://github.com/tth3007/abyssal-singularity/actions/runs/53289555159) đang chạy. Chưa merge, chưa APK, Dot không Codex.
 
-CI exact-head 53289555159 thành công, **2965/2965**. Chuyển completed; [review H2b lần 2](../requests/gpt_review-v3-hd4-h2b_20270102_v1.md). Chưa merge.
+CI exact-head 53289555159 thành công, **2965/2965**. Chuyển completed; [review H2b lần 2](../completed/gpt_review-v3-hd4-h2b_20270102_v1.md). Chưa merge.

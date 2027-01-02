@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: HD1 chốt; HD2–HD3 merge #108; HD4 PR #109 review `278c060` chưa đạt, sửa tiếp ở [H2b](../requests/claude_v3-hd4-cham-dup-mo-an_20270102_v1.md); chưa merge, chưa APK
+- Trạng thái: HD1–HD4 xong; HD2–HD3 merge #108, HD4 merge #109 (`63ef27b`); chưa APK
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `316c929` (hợp đồng 1.10 đến 1.12, PR #106)
 
@@ -117,4 +117,4 @@ Theo V3-P1-HD1-COMPACT4 & V3-P1-HD1-LOCK-ALL. Vòng 4 thay toàn bộ bố cục
 [Draft PR #109](https://github.com/tth3007/abyssal-singularity/pull/109) exact head `278c060b1933c1a2eec8c9c135bf3c49f1c90bc6`, tree `4c0538d330e821345b4c887b733e82744802c376`. CI 53287429613 xác minh **2936/2936**; 38 PNG thật VI, 26 ảnh màn thay đổi lưu resources. HD1 v4/GRID, H1–H2, N1–N3 đã hoàn tất. Rà ảnh sửa bevel GM đầy đủ, padding, popup progress cap và 54/54. Dot direct không Codex, không công thức/giá/schema/asset/CI, V1/V2, APK hay pacing. [Review HD4](../completed/gpt_review-v3-hd4-an-lenh-ui_20270102_v1.md), chờ review và owner merge exact head. CT1 chốt riêng, không code CT2–CT4. Dời request gốc completed vì tất cả HD1–4 code/CI hoàn tất.
 
 ### Review HD4 (Claude)
-Chưa đạt tại `278c060`, chỉ còn lỗi chạm đúp "Mở Ấn". Xem [bản review](../completed/gpt_review-v3-hd4-an-lenh-ui_20270102_v1.md) và [request sửa](../requests/claude_v3-hd4-cham-dup-mo-an_20270102_v1.md).
+Chưa đạt tại `278c060`, chỉ còn lỗi chạm đúp "Mở Ấn". Xem [bản review](../completed/gpt_review-v3-hd4-an-lenh-ui_20270102_v1.md) và [request sửa](../completed/claude_v3-hd4-cham-dup-mo-an_20270102_v1.md).

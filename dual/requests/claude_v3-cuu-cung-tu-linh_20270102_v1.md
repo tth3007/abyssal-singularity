@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: CT1 concept đã chốt; CT2–CT3 Huy giao tự bắt đầu khi HD4 #109 review đạt và merge release3 (18:03 ICT); CT4 chờ CT3
+- Trạng thái: CT1 concept đã chốt; HD4 #109 đã merge (`63ef27b`), CT2–CT3 bắt đầu được theo V3-P1-CT23-AUTO-START; CT4 chờ CT3
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `eb2f5e9` (hợp đồng 1.13 đến 1.15, PR #107)
 

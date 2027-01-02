@@ -541,3 +541,9 @@ Nhịp cần xem khi chơi thử: thời gian mở đủ 9 Ấn so với mục t
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-HD4-H2B | Huy chọn A – Sửa H2b bằng Dot | Sửa cùng PR #109 từ head `278c060`, kiểm guard sau Mở Ấn với x1/x10/x100/MAX, giữ mua liên tiếp bình thường khi đã mở. Test qua Main, CI exact head, Claude review lại. Không đổi layout/giá/logic/save, không chụp lại ảnh UI không đổi, không APK/pacing. CT2–CT3 vẫn chờ HD4 merge. |
+
+## 2027-01-02 18:31 — Merge PR #109, HD4 ([review](completed/gpt_review-v3-hd4-h2b_20270102_v1.md))
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| MERGE-109 | Huy cho Claude tự merge nếu đạt | Nguyên văn 18:01: "Duyệt task, nếu ok bạn tự merge luôn nha". Nhánh đích `release3`. Head `94de796`, đã merge `63ef27b`. Chưa xuất APK. |
