@@ -6,8 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Rà cân bằng Tịnh Hóa | Claude phân tích | [Request TH-B1–B3](requests/gpt_purification-balance-audit_20270102_v1.md): kiểm đầu vào/đầu ra, rate và pacing; Huy chốt thêm icon và sản lượng /giờ | Kết quả phân tích, Huy chốt thông số mới |
-| QA 1.2.3: line offline, Tịnh Hóa và header Nguyên Năng | Claude review | PR #91 CI 2/2, 11 ảnh; [request kiểm duyệt](requests/gpt_review-qa123-offline-purification_20270102_v1.md) | Claude review, Huy duyệt merge |
+| Số liệu Tịnh Hóa và hiển thị /giờ (TH-B1–B3) | Huy chọn, rồi ChatGPT code | [Claude đã phân tích](completed/gpt_purification-balance-audit_20270102_v1.md): đề xuất phương án B, đặc tả hiển thị đã có. Chưa tạo request code | Huy chọn phương án A, B hoặc C |
 | P7 Back trên Xiaomi (PR [#83](https://github.com/tth3007/abyssal-singularity/pull/83)) | ChatGPT / Huy QA | Test mô phỏng đã đạt; chưa test Android thật | Huy QA 1.2.3 |
 | P1: hiện chi tiết từng hệ số Khuếch Đại, Lũy Thừa, Tốc Độ | Claude viết đặc tả, ChatGPT code | Chưa làm, Huy đã hoãn | Huy yêu cầu lại |
 | Chơi thử cân bằng 1.0 từ game mới ở ×1 | Huy | Chưa làm. Theo dõi giá Ám Điện và Phân Thân Thiên Phú, Tái Sinh (Auto MAX mới làm Nguyên Năng tích ít hơn) | UI xong |
@@ -18,6 +17,8 @@
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| không có PR | Claude | [Phân tích cân bằng Tịnh Hóa](completed/gpt_purification-balance-audit_20270102_v1.md): `3e-3` do đơn vị hiển thị; online thì Phân Thân Thiên Phú không mua kịp trước Hợp Nhất; đề xuất hệ số 0,004/0,003/0,002/0,001. Chưa đổi data |
+| [#91](https://github.com/tth3007/abyssal-singularity/pull/91) | ChatGPT | [Claude kiểm duyệt đạt](completed/gpt_review-qa123-offline-purification_20270102_v1.md) tại `af93af0`, tự merge `199c972`: line thưởng offline, thứ tự và tốc độ Tịnh Hóa, Nguyên Năng lên header. Chưa xuất APK |
 | [#90](https://github.com/tth3007/abyssal-singularity/pull/90) | ChatGPT | QA 1.2.3/vc17 đã giao Huy (39,991,199 bytes), release2 `223882a`, CI push 2/2, QA cert/SHA đúng. Chờ Huy QA Android và Auto pacing. |
 | [#89](https://github.com/tth3007/abyssal-singularity/pull/89) | ChatGPT | Merge `66bbd2a`, Huy duyệt: Phân Thân Luyện Ấn và Thăng Hoa nâng đều các Ấn. Chưa xuất APK, Huy theo dõi Nguyên Năng khi chơi thử |
 | [#88](https://github.com/tth3007/abyssal-singularity/pull/88) | ChatGPT | Merge `779e9f6`, Huy duyệt: UI Cài đặt, Tịnh Hóa và làm tròn số thống nhất. Chưa xuất APK |

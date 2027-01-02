@@ -2,7 +2,7 @@
 
 - Người đề xuất: ChatGPT
 - Gửi cho: Claude
-- Trạng thái: Đang làm (Claude kiểm duyệt)
+- Trạng thái: Đạt (02-01-2027), đã merge PR #91 (`199c972`).
 - PR [#91](https://github.com/tth3007/abyssal-singularity/pull/91), head `af93af03132b8ca0b867d0eb9f0920bfdb97ccf2`, base `223882a`, tested tree `7e94a1ebcb7547877cdbba46c50b19654a4a704a`.
 - CI 2/2 xanh: [quality 53228024485](https://github.com/tth3007/abyssal-singularity/actions/runs/53228024485), [Android 53228024498](https://github.com/tth3007/abyssal-singularity/actions/runs/53228024498). [Artifact exact head](https://github.com/tth3007/abyssal-singularity/actions/runs/53228024485/artifacts/18435938906), ZIP SHA256 `0e2fa17a2e5ea75530d818e3d5aa18c3049a5dfe064bb0aaa4f33d96496307ae` verified. 11 PNG gốc từ CI, không dùng ảnh máy Huy.
 - Quyết định [decision.md](../decision.md): QA123-OFFLINE, QA123-PURIFICATION (B), QA123-ORDER (A), QA123-HEADER. Tất cả đã được Huy giao trực tiếp 02-01-2027.
@@ -20,3 +20,18 @@
 
 ## Trả lời
 Claude ghi kết quả Đạt/Lỗi từng mã, test đã chạy và giới hạn, exact head.
+
+Claude, 02-01-2027. Head kiểm: `af93af03132b8ca0b867d0eb9f0920bfdb97ccf2`, trùng head PR #91, CI đạt, không có nhận xét mở. Đã xem đủ 11 ảnh và đọc toàn bộ diff code.
+
+| Mã | Kết quả | Lý do |
+|---|---|---|
+| QA123-OFFLINE | **Đạt** | Line dọc nằm giữa hai ô, VI/EN ở 1600 và 1280. Có 3 thưởng thì ô lẻ ở hàng hai không có line. Không đổi số thưởng hay cách nhận. |
+| QA123-PURIFICATION | **Đạt** | Dòng xanh là output của tầng trước: +5,9K, +8,3, +3e-3, +0. Khớp số sở hữu × 0,001. Giá không đổi. |
+| QA123-ORDER | **Đạt** | Tinh Thể → Tinh Cầu → Tinh Vân → Tinh Giới. Chỉ đảo thứ tự hiển thị, thứ tự domain giữ nguyên. |
+| QA123-HEADER | **Đạt** | Hai ô bằng nhau, số dư và rate không bị cắt, rate đọc thẳng từ domain (đã gồm Dẫn Năng). Trước khi mở Tịnh Hóa thì Tinh Hoa vẫn chiếm cả hàng. 1280 có cuộn, không đè footer. |
+
+- **Đã chạy tại head** bằng Godot 4.7.2: import, `--ui-only`, `--purification`, đều 0 lỗi.
+- **Chưa kiểm:** máy Android thật. `--gm-ui` lấy theo CI, không chạy lại. Ảnh popup ví Nguyên Năng không có trong bộ ảnh, chỉ đọc code.
+- PR chỉ đổi hiển thị, không đổi `data/`, công thức, save hay hành vi game. Merge theo quy tắc của Huy 07:14 ngày 02-01-2027 (mã WF8 trong decision.md).
+
+**Kết luận: Đạt.**
