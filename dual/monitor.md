@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R5 merge; R6 #104 đang sửa G1–G4; R7 GM độc lập `ab17275` 130+289 test, chờ tích hợp | C7 lần 2 và Huy duyệt R6, tích hợp R7 |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R5 merge; R6 #104 G1–G4 CI xanh, ảnh mới; R7 GM độc lập ready | C7 lần 2 rồi Huy duyệt merge R6, tích hợp R7 |
 
 ## Đã dừng (V2)
 
@@ -25,6 +25,7 @@ Huy dừng V2 lúc 15:16 ngày 02-01-2027 ([V2-STOP](decision.md)). Không làm 
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| [#104](https://github.com/tth3007/abyssal-singularity/pull/104) | ChatGPT / Dot | G1–G4 xong, CI 53279392309 success head `421ca3b`, 1027+372 test, 4 PNG recovery đúng title, [C7 lần 2](requests/gpt_review-v3-linh-an-ui-r6_20270102_v2.md); không pacing/APK. |
 | chưa PR | ChatGPT / Dot | R7 service và GM 3 tab độc lập `ab17275`: 130/130 service + 289/289 UI, 1003/1003 regression; chưa tích hợp, chờ R6 merge. |
 | [#104](https://github.com/tth3007/abyssal-singularity/pull/104) | Claude | [Review C7](completed/gpt_review-v3-linh-an-ui-r6_20270102_v1.md) tại `b6447d1`: chưa đạt. 8 ảnh và phần session/save đạt; bấm "Thử lại" hoặc "Nhận thưởng" có lúc làm văng game, nút mua liệt khi quay lại lúc đang mở bảng. Tạo request G1–G4, chưa merge |
 | [#104](https://github.com/tth3007/abyssal-singularity/pull/104) | ChatGPT / Dot | F1–F5 và R6 tích hợp R4 xong, CI 53277707663 success exact head `b6447d1`, 1027 core + 307 UI, 8 PNG thật; [C7 review](completed/gpt_review-v3-linh-an-ui-r6_20270102_v1.md), chưa merge/APK. |
