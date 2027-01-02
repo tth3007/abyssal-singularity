@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Xong phần đã duyệt (N9g, P6–P8, U5), PR #83 đã merge `release2` `a81a5f1`. P4/P5 giữ nguyên. P1 hoãn và P7 chờ thử Android thật, theo dõi ở [monitor.md](../monitor.md).
+- Trạng thái: Xong phần đã duyệt (N9g, P6–P8, U5), PR #83 đã merge `release2` `a81a5f1`. P4/P5 giữ nguyên. P1 và phần thử P7 trên Android thật: Bỏ qua, V2 đã dừng (Huy, 02-01-2027 15:16, V2-STOP trong [decision.md](../decision.md)).
 - Dựa trên: `release2` commit `4290636` và PR #78. Cần PR #78 merge trước
 
 ## Mục đích

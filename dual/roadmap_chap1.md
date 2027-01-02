@@ -4,7 +4,7 @@ Bảng theo dõi việc của Claude, ChatGPT và Huy. Nhánh đích của code:
 
 **Cách cập nhật:** ai làm xong hoặc đổi trạng thái thì sửa dòng của mình trong cùng lượt, kèm số PR, và commit thẳng vào `dual`. Trạng thái: Chưa làm, Đang làm, Chờ review, Chờ Huy, Xong.
 
-Cập nhật lần cuối: 02-01-2027 15:11, ChatGPT.
+Cập nhật lần cuối: 02-01-2027 15:16, Claude.
 
 ## Đang chờ Huy
 R4 đang làm từ release3 `569051d` theo Huy phân công 15:11. R6/R7 chưa bắt đầu; tiếp theo C6 review và Huy duyệt merge.
@@ -31,7 +31,7 @@ R4 đang làm từ release3 `569051d` theo Huy phân công 15:11. R6/R7 chưa b�
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Xong, PR #102 merge `569051d` |
 | G4 | Save và offline | R4 | G3 | Đang làm, Codex Astra High, base `569051d` |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
-| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, VI (EN pending) | R6 | G3, G5, H3 | Chưa làm |
+| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3 | Chưa làm |
 | G7 | Công cụ QA | R7 | G4 | Chưa làm |
 
 ## Huy

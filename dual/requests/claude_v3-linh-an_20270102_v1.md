@@ -19,7 +19,7 @@ Dựng bản chơi được đầu tiên của Core V3 với Phần 1 Linh Ấn.
 | R3 | nặng | Logic §1.3–1.5: chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch, phần giữ. Logic tách khỏi UI, mỗi thao tác là một giao dịch |
 | R4 | nặng | Save và offline §1.6–1.7. Thạch offline và mốc thời gian mới phải nằm trong cùng một lần ghi save (V3-LA-SAVE-OFF, Huy duyệt 02-01-2027 14:48) |
 | R5 | vừa | Concept UI màn Linh Ấn và bảng Đổi Thạch, 9 icon Ấn lục giác, 9 icon Thạch. Gửi Huy duyệt trước khi code UI |
-| R6 | vừa | Code UI §1.8, VI; EN pending (Huy 13:59) |
+| R6 | vừa | Code UI §1.8, VI; EN pending (Huy 13:59). Gồm nút Back Android theo mục "Nút Back (R6)" bên dưới |
 | R7 | vừa | Công cụ QA: chỉnh tài nguyên, cấp, tua thời gian, chỉ có ở bản QA |
 
 Lưu ý khi code:
@@ -30,6 +30,12 @@ Lưu ý khi code:
 - Hàng 3x3 cao khoảng 32, nhỏ hơn vùng chạm 44, nên cả lưới là một vùng chạm mở bảng Đổi Thạch.
 
 - Theo [V3-PACING-GATE](../decision.md) (Huy duyệt 15:09), R3 đã có kết quả mô phỏng nhịp 9 Ấn; R4/R6/R7 không chạy lại mô phỏng end-to-end nếu công thức và giá không đổi. Giữ tất cả test correctness, offline, save, giao dịch và CI trong phạm vi từng task. Tổng hợp mô phỏng khi hoàn thành chapter hoặc khi đổi công thức/giá.
+
+### Nút Back (R6)
+Huy duyệt 02-01-2027 15:16, mã V3-LA-BACK trong [decision.md](../decision.md). Giữ hành vi như V2:
+1. Đang mở popup, bảng Đổi Thạch hoặc Cài đặt: Back đóng lớp trên cùng, không thoát game. Mỗi lần bấm chỉ đóng một lớp.
+2. Popup thưởng offline và màn đang tải: Back không đóng và không thoát game.
+3. Ở màn Linh Ấn, không còn gì để đóng: Back thoát game.
 
 ## Cần Huy quyết định
 Các mục này không chặn R1–R4:
@@ -51,6 +57,7 @@ Các mục này không chặn R1–R4:
 5. Chỉnh lùi đồng hồ không cộng tài nguyên. Save V1/V2 không bị đọc hay ghi.
 6. Ảnh Godot thật VI, 720×1600 và 720×1280 (EN pending theo Huy 13:59), không cắt chữ. Gửi Claude bằng request kiểm duyệt theo WORKFLOW §5.
 7. Sau R3, R4: tạo `gpt_review-*` để Claude review logic trước khi Huy duyệt merge.
+8. R6: test tự động cho từng trường hợp Back ở mục "Nút Back (R6)", gồm trường hợp một lần bấm không đóng hai lớp hoặc vừa đóng vừa thoát. Back trên máy Android thật kiểm khi có APK.
 
 ## Trả lời
 Huy giao task team 13:45 ICT, yêu cầu vẽ UI và đề xuất trước, chỉ code UI sau khi duyệt mẫu. Bắt đầu R5/G5 concept trên dual; chưa tạo code branch hay đổi logic. Base release3 `489c066`.
@@ -88,3 +95,5 @@ Claude review C5b đạt tại `6f6b539`, PR #102 chờ Huy duyệt merge. Đọ
 15:09 Huy duyệt merge PR #102, release3 `569051d`. R4 làm từ commit này khi Huy phân công.
 
 15:11 Huy phân công R4/G4. Base release3 `569051dce14bdd1e50c43961c7dbbac158d3362d`, branch `features/new-v3-linh-an-save-r4`. Codex GPT-6.3 Astra High, scope §1.6–1.7, V3-LA-SAVE-OFF và các lưu ý C4/C5b. Giữ test fixture/biên online-offline, save/corruption/atomicity, UTC ms; không chạy lại mô phỏng theo V3-PACING-GATE. C6 + Huy duyệt exact head trước merge, R6/R7 chưa làm.
+
+15:16 Huy duyệt quy tắc nút Back (V3-LA-BACK), Claude đã thêm vào R6 và điều kiện xong số 8. Không đổi phạm vi R4 đang làm.
