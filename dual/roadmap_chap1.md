@@ -31,7 +31,7 @@ R4 PR #103 xanh và R6 UI độc lập 286/286 sẵn sàng gom review code C6/R6
 | G3 | Logic chu kỳ, nâng cấp, mở Ấn, Thăng Hoa, đổi Thạch | R3 | G2 | Xong, PR #102 merge `569051d` |
 | G4 | Save và offline | R4 | G3 | Code/CI xong PR #103, 1.003/1.003, head `e1f1e65`; chờ C6/Huy |
 | G5 | Concept UI, 9 icon Ấn lục giác, 9 icon Thạch | R5 | C2 | Xong PR #99 merge b6bf6f6, VI only |
-| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | UI độc lập `a1cd847`, 286/286; chờ R4 merge/tích hợp, ảnh/CI/C7 |
+| G6 | Code UI màn Linh Ấn và bảng Đổi Thạch, nút Back (V3-LA-BACK), VI (EN pending) | R6 | G3, G5, H3; tích hợp G4 | UI độc lập 286/286; draft PR #104 capture CI đang chạy; chờ R4 merge/tích hợp, CI/C7 |
 | G7 | Công cụ QA | R7 | G4 | Chưa làm |
 
 ## Huy
