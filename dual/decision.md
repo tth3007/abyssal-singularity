@@ -312,3 +312,9 @@ Nhánh đích: `release3`.
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-101 | Chọn "Merge" | Nhánh đích `release3`. PR [#101](https://github.com/tth3007/abyssal-singularity/pull/101) head `72215b7`, đã merge `a16573a`. Config 9 Ấn đúng bảng đã duyệt, CI mở một lần theo V3-CI-R2. Chưa xuất APK. |
+
+## 2027-01-02 14:53 — R3/G3 Linh Ấn (request claude_v3-linh-an_20270102_v1)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-R3-ASSIGN | Huy phân công chuyển R3 | PR #101 đã merge `a16573a572f2a4f54e90aea8cd1d19800481d8ee` đúng head C5a đạt. R3 chỉ domain logic theo §1.3–1.5: chu kỳ, sản xuất Thạch, mua cấp x1/x10/x100/MAX, mở Ấn tuần tự, Thăng Hoa, đổi từng loại/tất cả và phần giữ; transaction nguyên tử, không mutation config, cache giá để MAX không tính mỗi frame, kiểm số đối chiếu. Main chỉ xử lý khi init thành công. R4 save/offline (gồm V3-LA-SAVE-OFF), R6 UI và auto Tái Sinh vẫn ngoài phạm vi R3. Model triển khai đang chờ chốt. |
