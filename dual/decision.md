@@ -215,3 +215,9 @@ PR #78 đã merge release2 `3c69270`.
 |---|---|---|
 | CORE3-DOCS | Duyệt đồng bộ tài liệu | Huy yêu cầu đánh dấu pending phiên bản cũ và tạo bộ MD tương ứng V3. Giữ lịch sử V2 riêng trong docs/legacy-v2; 24 MD cũ có nhãn PENDING FOR V3, mọi trạng thái thực tế release2 giữ nguyên. Bộ V3 contract, GDD, roadmap, data/architecture/UI/workflow/routing chưa duyệt chi tiết. |
 | CORE3-CLEAN-PR | Chuẩn bị PR #95 | Head `c185a0011e657a4e93794b2acb17ff09697373c3` target release3 only; 228 file hình/icon/font, toàn bộ assets/art và theme giữ nguyên; không còn .gd/.tscn, runtime cũ, data, export. Minimal Godot project mở editor; không APK. Godot import, load theme/atlas/font và manifest PASS. CI asset-only mới chờ; merge cần Huy duyệt. |
+
+## 2027-01-02 12:00 — Core V3 / mặc định Git flow (task trực tiếp từ Huy)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| CORE3-WF | Duyệt mặc định release3, giữ Git flow V2 | Huy yêu cầu ghi vào AGENTS.md và CLAUDE.md, Git flow vẫn tương tự V2. Mọi task mới mặc định latest release3, PR vào release3; không tự làm V2 trừ khi Huy chỉ định. Giữ nhánh task, exact-head CI/review/merge, dual request/decision/monitor và phân vai. PR #95 updated head `9f29db743bd13644d5db0552dbcf888958da4892` với AGENTS, CLAUDE và GIT_WORKFLOW. Lịch rà dual 60p giữ nguyên, đổi target mặc định release3. Không dùng cấu hình APK/save V2 cho V3. |
