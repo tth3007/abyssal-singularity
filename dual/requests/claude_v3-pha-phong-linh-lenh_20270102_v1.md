@@ -16,7 +16,7 @@ Từ phút 30, người chơi chờ mở Ấn quá lâu mà ít việc đáng ch
 | HD1 | vừa | Concept UI VI 720×1600 và 720×1280 cho các trạng thái ở mục dưới. Huy duyệt trước khi code UI | Không, làm được ngay |
 | HD2 | nặng | Config và logic §1.10, §1.11: tỉ lệ phong và bảng mốc nằm trong JSON có kiểm schema; `LinhAnGame.quote_unlock` / `apply_unlock` trả theo phong; thêm quote và apply nhận thưởng; hàm chọn mục tiêu đang hiện | R7 (#105) merge |
 | HD3 | nặng | Save schema 2 và chuyển từ schema 1 theo §1.12 | HD2 |
-| HD4 | vừa | UI theo concept đã duyệt; GM QA đặt lại hai trường mới | HD1, HD3 |
+| HD4 | vừa | UI theo concept đã duyệt; GM QA đặt lại hai trường mới; sửa N1–N3 của GM trong [review R7](../completed/gpt_review-v3-linh-an-qa-r7_20270102_v1.md) | HD1, HD3 |
 
 Không merge riêng HD2 khi save chưa giữ được số phong và mốc đã nhận, vì người chơi sẽ mất Tinh Hoa đã trả hoặc nhận thưởng lại. Đề xuất gộp HD2 và HD3 vào một PR.
 

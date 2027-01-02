@@ -1,0 +1,122 @@
+extends SceneTree
+const MAIN = preload("res://scenes/main.tscn")
+func _initialize(): _run.call_deferred()
+func F(n := 3):
+	for i in n: await process_frame
+func B(node, t):
+	for c in node.get_children():
+		if c is Button and c.is_visible_in_tree() and (c.accessibility_name == t or c.text == t): return c
+		var f = B(c, t)
+		if f != null: return f
+	return null
+func P(c): return root.get_stretch_transform() * c.get_global_rect().get_center()
+func E(p, pressed):
+	var e = InputEventScreenTouch.new(); e.index = 0; e.position = p; e.pressed = pressed
+	Input.parse_input_event(e); Input.flush_buffered_events()
+func tap(b):
+	if b == null: print("  !! no target"); return
+	var p = P(b); E(p, true); await F(2); E(p, false); await F(3)
+func dtap(b):
+	var p = P(b)
+	for i in 2: E(p, true); E(p, false)
+	await F(4)
+func drag(p, d, back := false):
+	E(p, true); await F(1)
+	var s = root.get_stretch_transform().get_scale()
+	var steps = 6; var cur = p
+	for i in steps:
+		var e = InputEventScreenDrag.new(); e.index = 0; e.relative = d * s / steps; cur += e.relative; e.position = cur
+		Input.parse_input_event(e); Input.flush_buffered_events(); await F(1)
+	E(cur, false); await F(3)
+func dir_hash(path):
+	var out = {}
+	for f in DirAccess.get_files_at(path): out[f] = FileAccess.get_sha256(path.path_join(f))
+	return out
+func open(m):
+	await tap(B(m.view, "Cài đặt")); await tap(B(m.view, "GM QA")); await F()
+func _run():
+	Input.emulate_touch_from_mouse = true; Input.emulate_mouse_from_touch = true
+	root.size = Vector2i(720, 1280)
+	var f = LinhAnQaFixture.new()
+	# A: real activation path, no injection
+	var sent = {"user://core_v3/real":"player.sav", "user://saves":"v2.sav"}
+	DirAccess.make_dir_recursive_absolute("user://core_v3/real")
+	var rs = LinhAnStore.new(f.config, false); rs.read(); rs.write(LinhAnState.new(f.config), 1000)
+	DirAccess.make_dir_recursive_absolute("user://saves")
+	for n in ["save.json","player.sav"]: 
+		var w = FileAccess.open("user://saves/"+n, FileAccess.WRITE); w.store_string("V2"); w.close()
+	var h0 = [dir_hash("user://core_v3/real"), dir_hash("user://saves")]
+	ProjectSettings.set_setting("_custom_features", "qa")
+	print("A feature qa=", OS.has_feature("qa"))
+	var a = MAIN.instantiate(); root.add_child(a); await F()
+	print("A session QA=", a.session is LinhAnQaSession, " path=", a.session._store._path)
+	await open(a)
+	print("A gm=", a.gm != null)
+	await tap(B(a.gm, "Mở đủ 9 Ấn")); await tap(B(a.gm, "Chuẩn bị Kim Ấn Thăng Hoa"))
+	await tap(B(a.gm, "Reset QA"))
+	var q = a.gm._question.find_children("*", "Button", true, false)
+	await dtap(q[1])
+	print("A reset essence=", a.session.snapshot().essence.serialize(), " moc=", a.session.snapshot().sigils.moc.level)
+	a.free(); await F()
+	print("A real/V2 untouched=", h0 == [dir_hash("user://core_v3/real"), dir_hash("user://saves")], " qa files=", DirAccess.get_files_at("user://core_v3/qa"))
+	ProjectSettings.set_setting("_custom_features", "")
+	print("A feature off=", OS.has_feature("qa"))
+	# B..: injected
+	var m = MAIN.instantiate(); m.qa_profile = true; m.time_source = f.clock; m.store_override = f.store; root.add_child(m); await F()
+	await open(m)
+	# reset loop w/ failures
+	for i in 5:
+		f.store.fault = "write" if i % 2 == 0 else ""
+		await tap(B(m.gm, "Reset QA")); await dtap(m.gm._question.find_children("*", "Button", true, false)[1])
+		print("B reset ", i, " status=", m.gm._status.text, " question=", m.gm._question)
+	f.store.fault = ""
+	# tab drag highlight: 8 px wiggle inside the button
+	await drag(P(m.gm._tabs[1]), Vector2(8, 0))
+	print("C after drag on tab1: tab=", m.gm._tab, " pressed=", m.gm._tabs.map(func(t): return t.button_pressed))
+	await tap(m.gm._tabs[0]); await drag(P(m.gm._tabs[0]), Vector2(8, 0))
+	print("C after drag on tab0: tab=", m.gm._tab, " pressed=", m.gm._tabs.map(func(t): return t.button_pressed))
+	# drag from LineEdit / title
+	await tap(m.gm._tabs[1]); await F()
+	var rows = m.gm._content._wallet_rows
+	for who in ["_input", "_title", "_apply"]:
+		for id in ["kim", "moc"]:
+			m.gm._scroll.scroll_vertical = 0; await F(2)
+			await drag(P(rows[id].get(who)), Vector2(0, -60)); print("D drag from ", id, who, " scroll=", m.gm._scroll.scroll_vertical)
+			await F(60)
+	var fo = root.gui_get_focus_owner()
+	if fo: fo.release_focus()
+	m.gm._scroll.scroll_vertical = 0; await F(2)
+	# invalid input
+	for s in ["-1", "1e5", "007", "1.25", "0.5", "abc", "1,000", " 5"]:
+		rows[""]._input.text = s; rows[""]._update_button(); await tap(rows[""]._apply)
+		print("E essence '", s, "' -> ", m.session.snapshot().essence.serialize(), " | ", m.gm._status.text)
+	# huge numbers
+	for n in [40, 300, 2000, 20000]:
+		var t = Time.get_ticks_msec(); var ok = m.session.set_essence("9".repeat(n)); var t1 = Time.get_ticks_msec()
+		m._gm_changed(); var t2 = Time.get_ticks_msec(); await F(1); m.gm.refresh()
+		print("F digits=", n, " ok=", ok, " save ms=", t1 - t, " view refresh ms=", t2 - t1, " label w=", rows[""]._value.size.x)
+	m.session.set_essence("10")
+	# G: pause with confirm open, long resume, then ack
+	await tap(B(m.gm, "Reset QA"))
+	m.notification(Node.NOTIFICATION_APPLICATION_PAUSED); f.clock.wall += 120000; m.notification(Node.NOTIFICATION_APPLICATION_RESUMED); await F()
+	print("G long resume with confirm: gm=", m.gm, " popup=", m._waiting_offline)
+	await dtap(B(m.status, "Nhận thưởng")); print("G ack waiting=", m._waiting_offline, " blocking=", m.view._blocking)
+	# H: resume fail with GM open, recover
+	await open(m)
+	m.notification(Node.NOTIFICATION_APPLICATION_PAUSED); f.clock.wall += 120000; f.store.fault = "write"; m.notification(Node.NOTIFICATION_APPLICATION_RESUMED); await F()
+	print("H recovering=", m._recovering, " gm=", m.gm); await tap(B(m.status, "Thử lại")); f.store.fault = ""; await tap(B(m.status, "Thử lại"))
+	print("H after retry recovering=", m._recovering, " popup=", m._waiting_offline); await tap(B(m.status, "Nhận thưởng"))
+	# I: offline simulate by touch with double tap; time totals
+	await open(m); await tap(m.gm._tabs[2]); m.gm._scroll.scroll_vertical = 9999; await F()
+	var k0 = m.session.snapshot().sigils.kim.stones; var bs = m.gm._content.find_children("*", "Button", true, false).filter(func(b): return b.text == "8 giờ")
+	await dtap(bs[1]); print("I 8h offline gain=", m.session.snapshot().sigils.kim.stones.subtract(k0).serialize(), " expect 2880*out; out=", m.session.snapshot().sigils.kim.output(), " popup=", m._waiting_offline)
+	await tap(B(m.status, "Nhận thưởng"))
+	# J: after GM, normal touch buy works
+	m.session.set_essence("100000"); m.view.refresh(true); await F(); var l0 = m.session.snapshot().sigils.kim.level
+	print("J intent ok=", m._intent("upgrade", "kim", 1), " lvl ", l0, "->", m.session.snapshot().sigils.kim.level)
+	# K: double open, double close
+	await tap(B(m.view, "Cài đặt")); await dtap(B(m.view, "GM QA")); print("K gm=", m.gm != null); await dtap(B(m.gm, "Đóng GM")); print("K closed=", m.gm == null, " settings=", m.view._settings.visible, " blocking=", m.view._blocking)
+	# L: level down and ascended via GM then reload
+	m.session.set_progress("kim", 300, 10); print("L bad ", m.session.set_progress("kim", 301, 10), m.session.set_progress("kim", 10, 3), m.session.set_progress("tho", 1, 0), " lvl=", m.session.snapshot().sigils.kim.level)
+	print("L reload=", f.committed() != null)
+	m.free(); print("cleanup ", f.cleanup()); quit()

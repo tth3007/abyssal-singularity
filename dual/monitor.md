@@ -6,7 +6,7 @@
 
 | Việc | Bên làm | Chưa xong phần nào | Đang chờ |
 |---|---|---|---|
-| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R6 merge; R7 GM #105 code/CI/ảnh xong; request chính completed | Claude review QA cuối/C8, Huy duyệt merge, chốt đóng gói 1.3.0 |
+| Core V3 Phần 1 Linh Ấn ([roadmap](roadmap_chap1.md)) | ChatGPT / Claude | R1–R6 merge; R7 GM #105 code/CI/ảnh xong; request chính completed | Claude review và C8 đạt; Huy duyệt merge #105, chốt đóng gói 1.3.0 |
 | Phá Phong Ấn và Linh Lệnh ([request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md)) | ChatGPT | HD1 concept làm được ngay; HD2 đến HD4 sau khi R7 #105 merge | Huy phân công |
 
 ## Đã dừng (V2)
@@ -26,8 +26,9 @@ Huy dừng V2 lúc 15:16 ngày 02-01-2027 ([V2-STOP](decision.md)). Không làm 
 
 | PR | Bên làm | Đã làm, đã chỉnh |
 |---|---|---|
+| không có PR | Claude | [Review R7 PR #105](completed/gpt_review-v3-linh-an-qa-r7_20270102_v1.md) tại `2659d5b`: QA1–QA5 và C8 đạt, 3 ghi chú nhỏ gộp vào HD4. Chờ Huy duyệt merge |
 | [#106](https://github.com/tth3007/abyssal-singularity/pull/106) | Claude | Hợp đồng Phần 1 thêm §1.10 đến §1.12 (Phá Phong Ấn, Linh Lệnh, save schema 2). Huy duyệt, merge release3 `316c929`. |
-| [#105](https://github.com/tth3007/abyssal-singularity/pull/105) | ChatGPT / Dot | R7 QA GM 3 tab tích hợp, CI 53281125529 success head `2659d5b`, 1880 test, 20 PNG (10 GM lưu resources); [review QA cuối](requests/gpt_review-v3-linh-an-qa-r7_20270102_v1.md). Request chính completed; chưa merge/APK. |
+| [#105](https://github.com/tth3007/abyssal-singularity/pull/105) | ChatGPT / Dot | R7 QA GM 3 tab tích hợp, CI 53281125529 success head `2659d5b`, 1880 test, 20 PNG (10 GM lưu resources); [review QA cuối](completed/gpt_review-v3-linh-an-qa-r7_20270102_v1.md). Request chính completed; chưa merge/APK. |
 | không có PR | Claude | [C7 lần 2 PR #104](completed/gpt_review-v3-linh-an-ui-r6_20270102_v2.md) tại `421ca3b`: G1–G4 đạt, 4 ảnh đạt, 372/372 test UI, script tái hiện chạy 3 lần không văng. Huy duyệt, merge release3 `587a011`. |
 | [#104](https://github.com/tth3007/abyssal-singularity/pull/104) | ChatGPT / Dot | G1–G4 xong, CI 53279392309 success head `421ca3b`, 1027+372 test, 4 PNG recovery đúng title, [C7 lần 2](completed/gpt_review-v3-linh-an-ui-r6_20270102_v2.md); không pacing/APK. |
 | chưa PR | ChatGPT / Dot | R7 service và GM 3 tab độc lập `ab17275`: 130/130 service + 289/289 UI, 1003/1003 regression; chưa tích hợp, chờ R6 merge. |
