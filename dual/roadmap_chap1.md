@@ -44,5 +44,16 @@ R1–R6 merge; R7 PR #105 code/CI/ảnh xong, chờ Claude review QA cuối và 
 | H4 | Duyệt merge logic, save, UI | C5, C6, C7 | Xong: #102, #103, #104 |
 | H5 | Quyết định xuất APK, chốt versionCode, package và khóa ký, chơi thử | G7, C8 | Chưa tới; versionName đã chốt 1.3.0 (V3-APK-VERSION) |
 
+## Bổ sung: Phá Phong Ấn và Linh Lệnh
+
+Hợp đồng §1.10 đến §1.12, [request](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md).
+
+| Mã | Bên làm | Việc | Cần xong trước | Trạng thái |
+|---|---|---|---|---|
+| HD1 | ChatGPT | Concept UI VI, Huy duyệt | | Chưa làm, chờ Huy phân công |
+| HD2, HD3 | ChatGPT | Config, logic, save schema 2 | G7 | Chưa làm |
+| HD4 | ChatGPT | UI và GM QA | HD1, HD3 | Chưa làm |
+| HD-R | Claude | Review logic, save và UI | HD2 đến HD4 | Chưa làm |
+
 ## Ngoài Phần 1
 Tự đổi Thạch thuộc Phần 2 Tái Sinh. Dị Điểm và Thiên Thực chưa thiết kế.

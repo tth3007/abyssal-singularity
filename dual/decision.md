@@ -428,3 +428,4 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | V3-P1-HD1 | Chọn "Phá Phong Ấn + Linh Lệnh" | Nhánh đích `release3`. Huy duyệt hướng làm trước hai tính năng này, mở đủ 9 Ấn sau khoảng 108 phút theo mô phỏng, tổng giá mở Ấn giữ nguyên. Linh Triều, Tương Sinh, Ấn Văn xét sau. Luật, bảng thưởng và save schema 2 ở PR [#106](https://github.com/tth3007/abyssal-singularity/pull/106), **chờ Huy duyệt merge**. Chưa được code, chưa tạo request cho ChatGPT. |
+| MERGE-106 | Chọn "Duyệt và merge" | 17:09, nhánh đích `release3`. PR [#106](https://github.com/tth3007/abyssal-singularity/pull/106) head `a0eae5f`, đã merge `316c929`. Luật và số §1.10 đến §1.12 đã duyệt. Cho phép tạo request [claude_v3-pha-phong-linh-lenh_20270102_v1.md](requests/claude_v3-pha-phong-linh-lenh_20270102_v1.md): concept UI trước, code sau khi R7 xong. |
