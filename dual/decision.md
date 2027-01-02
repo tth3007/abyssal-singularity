@@ -378,3 +378,9 @@ Huy: "Ok ghi đi bạn, xong bỏ qua v2 chỉ focus v3". Nhánh đích: `releas
 | Mã | Quyết định | Chi tiết |
 |---|---|---|
 | MERGE-103 | Chọn "Merge" | Nhánh đích `release3`. PR [#103](https://github.com/tth3007/abyssal-singularity/pull/103) head `e1f1e65`, đã merge `6378fa2`. Save và offline Linh Ấn R4, chưa có UI, APK. |
+
+## 2027-01-02 16:10 — Sửa F1–F5, tích hợp R6 (request claude_linh-an-ui-r6-fixes_20270102_v1)
+
+| Mã | Quyết định | Chi tiết |
+|---|---|---|
+| V3-LA-R6-F1-F5 | Huy chọn A – Merge R4, sửa F1–F5 | PR #103 C6 đạt exact head `e1f1e653f708e815905f1619ce1533a803e24c02`, Claude đã merge release3 `6378fa22d8c178ddc4abf1de0d20b82e91c35f5b`. Duyệt toàn bộ F1 kéo/tap không mua nhầm, F2 giá/lượng cần làm tròn lên chỉ hiển thị, F3 chặn input phía dưới popup, F4 quote chỉ đọc và offline receipt chỉ công bố sau save thành công, F5 lỗi lưu VI Thử lại/Thoát và clear cảnh báo khi lưu thành công; tích hợp R6 với session. Tiếp tục Dot trên nhánh `features/new-v3-linh-an-ui-r6` draft PR #104 từ head `05bf1ee`, đồng bộ release3 sau R4, không force push. Giữ CI capture được duyệt, mọi test/gate, chụp ảnh VI thật 2 kích thước, C7 + review session và Huy duyệt exact head. Không đổi công thức/save schema, không R7/APK; V3-PACING-GATE không mô phỏng lại. |
