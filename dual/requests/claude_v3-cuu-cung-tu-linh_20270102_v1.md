@@ -2,7 +2,7 @@
 
 - Người đề xuất: Claude
 - Gửi cho: ChatGPT
-- Trạng thái: Chưa làm, chờ Huy phân công
+- Trạng thái: Đang làm CT1 concept (ChatGPT/Dot, Huy duyệt 17:39 ICT; CT2–CT3 chưa chạy, CT4 chờ concept + HD4)
 - Nhánh đích: `release3`
 - Dựa trên: `release3` commit `eb2f5e9` (hợp đồng 1.13 đến 1.15, PR #107)
 
@@ -55,3 +55,6 @@ Duyệt concept CT1 trước khi làm CT4. Luật và số tạm đã duyệt, k
 **Mô phỏng nhịp:** không chạy (V3-NHIP-SAU-APK). Cân bằng sau khi Huy chơi APK 1.3.0.
 
 ## Trả lời
+
+
+17:39 Huy chọn A – Duyệt CT1 concept trước. V3-P1-CT1-ASSIGN: CT1 song song HD4 trên dual, không code CT2–CT4.
